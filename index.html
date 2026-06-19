@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Jervis" />
 <title>JERVIS</title>
+<!-- Jervis build v2 · ElevenLabs voice -->
+<meta name="jervis-build" content="v2-elevenlabs" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -225,6 +227,20 @@
         <input id="cfgName" type="text" placeholder="Commander" />
       </div>
 
+      <div class="field">
+        <label>ELEVENLABS API KEY (for her real voice)</label>
+        <input id="cfgElKey" type="password" placeholder="paste your ElevenLabs key" />
+        <div class="hint">From your ElevenLabs account → Profile → API key. Stored locally only. Without it, Jervis falls back to the basic browser voice.</div>
+      </div>
+      <div class="field">
+        <label>VOICE ID</label>
+        <input id="cfgElVoice" type="text" placeholder="ElevenLabs voice id" />
+      </div>
+
+      <div class="toggle">
+        <span>Use ElevenLabs voice</span>
+        <label class="switch"><input type="checkbox" id="cfgElOn" checked /><span class="slider"></span></label>
+      </div>
       <div class="toggle">
         <span>Speak replies aloud</span>
         <label class="switch"><input type="checkbox" id="cfgSpeak" checked /><span class="slider"></span></label>
@@ -251,7 +267,8 @@
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(e){} }
   var cfg = Object.assign({
     apiKey:"", model:"claude-sonnet-4-6", lang:"en-US",
-    name:"Commander", speak:true, auto:true
+    name:"Commander", speak:true, auto:true,
+    elKey:"", elVoice:"4tRn1lSkEn13EVTuqb0g", elOn:true
   }, load());
 
   // ---------- elements ----------
@@ -296,21 +313,55 @@
     return d;
   }
 
-  // ---------- speech synthesis ----------
+  // ---------- voice output ----------
   var synth=window.speechSynthesis;
+  var elAudio=null;
   function clean(t){ return t.replace(/[*_`#>]/g,"").replace(/\[(.*?)\]\(.*?\)/g,"$1").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu,"").trim(); }
-  function speak(t){
-    if(!cfg.speak || !synth) return;
+  function stopSpeaking(){
+    try{ if(synth) synth.cancel(); }catch(e){}
+    try{ if(elAudio){ elAudio.pause(); elAudio.src=""; elAudio=null; } }catch(e){}
+  }
+  function browserSpeak(text){
+    if(!synth) { setState("idle","TAP THE CORE TO SPEAK"); return; }
     try{
-      synth.cancel();
-      var u=new SpeechSynthesisUtterance(clean(t));
+      var u=new SpeechSynthesisUtterance(text);
       u.lang=cfg.lang; u.rate=1.04; u.pitch=.95;
       var vs=synth.getVoices().filter(function(v){return v.lang && v.lang.slice(0,2)===cfg.lang.slice(0,2);});
       if(vs.length) u.voice=vs[0];
       u.onstart=function(){ setState("speaking","SPEAKING"); };
       u.onend=function(){ setState("idle","TAP THE CORE TO SPEAK"); };
       synth.speak(u);
-    }catch(e){}
+    }catch(e){ setState("idle","TAP THE CORE TO SPEAK"); }
+  }
+  function speak(t){
+    if(!cfg.speak) return;
+    var text=clean(t);
+    if(!text) return;
+    stopSpeaking();
+    // ElevenLabs voice (her voice) when a key is present
+    if(cfg.elOn && cfg.elKey && cfg.elVoice){
+      setState("speaking","SPEAKING");
+      fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(cfg.elVoice),{
+        method:"POST",
+        headers:{ "xi-api-key":cfg.elKey, "Content-Type":"application/json", "Accept":"audio/mpeg" },
+        body:JSON.stringify({
+          text:text,
+          model_id:"eleven_multilingual_v2",
+          voice_settings:{ stability:0.45, similarity_boost:0.8, style:0.0, use_speaker_boost:true }
+        })
+      })
+      .then(function(r){ if(!r.ok) throw new Error("EL "+r.status); return r.blob(); })
+      .then(function(blob){
+        var url=URL.createObjectURL(blob);
+        elAudio=new Audio(url);
+        elAudio.onended=function(){ setState("idle","TAP THE CORE TO SPEAK"); URL.revokeObjectURL(url); elAudio=null; };
+        elAudio.onerror=function(){ setState("idle","TAP THE CORE TO SPEAK"); };
+        elAudio.play().catch(function(){ setState("idle","TAP THE CORE TO SPEAK"); });
+      })
+      .catch(function(){ browserSpeak(text); });  // fall back to browser voice if the key/CORS fails
+      return;
+    }
+    browserSpeak(text);
   }
 
   // ---------- the brain ----------
@@ -385,7 +436,7 @@
   function listen(){
     if(!rec){ addMsg("error","Voice input isn't supported in this browser — try Chrome, or just type below."); inputEl.focus(); return; }
     if(listening){ try{rec.stop();}catch(e){} return; }
-    try{ if(synth) synth.cancel(); rec.lang=cfg.lang; rec.start(); }catch(e){}
+    try{ stopSpeaking(); rec.lang=cfg.lang; rec.start(); }catch(e){}
   }
 
   // ---------- events ----------
@@ -399,7 +450,7 @@
   muteBtn.onclick=function(){
     cfg.speak=!cfg.speak; save();
     muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
-    if(!cfg.speak && synth) synth.cancel();
+    if(!cfg.speak) stopSpeaking();
     $("#cfgSpeak").checked=cfg.speak;
   };
 
@@ -421,6 +472,7 @@
   function openSettings(){
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
     $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto;
+    $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     modal.classList.add("show");
   }
   $("#setBtn").onclick=openSettings;
@@ -428,6 +480,7 @@
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
     cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked;
+    cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
     save();
     muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
     modal.classList.remove("show");
