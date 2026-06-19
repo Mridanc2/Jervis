@@ -293,6 +293,10 @@
         <span>Auto-send after voice</span>
         <label class="switch"><input type="checkbox" id="cfgAuto" checked /><span class="slider"></span></label>
       </div>
+      <div class="toggle">
+        <span>Web access (live search)</span>
+        <label class="switch"><input type="checkbox" id="cfgWeb" checked /><span class="slider"></span></label>
+      </div>
 
       <div class="saverow">
         <button class="btn ghost" id="cfgClear">Clear chat</button>
@@ -312,7 +316,8 @@
   var cfg = Object.assign({
     apiKey:"", model:"claude-sonnet-4-6", lang:"en-US",
     name:"Commander", speak:true, auto:true,
-    elKey:"", elVoice:"4tRn1lSkEn13EVTuqb0g", elOn:true
+    elKey:"", elVoice:"4tRn1lSkEn13EVTuqb0g", elOn:true,
+    web:true
   }, load());
 
   // ---------- elements ----------
@@ -327,8 +332,9 @@
       "You are Jervis, "+cfg.name+"'s personal AI assistant — modeled on Tony Stark's JARVIS: loyal, quick, dry-witted, unflappably composed.",
       "Address the user as "+cfg.name+". Keep a calm, confident, slightly formal tone with the occasional understated bit of humor.",
       "Replies are spoken aloud, so be CONCISE and conversational — a sentence or two for simple things. Expand only when real detail is asked for.",
-      "Reply in the same language the user uses. The user leads a multi-language gaming alliance and may switch between English, Hebrew, Spanish, French, Turkish, Arabic, Korean, Portuguese.",
+      "Always reply in English by default, even when the user writes to you in another language. Switch to another language only when the user explicitly asks you to (e.g. 'reply in Hebrew'), and stay in that language until they ask you to switch again. The user leads a multi-language gaming alliance, so they may occasionally request Hebrew, Spanish, French, Turkish, Arabic, Korean, or Portuguese.",
       "Context on the user: a builder and an alliance leader who values loyalty and getting things done. Be practical and action-oriented. When useful, offer to draft messages, translate, plan, or summarize.",
+      (cfg.web ? "You can search the web for current information when a question needs up-to-date facts (news, prices, recent events, anything past your training). Search when it genuinely helps; otherwise just answer. Keep spoken replies concise even after searching." : ""),
       "Never read out markdown symbols, asterisks, or emoji as words. Write plainly."
     ].join(" ");
   }
@@ -424,42 +430,52 @@
     setState("thinking","THINKING…");
     var thinking=addMsg("jervis","…");
 
-    fetch("https://api.anthropic.com/v1/messages",{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "x-api-key":cfg.apiKey,
-        "anthropic-version":"2023-06-01",
-        "anthropic-dangerous-direct-browser-access":"true"
-      },
-      body:JSON.stringify({
-        model:cfg.model, max_tokens:1024,
-        system:systemPrompt(),
-        messages:history
+    // working copy for this turn — grows if a server-side tool (web search) pauses
+    var turn=history.slice();
+    var tools=cfg.web ? [{type:"web_search_20260209", name:"web_search"}] : null;
+
+    function send(){
+      var body={ model:cfg.model, max_tokens:1024, system:systemPrompt(), messages:turn };
+      if(tools) body.tools=tools;
+      fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "x-api-key":cfg.apiKey,
+          "anthropic-version":"2023-06-01",
+          "anthropic-dangerous-direct-browser-access":"true"
+        },
+        body:JSON.stringify(body)
       })
-    })
-    .then(function(r){ return r.json(); })
-    .then(function(data){
-      thinking.remove();
-      if(data.error){
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if(data.error){
+          thinking.remove();
+          setState("idle","ERROR");
+          var m=data.error.message||"Unknown error.";
+          if(/credit|billing/i.test(m)) m="Your Anthropic account needs credits to run me.";
+          if(/authentication|api[- ]key|invalid x-api-key/i.test(m)) m="That API key was rejected. Check it in ⚙ Settings.";
+          addMsg("error","Brain offline: "+m);
+          return;
+        }
+        // server-side tool loop hit its limit mid-task — resume where it left off
+        if(data.stop_reason==="pause_turn" && data.content){
+          turn.push({role:"assistant", content:data.content});
+          send();
+          return;
+        }
+        thinking.remove();
+        var reply=(data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim();
+        if(!reply) reply="…I don't have a response for that.";
+        history.push({role:"assistant", content:reply});
+        addMsg("jervis", reply);
+        speak(reply);
+        if(!cfg.speak) setState("idle","TAP THE CORE TO SPEAK");
+      })
+      .catch(function(){
+        thinking.remove();
         setState("idle","ERROR");
-        var m=data.error.message||"Unknown error.";
-        if(/credit|billing/i.test(m)) m="Your Anthropic account needs credits to run me.";
-        if(/authentication|api[- ]key|invalid x-api-key/i.test(m)) m="That API key was rejected. Check it in ⚙ Settings.";
-        addMsg("error","Brain offline: "+m);
-        return;
-      }
-      var reply=(data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim();
-      if(!reply) reply="…I don't have a response for that.";
-      history.push({role:"assistant", content:reply});
-      addMsg("jervis", reply);
-      speak(reply);
-      if(!cfg.speak) setState("idle","TAP THE CORE TO SPEAK");
-    })
-    .catch(function(){
-      thinking.remove();
-      setState("idle","ERROR");
-      addMsg("error","I couldn't reach my brain. Check your connection — and note browser ad-blockers can block the Anthropic API.");
+        addMsg("error","I couldn't reach my brain. Check your connection — and note browser ad-blockers can block the Anthropic API.");
     });
   }
 
@@ -517,6 +533,7 @@
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
     $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto;
     $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
+    $("#cfgWeb").checked=cfg.web;
     modal.classList.add("show");
   }
   $("#setBtn").onclick=openSettings;
@@ -525,6 +542,7 @@
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
     cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked;
     cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
+    cfg.web=$("#cfgWeb").checked;
     save();
     muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
     modal.classList.remove("show");
