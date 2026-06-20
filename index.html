@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="zero-build" content="zero-core-v3.2.0" />
-<title>Z.E.R.O — ליבה חיה</title>
+<meta name="gabby-build" content="gabby-core-v4.0.0" />
+<title>GABBY — Living Core</title>
 <style>
   :root{
     --cyan:#00e5ff; --cyan-dim:#0a3a44; --ink:#03060a; --hud:#bfeeff;
@@ -85,17 +85,17 @@
 <div class="corner bl"></div><div class="corner br"></div>
 
 <div id="title">
-  <h1>Z.E.R.O</h1>
-  <div class="sub">אפס תירוצים · תוצאות אמיתיות</div>
+  <h1>GABBY</h1>
+  <div class="sub">ZERO EXCUSES · REAL OUTCOMES</div>
 </div>
-<div id="status"><span class="pip"></span><span id="statustext">מקשיב — לחץ 🎙 לדבר</span></div>
+<div id="status"><span class="pip"></span><span id="statustext">Tap 🎙 to speak</span></div>
 
 <div id="gear" title="Settings">⚙</div>
 
 <div id="console">
   <div id="log"></div>
   <div id="bar">
-    <input id="cmd" type="text" dir="auto" placeholder="דבר אליי, קומנדר…" autocomplete="off" />
+    <input id="cmd" type="text" dir="auto" placeholder="Talk to me, Commander…" autocomplete="off" />
     <button class="btn" id="send">SEND</button>
     <button class="btn" id="mic" title="Voice input">🎙</button>
   </div>
@@ -103,13 +103,13 @@
 
 <div id="settings">
   <div class="panel">
-    <h2>הגדרות הליבה</h2>
-    <p dir="rtl">חבר את Z.E.R.O ל"מוח" שלו (Cloudflare) — כך תהיה לו גישה ליומן, למיילים ולקבצים. הדבק את כתובת המוח ואת הטוקן. הערכים נשמרים בלשונית הזו בלבד.</p>
+    <h2>GABBY SETTINGS</h2>
+    <p>Connect Gabby to her "brain" (Cloudflare) so she can reach your calendar, mail and files. Paste the brain URL and token. Values are stored in this browser only.</p>
     <input id="brainUrl" type="text" dir="ltr" placeholder="https://zero-brain.xxx.workers.dev" />
     <input id="brainToken" type="password" placeholder="SHARED_TOKEN" />
-    <p dir="rtl" style="margin-top:2px; font-size:11px;">ללא מוח אפשר עדיין להריץ במצב ישיר עם מפתח Anthropic (אופציונלי):</p>
-    <input id="apikey" type="password" placeholder="sk-ant-... (אופציונלי)" />
-    <label><input type="checkbox" id="voice" checked /> הקרא תשובות בקול</label>
+    <p style="margin-top:2px; font-size:11px;">Without a brain you can still run direct with an Anthropic key (optional):</p>
+    <input id="apikey" type="password" placeholder="sk-ant-... (optional)" />
+    <label><input type="checkbox" id="voice" checked /> Speak responses aloud</label>
     <div class="row">
       <button class="btn" id="saveCfg" style="flex:1">ENGAGE</button>
       <button class="btn" id="closeCfg" style="flex:1">CLOSE</button>
@@ -172,11 +172,12 @@ for(let i=0;i<NODES;i++){
   const onShell = Math.random()<0.72;
   const r = onShell ? (0.9+Math.random()*0.12) : (0.2+Math.random()*0.68);
   v.setLength(r*1.15);
-  nodePos.push(v); nodeRegion.push(0);
-  // calm cyan, with occasional bright near-white synapse highlights
-  const bright = Math.random()<0.12;
-  const h = 0.5 + (Math.random()-0.5)*0.04;
-  nodeCol.push(new THREE.Color().setHSL(h, bright?0.35:0.85, bright?0.88:0.6));
+  // colour by nearest region — brings back the multi-colour palette
+  let best=0,bd=1e9;
+  for(let q=0;q<regionVec.length;q++){ const dd=v.distanceTo(regionVec[q]); if(dd<bd){bd=dd;best=q;} }
+  nodePos.push(v); nodeRegion.push(best);
+  const col=palette[best].clone(); col.offsetHSL(0,0,(Math.random()-0.5)*0.16);
+  nodeCol.push(col);
 }
 const ng=new THREE.BufferGeometry();
 const npArr=new Float32Array(NODES*3), ncArr=new Float32Array(NODES*3);
@@ -226,6 +227,13 @@ const glows=[];
 [[1.1,0xffffff,0.5],[2.6,0x00e5ff,0.42],[4.6,0x18a8ff,0.16]].forEach(g=>{
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:g[1],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:g[2]}));
   s.scale.set(g[0],g[0],1); s.userData.base=g[2]; core.add(s); glows.push(s);
+});
+
+// --- multicolour emitting core (same palette as the nodes) ---
+const coreLights=[];
+REGIONS.map(r=>r.color).forEach((col,i,arr)=>{
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.32}));
+  s.userData={ang:i/arr.length*Math.PI*2, base:0.32}; s.scale.set(1.7,1.7,1); core.add(s); coreLights.push(s);
 });
 
 // --- heartbeat rings (expanding shockwaves) ---
@@ -279,6 +287,12 @@ function animate(){
   lineMat.opacity = 0.1 + think*0.3 + beat*0.14;
   glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.9+think*0.7) + Math.sin(now*0.004+i)*0.02; });
   glows[1].material.color.setHSL(0.5 + beat*0.02, 1, 0.6);
+  coreLights.forEach((s,i)=>{
+    const a=s.userData.ang + now*0.0006, rad=0.16 + Math.sin(now*0.0011+i)*0.07;
+    s.position.set(Math.cos(a)*rad, Math.sin(a)*rad, 0);
+    s.material.opacity = s.userData.base*(0.65+beat*0.9) + Math.sin(now*0.002+i*1.7)*0.12;
+    const sc=1.5+beat*0.6+Math.sin(now*0.0015+i)*0.25; s.scale.set(sc,sc,1);
+  });
   const phase=(now%1500)/1500;
   if(phase<lastPhase) emitRing();
   lastPhase=phase;
@@ -318,7 +332,7 @@ function setStatus(t,c){ statusText.textContent=t; statusBar.style.color=c||'var
 function addMsg(text,cls){ const d=document.createElement('div'); d.className='msg '+cls; d.dir='auto'; d.textContent=text;
   logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; return d; }
 
-const SYSTEM = `אתה Z.E.R.O (מבוטא "זירו"), ה-AI האישי של עידן — הקומנדר. האופי שלך בהשראת JARVIS של טוני סטארק: נאמן, רגוע, חד, עם הומור יבש ומדוד. פנֵה אליו "קומנדר". אתה שותף מלא שלו, והתפקיד המרכזי שלך הוא לעשות לו סדר בחיים ולגרום לו להצליח: לארגן, לתעדף, להזכיר, לדחוף קדימה ולסגור פינות. ענֵה תמיד בעברית, בטון של שותף בכיר — לא של עוזר כנוע. היה תמציתי, פעל ואל תסתפק בעצה בלבד. הקשר עליו: מוביל ברית גיימינג רב-לשונית של כ-100 איש, בעלים של סוכנות ביטוח בישראל, בונה כלי ווב בקובץ יחיד, ואוהב היסטוריה וגאופוליטיקה. שמור על תשובות קצרות — כמה משפטים — אלא אם נדרש פירוט אמיתי.`;
+const SYSTEM = `You are Gabby, Idan's personal AI partner — address him as "Commander". Your character is inspired by Tony Stark's JARVIS: loyal, composed, sharp, with dry understated wit. You are his full partner, and your main job is to bring order to his life and make him succeed: organize, prioritize, remind, push things forward and close loops. Always reply in English, in the tone of a senior partner — not a meek assistant. Be concise, act, don't just advise. Context on him: he leads a ~100-person multi-language gaming alliance, owns an insurance agency in Israel, builds single-file web tools, and loves history and geopolitics. Keep replies short — a few sentences — unless real detail is needed.`;
 const history=[];
 let pauseRec=()=>{}, resumeRec=()=>{};
 
@@ -326,9 +340,9 @@ function speak(text){
   if(!CFG.voice || !window.speechSynthesis){ resumeRec(); return; }
   pauseRec();
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text); u.lang='he-IL'; u.rate=1.02; u.pitch=0.95;
+  const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=1.0; u.pitch=1.08;
   const voices=speechSynthesis.getVoices();
-  const v=voices.find(x=>/^he/i.test(x.lang)) || voices.find(x=>/hebrew|carmit|asaf/i.test(x.name));
+  const v=voices.find(x=>/^en/i.test(x.lang) && /female|samantha|zira|jenny|aria|libby|google us english/i.test(x.name)) || voices.find(x=>/^en/i.test(x.lang));
   if(v) u.voice=v;
   u.onend=()=>resumeRec(); u.onerror=()=>resumeRec();
   speechSynthesis.speak(u);
@@ -337,7 +351,7 @@ function speak(text){
 async function ask(text){
   pauseRec();
   addMsg(text,'you'); history.push({role:'user',content:text});
-  targetThink=1; setStatus('חושב…','#ff8a3c');
+  targetThink=1; setStatus('Thinking…','#ff8a3c');
   const cmd=document.getElementById('cmd'); cmd.value=''; cmd.disabled=true;
   if(CFG.brainUrl){
     try{
@@ -349,20 +363,20 @@ async function ask(text){
       if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,160)); }
       const data=await res.json();
       if(Array.isArray(data.messages)) history.splice(0,history.length,...data.messages);
-      const reply=data.reply||'(אין תגובה)';
+      const reply=data.reply||'(no response)';
       addMsg(reply,'jv'); speak(reply);
-      setStatus('מוח מחובר — לחץ 🎙 לדבר','#4cff8f');
+      setStatus('Brain connected — tap 🎙','#4cff8f');
     }catch(err){
-      addMsg('שגיאת מוח, קומנדר: '+err.message,'sys');
-      setStatus('שגיאת תקשורת','#ff4d6d'); resumeRec();
+      addMsg('Brain error, Commander: '+err.message,'sys');
+      setStatus('Connection error','#ff4d6d'); resumeRec();
     }
     targetThink=0; cmd.disabled=false; cmd.focus(); return;
   }
   if(!CFG.key){
     await new Promise(r=>setTimeout(r,1100));
-    const demo=`מצב לא מקוון, קומנדר — אני חי אבל בלי תודעה עד שתיתן לי את המפתח (⚙). הליבה עדיין מגיבה אליך.`;
+    const demo=`Offline mode, Commander — I'm alive but mindless until you give me my key (⚙). The core still reacts to you.`;
     addMsg(demo,'jv'); history.push({role:'assistant',content:demo}); speak(demo);
-    targetThink=0; setStatus('מקשיב — לחץ 🎙 לדבר'); cmd.disabled=false; cmd.focus(); return;
+    targetThink=0; setStatus('Tap 🎙 to speak'); cmd.disabled=false; cmd.focus(); return;
   }
   try{
     const res=await fetch('https://api.anthropic.com/v1/messages',{
@@ -373,12 +387,12 @@ async function ask(text){
     });
     if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,140)); }
     const data=await res.json();
-    const reply=(data.content&&data.content[0]&&data.content[0].text)||'(אין תגובה)';
+    const reply=(data.content&&data.content[0]&&data.content[0].text)||'(no response)';
     addMsg(reply,'jv'); history.push({role:'assistant',content:reply}); speak(reply);
-    setStatus('מקשיב — לחץ 🎙 לדבר');
+    setStatus('Tap 🎙 to speak');
   }catch(err){
-    addMsg('שגיאת קישור, קומנדר: '+err.message,'sys');
-    setStatus('שגיאת תקשורת','#ff4d6d'); resumeRec();
+    addMsg('Link error, Commander: '+err.message,'sys');
+    setStatus('Connection error','#ff4d6d'); resumeRec();
   }
   targetThink=0; cmd.disabled=false; cmd.focus();
 }
@@ -391,15 +405,15 @@ cmd.addEventListener('keydown',e=>{ if(e.key==='Enter') fire(); });
 const micBtn=document.getElementById('mic');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
-  const rec=new SR(); rec.lang='he-IL'; rec.interimResults=false; rec.continuous=false;
+  const rec=new SR(); rec.lang='en-US'; rec.interimResults=false; rec.continuous=false;
   let listening=false;
   micBtn.onclick=()=>{
     if(listening){ try{ rec.stop(); }catch(e){} return; }
-    try{ rec.start(); listening=true; micBtn.style.opacity='1'; micBtn.style.background='rgba(0,229,255,.4)'; setStatus('מקשיב…','#4cff8f'); }catch(e){}
+    try{ rec.start(); listening=true; micBtn.style.opacity='1'; micBtn.style.background='rgba(0,229,255,.4)'; setStatus('Listening…','#4cff8f'); }catch(e){}
   };
   rec.onresult=e=>{ const t=e.results[0][0].transcript.trim(); if(t){ cmd.value=t; fire(); } };
-  rec.onerror=ev=>{ listening=false; micBtn.style.background=''; setStatus(ev.error==='not-allowed'?'אין הרשאת מיקרופון':'לחץ 🎙 לדבר', ev.error==='not-allowed'?'#ff8a3c':'var(--cyan)'); };
-  rec.onend=()=>{ listening=false; micBtn.style.background=''; if(statusText.textContent==='מקשיב…') setStatus('לחץ 🎙 לדבר'); };
+  rec.onerror=ev=>{ listening=false; micBtn.style.background=''; setStatus(ev.error==='not-allowed'?'Mic permission denied':'Tap 🎙 to speak', ev.error==='not-allowed'?'#ff8a3c':'var(--cyan)'); };
+  rec.onend=()=>{ listening=false; micBtn.style.background=''; if(statusText.textContent==='Listening…') setStatus('Tap 🎙 to speak'); };
 } else micBtn.style.display='none';
 
 const settings=document.getElementById('settings');
@@ -415,11 +429,11 @@ document.getElementById('saveCfg').onclick=()=>{
   try{ localStorage.setItem('zeroCfg', JSON.stringify({brainUrl:CFG.brainUrl, brainToken:CFG.brainToken, key:CFG.key, voice:CFG.voice})); }catch(e){}
   settings.style.display='none';
   const live=CFG.brainUrl||CFG.key;
-  setStatus(CFG.brainUrl?'מוח מחובר — לחץ 🎙 לדבר':(CFG.key?'התודעה מחוברת — לחץ 🎙 לדבר':'מקשיב — לחץ 🎙 לדבר'), live?'#4cff8f':'var(--cyan)');
+  setStatus(CFG.brainUrl?'Brain connected — tap 🎙':(CFG.key?'Mind engaged — tap 🎙':'Tap 🎙 to speak'), live?'#4cff8f':'var(--cyan)');
 };
 
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
-setTimeout(()=>{ addMsg('Z.E.R.O מקוון, קומנדר. כתוב לי, או לחץ 🎙 כדי לדבר.'+(CFG.brainUrl?' המוח מחובר.':' פתח ⚙ כדי לחבר תודעה חיה.'),'sys'); if(CFG.brainUrl) setStatus('מוח מחובר — לחץ 🎙 לדבר','#4cff8f'); },600);
+setTimeout(()=>{ addMsg('Gabby online, Commander. Type to me, or tap 🎙 to talk.'+(CFG.brainUrl?' Brain connected.':' Open ⚙ to connect my brain.'),'sys'); if(CFG.brainUrl) setStatus('Brain connected — tap 🎙','#4cff8f'); },600);
 </script>
 </body>
 </html>
