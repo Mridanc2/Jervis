@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.7.4" />
+<meta name="gabby-build" content="gabby-core-v4.7.5" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -109,6 +109,7 @@
   <div id="bar">
     <input id="cmd" type="text" dir="auto" placeholder="Talk to me, Commander…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
     <button class="btn" id="send">SEND</button>
+    <button class="btn" id="folder" title="Connect a local folder">📁</button>
     <button class="btn" id="mic" title="Voice input">🎙</button>
   </div>
 </div>
@@ -471,16 +472,20 @@ async function ask(text){
   addMsg(text,'you'); history.push({role:'user',content:text});
   targetThink=1; setStatus('Thinking…','#ff8a3c');
   const cmd=document.getElementById('cmd'); cmd.value=''; cmd.disabled=true;
+  let folderExtra=''; try{ folderExtra = await folderInfoForTurn(text); }catch(e){}
   if(CFG.brainUrl){
     try{
+      const outgoing = folderExtra
+        ? history.map((m,i)=> i===history.length-1 ? {role:m.role, content:(m.content||'')+folderExtra} : m)
+        : history;
       const res=await fetch(CFG.brainUrl.replace(/\/+$/,'')+'/chat',{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.brainToken},
-        body:JSON.stringify({messages:history, memory:memText()})
+        body:JSON.stringify({messages:outgoing, memory:memText()})
       });
       if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,160)); }
       const data=await res.json();
-      if(Array.isArray(data.messages)) history.splice(0,history.length,...data.messages);
+      if(Array.isArray(data.messages)){ const extra=data.messages.slice(outgoing.length); history.push(...extra); }
       const reply=data.reply||'(no response)';
       addMsg(reply,'jv'); speak(reply);
       if(data.usage) addCost(data.usage, data.model);
@@ -498,7 +503,7 @@ async function ask(text){
     targetThink=0; setStatus('Tap 🎙 to speak'); cmd.disabled=false; cmd.focus(); return;
   }
   try{
-    const body={model:CFG.model, max_tokens:700, system:buildSystem(), messages:history};
+    const body={model:CFG.model, max_tokens:700, system:buildSystem()+folderExtra, messages:history};
     if(CFG.webSearch){ body.tools=[{type:"web_search_20250305", name:"web_search", max_uses:5}]; }
     const res=await fetch('https://api.anthropic.com/v1/messages',{
       method:'POST',
@@ -526,6 +531,58 @@ try{ cmd.setAttribute('autocomplete','off'); cmd.setAttribute('name','cmd_'+Math
 function fire(){ const t=cmd.value.trim(); if(t) ask(t); }
 document.getElementById('send').onclick=fire;
 cmd.addEventListener('keydown',e=>{ if(e.key==='Enter') fire(); });
+
+// ---- LOCAL FOLDER ACCESS (browser File System Access API; files stay on this machine) ----
+let folderHandle=null; let fileIndex=[];
+const TEXT_RE=/\.(txt|md|markdown|csv|tsv|json|js|mjs|ts|jsx|tsx|html?|css|xml|yml|yaml|py|sh|bat|log|ini|conf|cfg|toml|java|c|cpp|h|hpp|rb|go|rs|php|sql|svg)$/i;
+async function walkDir(dir, prefix, depth){
+  if(depth>6 || fileIndex.length>800) return;
+  for await (const h of dir.values()){
+    const path = prefix ? prefix+'/'+h.name : h.name;
+    if(h.kind==='file'){ if(fileIndex.length<800) fileIndex.push({path, handle:h}); }
+    else if(h.kind==='directory' && !/^(node_modules|\.git|\.cache|dist|build|\.next)$/i.test(h.name)){ await walkDir(h, path, depth+1); }
+  }
+}
+async function connectFolder(){
+  if(!window.showDirectoryPicker){ addMsg("This browser can't open local folders, Commander — use desktop Chrome or Edge.",'sys'); return; }
+  try{
+    folderHandle = await window.showDirectoryPicker();
+    fileIndex=[];
+    await walkDir(folderHandle, '', 0);
+    addMsg('Folder connected: "'+folderHandle.name+'" — '+fileIndex.length+' files in reach. Name a file and I\'ll open it.','sys');
+    setStatus('Folder linked · '+folderHandle.name, '#4cff8f');
+  }catch(e){ if(e && e.name!=='AbortError') addMsg('Folder error, Commander: '+e.message,'sys'); }
+}
+async function readFileText(item){
+  const f = await item.handle.getFile();
+  if(f.size>200000) return '(file too large to include in full: '+Math.round(f.size/1024)+' KB)';
+  return await f.text();
+}
+async function folderInfoForTurn(userText){
+  if(!folderHandle || !fileIndex.length) return '';
+  let s = '\n\n[Local folder connected: "'+folderHandle.name+'" ('+fileIndex.length+' files). You may open a file when the Commander names it; if it is unclear which file he means, ask him. Only text files can be read; binary files (xlsx, docx, pdf, images) cannot.]\nFiles:\n'
+        + fileIndex.slice(0,150).map(f=>f.path).join('\n');
+  const lc = (userText||'').toLowerCase();
+  const hits = fileIndex.filter(f=>{
+    const base = f.path.split('/').pop().toLowerCase();
+    return lc.includes(f.path.toLowerCase()) || (base.length>=4 && lc.includes(base));
+  }).slice(0,3);
+  let budget=150000;
+  for(const h of hits){
+    if(budget<=0) break;
+    if(TEXT_RE.test(h.path)){
+      let t=''; try{ t=await readFileText(h); }catch(e){ t='(error reading: '+e.message+')'; }
+      t=t.slice(0,budget); budget-=t.length;
+      s += '\n\n----- FILE: '+h.path+' -----\n'+t;
+    } else {
+      s += '\n\n----- FILE: '+h.path+' (binary file — contents not readable) -----';
+    }
+  }
+  return s;
+}
+(function(){ const fb=document.getElementById('folder');
+  if(fb){ if(!window.showDirectoryPicker){ fb.style.display='none'; } else { fb.onclick=connectFolder; } }
+})();
 
 const micBtn=document.getElementById('mic');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
