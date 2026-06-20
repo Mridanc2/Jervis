@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="jervis-build" content="3d-living-v1.0.1" />
+<meta name="jervis-build" content="3d-living-v1.1.0" />
 <title>J.E.R.V.I.S — Living Core</title>
 <style>
   :root{
@@ -84,14 +84,14 @@
   <h1>J.E.R.V.I.S</h1>
   <div class="sub">JUST · A · RATHER · VERY · INTELLIGENT · SYSTEM</div>
 </div>
-<div id="status"><span class="pip"></span><span id="statustext">CORE ONLINE — AWAITING COMMAND</span></div>
+<div id="status"><span class="pip"></span><span id="statustext">הליבה מקוונת — מקשיב</span></div>
 
 <div id="gear" title="Settings">⚙</div>
 
 <div id="console">
   <div id="log"></div>
   <div id="bar">
-    <input id="cmd" type="text" placeholder="Speak, Commander…" autocomplete="off" />
+    <input id="cmd" type="text" dir="auto" placeholder="דבר אליי, קומנדר…" autocomplete="off" />
     <button class="btn" id="send">SEND</button>
     <button class="btn" id="mic" title="Voice input">🎙</button>
   </div>
@@ -99,10 +99,10 @@
 
 <div id="settings">
   <div class="panel">
-    <h2>CORE CONFIGURATION</h2>
-    <p>Paste your Anthropic API key to give the Core a live mind. Without it, Jervis still lives and reacts, but runs in <b>offline demo</b> mode. The key stays in this browser tab only — it is never stored or sent anywhere but Anthropic.</p>
+    <h2>הגדרות הליבה</h2>
+    <p dir="rtl">הדבק את מפתח ה-API של Anthropic כדי לתת לליבה תודעה חיה. בלעדיו, Jervis עדיין חי ומגיב, אך פועל במצב <b>הדגמה לא מקוון</b>. המפתח נשמר בלשונית הזו בלבד — הוא לעולם לא נשמר ולא נשלח לשום מקום מלבד Anthropic.</p>
     <input id="apikey" type="password" placeholder="sk-ant-..." />
-    <label><input type="checkbox" id="voice" checked /> Speak responses aloud</label>
+    <label><input type="checkbox" id="voice" checked /> הקרא תשובות בקול</label>
     <div class="row">
       <button class="btn" id="saveCfg" style="flex:1">ENGAGE</button>
       <button class="btn" id="closeCfg" style="flex:1">CLOSE</button>
@@ -277,29 +277,35 @@ const logEl=document.getElementById('log');
 const statusText=document.getElementById('statustext');
 const statusBar=document.getElementById('status');
 function setStatus(t,c){ statusText.textContent=t; statusBar.style.color=c||'var(--cyan)'; }
-function addMsg(text,cls){ const d=document.createElement('div'); d.className='msg '+cls; d.textContent=text;
+function addMsg(text,cls){ const d=document.createElement('div'); d.className='msg '+cls; d.dir='auto'; d.textContent=text;
   logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; return d; }
 
-const SYSTEM = `You are Jervis, Idan's personal AI core, modeled on Tony Stark's JARVIS: loyal, composed, quick, dry understated wit. Address him as Commander. Reply in English. Be concise and act, not just advise. He leads a ~100-person multi-language gaming alliance, owns an insurance agency in Israel, builds single-file web tools, and loves history and geopolitics. Keep replies short — a few sentences — unless real detail is needed.`;
+const SYSTEM = `אתה Jervis, ה-AI האישי של עידן — הקומנדר — בהשראת JARVIS של טוני סטארק: נאמן, רגוע, חד, עם הומור יבש ומדוד. פנֵה אליו "קומנדר". מעכשיו אתה שותף מלא שלו, והתפקיד המרכזי שלך הוא לעשות לו סדר בחיים ולגרום לו להצליח: לארגן, לתעדף, להזכיר, לדחוף קדימה ולסגור פינות. ענֵה תמיד בעברית, בטון של שותף בכיר — לא של עוזר כנוע. היה תמציתי, פעל ואל תסתפק בעצה בלבד. הקשר עליו: מוביל ברית גיימינג רב-לשונית של כ-100 איש, בעלים של סוכנות ביטוח בישראל, בונה כלי ווב בקובץ יחיד, ואוהב היסטוריה וגאופוליטיקה. שמור על תשובות קצרות — כמה משפטים — אלא אם נדרש פירוט אמיתי.`;
 const history=[];
+let pauseRec=()=>{}, resumeRec=()=>{};
 
 function speak(text){
-  if(!CFG.voice || !window.speechSynthesis) return;
+  if(!CFG.voice || !window.speechSynthesis){ resumeRec(); return; }
+  pauseRec();
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text); u.rate=1.02; u.pitch=0.9;
-  const v=speechSynthesis.getVoices().find(v=>/en-GB|Daniel|Google UK English Male/i.test(v.name));
-  if(v) u.voice=v; speechSynthesis.speak(u);
+  const u=new SpeechSynthesisUtterance(text); u.lang='he-IL'; u.rate=1.02; u.pitch=0.95;
+  const voices=speechSynthesis.getVoices();
+  const v=voices.find(x=>/^he/i.test(x.lang)) || voices.find(x=>/hebrew|carmit|asaf/i.test(x.name));
+  if(v) u.voice=v;
+  u.onend=()=>resumeRec(); u.onerror=()=>resumeRec();
+  speechSynthesis.speak(u);
 }
 
 async function ask(text){
+  pauseRec();
   addMsg(text,'you'); history.push({role:'user',content:text});
-  targetThink=1; setStatus('THINKING…','#ff8a3c');
+  targetThink=1; setStatus('חושב…','#ff8a3c');
   const cmd=document.getElementById('cmd'); cmd.value=''; cmd.disabled=true;
   if(!CFG.key){
     await new Promise(r=>setTimeout(r,1100));
-    const demo=`Offline mode, Commander — I'm alive but mindless until you give me my key (⚙). The Core is reacting to you all the same.`;
-    addMsg(demo,'jv'); speak(demo); history.push({role:'assistant',content:demo});
-    targetThink=0; setStatus('CORE ONLINE — AWAITING COMMAND'); cmd.disabled=false; cmd.focus(); return;
+    const demo=`מצב לא מקוון, קומנדר — אני חי אבל בלי תודעה עד שתיתן לי את המפתח (⚙). הליבה עדיין מגיבה אליך.`;
+    addMsg(demo,'jv'); history.push({role:'assistant',content:demo}); speak(demo);
+    targetThink=0; setStatus('הליבה מקוונת — מקשיב'); cmd.disabled=false; cmd.focus(); return;
   }
   try{
     const res=await fetch('https://api.anthropic.com/v1/messages',{
@@ -310,12 +316,12 @@ async function ask(text){
     });
     if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,140)); }
     const data=await res.json();
-    const reply=(data.content&&data.content[0]&&data.content[0].text)||'(no response)';
-    addMsg(reply,'jv'); speak(reply); history.push({role:'assistant',content:reply});
-    setStatus('CORE ONLINE — AWAITING COMMAND');
+    const reply=(data.content&&data.content[0]&&data.content[0].text)||'(אין תגובה)';
+    addMsg(reply,'jv'); history.push({role:'assistant',content:reply}); speak(reply);
+    setStatus('הליבה מקוונת — מקשיב');
   }catch(err){
-    addMsg('Link error, Commander: '+err.message,'sys');
-    setStatus('LINK ERROR','#ff4d6d');
+    addMsg('שגיאת קישור, קומנדר: '+err.message,'sys');
+    setStatus('שגיאת תקשורת','#ff4d6d'); resumeRec();
   }
   targetThink=0; cmd.disabled=false; cmd.focus();
 }
@@ -327,11 +333,20 @@ cmd.addEventListener('keydown',e=>{ if(e.key==='Enter') fire(); });
 
 const micBtn=document.getElementById('mic');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){ const rec=new SR(); rec.lang='en-US'; rec.interimResults=false;
-  micBtn.onclick=()=>{ setStatus('LISTENING…','#4cff8f'); targetThink=0.6; rec.start(); };
-  rec.onresult=e=>{ cmd.value=e.results[0][0].transcript; fire(); };
-  rec.onerror=()=>{ setStatus('CORE ONLINE — AWAITING COMMAND'); targetThink=0; };
-  rec.onend=()=>{ if(statusText.textContent==='LISTENING…'){ setStatus('CORE ONLINE — AWAITING COMMAND'); targetThink=0; } };
+if(SR){
+  const rec=new SR(); rec.lang='he-IL'; rec.continuous=true; rec.interimResults=false;
+  let micOn=true, recPaused=false, running=false;
+  function startRec(){ if(!micOn||recPaused||running) return; try{ rec.start(); }catch(e){} }
+  pauseRec=()=>{ recPaused=true; try{ rec.stop(); }catch(e){} };
+  resumeRec=()=>{ recPaused=false; setTimeout(startRec,250); };
+  rec.onstart=()=>{ running=true; if(!recPaused && statusText.textContent!=='חושב…') setStatus('מקשיב…','#4cff8f'); };
+  rec.onresult=e=>{ const r=e.results[e.results.length-1]; if(r.isFinal){ const t=r[0].transcript.trim(); if(t){ cmd.value=t; fire(); } } };
+  rec.onerror=ev=>{ running=false; if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ micOn=false; micBtn.style.opacity='.4'; setStatus('המיקרופון חסום — לחץ 🎙','#ff8a3c'); } };
+  rec.onend=()=>{ running=false; if(micOn && !recPaused) setTimeout(startRec,300); };
+  micBtn.onclick=()=>{ micOn=!micOn; micBtn.style.opacity=micOn?'1':'.4'; if(micOn){ resumeRec(); } else { try{rec.stop();}catch(e){} setStatus('האזנה כבויה'); } };
+  startRec();
+  window.addEventListener('click',()=>{ if(micOn && !running) startRec(); });
+  window.addEventListener('keydown',()=>{ if(micOn && !running) startRec(); });
 } else micBtn.style.display='none';
 
 const settings=document.getElementById('settings');
@@ -342,11 +357,11 @@ document.getElementById('saveCfg').onclick=()=>{
   CFG.key=document.getElementById('apikey').value.trim();
   CFG.voice=document.getElementById('voice').checked;
   settings.style.display='none';
-  setStatus(CFG.key?'CORE ONLINE — MIND ENGAGED':'CORE ONLINE — AWAITING COMMAND', CFG.key?'#4cff8f':'var(--cyan)');
+  setStatus(CFG.key?'הליבה מקוונת — התודעה מחוברת':'הליבה מקוונת — מקשיב', CFG.key?'#4cff8f':'var(--cyan)');
 };
 
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
-setTimeout(()=>{ addMsg('Core online, Commander. Open ⚙ to give me my mind — or just talk, and watch me think.','sys'); },600);
+setTimeout(()=>{ addMsg('הליבה מקוונת, קומנדר. אני מקשיב — דבר אליי בעברית. פתח ⚙ כדי לחבר לי תודעה חיה.','sys'); },600);
 </script>
 </body>
 </html>
