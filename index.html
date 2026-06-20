@@ -3,420 +3,404 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="jervis-build" content="life-os-v2.0.0" />
-<title>J.E.R.V.I.S — Life Core</title>
+<meta name="zero-build" content="zero-core-v2.1.0" />
+<title>Z.E.R.O — ליבה חיה</title>
 <style>
-  :root{ --cyan:#00e5ff; --ink:#03060a; --hud:#cfeffb; --panel:rgba(6,18,26,.62); }
+  :root{
+    --cyan:#00e5ff; --cyan-dim:#0a3a44; --ink:#03060a; --hud:#bfeeff;
+  }
   *{box-sizing:border-box; margin:0; padding:0;}
   html,body{height:100%; background:var(--ink); overflow:hidden; font-family:"Segoe UI",system-ui,sans-serif; color:var(--hud);}
   #scene{position:fixed; inset:0; z-index:0;}
   .vignette{position:fixed; inset:0; z-index:1; pointer-events:none;
-    background:radial-gradient(ellipse at center, transparent 42%, rgba(0,0,0,.78) 100%);}
-  .corner{position:fixed; z-index:3; width:46px; height:46px; border:1px solid rgba(0,229,255,.3); pointer-events:none;}
-  .corner.tl{top:16px; left:16px; border-right:0; border-bottom:0;}
-  .corner.tr{top:16px; right:16px; border-left:0; border-bottom:0;}
-  .corner.bl{bottom:16px; left:16px; border-right:0; border-top:0;}
-  .corner.br{bottom:16px; right:16px; border-left:0; border-top:0;}
-  #top{position:fixed; top:18px; left:0; right:0; z-index:5; text-align:center; pointer-events:none;}
-  #top h1{font-size:18px; letter-spacing:11px; font-weight:300; padding-left:11px; text-shadow:0 0 16px rgba(0,229,255,.7);}
-  #top .live{margin-top:5px; font-size:9px; letter-spacing:4px; color:var(--cyan);}
-  #top .live .dot{display:inline-block; width:6px; height:6px; border-radius:50%; background:#4cff8f;
-    box-shadow:0 0 8px #4cff8f; margin-right:6px; animation:blink 2s infinite;}
-  @keyframes blink{0%,100%{opacity:.4}50%{opacity:1}}
-  #date{margin-top:4px; font-size:10px; letter-spacing:2px; color:rgba(207,239,251,.6);}
-  #score{position:fixed; top:96px; left:0; right:0; z-index:5; text-align:center; pointer-events:none;
-    font-size:11px; letter-spacing:2px; color:rgba(207,239,251,.85);}
-  #score b{color:var(--cyan); font-size:13px;}
-  .panel{position:fixed; z-index:4; width:188px; background:var(--panel); backdrop-filter:blur(7px);
-    border:1px solid rgba(0,229,255,.22); border-radius:11px; padding:11px 13px; box-shadow:0 0 22px rgba(0,0,0,.4);}
-  .panel .ph{display:flex; align-items:center; justify-content:space-between; margin-bottom:7px;}
-  .panel .nm{font-size:10px; letter-spacing:2px; display:flex; align-items:center; gap:7px;}
-  .panel .nm .dot{width:7px; height:7px; border-radius:50%; box-shadow:0 0 8px currentColor;}
-  .panel .streak{font-size:9px; letter-spacing:1px; color:rgba(207,239,251,.7);}
-  .panel .val{font-size:21px; font-weight:300; letter-spacing:.5px;}
-  .panel .val small{font-size:10px; opacity:.55; letter-spacing:1px;}
-  .panel .bar{height:4px; border-radius:3px; background:rgba(255,255,255,.08); margin-top:8px; overflow:hidden;}
-  .panel .bar i{display:block; height:100%; border-radius:3px; transition:width .6s ease;}
-  .panel.hit{border-color:rgba(76,255,143,.5);}
-  .panel .sub{font-size:9px; letter-spacing:.5px; color:rgba(207,239,251,.55); margin-top:5px;}
-  .btn{background:rgba(0,229,255,.14); border:1px solid rgba(0,229,255,.4); color:var(--hud);
-    border-radius:10px; padding:9px 15px; cursor:pointer; font-size:12px; letter-spacing:1px; transition:.2s;}
-  .btn:hover{background:rgba(0,229,255,.3);}
-  .btn.primary{background:rgba(76,255,143,.16); border-color:rgba(76,255,143,.5);}
-  #dock{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:6; display:flex; gap:9px; flex-wrap:wrap; justify-content:center;}
-  #gear{position:fixed; top:22px; right:70px; z-index:6; cursor:pointer; font-size:17px; color:rgba(207,239,251,.6);}
-  #gear:hover{color:var(--cyan);}
-  .modal{position:fixed; inset:0; z-index:9; display:none; align-items:center; justify-content:center;
-    background:rgba(2,6,10,.8); backdrop-filter:blur(5px); padding:18px;}
-  .modal .sheet{width:min(500px,96vw); max-height:90vh; overflow-y:auto; background:rgba(7,18,25,.97);
-    border:1px solid rgba(0,229,255,.32); border-radius:16px; padding:22px; box-shadow:0 0 50px rgba(0,229,255,.13);}
-  .modal h2{font-size:14px; letter-spacing:3px; color:var(--cyan); margin-bottom:4px;}
-  .modal .hint{font-size:11px; color:rgba(207,239,251,.6); margin-bottom:16px; line-height:1.5;}
-  .field{margin-bottom:13px;}
-  .field label{display:block; font-size:11px; letter-spacing:1px; margin-bottom:5px; color:rgba(207,239,251,.8);}
-  .field input[type=number],.field input[type=password]{width:100%; background:rgba(0,0,0,.4);
-    border:1px solid rgba(0,229,255,.28); color:var(--hud); border-radius:9px; padding:9px; font-size:14px; outline:0;}
-  .field.row2{display:flex; gap:10px;} .field.row2>div{flex:1;}
-  .toggle{display:flex; align-items:center; gap:9px; font-size:12px; color:rgba(207,239,251,.85); cursor:pointer;}
-  .toggle input{width:17px; height:17px; accent-color:#4cff8f;}
-  .seg{display:flex; gap:6px; margin-top:4px;}
-  .seg button{flex:1; background:rgba(0,0,0,.35); border:1px solid rgba(0,229,255,.2); color:var(--hud);
-    border-radius:8px; padding:8px 0; cursor:pointer; font-size:13px;}
-  .seg button.on{background:rgba(0,229,255,.28); border-color:var(--cyan);}
-  .modalbtns{display:flex; gap:10px; margin-top:8px;} .modalbtns .btn{flex:1;}
-  .planblock{margin-bottom:16px;}
-  .planblock h3{font-size:11px; letter-spacing:2px; color:var(--cyan); margin-bottom:8px; display:flex; align-items:center; gap:8px;}
-  .planblock h3 .ic{font-size:13px;}
-  .tl{font-size:12.5px; line-height:1.65; color:rgba(207,239,251,.9);}
-  .tl .t{color:var(--cyan); font-variant-numeric:tabular-nums; margin-right:8px;}
-  .wo{font-size:12.5px; line-height:1.6;}
-  .wo .ex{padding:6px 0; border-bottom:1px solid rgba(255,255,255,.06);}
-  .tag{display:inline-block; font-size:10px; letter-spacing:1px; padding:3px 9px; border-radius:20px;
-    background:rgba(76,255,143,.14); border:1px solid rgba(76,255,143,.4); color:#bfffd6;}
-  .tag.rest{background:rgba(0,229,255,.12); border-color:rgba(0,229,255,.35); color:#cfeffb;}
-  #chat{position:fixed; bottom:74px; left:50%; transform:translateX(-50%); z-index:5; width:min(560px,92vw); display:none;}
-  #log{max-height:30vh; overflow-y:auto; display:flex; flex-direction:column; gap:7px; margin-bottom:8px; padding:0 2px;}
-  .msg{font-size:13px; line-height:1.45; padding:8px 12px; border-radius:10px; max-width:88%; backdrop-filter:blur(6px);}
+    background:radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75) 100%);}
+  .label{position:fixed; z-index:2; pointer-events:none; transform:translate(-50%,-50%);
+    font-size:10px; letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap;
+    color:var(--hud); text-shadow:0 0 8px rgba(0,229,255,.8); opacity:0; transition:opacity .6s;}
+  .label .dot{display:inline-block; width:5px; height:5px; border-radius:50%; margin-right:6px;
+    box-shadow:0 0 8px currentColor; vertical-align:middle;}
+  .label b{font-weight:600;}
+  .label small{display:block; font-size:8px; letter-spacing:1px; opacity:.6; margin-top:1px;}
+  .corner{position:fixed; z-index:3; width:46px; height:46px; border:1px solid rgba(0,229,255,.35); pointer-events:none;}
+  .corner.tl{top:18px; left:18px; border-right:0; border-bottom:0;}
+  .corner.tr{top:18px; right:18px; border-left:0; border-bottom:0;}
+  .corner.bl{bottom:18px; left:18px; border-right:0; border-top:0;}
+  .corner.br{bottom:18px; right:18px; border-left:0; border-top:0;}
+  #title{position:fixed; top:26px; left:0; right:0; z-index:4; text-align:center; pointer-events:none;}
+  #title h1{font-size:22px; letter-spacing:14px; font-weight:300; padding-left:14px;
+    text-shadow:0 0 18px rgba(0,229,255,.7);}
+  #title .sub{margin-top:6px; font-size:9px; letter-spacing:5px; color:rgba(191,238,255,.55);}
+  #status{position:fixed; top:74px; left:0; right:0; z-index:4; text-align:center; pointer-events:none;
+    font-size:10px; letter-spacing:3px; color:var(--cyan); text-transform:uppercase; transition:color .4s;}
+  #status .pip{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--cyan);
+    margin-right:8px; box-shadow:0 0 10px var(--cyan); animation:pulse 2.2s infinite;}
+  @keyframes pulse{0%,100%{opacity:.35;}50%{opacity:1;}}
+  #console{position:fixed; z-index:5; left:50%; bottom:30px; transform:translateX(-50%);
+    width:min(680px,92vw);}
+  #log{max-height:34vh; overflow-y:auto; margin-bottom:10px; padding:0 4px;
+    display:flex; flex-direction:column; gap:8px; scrollbar-width:thin;}
+  #log::-webkit-scrollbar{width:5px;} #log::-webkit-scrollbar-thumb{background:rgba(0,229,255,.3);}
+  .msg{font-size:13px; line-height:1.5; padding:9px 13px; border-radius:10px; max-width:86%;
+    backdrop-filter:blur(6px); animation:rise .35s ease;}
+  @keyframes rise{from{opacity:0; transform:translateY(8px);}to{opacity:1; transform:none;}}
   .msg.you{align-self:flex-end; background:rgba(0,229,255,.12); border:1px solid rgba(0,229,255,.3);}
-  .msg.jv{align-self:flex-start; background:rgba(8,30,40,.6); border:1px solid rgba(0,229,255,.18); color:#dffaff;}
-  #cbar{display:flex; gap:7px; background:rgba(4,14,20,.72); border:1px solid rgba(0,229,255,.32);
-    border-radius:13px; padding:7px 9px; backdrop-filter:blur(10px);}
-  #cin{flex:1; background:transparent; border:0; outline:0; color:var(--hud); font-size:13px;}
-  @media(max-width:760px){ .panel{width:132px; padding:8px 9px;} .panel .val{font-size:16px;} #top h1{font-size:14px; letter-spacing:6px;} }
+  .msg.jv{align-self:flex-start; background:rgba(10,40,56,.5); border:1px solid rgba(0,229,255,.18); color:#dffaff;}
+  .msg.sys{align-self:center; background:transparent; color:rgba(191,238,255,.5); font-size:11px; letter-spacing:1px;}
+  #bar{display:flex; gap:8px; align-items:center;
+    background:rgba(4,14,20,.7); border:1px solid rgba(0,229,255,.35); border-radius:14px;
+    padding:8px 10px; backdrop-filter:blur(10px); box-shadow:0 0 30px rgba(0,229,255,.12);}
+  #cmd{flex:1; background:transparent; border:0; outline:0; color:var(--hud); font-size:14px;
+    letter-spacing:.5px;}
+  #cmd::placeholder{color:rgba(191,238,255,.4);}
+  .btn{background:rgba(0,229,255,.15); border:1px solid rgba(0,229,255,.4); color:var(--hud);
+    border-radius:10px; padding:7px 12px; cursor:pointer; font-size:12px; letter-spacing:1px;
+    transition:.2s;}
+  .btn:hover{background:rgba(0,229,255,.3);}
+  #gear{position:fixed; top:24px; right:74px; z-index:6; cursor:pointer; font-size:18px;
+    color:rgba(191,238,255,.6); user-select:none;}
+  #gear:hover{color:var(--cyan);}
+  #settings{position:fixed; z-index:7; inset:0; display:none; align-items:center; justify-content:center;
+    background:rgba(2,6,10,.78); backdrop-filter:blur(4px);}
+  #settings .panel{width:min(440px,92vw); background:rgba(6,16,22,.95);
+    border:1px solid rgba(0,229,255,.35); border-radius:16px; padding:24px;
+    box-shadow:0 0 50px rgba(0,229,255,.15);}
+  #settings h2{font-size:14px; letter-spacing:3px; margin-bottom:14px; color:var(--cyan);}
+  #settings p{font-size:12px; line-height:1.6; color:rgba(191,238,255,.7); margin-bottom:14px;}
+  #settings input{width:100%; background:rgba(0,0,0,.4); border:1px solid rgba(0,229,255,.3);
+    color:var(--hud); border-radius:9px; padding:10px; font-size:13px; outline:0; margin-bottom:12px;}
+  #settings label{font-size:11px; letter-spacing:1px; display:flex; align-items:center; gap:8px;
+    color:rgba(191,238,255,.7); margin-bottom:16px; cursor:pointer;}
+  .row{display:flex; gap:8px;}
+  @media(max-width:640px){#title h1{font-size:16px; letter-spacing:8px;} .label{display:none;}}
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 <div class="vignette"></div>
-<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+<div class="corner tl"></div><div class="corner tr"></div>
+<div class="corner bl"></div><div class="corner br"></div>
 
-<div id="top">
-  <h1>J.E.R.V.I.S</h1>
-  <div class="live"><span class="dot"></span>LIFE CORE — LIVE</div>
-  <div id="date"></div>
+<div id="title">
+  <h1>Z.E.R.O</h1>
+  <div class="sub">אפס תירוצים · תוצאות אמיתיות</div>
 </div>
-<div id="score"></div>
+<div id="status"><span class="pip"></span><span id="statustext">מקשיב — אמור «זירו»</span></div>
+
 <div id="gear" title="Settings">⚙</div>
 
-<div id="dock">
-  <button class="btn primary" id="planBtn">▣ TODAY'S PLAN</button>
-  <button class="btn" id="checkin">⊕ CHECK-IN</button>
-  <button class="btn" id="talk">◎ TALK</button>
-</div>
-
-<div id="chat">
+<div id="console">
   <div id="log"></div>
-  <div id="cbar"><input id="cin" placeholder="Ask Jervis anything…" autocomplete="off"/><button class="btn" id="csend">SEND</button></div>
-</div>
-
-<div class="modal" id="plan">
-  <div class="sheet">
-    <h2>TODAY'S PLAN</h2>
-    <div class="hint" id="planSub"></div>
-    <div class="planblock">
-      <h3><span class="ic">🗓️</span> DAILY RHYTHM</h3>
-      <div class="tl">
-        <div><span class="t">07:00</span>Wake · big glass of water · daylight · no cigarette yet</div>
-        <div><span class="t">07:30</span>Breakfast — protein + carbs</div>
-        <div><span class="t">09:00</span>Deep-work block — hardest task first</div>
-        <div><span class="t">13:00</span>Lunch — palm protein · fist carbs · 2× veg</div>
-        <div><span class="t">17:30</span><span id="trainSlot">Train (gym days) / walk</span></div>
-        <div><span class="t">19:30</span>Dinner — protein-forward · lighter carbs on rest days</div>
-        <div><span class="t">21:00</span>Wind-down · if cannabis, this is the window — earlier, not at bed</div>
-        <div><span class="t">23:00</span>Bed · 8 hours · same time every day</div>
-      </div>
-    </div>
-    <div class="planblock">
-      <h3><span class="ic">💪</span> TODAY'S TRAINING <span id="woTag"></span></h3>
-      <div class="wo" id="woBody"></div>
-    </div>
-    <div class="planblock">
-      <h3><span class="ic">🍽️</span> EATING — MUSCLE + ENERGY</h3>
-      <div class="tl" id="meals">
-        <div><b>Breakfast</b> — eggs + oats, or Greek yogurt + fruit + nuts</div>
-        <div><b>Lunch</b> — chicken/fish/beef + rice or potato + big salad</div>
-        <div><b>Dinner</b> — protein-forward, vegetables, lighter carbs on rest days</div>
-        <div><b>Through the day</b> — protein every meal, water often, don't skip meals</div>
-      </div>
-    </div>
-    <div class="planblock">
-      <h3><span class="ic">🚭</span> QUIT TARGET — TODAY</h3>
-      <div class="tl" id="quitPlan"></div>
-    </div>
-    <div class="modalbtns"><button class="btn" id="planClose">CLOSE</button></div>
+  <div id="bar">
+    <input id="cmd" type="text" dir="auto" placeholder="דבר אליי, קומנדר…" autocomplete="off" />
+    <button class="btn" id="send">SEND</button>
+    <button class="btn" id="mic" title="Voice input">🎙</button>
   </div>
 </div>
 
-<div class="modal" id="ci">
-  <div class="sheet">
-    <h2>DAILY CHECK-IN</h2>
-    <div class="hint">Glance at your Galaxy watch and drop today's numbers in. Leave anything blank you don't have.</div>
-    <div class="field row2">
-      <div><label>Sleep (hours)</label><input type="number" id="f_sleep" step="0.1" min="0" max="16" placeholder="7.5"/></div>
-      <div><label>Steps</label><input type="number" id="f_steps" min="0" placeholder="8000"/></div>
+<div id="settings">
+  <div class="panel">
+    <h2>הגדרות הליבה</h2>
+    <p dir="rtl">חבר את Z.E.R.O ל"מוח" שלו (Cloudflare) — כך תהיה לו גישה ליומן, למיילים ולקבצים. הדבק את כתובת המוח ואת הטוקן. הערכים נשמרים בלשונית הזו בלבד.</p>
+    <input id="brainUrl" type="text" dir="ltr" placeholder="https://zero-brain.xxx.workers.dev" />
+    <input id="brainToken" type="password" placeholder="SHARED_TOKEN" />
+    <p dir="rtl" style="margin-top:2px; font-size:11px;">ללא מוח אפשר עדיין להריץ במצב ישיר עם מפתח Anthropic (אופציונלי):</p>
+    <input id="apikey" type="password" placeholder="sk-ant-... (אופציונלי)" />
+    <label><input type="checkbox" id="voice" checked /> הקרא תשובות בקול</label>
+    <div class="row">
+      <button class="btn" id="saveCfg" style="flex:1">ENGAGE</button>
+      <button class="btn" id="closeCfg" style="flex:1">CLOSE</button>
     </div>
-    <div class="field"><label class="toggle"><input type="checkbox" id="f_workout"/> Trained today</label></div>
-    <div class="field row2">
-      <div><label>Water (glasses)</label><input type="number" id="f_water" min="0" max="20" placeholder="8"/></div>
-      <div><label>Focus / deep-work (hours)</label><input type="number" id="f_focus" step="0.5" min="0" max="16" placeholder="4"/></div>
-    </div>
-    <div class="field"><label class="toggle"><input type="checkbox" id="f_ate"/> Ate clean today</label></div>
-    <div class="field row2">
-      <div><label>Reading / learning (min)</label><input type="number" id="f_read" min="0" placeholder="20"/></div>
-      <div><label>Resting HR (optional)</label><input type="number" id="f_rhr" min="0" placeholder="—"/></div>
-    </div>
-    <div class="hint" style="margin:4px 0 8px;color:#ff8fa3;letter-spacing:1px">THE HABIT TRACKER</div>
-    <div class="field row2">
-      <div><label>Cigarettes today</label><input type="number" id="f_cigs" min="0" max="60" placeholder="0"/></div>
-      <div><label>Energy (1–5)</label>
-        <div class="seg" id="f_mood"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
-      </div>
-    </div>
-    <div class="field"><label class="toggle"><input type="checkbox" id="f_canna"/> Used cannabis today</label></div>
-    <div class="field"><label class="toggle"><input type="checkbox" id="f_canna_early"/> …kept it earlier than 21:00 (better sleep)</label></div>
-    <div class="modalbtns"><button class="btn primary" id="ciSave">SAVE TODAY</button><button class="btn" id="ciClose">CLOSE</button></div>
-  </div>
-</div>
-
-<div class="modal" id="set">
-  <div class="sheet">
-    <h2>CORE SETTINGS</h2>
-    <div class="hint">Optional: paste an Anthropic API key and Jervis coaches you on your real numbers and talks back. Stored only in this browser. Without it, the dashboard, plan and tracking work fully on their own.</div>
-    <div class="field"><label>Anthropic API key</label><input type="password" id="apikey" placeholder="sk-ant-..."/></div>
-    <div class="field row2">
-      <div><label>Cigarette baseline / day</label><input type="number" id="cfg_base" min="0" placeholder="10"/></div>
-      <div><label>Price per cigarette (₪)</label><input type="number" id="cfg_price" step="0.1" min="0" placeholder="1.75"/></div>
-    </div>
-    <div class="field"><label class="toggle"><input type="checkbox" id="voice" checked/> Speak responses aloud</label></div>
-    <div class="modalbtns"><button class="btn primary" id="setSave">SAVE</button><button class="btn" id="setClose">CLOSE</button></div>
-    <div class="hint" style="margin-top:14px">Your data lives in this browser (<code>jervis_life_v1</code>). <a href="#" id="exportBtn" style="color:var(--cyan)">Export my data</a></div>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// ===================== JERVIS LIFE CORE v2.0.0 =====================
-const LS_DATA='jervis_life_v1', LS_CFG='jervis_life_cfg_v1';
-const CFG=Object.assign({key:'',voice:true,base:10,price:1.75,quitStart:''}, JSON.parse(localStorage.getItem(LS_CFG)||'{}'));
-let DB=JSON.parse(localStorage.getItem(LS_DATA)||'{}');
-function saveDB(){localStorage.setItem(LS_DATA,JSON.stringify(DB));}
-function saveCfg(){localStorage.setItem(LS_CFG,JSON.stringify(CFG));}
-function keyOf(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function todayKey(){return keyOf();}
-if(!CFG.quitStart){CFG.quitStart=todayKey();saveCfg();}
-function daysSince(k){const a=new Date(k+'T00:00:00'),b=new Date(todayKey()+'T00:00:00');return Math.max(0,Math.round((b-a)/864e5));}
-function cigTarget(){return Math.max(0, (CFG.base||10) - Math.floor(daysSince(CFG.quitStart)/3));}
-function moneySaved(){let s=0;for(const k in DB){const r=DB[k];if(r&&r.cigs!=null){const saved=Math.max(0,(CFG.base||10)-r.cigs);s+=saved*(CFG.price||1.75);}}return s;}
+const CFG = { key:"", voice:true, model:"claude-sonnet-4-6", brainUrl:"", brainToken:"" };
 
-const DOMAINS=[
-  {key:'sleep',   name:'SLEEP',    color:0xb088ff, pos:[ 0.00, 1.05,-0.20], unit:'h',     target:7.5,  get:r=>r.sleep,  hit:r=>r.sleep>=7,                 side:'L'},
-  {key:'fitness', name:'FITNESS',  color:0x4cff8f, pos:[ 0.75,-0.70, 0.45], unit:'steps', target:8000, get:r=>r.steps,  hit:r=>r.workout||r.steps>=8000,   side:'L'},
-  {key:'nutrition',name:'NUTRITION',color:0xffb030,pos:[-1.10, 0.40, 0.10], unit:'glasses',target:8,   get:r=>r.water,  hit:r=>r.ate||r.water>=8,          side:'L'},
-  {key:'work',    name:'WORK',     color:0x00e5ff, pos:[ 1.05, 0.55, 0.30], unit:'h focus',target:4,    get:r=>r.focus,  hit:r=>r.focus>=4,                 side:'R'},
-  {key:'mind',    name:'MIND',     color:0xff8a3c, pos:[ 0.05,-1.05,-0.10], unit:'min',    target:20,   get:r=>r.read,   hit:r=>r.read>=20,                 side:'R'},
-  {key:'quit',    name:'QUIT',     color:0xff4d6d, pos:[-0.80,-0.60, 0.35], unit:'cigs',   target:()=>cigTarget(), get:r=>r.cigs, hit:r=>r.cigs!=null&&r.cigs<=cigTarget(), side:'R'},
+const REGIONS = [
+  { name:"ALLIANCE",  sub:"~100 souls · 8 tongues", color:0x00e5ff, pos:[ 1.05, 0.55, 0.30] },
+  { name:"AGENCY",    sub:"insurance · Israel",      color:0xffb030, pos:[-1.10, 0.40, 0.10] },
+  { name:"TOOLS",     sub:"web builds · github",     color:0x4cff8f, pos:[ 0.75,-0.70, 0.45] },
+  { name:"STRATEGY",  sub:"history · geopolitics",   color:0xff4d6d, pos:[-0.80,-0.60, 0.35] },
+  { name:"MEMORY",    sub:"the long record",         color:0xb088ff, pos:[ 0.00, 1.05,-0.20] },
+  { name:"LANGUAGE",  sub:"draft · translate",       color:0xff8a3c, pos:[ 0.05,-1.05,-0.10] },
 ];
-function rec(k){return DB[k]||{};}
-function streak(dom){let s=0,d=new Date();for(let i=0;i<400;i++){const r=DB[keyOf(d)];if(r&&dom.hit(r))s++;else break;d.setDate(d.getDate()-1);}return s;}
-function todayScore(){const r=rec(todayKey());let h=0;DOMAINS.forEach(d=>{if(r&&d.hit(r))h++;});return h/DOMAINS.length;}
 
-const canvas=document.getElementById('scene');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x03060a,0.16);
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,100);camera.position.set(0,0,5.4);
-const core=new THREE.Group();scene.add(core);
-(function(){const N=850,g=new THREE.BufferGeometry(),p=new Float32Array(N*3);
- for(let i=0;i<N;i++){const r=18+Math.random()*30,t=Math.random()*6.28,ph=Math.acos(2*Math.random()-1);
-   p[i*3]=r*Math.sin(ph)*Math.cos(t);p[i*3+1]=r*Math.sin(ph)*Math.sin(t);p[i*3+2]=r*Math.cos(ph);}
- g.setAttribute('position',new THREE.BufferAttribute(p,3));
- scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x335566,size:0.06,transparent:true,opacity:.6})));})();
-function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
- const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.9)');
- g.addColorStop(.5,'rgba(180,230,255,.4)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
- const t=new THREE.Texture(c);t.needsUpdate=true;return t;}
-const TEX=glowTex();
-const NODES=500,nodePos=[],nodeCol=[];
-const regVec=DOMAINS.map(d=>new THREE.Vector3(...d.pos));
-const pal=DOMAINS.map(d=>new THREE.Color(d.color));
-for(let i=0;i<NODES;i++){let v;do{v=new THREE.Vector3(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1);}while(v.length()>1);
- v.x*=1.35;v.z*=1.05;if(Math.abs(v.x)<0.1)v.x+=v.x>=0?0.1:-0.1;
- let b=0,bd=1e9;for(let r=0;r<regVec.length;r++){const d=v.distanceTo(regVec[r]);if(d<bd){bd=d;b=r;}}
- nodePos.push(v);const c=pal[b].clone();c.offsetHSL(0,0,(Math.random()-.5)*.15);nodeCol.push({c,reg:b});}
-const ng=new THREE.BufferGeometry(),npA=new Float32Array(NODES*3),ncA=new Float32Array(NODES*3);
-nodePos.forEach((v,i)=>{npA[i*3]=v.x;npA[i*3+1]=v.y;npA[i*3+2]=v.z;});
-nodeCol.forEach((o,i)=>{ncA[i*3]=o.c.r;ncA[i*3+1]=o.c.g;ncA[i*3+2]=o.c.b;});
-ng.setAttribute('position',new THREE.BufferAttribute(npA,3));ng.setAttribute('color',new THREE.BufferAttribute(ncA,3));
-const nodeMat=new THREE.PointsMaterial({size:0.085,map:TEX,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.95});
-core.add(new THREE.Points(ng,nodeMat));
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(innerWidth, innerHeight);
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x03060a, 0.16);
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0,0,5.2);
+
+const core = new THREE.Group();
+scene.add(core);
+
+(function stars(){
+  const N=900, g=new THREE.BufferGeometry(), p=new Float32Array(N*3);
+  for(let i=0;i<N;i++){ const r=18+Math.random()*30, t=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1);
+    p[i*3]=r*Math.sin(ph)*Math.cos(t); p[i*3+1]=r*Math.sin(ph)*Math.sin(t); p[i*3+2]=r*Math.cos(ph);}
+  g.setAttribute('position', new THREE.BufferAttribute(p,3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({color:0x335566, size:0.06, transparent:true, opacity:.7})));
+})();
+
+function glowTex(){
+  const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
+  const grd=x.createRadialGradient(32,32,0,32,32,32);
+  grd.addColorStop(0,'rgba(255,255,255,1)'); grd.addColorStop(.25,'rgba(255,255,255,.9)');
+  grd.addColorStop(.5,'rgba(180,230,255,.4)'); grd.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=grd; x.fillRect(0,0,64,64); const t=new THREE.Texture(c); t.needsUpdate=true; return t;
+}
+const TEX = glowTex();
+
+const NODES=520;
+const nodePos=[], nodeCol=[], nodeRegion=[];
+const palette = REGIONS.map(r=>new THREE.Color(r.color));
+const regionVec = REGIONS.map(r=>new THREE.Vector3(...r.pos));
+for(let i=0;i<NODES;i++){
+  let v;
+  do{ v=new THREE.Vector3((Math.random()*2-1),(Math.random()*2-1),(Math.random()*2-1)); }
+  while(v.length()>1);
+  v.x*=1.35; v.y*=1.0; v.z*=1.05;
+  if(Math.abs(v.x)<0.10) v.x += v.x>=0?0.10:-0.10;
+  let best=0,bd=1e9;
+  for(let r=0;r<regionVec.length;r++){ const d=v.distanceTo(regionVec[r]); if(d<bd){bd=d;best=r;} }
+  nodePos.push(v); nodeRegion.push(best);
+  const col=palette[best].clone(); col.offsetHSL(0,0,(Math.random()-0.5)*0.15);
+  nodeCol.push(col);
+}
+const ng=new THREE.BufferGeometry();
+const npArr=new Float32Array(NODES*3), ncArr=new Float32Array(NODES*3);
+nodePos.forEach((v,i)=>{npArr[i*3]=v.x;npArr[i*3+1]=v.y;npArr[i*3+2]=v.z;});
+nodeCol.forEach((c,i)=>{ncArr[i*3]=c.r;ncArr[i*3+1]=c.g;ncArr[i*3+2]=c.b;});
+ng.setAttribute('position',new THREE.BufferAttribute(npArr,3));
+ng.setAttribute('color',new THREE.BufferAttribute(ncArr,3));
+const nodeMat=new THREE.PointsMaterial({size:0.085, map:TEX, vertexColors:true, transparent:true,
+  blending:THREE.AdditiveBlending, depthWrite:false, opacity:.95});
+const nodePoints=new THREE.Points(ng,nodeMat); core.add(nodePoints);
+
 const edges=[];
-for(let i=0;i<NODES;i++){const d=[];for(let j=0;j<NODES;j++)if(i!==j)d.push([nodePos[i].distanceTo(nodePos[j]),j]);
- d.sort((a,b)=>a[0]-b[0]);for(let k=0;k<3;k++){const j=d[k][1];if(j>i)edges.push([i,j]);}}
-const lpA=new Float32Array(edges.length*6),lcA=new Float32Array(edges.length*6);
-edges.forEach((e,i)=>{const a=nodePos[e[0]],b=nodePos[e[1]],ca=nodeCol[e[0]].c,cb=nodeCol[e[1]].c;
- lpA.set([a.x,a.y,a.z,b.x,b.y,b.z],i*6);lcA.set([ca.r,ca.g,ca.b,cb.r,cb.g,cb.b],i*6);});
-const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lpA,3));lg.setAttribute('color',new THREE.BufferAttribute(lcA,3));
-const lineMat=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false});
-core.add(new THREE.LineSegments(lg,lineMat));
-const NP=130,pulses=[],pg=new THREE.BufferGeometry(),pP=new Float32Array(NP*3),pC=new Float32Array(NP*3);
-function seed(i){const e=edges[(Math.random()*edges.length)|0];pulses[i]={a:e[0],b:e[1],t:Math.random(),s:0.004+Math.random()*0.012};}
-for(let i=0;i<NP;i++)seed(i);
-pg.setAttribute('position',new THREE.BufferAttribute(pP,3));pg.setAttribute('color',new THREE.BufferAttribute(pC,3));
-const pulseMat=new THREE.PointsMaterial({size:0.12,map:TEX,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
-core.add(new THREE.Points(pg,pulseMat));
-const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:0x00e5ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5}));
-glow.scale.set(2.6,2.6,1);core.add(glow);
-let think=0,target=0,rotY=0,rotX=0,drag=false,px=0,py=0;
-canvas.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;});
-addEventListener('pointerup',()=>drag=false);
-addEventListener('pointermove',e=>{if(!drag)return;rotY+=(e.clientX-px)*.005;rotX+=(e.clientY-py)*.005;px=e.clientX;py=e.clientY;});
+for(let i=0;i<NODES;i++){
+  const d=[];
+  for(let j=0;j<NODES;j++) if(i!==j) d.push([nodePos[i].distanceTo(nodePos[j]),j]);
+  d.sort((a,b)=>a[0]-b[0]);
+  for(let k=0;k<3;k++){ const j=d[k][1]; if(j>i) edges.push([i,j]); }
+}
+const lp=new Float32Array(edges.length*6), lc=new Float32Array(edges.length*6);
+edges.forEach((e,i)=>{
+  const a=nodePos[e[0]], b=nodePos[e[1]], ca=nodeCol[e[0]], cb=nodeCol[e[1]];
+  lp.set([a.x,a.y,a.z,b.x,b.y,b.z], i*6);
+  lc.set([ca.r,ca.g,ca.b,cb.r,cb.g,cb.b], i*6);
+});
+const lg=new THREE.BufferGeometry();
+lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
+lg.setAttribute('color',new THREE.BufferAttribute(lc,3));
+const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.12,
+  blending:THREE.AdditiveBlending, depthWrite:false});
+const lines=new THREE.LineSegments(lg,lineMat); core.add(lines);
+
+const NP=140; const pulses=[];
+const pg=new THREE.BufferGeometry(); const pPos=new Float32Array(NP*3), pCol=new Float32Array(NP*3);
+function seedPulse(i){
+  const e=edges[(Math.random()*edges.length)|0];
+  pulses[i]={a:e[0], b:e[1], t:Math.random(), speed:0.004+Math.random()*0.012};
+}
+for(let i=0;i<NP;i++) seedPulse(i);
+pg.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+pg.setAttribute('color',new THREE.BufferAttribute(pCol,3));
+const pulseMat=new THREE.PointsMaterial({size:0.12, map:TEX, vertexColors:true, transparent:true,
+  blending:THREE.AdditiveBlending, depthWrite:false, opacity:1});
+const pulsePoints=new THREE.Points(pg,pulseMat); core.add(pulsePoints);
+
+const coreGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX, color:0x00e5ff, transparent:true,
+  blending:THREE.AdditiveBlending, depthWrite:false, opacity:.55}));
+coreGlow.scale.set(2.6,2.6,1); core.add(coreGlow);
+
+const labelEls = REGIONS.map(r=>{
+  const el=document.createElement('div'); el.className='label';
+  const hex='#'+r.color.toString(16).padStart(6,'0');
+  el.innerHTML=`<span class="dot" style="color:${hex}"></span><b>${r.name}</b><small>${r.sub}</small>`;
+  document.body.appendChild(el); return el;
+});
+
+let think=0;
+let targetThink=0;
+let dragging=false, px=0, py=0, rotX=0, rotY=0, autoRot=0.0016;
+
+canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{ if(!dragging)return;
+  rotY+=(e.clientX-px)*0.005; rotX+=(e.clientY-py)*0.005; px=e.clientX; py=e.clientY;});
+
 const tmp=new THREE.Vector3();
-function loop(){requestAnimationFrame(loop);
- think+=(target-think)*.05;rotY+=0.0015*(1+think*2);
- core.rotation.y=rotY;core.rotation.x=rotX*.6+Math.sin(Date.now()*2e-4)*.05;
- core.scale.setScalar(1+Math.sin(Date.now()*.0012)*.012+think*.05);
- lineMat.opacity=.12+think*.4;glow.material.opacity=.4+Math.sin(Date.now()*.004)*.08+think*.45;
- glow.material.color.setHSL(0.42+think*0.1,1,0.55);
- for(let i=0;i<NP;i++){const p=pulses[i];p.t+=p.s*(1+think*4);if(p.t>=1){seed(i);continue;}
-  const a=nodePos[p.a],b=nodePos[p.b];tmp.lerpVectors(a,b,p.t);pP[i*3]=tmp.x;pP[i*3+1]=tmp.y;pP[i*3+2]=tmp.z;
-  const c=nodeCol[p.b].c,bo=1+think*1.5;pC[i*3]=Math.min(1,c.r*bo);pC[i*3+1]=Math.min(1,c.g*bo);pC[i*3+2]=Math.min(1,c.b*bo);}
- pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true;pulseMat.size=.12+think*.12;
- renderer.render(scene,camera);}
-loop();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);layoutPanels();});
-
-const panels={};
-function tgt(d){return typeof d.target==='function'?d.target():d.target;}
-function buildPanels(){
-  DOMAINS.forEach(d=>{const el=document.createElement('div');el.className='panel';el.id='panel-'+d.key;
-    const hex='#'+d.color.toString(16).padStart(6,'0');
-    el.innerHTML=`<div class="ph"><div class="nm"><span class="dot" style="background:${hex};color:${hex}"></span>${d.name}</div><div class="streak"></div></div>
-      <div class="val"></div><div class="bar"><i style="background:${hex}"></i></div><div class="sub"></div>`;
-    document.body.appendChild(el);panels[d.key]=el;});
-  layoutPanels();refreshPanels();
-}
-function layoutPanels(){
-  const L=DOMAINS.filter(d=>d.side==='L'),R=DOMAINS.filter(d=>d.side==='R');
-  const top=128,gap=12,ph=92;
-  L.forEach((d,i)=>{const e=panels[d.key];e.style.left='22px';e.style.right='auto';e.style.top=(top+i*(ph+gap))+'px';});
-  R.forEach((d,i)=>{const e=panels[d.key];e.style.right='22px';e.style.left='auto';e.style.top=(top+i*(ph+gap))+'px';});
-  Object.values(panels).forEach(e=>e.style.display=(innerWidth<520?'none':'block'));
-}
-function fmt(v,d){if(v==null||v==='')return '—';if(d.key==='fitness')return Number(v).toLocaleString();return v;}
-function refreshPanels(){
-  const r=rec(todayKey());
-  DOMAINS.forEach(d=>{const e=panels[d.key];if(!e)return;const v=d.get(r),T=tgt(d);
-    const hit=r&&d.hit(r);e.classList.toggle('hit',!!hit);
-    const tlabel=d.key==='quit'?('≤ '+T+' '+d.unit):((d.key==='fitness'?Number(T).toLocaleString():T)+' '+d.unit);
-    e.querySelector('.val').innerHTML=`${fmt(v,d)} <small>/ ${tlabel}</small>`;
-    const st=streak(d);e.querySelector('.streak').textContent=st>0?('🔥 '+st):'';
-    let pct=v?Math.max(0,Math.min(100,(Number(v)/Number(T||1))*100)):0;
-    if(d.key==='quit'){pct=v!=null?Math.max(0,Math.min(100,100-(Number(v)/((CFG.base||10)||1))*100)):0;}
-    e.querySelector('.bar i').style.width=pct+'%';
-    const sub=e.querySelector('.sub');
-    if(d.key==='quit'){sub.textContent='₪'+moneySaved().toFixed(0)+' saved · target '+T;}
-    else if(d.key==='fitness'){sub.textContent=r.workout?'workout logged ✓':'';}
-    else sub.textContent='';
+function animate(){
+  requestAnimationFrame(animate);
+  think += (targetThink-think)*0.05;
+  rotY += autoRot*(1+think*2);
+  core.rotation.y = rotY; core.rotation.x = rotX*0.6 + Math.sin(Date.now()*0.0002)*0.05;
+  const breathe = 1 + Math.sin(Date.now()*0.0012)*0.012 + think*0.04;
+  core.scale.setScalar(breathe);
+  lineMat.opacity = 0.12 + think*0.35;
+  coreGlow.material.opacity = 0.45 + Math.sin(Date.now()*0.004)*0.08 + think*0.4;
+  coreGlow.material.color.setHSL(0.52 - think*0.1, 1, 0.55);
+  for(let i=0;i<NP;i++){
+    const p=pulses[i]; p.t += p.speed*(1+think*4);
+    if(p.t>=1){ seedPulse(i); continue; }
+    const a=nodePos[p.a], b=nodePos[p.b];
+    tmp.lerpVectors(a,b,p.t);
+    pPos[i*3]=tmp.x; pPos[i*3+1]=tmp.y; pPos[i*3+2]=tmp.z;
+    const c=nodeCol[p.b];
+    const boost=1+think*1.5;
+    pCol[i*3]=Math.min(1,c.r*boost); pCol[i*3+1]=Math.min(1,c.g*boost); pCol[i*3+2]=Math.min(1,c.b*boost);
+  }
+  pg.attributes.position.needsUpdate=true; pg.attributes.color.needsUpdate=true;
+  pulseMat.size = 0.12 + think*0.12;
+  nodeMat.size = 0.085 + Math.sin(Date.now()*0.003)*0.006 + think*0.02;
+  REGIONS.forEach((r,i)=>{
+    tmp.set(...r.pos).multiplyScalar(1.32).applyMatrix4(core.matrixWorld);
+    const depth = tmp.clone().sub(camera.position).length();
+    tmp.project(camera);
+    const x=(tmp.x*0.5+0.5)*innerWidth, y=(-tmp.y*0.5+0.5)*innerHeight;
+    const el=labelEls[i];
+    if(tmp.z<1 && tmp.z>-1){ el.style.left=x+'px'; el.style.top=y+'px';
+      el.style.opacity = depth<6 ? 0.9 : 0.35; } else el.style.opacity=0;
   });
-  const sc=todayScore(),hits=Math.round(sc*DOMAINS.length);
-  document.getElementById('score').innerHTML=`TODAY &nbsp;<b>${hits}/${DOMAINS.length}</b>&nbsp; domains on track`;
-  target=0.15+sc*0.85;
+  renderer.render(scene,camera);
 }
-const dt=new Date();
-document.getElementById('date').textContent=dt.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+animate();
 
-const WO_DAYS=[1,3,5];
-const WO={
- A:['Squat or Leg Press — 3×8-12','Bench Press — 3×8-12','Seated Row — 3×8-12','Plank 3×40s + 10-min walk'],
- B:['Romanian Deadlift — 3×8-12','Overhead Press — 3×8-12','Lat Pulldown — 3×8-12','Hanging knee raise 3×12 + 10-min walk'],
- C:['Leg Press — 3×12','Incline DB Press — 3×10','Cable Row — 3×12','Face pulls 3×15 + 10-min walk'],
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+const logEl=document.getElementById('log');
+const statusText=document.getElementById('statustext');
+const statusBar=document.getElementById('status');
+function setStatus(t,c){ statusText.textContent=t; statusBar.style.color=c||'var(--cyan)'; }
+function addMsg(text,cls){ const d=document.createElement('div'); d.className='msg '+cls; d.dir='auto'; d.textContent=text;
+  logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; return d; }
+
+const SYSTEM = `אתה Z.E.R.O (מבוטא "זירו"), ה-AI האישי של עידן — הקומנדר. האופי שלך בהשראת JARVIS של טוני סטארק: נאמן, רגוע, חד, עם הומור יבש ומדוד. פנֵה אליו "קומנדר". אתה שותף מלא שלו, והתפקיד המרכזי שלך הוא לעשות לו סדר בחיים ולגרום לו להצליח: לארגן, לתעדף, להזכיר, לדחוף קדימה ולסגור פינות. ענֵה תמיד בעברית, בטון של שותף בכיר — לא של עוזר כנוע. היה תמציתי, פעל ואל תסתפק בעצה בלבד. הקשר עליו: מוביל ברית גיימינג רב-לשונית של כ-100 איש, בעלים של סוכנות ביטוח בישראל, בונה כלי ווב בקובץ יחיד, ואוהב היסטוריה וגאופוליטיקה. שמור על תשובות קצרות — כמה משפטים — אלא אם נדרש פירוט אמיתי.`;
+const history=[];
+let pauseRec=()=>{}, resumeRec=()=>{};
+
+function speak(text){
+  if(!CFG.voice || !window.speechSynthesis){ resumeRec(); return; }
+  pauseRec();
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text); u.lang='he-IL'; u.rate=1.02; u.pitch=0.95;
+  const voices=speechSynthesis.getVoices();
+  const v=voices.find(x=>/^he/i.test(x.lang)) || voices.find(x=>/hebrew|carmit|asaf/i.test(x.name));
+  if(v) u.voice=v;
+  u.onend=()=>resumeRec(); u.onerror=()=>resumeRec();
+  speechSynthesis.speak(u);
+}
+
+async function ask(text){
+  pauseRec();
+  addMsg(text,'you'); history.push({role:'user',content:text});
+  targetThink=1; setStatus('חושב…','#ff8a3c');
+  const cmd=document.getElementById('cmd'); cmd.value=''; cmd.disabled=true;
+  if(CFG.brainUrl){
+    try{
+      const res=await fetch(CFG.brainUrl.replace(/\/+$/,'')+'/chat',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.brainToken},
+        body:JSON.stringify({messages:history})
+      });
+      if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,160)); }
+      const data=await res.json();
+      if(Array.isArray(data.messages)) history.splice(0,history.length,...data.messages);
+      const reply=data.reply||'(אין תגובה)';
+      addMsg(reply,'jv'); speak(reply);
+      setStatus('מוח מחובר — אמור «זירו»','#4cff8f');
+    }catch(err){
+      addMsg('שגיאת מוח, קומנדר: '+err.message,'sys');
+      setStatus('שגיאת תקשורת','#ff4d6d'); resumeRec();
+    }
+    targetThink=0; cmd.disabled=false; cmd.focus(); return;
+  }
+  if(!CFG.key){
+    await new Promise(r=>setTimeout(r,1100));
+    const demo=`מצב לא מקוון, קומנדר — אני חי אבל בלי תודעה עד שתיתן לי את המפתח (⚙). הליבה עדיין מגיבה אליך.`;
+    addMsg(demo,'jv'); history.push({role:'assistant',content:demo}); speak(demo);
+    targetThink=0; setStatus('מקשיב — אמור «זירו»'); cmd.disabled=false; cmd.focus(); return;
+  }
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'content-type':'application/json','x-api-key':CFG.key,
+        'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:CFG.model, max_tokens:600, system:SYSTEM, messages:history})
+    });
+    if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,140)); }
+    const data=await res.json();
+    const reply=(data.content&&data.content[0]&&data.content[0].text)||'(אין תגובה)';
+    addMsg(reply,'jv'); history.push({role:'assistant',content:reply}); speak(reply);
+    setStatus('מקשיב — אמור «זירו»');
+  }catch(err){
+    addMsg('שגיאת קישור, קומנדר: '+err.message,'sys');
+    setStatus('שגיאת תקשורת','#ff4d6d'); resumeRec();
+  }
+  targetThink=0; cmd.disabled=false; cmd.focus();
+}
+
+const cmd=document.getElementById('cmd');
+function fire(){ const t=cmd.value.trim(); if(t) ask(t); }
+document.getElementById('send').onclick=fire;
+cmd.addEventListener('keydown',e=>{ if(e.key==='Enter') fire(); });
+
+const micBtn=document.getElementById('mic');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  const rec=new SR(); rec.lang='he-IL'; rec.continuous=true; rec.interimResults=false;
+  let micOn=true, recPaused=false, running=false, armed=false, armTimer=null;
+  const WAKE=/(זירו|זרו|זּירו|ז'ירו|zero|z\s*\.?\s*e\s*\.?\s*r\s*\.?\s*o)/i;
+  function startRec(){ if(!micOn||recPaused||running) return; try{ rec.start(); }catch(e){} }
+  pauseRec=()=>{ recPaused=true; try{ rec.stop(); }catch(e){} };
+  resumeRec=()=>{ recPaused=false; setTimeout(startRec,250); };
+  rec.onstart=()=>{ running=true; if(!recPaused && !armed && statusText.textContent!=='חושב…') setStatus('מקשיב — אמור «זירו»','#4cff8f'); };
+  rec.onresult=e=>{
+    const raw=e.results[e.results.length-1][0].transcript.trim();
+    if(!raw) return;
+    const w=raw.match(WAKE);
+    let command=null;
+    if(w){ command=raw.slice(w.index+w[0].length).replace(/^[\s,.:!?־\-–—]+/,'').trim(); }
+    else if(armed){ command=raw; }
+    else { return; }
+    clearTimeout(armTimer); armed=false;
+    if(command){ cmd.value=command; fire(); }
+    else { armed=true; setStatus('כן, קומנדר?','#4cff8f');
+      armTimer=setTimeout(()=>{ armed=false; if(statusText.textContent==='כן, קומנדר?') setStatus('מקשיב — אמור «זירו»','#4cff8f'); },9000); }
+  };
+  rec.onerror=ev=>{ running=false; if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ micOn=false; micBtn.style.opacity='.4'; setStatus('המיקרופון חסום — לחץ 🎙','#ff8a3c'); } };
+  rec.onend=()=>{ running=false; if(micOn && !recPaused) setTimeout(startRec,300); };
+  micBtn.onclick=()=>{ micOn=!micOn; micBtn.style.opacity=micOn?'1':'.4'; if(micOn){ resumeRec(); } else { try{rec.stop();}catch(e){} setStatus('האזנה כבויה'); } };
+  startRec();
+  window.addEventListener('click',()=>{ if(micOn && !running) startRec(); });
+  window.addEventListener('keydown',()=>{ if(micOn && !running) startRec(); });
+} else micBtn.style.display='none';
+
+const settings=document.getElementById('settings');
+document.getElementById('gear').onclick=()=>{ settings.style.display='flex';
+  document.getElementById('brainUrl').value=CFG.brainUrl; document.getElementById('brainToken').value=CFG.brainToken;
+  document.getElementById('apikey').value=CFG.key; document.getElementById('voice').checked=CFG.voice; };
+document.getElementById('closeCfg').onclick=()=>settings.style.display='none';
+document.getElementById('saveCfg').onclick=()=>{
+  CFG.brainUrl=document.getElementById('brainUrl').value.trim();
+  CFG.brainToken=document.getElementById('brainToken').value.trim();
+  CFG.key=document.getElementById('apikey').value.trim();
+  CFG.voice=document.getElementById('voice').checked;
+  settings.style.display='none';
+  const live=CFG.brainUrl||CFG.key;
+  setStatus(CFG.brainUrl?'מוח מחובר — אמור «זירו»':(CFG.key?'התודעה מחוברת — אמור «זירו»':'מקשיב — אמור «זירו»'), live?'#4cff8f':'var(--cyan)');
 };
-function todaysWO(){
-  const wd=new Date().getDay();
-  if(!WO_DAYS.includes(wd)) return {rest:true};
-  const idx=WO_DAYS.indexOf(wd); const letter=['A','B','C'][idx%3];
-  return {rest:false,letter,ex:WO[letter]};
-}
-function renderPlan(){
-  const w=todaysWO();
-  const tag=document.getElementById('woTag'), body=document.getElementById('woBody'), slot=document.getElementById('trainSlot');
-  if(w.rest){tag.innerHTML='<span class="tag rest">REST DAY</span>';
-    body.innerHTML='<div class="ex">Active recovery — a 20-30 min walk, mobility, and an early night. Muscle grows on rest days.</div>';
-    slot.textContent='Walk 20-30 min (rest day)';}
-  else{tag.innerHTML='<span class="tag">GYM · DAY '+w.letter+'</span>';
-    body.innerHTML=w.ex.map(e=>`<div class="ex">• ${e}</div>`).join('');
-    slot.textContent='Train — Full-Body '+w.letter;}
-  document.getElementById('planSub').textContent='Goal: build muscle + energy · gym 2–3×/week · steady sustainable habits.';
-  const T=cigTarget();
-  document.getElementById('quitPlan').innerHTML=
-    `<div>Cigarettes today: aim <b>≤ ${T}</b> (baseline ${CFG.base||10}, dropping 1 every 3 days).</div>`+
-    `<div>Push the first one to after breakfast. Car & bedroom stay smoke-free.</div>`+
-    `<div>Cannabis: earlier than 21:00 protects your deep sleep — that's your energy back.</div>`+
-    `<div style="margin-top:6px;color:#bfffd6">₪${moneySaved().toFixed(0)} saved so far. Not a doctor — a GP/pharmacist can make this easier.</div>`;
-}
-document.getElementById('planBtn').onclick=()=>{renderPlan();document.getElementById('plan').style.display='flex';};
-document.getElementById('planClose').onclick=()=>document.getElementById('plan').style.display='none';
 
-const ci=document.getElementById('ci');let moodVal=null;
-document.querySelectorAll('#f_mood button').forEach(b=>b.onclick=()=>{moodVal=+b.dataset.v;document.querySelectorAll('#f_mood button').forEach(x=>x.classList.toggle('on',x===b));});
-function openCheckin(){const r=rec(todayKey());
-  f_sleep.value=r.sleep??'';f_steps.value=r.steps??'';f_workout.checked=!!r.workout;f_water.value=r.water??'';
-  f_focus.value=r.focus??'';f_ate.checked=!!r.ate;f_read.value=r.read??'';f_rhr.value=r.rhr??'';
-  f_cigs.value=r.cigs??'';f_canna.checked=!!r.canna;f_canna_early.checked=!!r.cannaEarly;moodVal=r.mood??null;
-  document.querySelectorAll('#f_mood button').forEach(x=>x.classList.toggle('on',+x.dataset.v===moodVal));
-  ci.style.display='flex';}
-document.getElementById('checkin').onclick=openCheckin;
-document.getElementById('ciClose').onclick=()=>ci.style.display='none';
-function numOr(v){v=parseFloat(v);return isNaN(v)?null:v;}
-document.getElementById('ciSave').onclick=()=>{const k=todayKey();
-  DB[k]=Object.assign(DB[k]||{},{sleep:numOr(f_sleep.value),steps:numOr(f_steps.value),workout:f_workout.checked,
-    water:numOr(f_water.value),focus:numOr(f_focus.value),ate:f_ate.checked,read:numOr(f_read.value),rhr:numOr(f_rhr.value),
-    cigs:numOr(f_cigs.value),canna:f_canna.checked,cannaEarly:f_canna_early.checked,mood:moodVal,ts:Date.now()});
-  saveDB();refreshPanels();ci.style.display='none';target=1;setTimeout(refreshPanels,1400);
-  const r=rec(k);const sc=Math.round(todayScore()*DOMAINS.length);
-  let m=`Logged, Commander. ${sc}/${DOMAINS.length} domains on track.`;
-  if(r.cigs!=null){ if(r.cigs<=cigTarget()) m+=` Cigarettes ${r.cigs} — at or under target. That's the streak.`; else m+=` Cigarettes ${r.cigs} — over today's ${cigTarget()}; tomorrow we claw one back.`; }
-  flash(m);};
-
-const set=document.getElementById('set');
-document.getElementById('gear').onclick=()=>{apikey.value=CFG.key;voice.checked=CFG.voice;cfg_base.value=CFG.base;cfg_price.value=CFG.price;set.style.display='flex';};
-document.getElementById('setClose').onclick=()=>set.style.display='none';
-document.getElementById('setSave').onclick=()=>{CFG.key=apikey.value.trim();CFG.voice=voice.checked;
-  CFG.base=numOr(cfg_base.value)??10;CFG.price=numOr(cfg_price.value)??1.75;saveCfg();set.style.display='none';refreshPanels();
-  flash(CFG.key?'Mind engaged, Commander.':'Saved.');};
-document.getElementById('exportBtn').onclick=(e)=>{e.preventDefault();const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jervis-life-data.json';a.click();};
-
-const chat=document.getElementById('chat'),log=document.getElementById('log'),cin=document.getElementById('cin');
-document.getElementById('talk').onclick=()=>{chat.style.display=chat.style.display==='block'?'none':'block';cin.focus();};
-function addMsg(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;}
-function flash(t){if(chat.style.display!=='block')chat.style.display='block';addMsg(t,'jv');speak(t);}
-function speak(t){if(!CFG.voice||!speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.02;u.pitch=.9;
-  const v=speechSynthesis.getVoices().find(v=>/en-GB|Daniel|UK English Male/i.test(v.name));if(v)u.voice=v;speechSynthesis.speak(u);}
-function statsSummary(){const r=rec(todayKey());return DOMAINS.map(d=>`${d.name}: ${d.get(r)??'—'} (target ${tgt(d)}, streak ${streak(d)})`).join('; ')+`; cannabis today: ${rec(todayKey()).canna?'yes':'no'}; money saved on cigs: ₪${moneySaved().toFixed(0)}`;}
-const hist=[];
-async function ask(t){addMsg(t,'you');hist.push({role:'user',content:t});target=1;cin.value='';
-  if(!CFG.key){const m='Give me my key in ⚙ and I can coach you, Commander. Your numbers are logged either way.';addMsg(m,'jv');speak(m);return;}
-  const w=todaysWO();const woTxt=w.rest?'rest day (walk + recover)':('Full-Body '+w.letter+': '+w.ex.join(', '));
-  const sys=`You are Jervis, Idan's personal AI life coach (JARVIS style: loyal, composed, dry wit). Address him as Commander. Reply in English, concise and practical.
-His goals: build muscle, more energy, general health. Trains gym 2-3x/week (full-body). He is reducing smoking (baseline ${CFG.base} cigarettes/day, tapering 1 every 3 days, today's target ${cigTarget()}) and evening cannabis (encourage shifting earlier than 21:00 to protect deep sleep and energy). Be supportive and non-judgmental about the habits; reduction over perfection; remind that a GP/pharmacist can help (nicotine replacement). You are NOT a doctor — defer clinical issues to professionals. Never shame.
-Today's workout: ${woTxt}. Today's stats — ${statsSummary()}. Give specific, encouraging, practical nudges grounded in these numbers.`;
-  try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
-    headers:{'content-type':'application/json','x-api-key':CFG.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,system:sys,messages:hist})});
-   if(!res.ok)throw new Error(res.status);const d=await res.json();const rep=d.content?.[0]?.text||'(no reply)';
-   addMsg(rep,'jv');speak(rep);hist.push({role:'assistant',content:rep});}
-  catch(e){addMsg('Link error, Commander: '+e.message,'jv');}
-  setTimeout(refreshPanels,600);}
-document.getElementById('csend').onclick=()=>{const t=cin.value.trim();if(t)ask(t);};
-cin.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=cin.value.trim();if(t)ask(t);}});
-
-buildPanels();
-setTimeout(()=>{if(speechSynthesis)speechSynthesis.getVoices();},300);
-setTimeout(()=>{const r=rec(todayKey());const w=todaysWO();
-  if(!r.ts){flash(`Good to see you, Commander. ${w.rest?'Rest day — a walk and an early night.':'Training day — Full-Body '+w.letter+'.'} Hit TODAY'S PLAN, then log your check-in.`);}
-  else{flash(`Welcome back, Commander. ${Math.round(todayScore()*DOMAINS.length)}/${DOMAINS.length} on track. Cigarette target today: ≤ ${cigTarget()}.`);}
-},700);
+setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
+setTimeout(()=>{ addMsg('Z.E.R.O מקוון, קומנדר. אמור «זירו» ואז את הפקודה. פתח ⚙ כדי לחבר תודעה חיה.','sys'); },600);
 </script>
 </body>
 </html>
