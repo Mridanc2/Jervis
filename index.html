@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="gabby-build" content="gabby-core-v4.0.0" />
+<meta name="gabby-build" content="gabby-core-v4.2.0" />
 <title>GABBY — Living Core</title>
 <style>
   :root{
@@ -224,17 +224,34 @@ const pulsePoints=new THREE.Points(pg,pulseMat); core.add(pulsePoints);
 
 // --- soft bloom: hot white center + cyan halo ---
 const glows=[];
-[[1.1,0xffffff,0.5],[2.6,0x00e5ff,0.42],[4.6,0x18a8ff,0.16]].forEach(g=>{
+[[1.4,0xffffff,0.62],[2.8,0x00e5ff,0.42],[4.8,0x18a8ff,0.16]].forEach(g=>{
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:g[1],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:g[2]}));
   s.scale.set(g[0],g[0],1); s.userData.base=g[2]; core.add(s); glows.push(s);
 });
 
-// --- multicolour emitting core (same palette as the nodes) ---
+// --- multicolour emitting core (asymmetric, same palette as the nodes) ---
 const coreLights=[];
-REGIONS.map(r=>r.color).forEach((col,i,arr)=>{
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.32}));
-  s.userData={ang:i/arr.length*Math.PI*2, base:0.32}; s.scale.set(1.7,1.7,1); core.add(s); coreLights.push(s);
+REGIONS.map(r=>r.color).forEach((col)=>{
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.42}));
+  s.userData={ang:Math.random()*Math.PI*2, rad:0.08+Math.random()*0.32, sp:0.0004+Math.random()*0.0009, sz:1.4+Math.random()*1.4, base:0.42, ph:Math.random()*6};
+  s.scale.set(s.userData.sz,s.userData.sz,1); core.add(s); coreLights.push(s);
 });
+
+// --- light rays shooting out to the sides ---
+function raysTex(){
+  const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.translate(128,128);
+  const g=x.createRadialGradient(0,0,0,0,0,46); g.addColorStop(0,'rgba(255,255,255,.95)'); g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g; x.beginPath(); x.arc(0,0,46,0,Math.PI*2); x.fill();
+  x.lineCap='round';
+  for(let i=0;i<20;i++){ const a=Math.random()*Math.PI*2, len=46+Math.random()*84, w=0.6+Math.random()*2.4;
+    x.strokeStyle='rgba('+(Math.random()<0.5?'170,235,255':'255,255,255')+','+(0.1+Math.random()*0.22)+')'; x.lineWidth=w;
+    x.beginPath(); x.moveTo(0,0); x.lineTo(Math.cos(a)*len,Math.sin(a)*len); x.stroke(); }
+  x.strokeStyle='rgba(130,230,255,.4)'; x.lineWidth=2.4; x.beginPath(); x.moveTo(-126,0); x.lineTo(126,0); x.stroke();
+  x.strokeStyle='rgba(130,230,255,.18)'; x.lineWidth=1.2; x.beginPath(); x.moveTo(-126,-7); x.lineTo(126,6); x.stroke();
+  const t=new THREE.Texture(c); t.needsUpdate=true; return t;
+}
+const rays=new THREE.Sprite(new THREE.SpriteMaterial({map:raysTex(),color:0x9fe8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.42}));
+rays.scale.set(7,7,1); core.add(rays);
 
 // --- heartbeat rings (expanding shockwaves) ---
 function ringTex(){
@@ -287,12 +304,15 @@ function animate(){
   lineMat.opacity = 0.1 + think*0.3 + beat*0.14;
   glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.9+think*0.7) + Math.sin(now*0.004+i)*0.02; });
   glows[1].material.color.setHSL(0.5 + beat*0.02, 1, 0.6);
-  coreLights.forEach((s,i)=>{
-    const a=s.userData.ang + now*0.0006, rad=0.16 + Math.sin(now*0.0011+i)*0.07;
-    s.position.set(Math.cos(a)*rad, Math.sin(a)*rad, 0);
-    s.material.opacity = s.userData.base*(0.65+beat*0.9) + Math.sin(now*0.002+i*1.7)*0.12;
-    const sc=1.5+beat*0.6+Math.sin(now*0.0015+i)*0.25; s.scale.set(sc,sc,1);
+  coreLights.forEach((s)=>{
+    const u=s.userData, a=u.ang + now*u.sp, rad=u.rad + Math.sin(now*0.0011+u.ph)*0.05;
+    s.position.set(Math.cos(a)*rad, Math.sin(a)*rad*0.8, 0);
+    s.material.opacity = u.base*(0.6+beat*1.0) + Math.sin(now*0.002+u.ph)*0.12;
+    const sc=u.sz*(1+beat*0.4)+Math.sin(now*0.0015+u.ph)*0.2; s.scale.set(sc,sc,1);
   });
+  rays.material.opacity = 0.3 + beat*0.55;
+  rays.material.rotation = Math.sin(now*0.0003)*0.12;
+  const rs=7 + beat*1.8 + Math.sin(now*0.0012)*0.4; rays.scale.set(rs,rs,1);
   const phase=(now%1500)/1500;
   if(phase<lastPhase) emitRing();
   lastPhase=phase;
@@ -332,7 +352,7 @@ function setStatus(t,c){ statusText.textContent=t; statusBar.style.color=c||'var
 function addMsg(text,cls){ const d=document.createElement('div'); d.className='msg '+cls; d.dir='auto'; d.textContent=text;
   logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; return d; }
 
-const SYSTEM = `You are Gabby, Idan's personal AI partner — address him as "Commander". Your character is inspired by Tony Stark's JARVIS: loyal, composed, sharp, with dry understated wit. You are his full partner, and your main job is to bring order to his life and make him succeed: organize, prioritize, remind, push things forward and close loops. Always reply in English, in the tone of a senior partner — not a meek assistant. Be concise, act, don't just advise. Context on him: he leads a ~100-person multi-language gaming alliance, owns an insurance agency in Israel, builds single-file web tools, and loves history and geopolitics. Keep replies short — a few sentences — unless real detail is needed.`;
+const SYSTEM = `You are Gabby, Idan's personal AI partner — address him as "Commander". Your character is inspired by Tony Stark's JARVIS: loyal, composed, sharp, with dry understated wit. You are his full partner, and your main job is to bring order to his life and make him succeed: organize, prioritize, remind, push things forward and close loops. The Commander often speaks or writes in Hebrew — always understand his Hebrew fully. Reply in English, in the tone of a senior partner — not a meek assistant. Be concise, act, don't just advise. Context on him: he leads a ~100-person multi-language gaming alliance, owns an insurance agency in Israel, builds single-file web tools, and loves history and geopolitics. Keep replies short — a few sentences — unless real detail is needed.`;
 const history=[];
 let pauseRec=()=>{}, resumeRec=()=>{};
 
@@ -405,7 +425,7 @@ cmd.addEventListener('keydown',e=>{ if(e.key==='Enter') fire(); });
 const micBtn=document.getElementById('mic');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
-  const rec=new SR(); rec.lang='en-US'; rec.interimResults=false; rec.continuous=false;
+  const rec=new SR(); rec.lang='he-IL'; rec.interimResults=false; rec.continuous=false;
   let listening=false;
   micBtn.onclick=()=>{
     if(listening){ try{ rec.stop(); }catch(e){} return; }
