@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="zero-build" content="zero-core-v3.1.0" />
+<meta name="zero-build" content="zero-core-v3.2.0" />
 <title>Z.E.R.O — ליבה חיה</title>
 <style>
   :root{
@@ -136,7 +136,7 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.setSize(innerWidth, innerHeight);
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x03060a, 0.16);
+scene.fog = new THREE.FogExp2(0x03060a, 0.2);
 const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 100);
 camera.position.set(0,0,5.2);
 
@@ -160,7 +160,7 @@ function glowTex(){
 }
 const TEX = glowTex();
 
-const NODES=520;
+const NODES=900;
 const nodePos=[], nodeCol=[], nodeRegion=[];
 const palette = REGIONS.map(r=>new THREE.Color(r.color));
 const regionVec = REGIONS.map(r=>new THREE.Vector3(...r.pos));
@@ -168,12 +168,15 @@ for(let i=0;i<NODES;i++){
   let v;
   do{ v=new THREE.Vector3((Math.random()*2-1),(Math.random()*2-1),(Math.random()*2-1)); }
   while(v.length()>1);
-  // bias points toward a spherical shell for a clean orb
-  const shell=0.6+Math.random()*0.4; v.setLength(shell*1.2);
+  // ~72% on the outer shell (clean sphere outline), rest interior for depth
+  const onShell = Math.random()<0.72;
+  const r = onShell ? (0.9+Math.random()*0.12) : (0.2+Math.random()*0.68);
+  v.setLength(r*1.15);
   nodePos.push(v); nodeRegion.push(0);
-  // cohesive gradient: cyan -> violet by height, with a little shimmer
-  const h=0.5 + (v.y*0.5+0.5)*0.06 + (Math.random()-0.5)*0.02;
-  nodeCol.push(new THREE.Color().setHSL(h,0.85,0.62));
+  // calm cyan, with occasional bright near-white synapse highlights
+  const bright = Math.random()<0.12;
+  const h = 0.5 + (Math.random()-0.5)*0.04;
+  nodeCol.push(new THREE.Color().setHSL(h, bright?0.35:0.85, bright?0.88:0.6));
 }
 const ng=new THREE.BufferGeometry();
 const npArr=new Float32Array(NODES*3), ncArr=new Float32Array(NODES*3);
@@ -181,8 +184,8 @@ nodePos.forEach((v,i)=>{npArr[i*3]=v.x;npArr[i*3+1]=v.y;npArr[i*3+2]=v.z;});
 nodeCol.forEach((c,i)=>{ncArr[i*3]=c.r;ncArr[i*3+1]=c.g;ncArr[i*3+2]=c.b;});
 ng.setAttribute('position',new THREE.BufferAttribute(npArr,3));
 ng.setAttribute('color',new THREE.BufferAttribute(ncArr,3));
-const nodeMat=new THREE.PointsMaterial({size:0.085, map:TEX, vertexColors:true, transparent:true,
-  blending:THREE.AdditiveBlending, depthWrite:false, opacity:.95});
+const nodeMat=new THREE.PointsMaterial({size:0.06, map:TEX, vertexColors:true, transparent:true,
+  blending:THREE.AdditiveBlending, depthWrite:false, opacity:.85});
 const nodePoints=new THREE.Points(ng,nodeMat); core.add(nodePoints);
 
 const edges=[];
@@ -190,7 +193,7 @@ for(let i=0;i<NODES;i++){
   const d=[];
   for(let j=0;j<NODES;j++) if(i!==j) d.push([nodePos[i].distanceTo(nodePos[j]),j]);
   d.sort((a,b)=>a[0]-b[0]);
-  for(let k=0;k<3;k++){ const j=d[k][1]; if(j>i) edges.push([i,j]); }
+  for(let k=0;k<4;k++){ const j=d[k][1]; if(j>i) edges.push([i,j]); }
 }
 const lp=new Float32Array(edges.length*6), lc=new Float32Array(edges.length*6);
 edges.forEach((e,i)=>{
@@ -201,11 +204,11 @@ edges.forEach((e,i)=>{
 const lg=new THREE.BufferGeometry();
 lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
 lg.setAttribute('color',new THREE.BufferAttribute(lc,3));
-const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.12,
+const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.09,
   blending:THREE.AdditiveBlending, depthWrite:false});
 const lines=new THREE.LineSegments(lg,lineMat); core.add(lines);
 
-const NP=220; const pulses=[];
+const NP=280; const pulses=[];
 const pg=new THREE.BufferGeometry(); const pPos=new Float32Array(NP*3), pCol=new Float32Array(NP*3);
 function seedPulse(i){
   const e=edges[(Math.random()*edges.length)|0];
@@ -273,7 +276,7 @@ function animate(){
   const beat=heartbeat(sec);
   const breathe = 1 + Math.sin(now*0.0012)*0.012 + think*0.04 + beat*0.055;
   core.scale.setScalar(breathe);
-  lineMat.opacity = 0.14 + think*0.35 + beat*0.18;
+  lineMat.opacity = 0.1 + think*0.3 + beat*0.14;
   glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.9+think*0.7) + Math.sin(now*0.004+i)*0.02; });
   glows[1].material.color.setHSL(0.5 + beat*0.02, 1, 0.6);
   const phase=(now%1500)/1500;
@@ -296,8 +299,8 @@ function animate(){
     pCol[i*3]=Math.min(1,c.r*boost); pCol[i*3+1]=Math.min(1,c.g*boost); pCol[i*3+2]=Math.min(1,c.b*boost);
   }
   pg.attributes.position.needsUpdate=true; pg.attributes.color.needsUpdate=true;
-  pulseMat.size = 0.13 + think*0.12 + beat*0.05;
-  nodeMat.size = 0.09 + Math.sin(now*0.003)*0.006 + think*0.02 + beat*0.018;
+  pulseMat.size = 0.11 + think*0.1 + beat*0.05;
+  nodeMat.size = 0.055 + Math.sin(now*0.003)*0.005 + think*0.015 + beat*0.014;
   // (region labels removed for a cleaner look)
   renderer.render(scene,camera);
 }
