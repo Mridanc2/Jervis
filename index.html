@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="zero-build" content="zero-core-v3.0.0" />
+<meta name="zero-build" content="zero-core-v3.1.0" />
 <title>Z.E.R.O — ליבה חיה</title>
 <style>
   :root{
@@ -88,7 +88,7 @@
   <h1>Z.E.R.O</h1>
   <div class="sub">אפס תירוצים · תוצאות אמיתיות</div>
 </div>
-<div id="status"><span class="pip"></span><span id="statustext">מקשיב — אמור «זירו»</span></div>
+<div id="status"><span class="pip"></span><span id="statustext">מקשיב — לחץ 🎙 לדבר</span></div>
 
 <div id="gear" title="Settings">⚙</div>
 
@@ -172,8 +172,8 @@ for(let i=0;i<NODES;i++){
   const shell=0.6+Math.random()*0.4; v.setLength(shell*1.2);
   nodePos.push(v); nodeRegion.push(0);
   // cohesive gradient: cyan -> violet by height, with a little shimmer
-  const h=0.52 + (v.y*0.5+0.5)*0.2 + (Math.random()-0.5)*0.03;
-  nodeCol.push(new THREE.Color().setHSL(h,0.9,0.6));
+  const h=0.5 + (v.y*0.5+0.5)*0.06 + (Math.random()-0.5)*0.02;
+  nodeCol.push(new THREE.Color().setHSL(h,0.85,0.62));
 }
 const ng=new THREE.BufferGeometry();
 const npArr=new Float32Array(NODES*3), ncArr=new Float32Array(NODES*3);
@@ -205,19 +205,6 @@ const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, 
   blending:THREE.AdditiveBlending, depthWrite:false});
 const lines=new THREE.LineSegments(lg,lineMat); core.add(lines);
 
-// --- arc-reactor great-circle rings around the core ---
-const ringGroup=new THREE.Group(); core.add(ringGroup);
-function greatCircle(radius,color,rx,ry,rz){
-  const N=180, pts=new Float32Array(N*3);
-  for(let i=0;i<N;i++){ const a=i/N*Math.PI*2; pts[i*3]=Math.cos(a)*radius; pts[i*3+1]=Math.sin(a)*radius; pts[i*3+2]=0; }
-  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pts,3));
-  const m=new THREE.LineBasicMaterial({color,transparent:true,opacity:0.4,blending:THREE.AdditiveBlending,depthWrite:false});
-  const loop=new THREE.LineLoop(g,m); loop.rotation.set(rx,ry,rz); ringGroup.add(loop); return loop;
-}
-const ringA=greatCircle(1.45,0x00e5ff,0.25,0,0);
-const ringB=greatCircle(1.58,0x7c6cff,1.45,0.3,0.2);
-const ringC=greatCircle(1.7,0x35ffce,0.7,1.05,0.5);
-
 const NP=220; const pulses=[];
 const pg=new THREE.BufferGeometry(); const pPos=new Float32Array(NP*3), pCol=new Float32Array(NP*3);
 function seedPulse(i){
@@ -231,24 +218,12 @@ const pulseMat=new THREE.PointsMaterial({size:0.12, map:TEX, vertexColors:true, 
   blending:THREE.AdditiveBlending, depthWrite:false, opacity:1});
 const pulsePoints=new THREE.Points(pg,pulseMat); core.add(pulsePoints);
 
-// --- layered bloom: hot white center + cyan + blue + violet haloes ---
+// --- soft bloom: hot white center + cyan halo ---
 const glows=[];
-[[1.0,0xffffff,0.5],[2.4,0x00e5ff,0.5],[3.8,0x2bb8ff,0.26],[5.6,0x6a5cff,0.15]].forEach(g=>{
+[[1.1,0xffffff,0.5],[2.6,0x00e5ff,0.42],[4.6,0x18a8ff,0.16]].forEach(g=>{
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:g[1],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:g[2]}));
   s.scale.set(g[0],g[0],1); s.userData.base=g[2]; core.add(s); glows.push(s);
 });
-
-// --- rotating targeting reticle (camera-facing) ---
-function reticleTex(){
-  const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.translate(128,128);
-  x.strokeStyle='rgba(0,229,255,.95)'; x.lineWidth=2;
-  x.beginPath(); x.arc(0,0,116,0,Math.PI*2); x.stroke();
-  for(let i=0;i<48;i++){ const a=i/48*Math.PI*2, r1=(i%4===0)?96:106, r2=116;
-    x.lineWidth=(i%4===0)?3:1; x.beginPath(); x.moveTo(Math.cos(a)*r1,Math.sin(a)*r1); x.lineTo(Math.cos(a)*r2,Math.sin(a)*r2); x.stroke(); }
-  const t=new THREE.Texture(c); t.needsUpdate=true; return t;
-}
-const reticle=new THREE.Sprite(new THREE.SpriteMaterial({map:reticleTex(),color:0x6fe9ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.2}));
-reticle.scale.set(4.0,4.0,1); core.add(reticle);
 
 // --- heartbeat rings (expanding shockwaves) ---
 function ringTex(){
@@ -299,11 +274,8 @@ function animate(){
   const breathe = 1 + Math.sin(now*0.0012)*0.012 + think*0.04 + beat*0.055;
   core.scale.setScalar(breathe);
   lineMat.opacity = 0.14 + think*0.35 + beat*0.18;
-  glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*1.1+think*0.8) + Math.sin(now*0.004+i)*0.03; });
-  glows[1].material.color.setHSL(0.52 - think*0.1 + beat*0.04, 1, 0.62);
-  reticle.material.rotation += 0.0015; reticle.material.opacity = 0.15 + beat*0.22;
-  ringA.rotation.z+=0.0032; ringB.rotation.y+=0.0026; ringC.rotation.x+=0.0021;
-  ringGroup.children.forEach(l=>{ l.material.opacity=0.3+beat*0.4; });
+  glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.9+think*0.7) + Math.sin(now*0.004+i)*0.02; });
+  glows[1].material.color.setHSL(0.5 + beat*0.02, 1, 0.6);
   const phase=(now%1500)/1500;
   if(phase<lastPhase) emitRing();
   lastPhase=phase;
@@ -376,7 +348,7 @@ async function ask(text){
       if(Array.isArray(data.messages)) history.splice(0,history.length,...data.messages);
       const reply=data.reply||'(אין תגובה)';
       addMsg(reply,'jv'); speak(reply);
-      setStatus('מוח מחובר — אמור «זירו»','#4cff8f');
+      setStatus('מוח מחובר — לחץ 🎙 לדבר','#4cff8f');
     }catch(err){
       addMsg('שגיאת מוח, קומנדר: '+err.message,'sys');
       setStatus('שגיאת תקשורת','#ff4d6d'); resumeRec();
@@ -387,7 +359,7 @@ async function ask(text){
     await new Promise(r=>setTimeout(r,1100));
     const demo=`מצב לא מקוון, קומנדר — אני חי אבל בלי תודעה עד שתיתן לי את המפתח (⚙). הליבה עדיין מגיבה אליך.`;
     addMsg(demo,'jv'); history.push({role:'assistant',content:demo}); speak(demo);
-    targetThink=0; setStatus('מקשיב — אמור «זירו»'); cmd.disabled=false; cmd.focus(); return;
+    targetThink=0; setStatus('מקשיב — לחץ 🎙 לדבר'); cmd.disabled=false; cmd.focus(); return;
   }
   try{
     const res=await fetch('https://api.anthropic.com/v1/messages',{
@@ -400,7 +372,7 @@ async function ask(text){
     const data=await res.json();
     const reply=(data.content&&data.content[0]&&data.content[0].text)||'(אין תגובה)';
     addMsg(reply,'jv'); history.push({role:'assistant',content:reply}); speak(reply);
-    setStatus('מקשיב — אמור «זירו»');
+    setStatus('מקשיב — לחץ 🎙 לדבר');
   }catch(err){
     addMsg('שגיאת קישור, קומנדר: '+err.message,'sys');
     setStatus('שגיאת תקשורת','#ff4d6d'); resumeRec();
@@ -416,32 +388,15 @@ cmd.addEventListener('keydown',e=>{ if(e.key==='Enter') fire(); });
 const micBtn=document.getElementById('mic');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
-  const rec=new SR(); rec.lang='he-IL'; rec.continuous=true; rec.interimResults=false;
-  let micOn=true, recPaused=false, running=false, armed=false, armTimer=null;
-  const WAKE=/(זירו|זרו|זּירו|ז'ירו|zero|z\s*\.?\s*e\s*\.?\s*r\s*\.?\s*o)/i;
-  function startRec(){ if(!micOn||recPaused||running) return; try{ rec.start(); }catch(e){} }
-  pauseRec=()=>{ recPaused=true; try{ rec.stop(); }catch(e){} };
-  resumeRec=()=>{ recPaused=false; setTimeout(startRec,250); };
-  rec.onstart=()=>{ running=true; if(!recPaused && !armed && statusText.textContent!=='חושב…') setStatus('מקשיב — אמור «זירו»','#4cff8f'); };
-  rec.onresult=e=>{
-    const raw=e.results[e.results.length-1][0].transcript.trim();
-    if(!raw) return;
-    const w=raw.match(WAKE);
-    let command=null;
-    if(w){ command=raw.slice(w.index+w[0].length).replace(/^[\s,.:!?־\-–—]+/,'').trim(); }
-    else if(armed){ command=raw; }
-    else { return; }
-    clearTimeout(armTimer); armed=false;
-    if(command){ cmd.value=command; fire(); }
-    else { armed=true; setStatus('כן, קומנדר?','#4cff8f');
-      armTimer=setTimeout(()=>{ armed=false; if(statusText.textContent==='כן, קומנדר?') setStatus('מקשיב — אמור «זירו»','#4cff8f'); },9000); }
+  const rec=new SR(); rec.lang='he-IL'; rec.interimResults=false; rec.continuous=false;
+  let listening=false;
+  micBtn.onclick=()=>{
+    if(listening){ try{ rec.stop(); }catch(e){} return; }
+    try{ rec.start(); listening=true; micBtn.style.opacity='1'; micBtn.style.background='rgba(0,229,255,.4)'; setStatus('מקשיב…','#4cff8f'); }catch(e){}
   };
-  rec.onerror=ev=>{ running=false; if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ micOn=false; micBtn.style.opacity='.4'; setStatus('המיקרופון חסום — לחץ 🎙','#ff8a3c'); } };
-  rec.onend=()=>{ running=false; if(micOn && !recPaused) setTimeout(startRec,300); };
-  micBtn.onclick=()=>{ micOn=!micOn; micBtn.style.opacity=micOn?'1':'.4'; if(micOn){ resumeRec(); } else { try{rec.stop();}catch(e){} setStatus('האזנה כבויה'); } };
-  startRec();
-  window.addEventListener('click',()=>{ if(micOn && !running) startRec(); });
-  window.addEventListener('keydown',()=>{ if(micOn && !running) startRec(); });
+  rec.onresult=e=>{ const t=e.results[0][0].transcript.trim(); if(t){ cmd.value=t; fire(); } };
+  rec.onerror=ev=>{ listening=false; micBtn.style.background=''; setStatus(ev.error==='not-allowed'?'אין הרשאת מיקרופון':'לחץ 🎙 לדבר', ev.error==='not-allowed'?'#ff8a3c':'var(--cyan)'); };
+  rec.onend=()=>{ listening=false; micBtn.style.background=''; if(statusText.textContent==='מקשיב…') setStatus('לחץ 🎙 לדבר'); };
 } else micBtn.style.display='none';
 
 const settings=document.getElementById('settings');
@@ -457,11 +412,11 @@ document.getElementById('saveCfg').onclick=()=>{
   try{ localStorage.setItem('zeroCfg', JSON.stringify({brainUrl:CFG.brainUrl, brainToken:CFG.brainToken, key:CFG.key, voice:CFG.voice})); }catch(e){}
   settings.style.display='none';
   const live=CFG.brainUrl||CFG.key;
-  setStatus(CFG.brainUrl?'מוח מחובר — אמור «זירו»':(CFG.key?'התודעה מחוברת — אמור «זירו»':'מקשיב — אמור «זירו»'), live?'#4cff8f':'var(--cyan)');
+  setStatus(CFG.brainUrl?'מוח מחובר — לחץ 🎙 לדבר':(CFG.key?'התודעה מחוברת — לחץ 🎙 לדבר':'מקשיב — לחץ 🎙 לדבר'), live?'#4cff8f':'var(--cyan)');
 };
 
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
-setTimeout(()=>{ addMsg('Z.E.R.O מקוון, קומנדר. אמור «זירו» ואז את הפקודה.'+(CFG.brainUrl?' המוח מחובר.':' פתח ⚙ כדי לחבר תודעה חיה.'),'sys'); if(CFG.brainUrl) setStatus('מוח מחובר — אמור «זירו»','#4cff8f'); },600);
+setTimeout(()=>{ addMsg('Z.E.R.O מקוון, קומנדר. כתוב לי, או לחץ 🎙 כדי לדבר.'+(CFG.brainUrl?' המוח מחובר.':' פתח ⚙ כדי לחבר תודעה חיה.'),'sys'); if(CFG.brainUrl) setStatus('מוח מחובר — לחץ 🎙 לדבר','#4cff8f'); },600);
 </script>
 </body>
 </html>
