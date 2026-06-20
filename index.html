@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.7.3" />
+<meta name="gabby-build" content="gabby-core-v4.7.4" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -416,16 +416,42 @@ function buildSystem(){ return BASE_SYSTEM + "\n\nWhat you know about the Comman
 const history=[];
 let pauseRec=()=>{}, resumeRec=()=>{};
 
+// ---- VOICE PICK: prefer natural/neural voices over robotic local ones ----
+let gabbyVoice = null;
+function scoreVoice(v){
+  const n = ((v.name||'') + ' ' + (v.voiceURI||''));
+  let s = 0;
+  if(/natural|neural/i.test(n))   s += 100;  // Microsoft neural voices — most human
+  if(/^google/i.test(v.name))     s += 80;   // Google voices (Chrome) — natural
+  if(/online/i.test(n))           s += 50;   // Microsoft online voices
+  if(v.localService === false)    s += 30;   // network voices are usually higher quality
+  if(/aria|jenny|jane|sonia|libby|emma|ava|samantha|serena|natasha|michelle/i.test(n)) s += 20;
+  if(/female/i.test(n))           s += 10;
+  if(/david|mark|george|guy|ravi|zira|hazel/i.test(n)) s -= 15; // older robotic SAPI voices
+  if(/en[-_]?us/i.test(v.lang))   s += 5;
+  return s;
+}
+function selectVoice(){
+  if(!window.speechSynthesis) return;
+  const voices = speechSynthesis.getVoices();
+  if(!voices.length) return;
+  const en = voices.filter(v=>/^en/i.test(v.lang));
+  const pool = en.length ? en : voices;
+  gabbyVoice = pool.slice().sort((a,b)=>scoreVoice(b)-scoreVoice(a))[0] || null;
+}
+if(window.speechSynthesis){
+  selectVoice();
+  speechSynthesis.onvoiceschanged = selectVoice;
+}
+
 function speak(text){
   if(!CFG.voice || !window.speechSynthesis){ resumeRec(); return; }
   pauseRec();
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=1.0; u.pitch=1.15;
-  const voices=speechSynthesis.getVoices();
-  const en=voices.filter(x=>/^en/i.test(x.lang));
-  const fem=/female|samantha|zira|jenny|aria|libby|salli|joanna|karen|moira|tessa|fiona|serena|victoria|google uk english female|google us english/i;
-  const v=en.find(x=>fem.test(x.name)) || en.find(x=>/female/i.test(x.voiceURI||'')) || en[0];
-  if(v) u.voice=v;
+  if(!gabbyVoice) selectVoice();
+  const u=new SpeechSynthesisUtterance(text);
+  if(gabbyVoice){ u.voice=gabbyVoice; u.lang=gabbyVoice.lang; } else { u.lang='en-US'; }
+  u.rate=1.0; u.pitch=1.0;
   u.onend=()=>resumeRec(); u.onerror=()=>resumeRec();
   speechSynthesis.speak(u);
 }
