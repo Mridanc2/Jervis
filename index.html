@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.7.2" />
+<meta name="gabby-build" content="gabby-core-v4.7.3" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -107,7 +107,7 @@
 <div id="console">
   <div id="log"></div>
   <div id="bar">
-    <input id="cmd" type="text" dir="auto" placeholder="Talk to me, Commander…" autocomplete="off" />
+    <input id="cmd" type="text" dir="auto" placeholder="Talk to me, Commander…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
     <button class="btn" id="send">SEND</button>
     <button class="btn" id="mic" title="Voice input">🎙</button>
   </div>
@@ -494,6 +494,9 @@ async function ask(text){
 }
 
 const cmd=document.getElementById('cmd');
+// Stop the browser from popping up a dropdown of previously typed messages.
+// A randomized name each load means the browser has no saved history to match.
+try{ cmd.setAttribute('autocomplete','off'); cmd.setAttribute('name','cmd_'+Math.random().toString(36).slice(2)); }catch(e){}
 function fire(){ const t=cmd.value.trim(); if(t) ask(t); }
 document.getElementById('send').onclick=fire;
 cmd.addEventListener('keydown',e=>{ if(e.key==='Enter') fire(); });
