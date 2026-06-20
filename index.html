@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.6.0" />
+<meta name="gabby-build" content="gabby-core-v4.7.0" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -130,6 +130,7 @@
     <div class="lbl">What Gabby remembers about you</div>
     <textarea id="memProfile" dir="auto" placeholder="Who you are, your goals, your people, your routines…"></textarea>
     <p style="font-size:11px;">Tip: in chat, say <b>"remember: …"</b> (or <b>תזכור: …</b>) and Gabby files it here automatically. Stored only on this device.</p>
+    <label><input type="checkbox" id="webSearch" checked /> Web access (live search) — small cost per search</label>
     <label><input type="checkbox" id="voice" checked /> Speak responses aloud</label>
     <div class="row">
       <button class="btn" id="saveCfg" style="flex:1">ENGAGE</button>
@@ -140,7 +141,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const CFG = { key:"", voice:true, model:"claude-sonnet-4-6", brainUrl:"", brainToken:"" };
+const CFG = { key:"", voice:true, model:"claude-sonnet-4-6", brainUrl:"", brainToken:"", webSearch:true };
 try{ Object.assign(CFG, JSON.parse(localStorage.getItem('zeroCfg')||'{}')); }catch(e){}
 
 // ---- MEMORY (stored only in this browser) ----
@@ -470,18 +471,20 @@ async function ask(text){
     targetThink=0; setStatus('Tap 🎙 to speak'); cmd.disabled=false; cmd.focus(); return;
   }
   try{
+    const body={model:CFG.model, max_tokens:700, system:buildSystem(), messages:history};
+    if(CFG.webSearch){ body.tools=[{type:"web_search_20250305", name:"web_search", max_uses:5}]; }
     const res=await fetch('https://api.anthropic.com/v1/messages',{
       method:'POST',
       headers:{'content-type':'application/json','x-api-key':CFG.key,
         'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:CFG.model, max_tokens:600, system:buildSystem(), messages:history})
+      body:JSON.stringify(body)
     });
-    if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,140)); }
+    if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,160)); }
     const data=await res.json();
-    const reply=(data.content&&data.content[0]&&data.content[0].text)||'(no response)';
+    const reply=((data.content||[]).filter(b=>b&&b.type==='text').map(b=>b.text).join('\n').trim())||'(no response)';
     addMsg(reply,'jv'); history.push({role:'assistant',content:reply}); speak(reply);
     if(data.usage) addCost(data.usage, CFG.model);
-    setStatus('Tap 🎙 to speak');
+    setStatus(CFG.webSearch?'Web access on — tap 🎙':'Tap 🎙 to speak', CFG.webSearch?'#4cff8f':'var(--cyan)');
   }catch(err){
     addMsg('Link error, Commander: '+err.message,'sys');
     setStatus('Connection error','#ff4d6d'); resumeRec();
@@ -513,7 +516,8 @@ const settings=document.getElementById('settings');
 document.getElementById('gear').onclick=()=>{ settings.style.display='flex';
   document.getElementById('brainUrl').value=CFG.brainUrl; document.getElementById('brainToken').value=CFG.brainToken;
   document.getElementById('apikey').value=CFG.key; document.getElementById('voice').checked=CFG.voice;
-  document.getElementById('model').value=CFG.model; document.getElementById('memProfile').value=MEM.profile; };
+  document.getElementById('model').value=CFG.model; document.getElementById('memProfile').value=MEM.profile;
+  document.getElementById('webSearch').checked=CFG.webSearch; };
 document.getElementById('closeCfg').onclick=()=>settings.style.display='none';
 document.getElementById('saveCfg').onclick=()=>{
   CFG.brainUrl=document.getElementById('brainUrl').value.trim();
@@ -521,8 +525,9 @@ document.getElementById('saveCfg').onclick=()=>{
   CFG.key=document.getElementById('apikey').value.trim();
   CFG.voice=document.getElementById('voice').checked;
   CFG.model=document.getElementById('model').value;
+  CFG.webSearch=document.getElementById('webSearch').checked;
   MEM.profile=document.getElementById('memProfile').value.trim()||DEFAULT_PROFILE; saveMem();
-  try{ localStorage.setItem('zeroCfg', JSON.stringify({brainUrl:CFG.brainUrl, brainToken:CFG.brainToken, key:CFG.key, voice:CFG.voice, model:CFG.model})); }catch(e){}
+  try{ localStorage.setItem('zeroCfg', JSON.stringify({brainUrl:CFG.brainUrl, brainToken:CFG.brainToken, key:CFG.key, voice:CFG.voice, model:CFG.model, webSearch:CFG.webSearch})); }catch(e){}
   settings.style.display='none';
   const live=CFG.brainUrl||CFG.key;
   setStatus(CFG.brainUrl?'Brain connected — tap 🎙':(CFG.key?'Mind engaged — tap 🎙':'Tap 🎙 to speak'), live?'#4cff8f':'var(--cyan)');
