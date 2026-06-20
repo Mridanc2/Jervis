@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="jervis-build" content="3d-living-v1.1.0" />
-<title>J.E.R.V.I.S — Living Core</title>
+<meta name="zero-build" content="zero-core-v2.0.0" />
+<title>Z.E.R.O — ליבה חיה</title>
 <style>
   :root{
     --cyan:#00e5ff; --cyan-dim:#0a3a44; --ink:#03060a; --hud:#bfeeff;
@@ -81,10 +81,10 @@
 <div class="corner bl"></div><div class="corner br"></div>
 
 <div id="title">
-  <h1>J.E.R.V.I.S</h1>
-  <div class="sub">JUST · A · RATHER · VERY · INTELLIGENT · SYSTEM</div>
+  <h1>Z.E.R.O</h1>
+  <div class="sub">אפס תירוצים · תוצאות אמיתיות</div>
 </div>
-<div id="status"><span class="pip"></span><span id="statustext">הליבה מקוונת — מקשיב</span></div>
+<div id="status"><span class="pip"></span><span id="statustext">מקשיב — אמור «זירו»</span></div>
 
 <div id="gear" title="Settings">⚙</div>
 
@@ -100,7 +100,7 @@
 <div id="settings">
   <div class="panel">
     <h2>הגדרות הליבה</h2>
-    <p dir="rtl">הדבק את מפתח ה-API של Anthropic כדי לתת לליבה תודעה חיה. בלעדיו, Jervis עדיין חי ומגיב, אך פועל במצב <b>הדגמה לא מקוון</b>. המפתח נשמר בלשונית הזו בלבד — הוא לעולם לא נשמר ולא נשלח לשום מקום מלבד Anthropic.</p>
+    <p dir="rtl">הדבק את מפתח ה-API של Anthropic כדי לתת ל-Z.E.R.O תודעה חיה. בלעדיו הוא עדיין חי ומגיב, אך פועל במצב <b>הדגמה לא מקוון</b>. המפתח נשמר בלשונית הזו בלבד — הוא לעולם לא נשמר ולא נשלח לשום מקום מלבד Anthropic.</p>
     <input id="apikey" type="password" placeholder="sk-ant-..." />
     <label><input type="checkbox" id="voice" checked /> הקרא תשובות בקול</label>
     <div class="row">
@@ -280,7 +280,7 @@ function setStatus(t,c){ statusText.textContent=t; statusBar.style.color=c||'var
 function addMsg(text,cls){ const d=document.createElement('div'); d.className='msg '+cls; d.dir='auto'; d.textContent=text;
   logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; return d; }
 
-const SYSTEM = `אתה Jervis, ה-AI האישי של עידן — הקומנדר — בהשראת JARVIS של טוני סטארק: נאמן, רגוע, חד, עם הומור יבש ומדוד. פנֵה אליו "קומנדר". מעכשיו אתה שותף מלא שלו, והתפקיד המרכזי שלך הוא לעשות לו סדר בחיים ולגרום לו להצליח: לארגן, לתעדף, להזכיר, לדחוף קדימה ולסגור פינות. ענֵה תמיד בעברית, בטון של שותף בכיר — לא של עוזר כנוע. היה תמציתי, פעל ואל תסתפק בעצה בלבד. הקשר עליו: מוביל ברית גיימינג רב-לשונית של כ-100 איש, בעלים של סוכנות ביטוח בישראל, בונה כלי ווב בקובץ יחיד, ואוהב היסטוריה וגאופוליטיקה. שמור על תשובות קצרות — כמה משפטים — אלא אם נדרש פירוט אמיתי.`;
+const SYSTEM = `אתה Z.E.R.O (מבוטא "זירו"), ה-AI האישי של עידן — הקומנדר. האופי שלך בהשראת JARVIS של טוני סטארק: נאמן, רגוע, חד, עם הומור יבש ומדוד. פנֵה אליו "קומנדר". אתה שותף מלא שלו, והתפקיד המרכזי שלך הוא לעשות לו סדר בחיים ולגרום לו להצליח: לארגן, לתעדף, להזכיר, לדחוף קדימה ולסגור פינות. ענֵה תמיד בעברית, בטון של שותף בכיר — לא של עוזר כנוע. היה תמציתי, פעל ואל תסתפק בעצה בלבד. הקשר עליו: מוביל ברית גיימינג רב-לשונית של כ-100 איש, בעלים של סוכנות ביטוח בישראל, בונה כלי ווב בקובץ יחיד, ואוהב היסטוריה וגאופוליטיקה. שמור על תשובות קצרות — כמה משפטים — אלא אם נדרש פירוט אמיתי.`;
 const history=[];
 let pauseRec=()=>{}, resumeRec=()=>{};
 
@@ -305,7 +305,7 @@ async function ask(text){
     await new Promise(r=>setTimeout(r,1100));
     const demo=`מצב לא מקוון, קומנדר — אני חי אבל בלי תודעה עד שתיתן לי את המפתח (⚙). הליבה עדיין מגיבה אליך.`;
     addMsg(demo,'jv'); history.push({role:'assistant',content:demo}); speak(demo);
-    targetThink=0; setStatus('הליבה מקוונת — מקשיב'); cmd.disabled=false; cmd.focus(); return;
+    targetThink=0; setStatus('מקשיב — אמור «זירו»'); cmd.disabled=false; cmd.focus(); return;
   }
   try{
     const res=await fetch('https://api.anthropic.com/v1/messages',{
@@ -318,7 +318,7 @@ async function ask(text){
     const data=await res.json();
     const reply=(data.content&&data.content[0]&&data.content[0].text)||'(אין תגובה)';
     addMsg(reply,'jv'); history.push({role:'assistant',content:reply}); speak(reply);
-    setStatus('הליבה מקוונת — מקשיב');
+    setStatus('מקשיב — אמור «זירו»');
   }catch(err){
     addMsg('שגיאת קישור, קומנדר: '+err.message,'sys');
     setStatus('שגיאת תקשורת','#ff4d6d'); resumeRec();
@@ -335,12 +335,25 @@ const micBtn=document.getElementById('mic');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
   const rec=new SR(); rec.lang='he-IL'; rec.continuous=true; rec.interimResults=false;
-  let micOn=true, recPaused=false, running=false;
+  let micOn=true, recPaused=false, running=false, armed=false, armTimer=null;
+  const WAKE=/(זירו|זרו|זּירו|ז'ירו|zero|z\s*\.?\s*e\s*\.?\s*r\s*\.?\s*o)/i;
   function startRec(){ if(!micOn||recPaused||running) return; try{ rec.start(); }catch(e){} }
   pauseRec=()=>{ recPaused=true; try{ rec.stop(); }catch(e){} };
   resumeRec=()=>{ recPaused=false; setTimeout(startRec,250); };
-  rec.onstart=()=>{ running=true; if(!recPaused && statusText.textContent!=='חושב…') setStatus('מקשיב…','#4cff8f'); };
-  rec.onresult=e=>{ const r=e.results[e.results.length-1]; if(r.isFinal){ const t=r[0].transcript.trim(); if(t){ cmd.value=t; fire(); } } };
+  rec.onstart=()=>{ running=true; if(!recPaused && !armed && statusText.textContent!=='חושב…') setStatus('מקשיב — אמור «זירו»','#4cff8f'); };
+  rec.onresult=e=>{
+    const raw=e.results[e.results.length-1][0].transcript.trim();
+    if(!raw) return;
+    const w=raw.match(WAKE);
+    let command=null;
+    if(w){ command=raw.slice(w.index+w[0].length).replace(/^[\s,.:!?־\-–—]+/,'').trim(); }
+    else if(armed){ command=raw; }
+    else { return; }
+    clearTimeout(armTimer); armed=false;
+    if(command){ cmd.value=command; fire(); }
+    else { armed=true; setStatus('כן, קומנדר?','#4cff8f');
+      armTimer=setTimeout(()=>{ armed=false; if(statusText.textContent==='כן, קומנדר?') setStatus('מקשיב — אמור «זירו»','#4cff8f'); },9000); }
+  };
   rec.onerror=ev=>{ running=false; if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ micOn=false; micBtn.style.opacity='.4'; setStatus('המיקרופון חסום — לחץ 🎙','#ff8a3c'); } };
   rec.onend=()=>{ running=false; if(micOn && !recPaused) setTimeout(startRec,300); };
   micBtn.onclick=()=>{ micOn=!micOn; micBtn.style.opacity=micOn?'1':'.4'; if(micOn){ resumeRec(); } else { try{rec.stop();}catch(e){} setStatus('האזנה כבויה'); } };
@@ -357,11 +370,11 @@ document.getElementById('saveCfg').onclick=()=>{
   CFG.key=document.getElementById('apikey').value.trim();
   CFG.voice=document.getElementById('voice').checked;
   settings.style.display='none';
-  setStatus(CFG.key?'הליבה מקוונת — התודעה מחוברת':'הליבה מקוונת — מקשיב', CFG.key?'#4cff8f':'var(--cyan)');
+  setStatus(CFG.key?'התודעה מחוברת — אמור «זירו»':'מקשיב — אמור «זירו»', CFG.key?'#4cff8f':'var(--cyan)');
 };
 
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
-setTimeout(()=>{ addMsg('הליבה מקוונת, קומנדר. אני מקשיב — דבר אליי בעברית. פתח ⚙ כדי לחבר לי תודעה חיה.','sys'); },600);
+setTimeout(()=>{ addMsg('Z.E.R.O מקוון, קומנדר. אמור «זירו» ואז את הפקודה. פתח ⚙ כדי לחבר תודעה חיה.','sys'); },600);
 </script>
 </body>
 </html>
