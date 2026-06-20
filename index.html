@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.7.0" />
+<meta name="gabby-build" content="gabby-core-v4.7.1" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -284,7 +284,7 @@ const pulseMat=new THREE.PointsMaterial({size:0.12, map:TEX, vertexColors:true, 
 const pulsePoints=new THREE.Points(pg,pulseMat); core.add(pulsePoints);
 
 const glows=[];
-[[1.4,0xffffff,0.62],[2.8,0x00e5ff,0.42],[4.8,0x18a8ff,0.16]].forEach(g=>{
+[[1.4,0xffffff,0.40],[2.8,0x00e5ff,0.30],[4.8,0x18a8ff,0.12]].forEach(g=>{
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:g[1],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:g[2]}));
   s.scale.set(g[0],g[0],1); s.userData.base=g[2]; core.add(s); glows.push(s);
 });
@@ -328,7 +328,7 @@ function heartbeat(sec){
   const p=sec%1.5;
   const lub=Math.exp(-Math.pow((p)/0.05,2));
   const dub=Math.exp(-Math.pow((p-0.22)/0.06,2))*0.65;
-  return lub+dub;
+  return (lub+dub)*0.5;
 }
 
 let coreBaseY = 0.6;
@@ -361,7 +361,7 @@ function animate(){
   core.position.x = Math.sin(now*0.00031)*0.24 + Math.sin(now*0.00017)*0.12;
   core.position.y = coreBaseY + Math.sin(now*0.00024)*0.1;
   lineMat.opacity = 0.1 + think*0.3 + beat*0.14;
-  glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.45+think*0.9) + Math.sin(now*0.004+i)*0.02; });
+  glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.25+think*0.6) + Math.sin(now*0.004+i)*0.02; });
   glows[1].material.color.setHSL(0.5 + beat*0.02, 1, 0.6);
   coreLights.forEach((s)=>{
     const u=s.userData, a=u.ang + now*u.sp, rad=u.rad + Math.sin(now*0.0011+u.ph)*0.05;
@@ -369,7 +369,7 @@ function animate(){
     s.material.opacity = u.base*(0.7+beat*0.6) + Math.sin(now*0.002+u.ph)*0.12*(0.3+think*0.7);
     const sc=u.sz*(1+beat*0.4)+Math.sin(now*0.0015+u.ph)*0.2; s.scale.set(sc,sc,1);
   });
-  rays.material.opacity = think * (0.3 + Math.abs(Math.sin(now*0.011))*0.55);
+  rays.material.opacity = think * (0.18 + Math.abs(Math.sin(now*0.004))*0.18);
   rays.material.rotation = Math.sin(now*0.0004)*0.15;
   const rs=6 + think*3 + Math.abs(Math.sin(now*0.011))*1.4*think; rays.scale.set(rs,rs,1);
   const phase=(now%1500)/1500;
@@ -378,7 +378,7 @@ function animate(){
   for(const s of rings){
     if(s.userData.life<=1){ s.userData.life+=0.018; const lf=s.userData.life;
       s.position.copy(core.position); const sc=1.6+lf*5.5; s.scale.set(sc,sc,1);
-      s.material.opacity=Math.max(0,(1-lf))*0.55*(1+think*0.6);
+      s.material.opacity=Math.max(0,(1-lf))*0.28*(1+think*0.6);
     } else s.material.opacity=0;
   }
   for(let i=0;i<NP;i++){
