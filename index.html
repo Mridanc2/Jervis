@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="gabby-build" content="gabby-core-v4.2.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="gabby-build" content="gabby-core-v4.4.0" />
+<meta name="theme-color" content="#02060c" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Gabby" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
 <title>GABBY — Living Core</title>
 <style>
   :root{
@@ -39,7 +46,7 @@
   #status .pip{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--cyan);
     margin-right:8px; box-shadow:0 0 10px var(--cyan); animation:pulse 2.2s infinite;}
   @keyframes pulse{0%,100%{opacity:.35;}50%{opacity:1;}}
-  #console{position:fixed; z-index:5; left:50%; bottom:30px; transform:translateX(-50%);
+  #console{position:fixed; z-index:5; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%);
     width:min(680px,92vw);}
   #log{max-height:34vh; overflow-y:auto; margin-bottom:10px; padding:0 4px;
     display:flex; flex-direction:column; gap:8px; scrollbar-width:thin;}
@@ -310,9 +317,10 @@ function animate(){
     s.material.opacity = u.base*(0.6+beat*1.0) + Math.sin(now*0.002+u.ph)*0.12;
     const sc=u.sz*(1+beat*0.4)+Math.sin(now*0.0015+u.ph)*0.2; s.scale.set(sc,sc,1);
   });
-  rays.material.opacity = 0.3 + beat*0.55;
-  rays.material.rotation = Math.sin(now*0.0003)*0.12;
-  const rs=7 + beat*1.8 + Math.sin(now*0.0012)*0.4; rays.scale.set(rs,rs,1);
+  // rays only flash while Gabby is thinking
+  rays.material.opacity = think * (0.3 + Math.abs(Math.sin(now*0.011))*0.55);
+  rays.material.rotation = Math.sin(now*0.0004)*0.15;
+  const rs=6 + think*3 + Math.abs(Math.sin(now*0.011))*1.4*think; rays.scale.set(rs,rs,1);
   const phase=(now%1500)/1500;
   if(phase<lastPhase) emitRing();
   lastPhase=phase;
@@ -360,9 +368,11 @@ function speak(text){
   if(!CFG.voice || !window.speechSynthesis){ resumeRec(); return; }
   pauseRec();
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=1.0; u.pitch=1.08;
+  const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=1.0; u.pitch=1.15;
   const voices=speechSynthesis.getVoices();
-  const v=voices.find(x=>/^en/i.test(x.lang) && /female|samantha|zira|jenny|aria|libby|google us english/i.test(x.name)) || voices.find(x=>/^en/i.test(x.lang));
+  const en=voices.filter(x=>/^en/i.test(x.lang));
+  const fem=/female|samantha|zira|jenny|aria|libby|salli|joanna|karen|moira|tessa|fiona|serena|victoria|google uk english female|google us english/i;
+  const v=en.find(x=>fem.test(x.name)) || en.find(x=>/female/i.test(x.voiceURI||'')) || en[0];
   if(v) u.voice=v;
   u.onend=()=>resumeRec(); u.onerror=()=>resumeRec();
   speechSynthesis.speak(u);
@@ -454,6 +464,7 @@ document.getElementById('saveCfg').onclick=()=>{
 
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
 setTimeout(()=>{ addMsg('Gabby online, Commander. Type to me, or tap 🎙 to talk.'+(CFG.brainUrl?' Brain connected.':' Open ⚙ to connect my brain.'),'sys'); if(CFG.brainUrl) setStatus('Brain connected — tap 🎙','#4cff8f'); },600);
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
 </html>
