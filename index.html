@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.4.0" />
+<meta name="gabby-build" content="gabby-core-v4.5.0" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -283,7 +283,8 @@ function heartbeat(sec){
 }
 
 // raise the core so the chat sits below it (not over it)
-function layoutCore(){ core.position.y = innerHeight>innerWidth ? 0.95 : 0.25; }
+let coreBaseY = 0.6;
+function layoutCore(){ coreBaseY = innerHeight>innerWidth ? 0.95 : 0.25; }
 layoutCore();
 
 const labelEls=[];
@@ -307,14 +308,17 @@ function animate(){
   const now=Date.now(), sec=now*0.001;
   const beat=heartbeat(sec);
   const breathe = 1 + Math.sin(now*0.0012)*0.012 + think*0.04 + beat*0.055;
-  core.scale.setScalar(breathe);
+  const wob = Math.sin(now*0.0005)*0.07;
+  core.scale.set(breathe*(1+wob), breathe*(1-wob*0.7), breathe);
+  core.position.x = Math.sin(now*0.00031)*0.24 + Math.sin(now*0.00017)*0.12;
+  core.position.y = coreBaseY + Math.sin(now*0.00024)*0.1;
   lineMat.opacity = 0.1 + think*0.3 + beat*0.14;
-  glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.9+think*0.7) + Math.sin(now*0.004+i)*0.02; });
+  glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.45+think*0.9) + Math.sin(now*0.004+i)*0.02; });
   glows[1].material.color.setHSL(0.5 + beat*0.02, 1, 0.6);
   coreLights.forEach((s)=>{
     const u=s.userData, a=u.ang + now*u.sp, rad=u.rad + Math.sin(now*0.0011+u.ph)*0.05;
     s.position.set(Math.cos(a)*rad, Math.sin(a)*rad*0.8, 0);
-    s.material.opacity = u.base*(0.6+beat*1.0) + Math.sin(now*0.002+u.ph)*0.12;
+    s.material.opacity = u.base*(0.7+beat*0.6) + Math.sin(now*0.002+u.ph)*0.12*(0.3+think*0.7);
     const sc=u.sz*(1+beat*0.4)+Math.sin(now*0.0015+u.ph)*0.2; s.scale.set(sc,sc,1);
   });
   // rays only flash while Gabby is thinking
@@ -322,7 +326,7 @@ function animate(){
   rays.material.rotation = Math.sin(now*0.0004)*0.15;
   const rs=6 + think*3 + Math.abs(Math.sin(now*0.011))*1.4*think; rays.scale.set(rs,rs,1);
   const phase=(now%1500)/1500;
-  if(phase<lastPhase) emitRing();
+  if(phase<lastPhase && think>0.25) emitRing();
   lastPhase=phase;
   for(const s of rings){
     if(s.userData.life<=1){ s.userData.life+=0.018; const lf=s.userData.life;
