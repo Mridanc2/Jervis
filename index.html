@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="zero-build" content="zero-core-v2.1.0" />
+<meta name="zero-build" content="zero-core-v2.2.0" />
 <title>Z.E.R.O — ליבה חיה</title>
 <style>
   :root{
@@ -116,6 +116,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const CFG = { key:"", voice:true, model:"claude-sonnet-4-6", brainUrl:"", brainToken:"" };
+try{ Object.assign(CFG, JSON.parse(localStorage.getItem('zeroCfg')||'{}')); }catch(e){}
 
 const REGIONS = [
   { name:"ALLIANCE",  sub:"~100 souls · 8 tongues", color:0x00e5ff, pos:[ 1.05, 0.55, 0.30] },
@@ -201,7 +202,7 @@ const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, 
   blending:THREE.AdditiveBlending, depthWrite:false});
 const lines=new THREE.LineSegments(lg,lineMat); core.add(lines);
 
-const NP=140; const pulses=[];
+const NP=220; const pulses=[];
 const pg=new THREE.BufferGeometry(); const pPos=new Float32Array(NP*3), pCol=new Float32Array(NP*3);
 function seedPulse(i){
   const e=edges[(Math.random()*edges.length)|0];
@@ -218,6 +219,32 @@ const coreGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX, color:0x00e5f
   blending:THREE.AdditiveBlending, depthWrite:false, opacity:.55}));
 coreGlow.scale.set(2.6,2.6,1); core.add(coreGlow);
 
+// --- heartbeat rings (expanding shockwaves) ---
+function ringTex(){
+  const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
+  x.translate(64,64);
+  x.beginPath(); x.arc(0,0,54,0,Math.PI*2); x.strokeStyle='rgba(255,255,255,.9)'; x.lineWidth=3; x.stroke();
+  x.beginPath(); x.arc(0,0,50,0,Math.PI*2); x.strokeStyle='rgba(0,229,255,.55)'; x.lineWidth=6; x.stroke();
+  const t=new THREE.Texture(c); t.needsUpdate=true; return t;
+}
+const RTEX=ringTex();
+const rings=[];
+for(let i=0;i<5;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:RTEX, color:0x66f0ff, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, opacity:0})); s.userData.life=2; scene.add(s); rings.push(s); }
+let ringIdx=0;
+function emitRing(){ const s=rings[ringIdx=(ringIdx+1)%rings.length]; s.userData.life=0; }
+
+// heartbeat envelope (lub-dub), period 1.5s
+function heartbeat(sec){
+  const p=sec%1.5;
+  const lub=Math.exp(-Math.pow((p)/0.05,2));
+  const dub=Math.exp(-Math.pow((p-0.22)/0.06,2))*0.65;
+  return lub+dub;
+}
+
+// raise the core so the chat sits below it (not over it)
+function layoutCore(){ core.position.y = innerHeight>innerWidth ? 0.95 : 0.25; }
+layoutCore();
+
 const labelEls = REGIONS.map(r=>{
   const el=document.createElement('div'); el.className='label';
   const hex='#'+r.color.toString(16).padStart(6,'0');
@@ -227,6 +254,7 @@ const labelEls = REGIONS.map(r=>{
 
 let think=0;
 let targetThink=0;
+let lastPhase=0;
 let dragging=false, px=0, py=0, rotX=0, rotY=0, autoRot=0.0016;
 
 canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;});
@@ -240,11 +268,22 @@ function animate(){
   think += (targetThink-think)*0.05;
   rotY += autoRot*(1+think*2);
   core.rotation.y = rotY; core.rotation.x = rotX*0.6 + Math.sin(Date.now()*0.0002)*0.05;
-  const breathe = 1 + Math.sin(Date.now()*0.0012)*0.012 + think*0.04;
+  const now=Date.now(), sec=now*0.001;
+  const beat=heartbeat(sec);
+  const breathe = 1 + Math.sin(now*0.0012)*0.012 + think*0.04 + beat*0.055;
   core.scale.setScalar(breathe);
-  lineMat.opacity = 0.12 + think*0.35;
-  coreGlow.material.opacity = 0.45 + Math.sin(Date.now()*0.004)*0.08 + think*0.4;
-  coreGlow.material.color.setHSL(0.52 - think*0.1, 1, 0.55);
+  lineMat.opacity = 0.14 + think*0.35 + beat*0.18;
+  coreGlow.material.opacity = 0.4 + Math.sin(now*0.004)*0.06 + think*0.4 + beat*0.5;
+  coreGlow.material.color.setHSL(0.52 - think*0.1 + beat*0.04, 1, 0.6);
+  const phase=(now%1500)/1500;
+  if(phase<lastPhase) emitRing();
+  lastPhase=phase;
+  for(const s of rings){
+    if(s.userData.life<=1){ s.userData.life+=0.018; const lf=s.userData.life;
+      s.position.copy(core.position); const sc=1.6+lf*5.5; s.scale.set(sc,sc,1);
+      s.material.opacity=Math.max(0,(1-lf))*0.55*(1+think*0.6);
+    } else s.material.opacity=0;
+  }
   for(let i=0;i<NP;i++){
     const p=pulses[i]; p.t += p.speed*(1+think*4);
     if(p.t>=1){ seedPulse(i); continue; }
@@ -256,8 +295,8 @@ function animate(){
     pCol[i*3]=Math.min(1,c.r*boost); pCol[i*3+1]=Math.min(1,c.g*boost); pCol[i*3+2]=Math.min(1,c.b*boost);
   }
   pg.attributes.position.needsUpdate=true; pg.attributes.color.needsUpdate=true;
-  pulseMat.size = 0.12 + think*0.12;
-  nodeMat.size = 0.085 + Math.sin(Date.now()*0.003)*0.006 + think*0.02;
+  pulseMat.size = 0.13 + think*0.12 + beat*0.05;
+  nodeMat.size = 0.09 + Math.sin(now*0.003)*0.006 + think*0.02 + beat*0.018;
   REGIONS.forEach((r,i)=>{
     tmp.set(...r.pos).multiplyScalar(1.32).applyMatrix4(core.matrixWorld);
     const depth = tmp.clone().sub(camera.position).length();
@@ -273,7 +312,7 @@ animate();
 
 addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
+  renderer.setSize(innerWidth,innerHeight); layoutCore();
 });
 
 const logEl=document.getElementById('log');
@@ -394,13 +433,14 @@ document.getElementById('saveCfg').onclick=()=>{
   CFG.brainToken=document.getElementById('brainToken').value.trim();
   CFG.key=document.getElementById('apikey').value.trim();
   CFG.voice=document.getElementById('voice').checked;
+  try{ localStorage.setItem('zeroCfg', JSON.stringify({brainUrl:CFG.brainUrl, brainToken:CFG.brainToken, key:CFG.key, voice:CFG.voice})); }catch(e){}
   settings.style.display='none';
   const live=CFG.brainUrl||CFG.key;
   setStatus(CFG.brainUrl?'מוח מחובר — אמור «זירו»':(CFG.key?'התודעה מחוברת — אמור «זירו»':'מקשיב — אמור «זירו»'), live?'#4cff8f':'var(--cyan)');
 };
 
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
-setTimeout(()=>{ addMsg('Z.E.R.O מקוון, קומנדר. אמור «זירו» ואז את הפקודה. פתח ⚙ כדי לחבר תודעה חיה.','sys'); },600);
+setTimeout(()=>{ addMsg('Z.E.R.O מקוון, קומנדר. אמור «זירו» ואז את הפקודה.'+(CFG.brainUrl?' המוח מחובר.':' פתח ⚙ כדי לחבר תודעה חיה.'),'sys'); if(CFG.brainUrl) setStatus('מוח מחובר — אמור «זירו»','#4cff8f'); },600);
 </script>
 </body>
 </html>
