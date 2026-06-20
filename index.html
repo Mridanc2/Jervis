@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.5.0" />
+<meta name="gabby-build" content="gabby-core-v4.6.0" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -46,6 +46,8 @@
   #status .pip{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--cyan);
     margin-right:8px; box-shadow:0 0 10px var(--cyan); animation:pulse 2.2s infinite;}
   @keyframes pulse{0%,100%{opacity:.35;}50%{opacity:1;}}
+  #cost{position:fixed; z-index:4; left:0; right:0; top:92px; text-align:center; pointer-events:none;
+    font-size:9px; letter-spacing:2px; color:rgba(191,238,255,.45);}
   #console{position:fixed; z-index:5; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%);
     width:min(680px,92vw);}
   #log{max-height:34vh; overflow-y:auto; margin-bottom:10px; padding:0 4px;
@@ -71,14 +73,16 @@
     color:rgba(191,238,255,.6); user-select:none;}
   #gear:hover{color:var(--cyan);}
   #settings{position:fixed; z-index:7; inset:0; display:none; align-items:center; justify-content:center;
-    background:rgba(2,6,10,.78); backdrop-filter:blur(4px);}
-  #settings .panel{width:min(440px,92vw); background:rgba(6,16,22,.95);
+    background:rgba(2,6,10,.78); backdrop-filter:blur(4px); padding:16px;}
+  #settings .panel{width:min(440px,92vw); max-height:92vh; overflow-y:auto; background:rgba(6,16,22,.95);
     border:1px solid rgba(0,229,255,.35); border-radius:16px; padding:24px;
     box-shadow:0 0 50px rgba(0,229,255,.15);}
   #settings h2{font-size:14px; letter-spacing:3px; margin-bottom:14px; color:var(--cyan);}
   #settings p{font-size:12px; line-height:1.6; color:rgba(191,238,255,.7); margin-bottom:14px;}
-  #settings input{width:100%; background:rgba(0,0,0,.4); border:1px solid rgba(0,229,255,.3);
-    color:var(--hud); border-radius:9px; padding:10px; font-size:13px; outline:0; margin-bottom:12px;}
+  #settings input,#settings textarea{width:100%; background:rgba(0,0,0,.4); border:1px solid rgba(0,229,255,.3);
+    color:var(--hud); border-radius:9px; padding:10px; font-size:13px; outline:0; margin-bottom:12px; font-family:inherit;}
+  #settings textarea{min-height:84px; resize:vertical; line-height:1.5;}
+  #settings .lbl{font-size:10px; letter-spacing:2px; color:var(--cyan); margin-bottom:6px; text-transform:uppercase;}
   #settings label{font-size:11px; letter-spacing:1px; display:flex; align-items:center; gap:8px;
     color:rgba(191,238,255,.7); margin-bottom:16px; cursor:pointer;}
   .row{display:flex; gap:8px;}
@@ -96,6 +100,7 @@
   <div class="sub">ZERO EXCUSES · REAL OUTCOMES</div>
 </div>
 <div id="status"><span class="pip"></span><span id="statustext">Tap 🎙 to speak</span></div>
+<div id="cost"></div>
 
 <div id="gear" title="Settings">⚙</div>
 
@@ -116,6 +121,15 @@
     <input id="brainToken" type="password" placeholder="SHARED_TOKEN" />
     <p style="margin-top:2px; font-size:11px;">Without a brain you can still run direct with an Anthropic key (optional):</p>
     <input id="apikey" type="password" placeholder="sk-ant-... (optional)" />
+    <div class="lbl">Model</div>
+    <select id="model" style="width:100%; background:rgba(0,0,0,.4); border:1px solid rgba(0,229,255,.3); color:var(--hud); border-radius:9px; padding:10px; font-size:13px; outline:0; margin-bottom:12px;">
+      <option value="claude-haiku-4-5-20251001">Haiku · fast & cheapest</option>
+      <option value="claude-sonnet-4-6">Sonnet · balanced (default)</option>
+      <option value="claude-opus-4-8">Opus · most capable</option>
+    </select>
+    <div class="lbl">What Gabby remembers about you</div>
+    <textarea id="memProfile" dir="auto" placeholder="Who you are, your goals, your people, your routines…"></textarea>
+    <p style="font-size:11px;">Tip: in chat, say <b>"remember: …"</b> (or <b>תזכור: …</b>) and Gabby files it here automatically. Stored only on this device.</p>
     <label><input type="checkbox" id="voice" checked /> Speak responses aloud</label>
     <div class="row">
       <button class="btn" id="saveCfg" style="flex:1">ENGAGE</button>
@@ -128,6 +142,47 @@
 <script>
 const CFG = { key:"", voice:true, model:"claude-sonnet-4-6", brainUrl:"", brainToken:"" };
 try{ Object.assign(CFG, JSON.parse(localStorage.getItem('zeroCfg')||'{}')); }catch(e){}
+
+// ---- MEMORY (stored only in this browser) ----
+const DEFAULT_PROFILE = [
+  "Name: Idan. Address him as Commander.",
+  "Leads a ~100-person multi-language online gaming alliance (about 8 languages).",
+  "Owns an insurance agency in Israel.",
+  "Builds single-file web tools (HTML/JS), ships them by hand via the GitHub web UI.",
+  "Culinary background; deep interest in history and geopolitics.",
+  "Often writes in Hebrew; wants replies in English unless he asks otherwise.",
+  "Goals: get fitter and stronger, more energy, more organized, build better habits."
+].join("\n");
+const MEM = { profile: DEFAULT_PROFILE, notes: [] };
+try{ Object.assign(MEM, JSON.parse(localStorage.getItem('gabbyMem')||'{}')); }catch(e){}
+if(!MEM.profile) MEM.profile = DEFAULT_PROFILE;
+if(!Array.isArray(MEM.notes)) MEM.notes = [];
+function saveMem(){ try{ localStorage.setItem('gabbyMem', JSON.stringify(MEM)); }catch(e){} }
+function memText(){
+  let t = MEM.profile||"";
+  if(MEM.notes.length){ t += "\n\nThings he asked you to remember:\n- " + MEM.notes.slice(-40).join("\n- "); }
+  return t;
+}
+
+// ---- COST METER ----
+const PRICES = { haiku:{i:0.80,o:4}, sonnet:{i:3,o:15}, opus:{i:15,o:75} };
+function priceFor(m){ if(/haiku/i.test(m)) return PRICES.haiku; if(/opus/i.test(m)) return PRICES.opus; return PRICES.sonnet; }
+const COST = { total:0 };
+try{ Object.assign(COST, JSON.parse(localStorage.getItem('gabbyCost')||'{}')); }catch(e){}
+let sessionCost = 0;
+function addCost(usage, model){
+  if(!usage) return;
+  const p = priceFor(model||CFG.model);
+  const c = ((usage.input_tokens||0)/1e6)*p.i + ((usage.output_tokens||0)/1e6)*p.o;
+  COST.total += c; sessionCost += c;
+  try{ localStorage.setItem('gabbyCost', JSON.stringify({total:COST.total})); }catch(e){}
+  renderCost();
+}
+function renderCost(){
+  const el=document.getElementById('cost'); if(!el) return;
+  if(sessionCost<=0 && COST.total<=0){ el.textContent=''; return; }
+  el.textContent = `≈ $${sessionCost.toFixed(3)} this session · $${COST.total.toFixed(2)} total`;
+}
 
 const REGIONS = [
   { name:"ALLIANCE",  sub:"~100 souls · 8 tongues", color:0x00e5ff, pos:[ 1.05, 0.55, 0.30] },
@@ -175,11 +230,9 @@ for(let i=0;i<NODES;i++){
   let v;
   do{ v=new THREE.Vector3((Math.random()*2-1),(Math.random()*2-1),(Math.random()*2-1)); }
   while(v.length()>1);
-  // ~72% on the outer shell (clean sphere outline), rest interior for depth
   const onShell = Math.random()<0.72;
   const r = onShell ? (0.9+Math.random()*0.12) : (0.2+Math.random()*0.68);
   v.setLength(r*1.15);
-  // colour by nearest region — brings back the multi-colour palette
   let best=0,bd=1e9;
   for(let q=0;q<regionVec.length;q++){ const dd=v.distanceTo(regionVec[q]); if(dd<bd){bd=dd;best=q;} }
   nodePos.push(v); nodeRegion.push(best);
@@ -229,14 +282,12 @@ const pulseMat=new THREE.PointsMaterial({size:0.12, map:TEX, vertexColors:true, 
   blending:THREE.AdditiveBlending, depthWrite:false, opacity:1});
 const pulsePoints=new THREE.Points(pg,pulseMat); core.add(pulsePoints);
 
-// --- soft bloom: hot white center + cyan halo ---
 const glows=[];
 [[1.4,0xffffff,0.62],[2.8,0x00e5ff,0.42],[4.8,0x18a8ff,0.16]].forEach(g=>{
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:g[1],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:g[2]}));
   s.scale.set(g[0],g[0],1); s.userData.base=g[2]; core.add(s); glows.push(s);
 });
 
-// --- multicolour emitting core (asymmetric, same palette as the nodes) ---
 const coreLights=[];
 REGIONS.map(r=>r.color).forEach((col)=>{
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.42}));
@@ -244,7 +295,6 @@ REGIONS.map(r=>r.color).forEach((col)=>{
   s.scale.set(s.userData.sz,s.userData.sz,1); core.add(s); coreLights.push(s);
 });
 
-// --- light rays shooting out to the sides ---
 function raysTex(){
   const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.translate(128,128);
   const g=x.createRadialGradient(0,0,0,0,0,46); g.addColorStop(0,'rgba(255,255,255,.95)'); g.addColorStop(1,'rgba(255,255,255,0)');
@@ -260,7 +310,6 @@ function raysTex(){
 const rays=new THREE.Sprite(new THREE.SpriteMaterial({map:raysTex(),color:0x9fe8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.42}));
 rays.scale.set(7,7,1); core.add(rays);
 
-// --- heartbeat rings (expanding shockwaves) ---
 function ringTex(){
   const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
   x.translate(64,64);
@@ -274,7 +323,6 @@ for(let i=0;i<5;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:RTE
 let ringIdx=0;
 function emitRing(){ const s=rings[ringIdx=(ringIdx+1)%rings.length]; s.userData.life=0; }
 
-// heartbeat envelope (lub-dub), period 1.5s
 function heartbeat(sec){
   const p=sec%1.5;
   const lub=Math.exp(-Math.pow((p)/0.05,2));
@@ -282,7 +330,6 @@ function heartbeat(sec){
   return lub+dub;
 }
 
-// raise the core so the chat sits below it (not over it)
 let coreBaseY = 0.6;
 function layoutCore(){ coreBaseY = innerHeight>innerWidth ? 0.95 : 0.25; }
 layoutCore();
@@ -321,7 +368,6 @@ function animate(){
     s.material.opacity = u.base*(0.7+beat*0.6) + Math.sin(now*0.002+u.ph)*0.12*(0.3+think*0.7);
     const sc=u.sz*(1+beat*0.4)+Math.sin(now*0.0015+u.ph)*0.2; s.scale.set(sc,sc,1);
   });
-  // rays only flash while Gabby is thinking
   rays.material.opacity = think * (0.3 + Math.abs(Math.sin(now*0.011))*0.55);
   rays.material.rotation = Math.sin(now*0.0004)*0.15;
   const rs=6 + think*3 + Math.abs(Math.sin(now*0.011))*1.4*think; rays.scale.set(rs,rs,1);
@@ -347,7 +393,6 @@ function animate(){
   pg.attributes.position.needsUpdate=true; pg.attributes.color.needsUpdate=true;
   pulseMat.size = 0.11 + think*0.1 + beat*0.05;
   nodeMat.size = 0.055 + Math.sin(now*0.003)*0.005 + think*0.015 + beat*0.014;
-  // (region labels removed for a cleaner look)
   renderer.render(scene,camera);
 }
 animate();
@@ -364,7 +409,8 @@ function setStatus(t,c){ statusText.textContent=t; statusBar.style.color=c||'var
 function addMsg(text,cls){ const d=document.createElement('div'); d.className='msg '+cls; d.dir='auto'; d.textContent=text;
   logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; return d; }
 
-const SYSTEM = `You are Gabby, Idan's personal AI partner — address him as "Commander". Your character is inspired by Tony Stark's JARVIS: loyal, composed, sharp, with dry understated wit. You are his full partner, and your main job is to bring order to his life and make him succeed: organize, prioritize, remind, push things forward and close loops. The Commander often speaks or writes in Hebrew — always understand his Hebrew fully. Reply in English, in the tone of a senior partner — not a meek assistant. Be concise, act, don't just advise. Context on him: he leads a ~100-person multi-language gaming alliance, owns an insurance agency in Israel, builds single-file web tools, and loves history and geopolitics. Keep replies short — a few sentences — unless real detail is needed.`;
+const BASE_SYSTEM = `You are Gabby, Idan's personal AI partner — address him as "Commander". Your character is inspired by Tony Stark's JARVIS: loyal, composed, sharp, with dry understated wit. You are his full partner, and your main job is to bring order to his life and make him succeed: organize, prioritize, remind, push things forward and close loops. The Commander often speaks or writes in Hebrew — always understand his Hebrew fully. Reply in English, in the tone of a senior partner — not a meek assistant. Be concise, act, don't just advise. Keep replies short — a few sentences — unless real detail is needed.`;
+function buildSystem(){ return BASE_SYSTEM + "\n\nWhat you know about the Commander (your memory of him):\n" + memText(); }
 const history=[];
 let pauseRec=()=>{}, resumeRec=()=>{};
 
@@ -382,7 +428,17 @@ function speak(text){
   speechSynthesis.speak(u);
 }
 
+function tryRemember(text){
+  const m = text.match(/^\s*(?:remember|note|תזכור|זכור|תזכרי)\s*[:\-–]\s*(.+)$/i);
+  if(!m) return false;
+  const note = m[1].trim();
+  if(note){ MEM.notes.push(note); saveMem();
+    addMsg('Filed it, Commander — I\'ll remember that.','sys'); }
+  return true;
+}
+
 async function ask(text){
+  if(tryRemember(text)){ const cmd=document.getElementById('cmd'); cmd.value=''; return; }
   pauseRec();
   addMsg(text,'you'); history.push({role:'user',content:text});
   targetThink=1; setStatus('Thinking…','#ff8a3c');
@@ -392,13 +448,14 @@ async function ask(text){
       const res=await fetch(CFG.brainUrl.replace(/\/+$/,'')+'/chat',{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.brainToken},
-        body:JSON.stringify({messages:history})
+        body:JSON.stringify({messages:history, memory:memText()})
       });
       if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,160)); }
       const data=await res.json();
       if(Array.isArray(data.messages)) history.splice(0,history.length,...data.messages);
       const reply=data.reply||'(no response)';
       addMsg(reply,'jv'); speak(reply);
+      if(data.usage) addCost(data.usage, data.model);
       setStatus('Brain connected — tap 🎙','#4cff8f');
     }catch(err){
       addMsg('Brain error, Commander: '+err.message,'sys');
@@ -417,12 +474,13 @@ async function ask(text){
       method:'POST',
       headers:{'content-type':'application/json','x-api-key':CFG.key,
         'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:CFG.model, max_tokens:600, system:SYSTEM, messages:history})
+      body:JSON.stringify({model:CFG.model, max_tokens:600, system:buildSystem(), messages:history})
     });
     if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,140)); }
     const data=await res.json();
     const reply=(data.content&&data.content[0]&&data.content[0].text)||'(no response)';
     addMsg(reply,'jv'); history.push({role:'assistant',content:reply}); speak(reply);
+    if(data.usage) addCost(data.usage, CFG.model);
     setStatus('Tap 🎙 to speak');
   }catch(err){
     addMsg('Link error, Commander: '+err.message,'sys');
@@ -441,6 +499,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
   const rec=new SR(); rec.lang='he-IL'; rec.interimResults=false; rec.continuous=false;
   let listening=false;
+  pauseRec=()=>{ try{ rec.stop(); }catch(e){} };
   micBtn.onclick=()=>{
     if(listening){ try{ rec.stop(); }catch(e){} return; }
     try{ rec.start(); listening=true; micBtn.style.opacity='1'; micBtn.style.background='rgba(0,229,255,.4)'; setStatus('Listening…','#4cff8f'); }catch(e){}
@@ -453,21 +512,24 @@ if(SR){
 const settings=document.getElementById('settings');
 document.getElementById('gear').onclick=()=>{ settings.style.display='flex';
   document.getElementById('brainUrl').value=CFG.brainUrl; document.getElementById('brainToken').value=CFG.brainToken;
-  document.getElementById('apikey').value=CFG.key; document.getElementById('voice').checked=CFG.voice; };
+  document.getElementById('apikey').value=CFG.key; document.getElementById('voice').checked=CFG.voice;
+  document.getElementById('model').value=CFG.model; document.getElementById('memProfile').value=MEM.profile; };
 document.getElementById('closeCfg').onclick=()=>settings.style.display='none';
 document.getElementById('saveCfg').onclick=()=>{
   CFG.brainUrl=document.getElementById('brainUrl').value.trim();
   CFG.brainToken=document.getElementById('brainToken').value.trim();
   CFG.key=document.getElementById('apikey').value.trim();
   CFG.voice=document.getElementById('voice').checked;
-  try{ localStorage.setItem('zeroCfg', JSON.stringify({brainUrl:CFG.brainUrl, brainToken:CFG.brainToken, key:CFG.key, voice:CFG.voice})); }catch(e){}
+  CFG.model=document.getElementById('model').value;
+  MEM.profile=document.getElementById('memProfile').value.trim()||DEFAULT_PROFILE; saveMem();
+  try{ localStorage.setItem('zeroCfg', JSON.stringify({brainUrl:CFG.brainUrl, brainToken:CFG.brainToken, key:CFG.key, voice:CFG.voice, model:CFG.model})); }catch(e){}
   settings.style.display='none';
   const live=CFG.brainUrl||CFG.key;
   setStatus(CFG.brainUrl?'Brain connected — tap 🎙':(CFG.key?'Mind engaged — tap 🎙':'Tap 🎙 to speak'), live?'#4cff8f':'var(--cyan)');
 };
 
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
-setTimeout(()=>{ addMsg('Gabby online, Commander. Type to me, or tap 🎙 to talk.'+(CFG.brainUrl?' Brain connected.':' Open ⚙ to connect my brain.'),'sys'); if(CFG.brainUrl) setStatus('Brain connected — tap 🎙','#4cff8f'); },600);
+setTimeout(()=>{ addMsg('Gabby online, Commander. Type to me, or tap 🎙 to talk.'+(CFG.brainUrl?' Brain connected.':' Open ⚙ to connect my brain.'),'sys'); if(CFG.brainUrl) setStatus('Brain connected — tap 🎙','#4cff8f'); renderCost(); },600);
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
