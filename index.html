@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.8.0" />
+<meta name="gabby-build" content="gabby-core-v4.9.0" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -644,6 +644,10 @@ const SENSE = {
   hiddenSince: null,
   returnedAfter: 0,         // minutes away on last return (for one turn)
   lowNotified: false,
+  desktop: false,           // true when running under the Electron native bridge
+  platform: null,           // 'darwin' | 'win32' | 'linux'
+  sys: null,                // {cpuLoad, memUsedPct, memTotalGB, onBattery, idleSec, uptimeSec, hostname}
+  lockedSince: null,        // timestamp of screen lock / suspend
 };
 
 // Build the live-context block injected into Gabby's prompt each turn.
@@ -655,6 +659,10 @@ function senseText(){
   if(SENSE.battery){ p.push('Battery: '+Math.round(SENSE.battery.level*100)+'%'+(SENSE.battery.charging?' (charging)':(SENSE.battery.level<=0.2?' — LOW, not charging':''))); }
   p.push('Network: '+(SENSE.online ? ('online'+(SENSE.conn?' ('+SENSE.conn+')':'')) : 'OFFLINE'));
   if(SENSE.geo){ p.push('Location: ~'+SENSE.geo.lat.toFixed(3)+', '+SENSE.geo.lon.toFixed(3)+' (±'+Math.round(SENSE.geo.acc)+'m)'); }
+  if(SENSE.sys){ const s=SENSE.sys;
+    p.push('System load: '+s.cpuLoad+'% CPU, '+s.memUsedPct+'% of '+s.memTotalGB+'GB RAM in use'+(s.onBattery?' · on battery':' · on AC'));
+    p.push('Machine: '+s.hostname+' ('+SENSE.platform+'), up ~'+Math.round(s.uptimeSec/3600)+'h, OS idle '+s.idleSec+'s');
+  }
   let pres = SENSE.presence;
   if(SENSE.presence==='returned' && SENSE.returnedAfter) pres = 'just returned after ~'+SENSE.returnedAfter+' min away';
   else if(SENSE.presence==='idle') pres = 'present but idle (no activity for a few minutes)';
@@ -675,6 +683,7 @@ function updateSenseHud(){
   if(SENSE.geo) parts.push('<span class="s">📍 located</span>');
   const pic = SENSE.presence==='away'?'🌙 away':(SENSE.presence==='idle'?'😴 idle':'🟢 present');
   parts.push('<span class="s">'+pic+'</span>');
+  if(SENSE.desktop){ const cpu=SENSE.sys?(' '+SENSE.sys.cpuLoad+'%'):''; parts.unshift('<span class="s">💻'+cpu+'</span>'); }
   el.innerHTML = parts.join('');
 }
 
@@ -770,6 +779,9 @@ const SENSE_API = {
     });
     ['pointerdown','keydown','pointermove','touchstart'].forEach(ev=>addEventListener(ev, markActive, {passive:true}));
 
+    // Native desktop bridge (Electron) — richer OS-level awareness when present.
+    if(window.jervisNative && window.jervisNative.isDesktop) initNativeBridge();
+
     // Idle sweep + clock tick.
     setInterval(()=>{
       if(!document.hidden && SENSE.presence!=='away'){
@@ -783,6 +795,48 @@ const SENSE_API = {
     updateSenseHud();
   }
 };
+// Desktop-only: consume the native bridge for OS-level signals the browser can't see.
+function initNativeBridge(){
+  const N=window.jervisNative; if(!N) return;
+  SENSE.desktop=true; SENSE.platform=N.platform;
+  const poll=async()=>{
+    try{
+      const s=await N.getSystemStats(); SENSE.sys=s;
+      // System-wide idle (whole OS) is far more accurate than in-app idle.
+      if(SENSE.enabled && !document.hidden && SENSE.presence!=='away'){
+        if(s.idleSec>300 && SENSE.presence!=='idle') SENSE.presence='idle';
+        else if(s.idleSec<=300 && SENSE.presence==='idle') SENSE.presence='active';
+      }
+      updateSenseHud();
+    }catch(e){}
+  };
+  poll(); setInterval(poll, 15000);
+  N.onPowerEvent(ev=>{
+    if(!SENSE.enabled) return;
+    if(ev==='lock' || ev==='suspend'){ SENSE.presence='away'; SENSE.lockedSince=Date.now(); }
+    else if(ev==='unlock' || ev==='resume'){
+      const away = SENSE.lockedSince ? Math.round((Date.now()-SENSE.lockedSince)/60000) : 0;
+      SENSE.lockedSince=null; SENSE.presence='active'; SENSE.lastActive=Date.now();
+      if(away>=10){
+        const h=new Date().getHours();
+        const g=h<5?'Late one, Commander':h<12?'Morning, Commander':h<18?'Welcome back, Commander':'Evening, Commander';
+        addMsg(g+' — '+(ev==='resume'?'machine was asleep':'screen was locked')+' ~'+away+' min. All quiet.','sys');
+        senseNotify('Gabby', g+' — welcome back.');
+      }
+    }
+    else if(ev==='on-battery'){ addMsg('Switched to battery power, Commander.','sys'); }
+    else if(ev==='on-ac'){ addMsg('Back on AC power, Commander.','sys'); }
+    updateSenseHud();
+  });
+}
+
+// Prefer native notifications on desktop (they fire even when the window is hidden to tray).
+const _baseNotify = senseNotify;
+senseNotify = function(title, body){
+  if(window.jervisNative && window.jervisNative.isDesktop){ try{ window.jervisNative.notify(title, body); return; }catch(e){} }
+  return _baseNotify(title, body);
+};
+
 SENSE.start=SENSE_API.start; SENSE.enable=SENSE_API.enable; SENSE.disable=SENSE_API.disable; SENSE.requestGeo=SENSE_API.requestGeo;
 if(SENSE.enabled) SENSE.start();
 
