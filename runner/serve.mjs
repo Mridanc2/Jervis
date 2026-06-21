@@ -100,7 +100,7 @@ const PAGE = `<!doctype html><html lang="en"><head>
   var out=document.getElementById('out');
   var status=document.getElementById('status');
   var go=document.getElementById('go');
-  fetch('/health').then(function(r){return r.json();}).then(function(d){
+  fetch('/health',{headers:{'ngrok-skip-browser-warning':'true'}}).then(function(r){return r.json();}).then(function(d){
     status.textContent = d.ok ? ('● connected to '+d.name) : 'no runner';
   }).catch(function(){ status.textContent='✖ cannot reach machine'; });
   go.onclick=async function(){
@@ -108,7 +108,7 @@ const PAGE = `<!doctype html><html lang="en"><head>
     go.disabled=true; out.textContent='thinking…';
     try{
       var r=await fetch('/task',{method:'POST',
-        headers:{'content-type':'application/json','authorization':'Bearer '+TOKEN},
+        headers:{'content-type':'application/json','authorization':'Bearer '+TOKEN,'ngrok-skip-browser-warning':'true'},
         body:JSON.stringify({prompt:p})});
       var d=await r.json();
       out.textContent = d.error ? ('error: '+d.error) : (d.text + (d.cost!=null ? ('\\n\\n($'+d.cost+')') : ''));
