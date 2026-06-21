@@ -87,6 +87,41 @@ it runs on your machine. `GET /health` is a quick reachability check.
 - Your PC must be on with both commands running. The always-on cloud relay below
   removes that requirement later.
 
+## A STABLE link (so the 🖥 URL survives restarts)
+
+`cloudflared`'s quick tunnel gives a new random URL every run, so you'd have to
+re-paste it into Gabby each time. Two ways to get a permanent URL:
+
+### Option A — ngrok free static domain (recommended, no domain needed)
+1. Sign up free at https://ngrok.com and install ngrok
+   (`winget install ngrok` on Windows, or download it).
+2. `ngrok config add-authtoken <your-token>` (token from the ngrok dashboard).
+3. In the ngrok dashboard → **Domains**, reserve your **one free** static domain
+   (e.g. `gabby-idan.ngrok-free.app`).
+4. In `.env` set:
+   ```
+   TUNNEL=ngrok
+   NGROK_DOMAIN=gabby-idan.ngrok-free.app
+   ```
+5. Start everything with one command:
+   ```
+   .\start.ps1
+   ```
+   It launches the server + the tunnel, and prints your stable URL. Paste
+   `https://gabby-idan.ngrok-free.app` into Gabby's Machine URL **once** — done.
+
+### Option B — Cloudflare named tunnel
+If you own a domain on Cloudflare, create a named tunnel in the Zero Trust
+dashboard and route a hostname to `http://localhost:8788`. Stable, but needs a
+domain you control.
+
+### One-command start
+`start.ps1` reads `.env` and launches the server + the tunnel (cloudflared or
+ngrok) together, so you don't juggle two terminals:
+```
+.\start.ps1
+```
+
 ## Wiring the real coordinator (later, always-on)
 
 The runner speaks a tiny JSON protocol over one WebSocket. To replace the mock
