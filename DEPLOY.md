@@ -112,6 +112,7 @@ After steps 1–2:
 | In-app proactive messages | App deploy + brain deploy |
 | Operator (browser tasks) | Operator deploy + Browser Rendering + `OPERATOR_URL` |
 | Operator vision (screenshots) | Operator deploy (on by default; `VISION=off` to disable) |
+| Operator secure logins | Operator deploy + `SESSION_KEY` secret + one-time login capture (see operator/README.md) |
 
 > Tip: the audit log (`/audit`) is your window into everything Gabby does
 > autonomously — check it any time.

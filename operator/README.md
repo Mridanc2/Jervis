@@ -75,9 +75,53 @@ and redeploy the brain. That's it — the `operate` tool is now live.
   a screenshot/vision mode is the natural v2 for canvas-heavy or visual UIs.
 - **Sessions** are kept alive up to 10 minutes — long enough for a confirmation
   round-trip, not for multi-hour pauses.
-- **Logins:** the cloud browser starts fresh each task. For sites that need a
-  login, that's the next thing to design (a secure, dedicated session/profile)
-  — let's do it deliberately rather than stuffing passwords in.
 - **Needs live testing.** Browser Rendering can't run in a dev sandbox, so this
   wants a round of real-world tuning after deploy. Start it on low-stakes,
   read-only tasks (look something up, check a price) before anything that buys.
+
+## Secure logins (encrypted session vault)
+
+So the operator can act on sites you're signed into — without ever storing a
+password.
+
+**Security model**
+- Sessions (cookies) are stored in `OP_KV` **AES-GCM encrypted** with a key
+  derived from the `SESSION_KEY` secret. Set it first:
+  `wrangler secret put SESSION_KEY` (any long random string).
+- The vault **refuses to store anything if `SESSION_KEY` is unset** — no
+  plaintext fallback.
+- **No passwords are stored**, ever — only the resulting session cookies.
+- On `navigate`, if a saved session exists for that host, its cookies are
+  injected so the page loads already logged in.
+
+**One-time login (capture a session)** — pick one:
+
+1. **Live login + save_session (recommended).** Open a live Browser Rendering
+   session, log in by hand, then have the operator persist it:
+   ```bash
+   wrangler browser create --keepAlive 300   # opens a session you can view/drive
+   wrangler browser view                     # log in to the site in the live browser
+   ```
+   Then run an operate task on that site ending with the operator calling
+   `save_session` — the cookies are captured and encrypted.
+
+2. **Import cookies directly.** Export the site's cookies from a browser where
+   you're logged in (DevTools → Application → Cookies; include httpOnly ones)
+   and POST them:
+   ```bash
+   curl -X POST "$OPERATOR_URL/session/import" \
+     -H "Authorization: Bearer $SHARED_TOKEN" -H "Content-Type: application/json" \
+     -d '{ "host": "example.com", "cookies": [ { "name": "...", "value": "...", "domain": ".example.com", "path": "/" } ] }'
+   ```
+
+**Manage sessions**
+- `GET /session/list` → hosts with a saved session.
+- `DELETE /session?host=example.com` → forget a session.
+
+**Caveats**
+- Sessions expire as the site decides; re-capture when a task reports it's
+  logged out.
+- Sites with bot-detection or step-up 2FA on new IPs may still challenge the
+  cloud browser. Start with friendlier sites.
+- Treat `SESSION_KEY` like a master password — anyone with it + KV access can
+  decrypt sessions.
