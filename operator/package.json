@@ -1,0 +1,17 @@
+{
+  "name": "gabby-operator",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Gabby's cloud operator — drives a real browser (Cloudflare Browser Rendering) to complete tasks, with a confirm-before-irreversible gate.",
+  "main": "src/index.js",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "dependencies": {
+    "@cloudflare/puppeteer": "^0.0.14"
+  },
+  "devDependencies": {
+    "wrangler": "^3.80.0"
+  }
+}
