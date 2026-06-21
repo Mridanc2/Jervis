@@ -37,11 +37,17 @@ inbox-management, the broadened persona, and operator delegation.
       Bindings/secrets are unchanged: `ZERO_KV`, Google OAuth,
       `ANTHROPIC_API_KEY`, `SHARED_TOKEN`.
 
-- [ ] **Re-authorize Google (one time).** Inbox-management needs the new
-      `gmail.modify` scope. Visit once and approve:
+- [ ] **Re-authorize Google (one time).** Inbox-management and contacts need
+      new scopes (`gmail.modify`, `contacts.readonly`). Visit once and approve:
       `https://zero-brain.<your-subdomain>.workers.dev/oauth/start`
-      *Until you do this, archive/label/trash return a permission error
-      (reading still works).*
+      *Until you do this, archive/label/trash and contact search return a
+      permission error (reading still works).*
+
+- [ ] **(Optional) WhatsApp.** To let Gabby send WhatsApp, set up the
+      WhatsApp Business Cloud API (Meta) and add secrets:
+      `wrangler secret put WHATSAPP_TOKEN` and
+      `wrangler secret put WHATSAPP_PHONE_ID`. Without these, the
+      `send_whatsapp` tool simply reports it isn't configured.
 
 - [ ] **Add the Cron Trigger** so reminders + the morning brief fire:
       Worker → **Triggers → Cron → `*/15 * * * *`**
@@ -101,8 +107,11 @@ After steps 1–2:
 | Reminders + morning brief | Brain deploy + Cron trigger |
 | Personality fix | Brain deploy |
 | Inbox-management | Brain deploy + **Google re-auth** |
+| Contacts | Brain deploy + **Google re-auth** |
+| WhatsApp send | Brain deploy + `WHATSAPP_TOKEN` / `WHATSAPP_PHONE_ID` |
 | In-app proactive messages | App deploy + brain deploy |
 | Operator (browser tasks) | Operator deploy + Browser Rendering + `OPERATOR_URL` |
+| Operator vision (screenshots) | Operator deploy (on by default; `VISION=off` to disable) |
 
 > Tip: the audit log (`/audit`) is your window into everything Gabby does
 > autonomously — check it any time.
