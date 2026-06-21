@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.7.13" />
+<meta name="gabby-build" content="gabby-core-v4.7.14" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -248,19 +248,21 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.setSize(innerWidth, innerHeight);
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x03060a, 0.2);
+scene.fog = new THREE.FogExp2(0x05080f, 0.045);
 const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 100);
 camera.position.set(0,0,6.8);
 
 const core = new THREE.Group();
 scene.add(core);
 
+let starMat;
 (function stars(){
-  const N=900, g=new THREE.BufferGeometry(), p=new Float32Array(N*3);
+  const N=1100, g=new THREE.BufferGeometry(), p=new Float32Array(N*3);
   for(let i=0;i<N;i++){ const r=18+Math.random()*30, t=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1);
     p[i*3]=r*Math.sin(ph)*Math.cos(t); p[i*3+1]=r*Math.sin(ph)*Math.sin(t); p[i*3+2]=r*Math.cos(ph);}
   g.setAttribute('position', new THREE.BufferAttribute(p,3));
-  scene.add(new THREE.Points(g, new THREE.PointsMaterial({color:0x335566, size:0.06, transparent:true, opacity:.7})));
+  starMat=new THREE.PointsMaterial({color:0xbfe9ff, size:0.05, transparent:true, opacity:.7, depthWrite:false, fog:false});
+  scene.add(new THREE.Points(g, starMat));
 })();
 
 function glowTex(){
@@ -272,115 +274,41 @@ function glowTex(){
 }
 const TEX = glowTex();
 
-const NODES=1200;
-const nodePos=[], nodeCol=[], nodeRegion=[];
-const palette = REGIONS.map(r=>new THREE.Color(r.color));
-const regionVec = REGIONS.map(r=>new THREE.Vector3(...r.pos));
-function lump(nx,ny,nz){ return 0.16*Math.sin(2.2*nx+1.0)*Math.sin(1.9*ny+2.2)+0.13*Math.sin(3.3*ny+0.4)*Math.sin(3.0*nz+1.7)+0.10*Math.sin(4.4*nz+2.7)*Math.sin(4.0*nx+0.6)+0.08*Math.sin(5.6*nx+nz+3.1); }
-for(let i=0;i<NODES;i++){
-  let v;
-  do{ v=new THREE.Vector3((Math.random()*2-1),(Math.random()*2-1),(Math.random()*2-1)); }
-  while(v.length()>1);
-  const onShell = Math.random()<0.72;
-  const r = onShell ? (0.9+Math.random()*0.12) : (0.2+Math.random()*0.68);
-  const u=v.clone().normalize();
-  v.setLength(r*1.15*(1+lump(u.x,u.y,u.z)));
-  let best=0,bd=1e9;
-  for(let q=0;q<regionVec.length;q++){ const dd=v.distanceTo(regionVec[q]); if(dd<bd){bd=dd;best=q;} }
-  nodePos.push(v); nodeRegion.push(best);
-  const col=palette[best].clone(); col.offsetHSL(0,0.55,(Math.random()-0.5)*0.10+0.07);
-  nodeCol.push(col);
-}
-const ng=new THREE.BufferGeometry();
-const npArr=new Float32Array(NODES*3), ncArr=new Float32Array(NODES*3);
-nodePos.forEach((v,i)=>{npArr[i*3]=v.x;npArr[i*3+1]=v.y;npArr[i*3+2]=v.z;});
-nodeCol.forEach((c,i)=>{ncArr[i*3]=c.r;ncArr[i*3+1]=c.g;ncArr[i*3+2]=c.b;});
-ng.setAttribute('position',new THREE.BufferAttribute(npArr,3));
-ng.setAttribute('color',new THREE.BufferAttribute(ncArr,3));
-const nodeMat=new THREE.PointsMaterial({size:0.06, map:TEX, vertexColors:true, transparent:true,
-  blending:THREE.AdditiveBlending, depthWrite:false, opacity:1});
-const nodePoints=new THREE.Points(ng,nodeMat); core.add(nodePoints);
-
-const edges=[];
-for(let i=0;i<NODES;i++){
-  const d=[];
-  for(let j=0;j<NODES;j++) if(i!==j) d.push([nodePos[i].distanceTo(nodePos[j]),j]);
-  d.sort((a,b)=>a[0]-b[0]);
-  for(let k=0;k<6;k++){ const j=d[k][1]; if(j>i) edges.push([i,j]); }
-}
-const lp=new Float32Array(edges.length*6), lc=new Float32Array(edges.length*6);
-edges.forEach((e,i)=>{
-  const a=nodePos[e[0]], b=nodePos[e[1]], ca=nodeCol[e[0]], cb=nodeCol[e[1]];
-  lp.set([a.x,a.y,a.z,b.x,b.y,b.z], i*6);
-  lc.set([ca.r,ca.g,ca.b,cb.r,cb.g,cb.b], i*6);
-});
-const lg=new THREE.BufferGeometry();
-lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
-lg.setAttribute('color',new THREE.BufferAttribute(lc,3));
-const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.32,
-  blending:THREE.AdditiveBlending, depthWrite:false});
-const lines=new THREE.LineSegments(lg,lineMat); core.add(lines);
-
-const NP=340; const pulses=[];
-const pg=new THREE.BufferGeometry(); const pPos=new Float32Array(NP*3), pCol=new Float32Array(NP*3);
-function seedPulse(i){
-  const e=edges[(Math.random()*edges.length)|0];
-  pulses[i]={a:e[0], b:e[1], t:Math.random(), speed:0.004+Math.random()*0.012};
-}
-for(let i=0;i<NP;i++) seedPulse(i);
-pg.setAttribute('position',new THREE.BufferAttribute(pPos,3));
-pg.setAttribute('color',new THREE.BufferAttribute(pCol,3));
-const pulseMat=new THREE.PointsMaterial({size:0.12, map:TEX, vertexColors:true, transparent:true,
-  blending:THREE.AdditiveBlending, depthWrite:false, opacity:1});
-const pulsePoints=new THREE.Points(pg,pulseMat); core.add(pulsePoints);
-
-const glows=[];
-[[1.4,0xffffff,0.20],[2.8,0x00e5ff,0.24],[4.8,0x18a8ff,0.12]].forEach(g=>{
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:g[1],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:g[2]}));
-  s.scale.set(g[0],g[0],1); s.userData.base=g[2]; core.add(s); glows.push(s);
-});
-
-const coreLights=[];
-REGIONS.map(r=>r.color).forEach((col)=>{
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.42}));
-  s.userData={ang:Math.random()*Math.PI*2, rad:0.08+Math.random()*0.32, sp:0.0004+Math.random()*0.0009, sz:1.4+Math.random()*1.4, base:0.74, ph:Math.random()*6};
-  s.scale.set(s.userData.sz,s.userData.sz,1); core.add(s); coreLights.push(s);
-});
-
-function raysTex(){
-  const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.translate(128,128);
-  const g=x.createRadialGradient(0,0,0,0,0,46); g.addColorStop(0,'rgba(255,255,255,.95)'); g.addColorStop(1,'rgba(255,255,255,0)');
-  x.fillStyle=g; x.beginPath(); x.arc(0,0,46,0,Math.PI*2); x.fill();
-  x.lineCap='round';
-  for(let i=0;i<20;i++){ const a=Math.random()*Math.PI*2, len=46+Math.random()*84, w=0.6+Math.random()*2.4;
-    x.strokeStyle='rgba('+(Math.random()<0.5?'170,235,255':'255,255,255')+','+(0.1+Math.random()*0.22)+')'; x.lineWidth=w;
-    x.beginPath(); x.moveTo(0,0); x.lineTo(Math.cos(a)*len,Math.sin(a)*len); x.stroke(); }
-  x.strokeStyle='rgba(130,230,255,.4)'; x.lineWidth=2.4; x.beginPath(); x.moveTo(-126,0); x.lineTo(126,0); x.stroke();
-  x.strokeStyle='rgba(130,230,255,.18)'; x.lineWidth=1.2; x.beginPath(); x.moveTo(-126,-7); x.lineTo(126,6); x.stroke();
-  const t=new THREE.Texture(c); t.needsUpdate=true; return t;
-}
-const rays=new THREE.Sprite(new THREE.SpriteMaterial({map:raysTex(),color:0x9fe8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.42}));
-rays.scale.set(7,7,1); core.add(rays);
-
-function ringTex(){
+// ---- The luminous orb (JARVIS-style) ----
+// Soft pure-white radial sprite, tinted per-sprite for nebula + glow layers.
+function softTex(){
   const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
-  x.translate(64,64);
-  x.beginPath(); x.arc(0,0,54,0,Math.PI*2); x.strokeStyle='rgba(255,255,255,.9)'; x.lineWidth=3; x.stroke();
-  x.beginPath(); x.arc(0,0,50,0,Math.PI*2); x.strokeStyle='rgba(0,229,255,.55)'; x.lineWidth=6; x.stroke();
-  const t=new THREE.Texture(c); t.needsUpdate=true; return t;
+  const g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.4,'rgba(255,255,255,.35)'); g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g; x.fillRect(0,0,128,128); const t=new THREE.Texture(c); t.needsUpdate=true; return t;
 }
-const RTEX=ringTex();
-const rings=[];
-for(let i=0;i<5;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:RTEX, color:0x66f0ff, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, opacity:0})); s.userData.life=2; scene.add(s); rings.push(s); }
-let ringIdx=0;
-function emitRing(){ const s=rings[ringIdx=(ringIdx+1)%rings.length]; s.userData.life=0; }
+const SOFT = softTex();
 
-function heartbeat(sec){
-  const p=sec%1.5;
-  const lub=Math.exp(-Math.pow((p)/0.05,2));
-  const dub=Math.exp(-Math.pow((p-0.22)/0.06,2))*0.65;
-  return (lub+dub)*0.5;
-}
+// Drifting nebula clouds (teal / purple / blue) behind the orb.
+const nebula=[];
+[[0x2dd4a8,9,-2.2,1.4,-5],[0x7c5cff,8,2.6,-1.2,-6],[0x18a8ff,10,0.4,2.2,-7],[0x2dd4a8,7,1.8,1.6,-4.5]].forEach(n=>{
+  const sm=new THREE.SpriteMaterial({map:SOFT,color:n[0],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:0.16});
+  const s=new THREE.Sprite(sm); s.scale.set(n[1],n[1],1); s.position.set(n[2],n[3],n[4]);
+  s.userData={bx:n[2], by:n[3], ph:Math.random()*6, base:0.16, sp:0.00006+Math.random()*0.00006};
+  scene.add(s); nebula.push(s);
+});
+
+// The orb: three additive glow layers around a bright solid core (fake bloom — phone-friendly).
+const ORB_C=0x2dd4a8;
+const orbLayers=[];
+[[5.4, ORB_C,   0.12, 0.10],
+ [3.0, ORB_C,   0.30, 0.35],
+ [1.6, 0xeafff7, 0.55, 0.55]].forEach(l=>{
+  const sm=new THREE.SpriteMaterial({map:SOFT,color:l[1],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:l[2]});
+  const s=new THREE.Sprite(sm); s.scale.set(l[0],l[0],1);
+  s.userData={base:l[2], vf:l[3], baseScale:l[0]};
+  core.add(s); orbLayers.push(s);
+});
+// crisp solid centre so it reads as a sphere, plus a faint additive rim shell.
+const orbCoreMesh=new THREE.Mesh(new THREE.SphereGeometry(0.42,32,32), new THREE.MeshBasicMaterial({color:0x9bffe6, fog:false}));
+core.add(orbCoreMesh);
+const orbShell=new THREE.Mesh(new THREE.SphereGeometry(0.62,32,32), new THREE.MeshBasicMaterial({color:ORB_C, transparent:true, opacity:0.22, blending:THREE.AdditiveBlending, fog:false}));
+core.add(orbShell);
 
 let coreBaseY = 0.6;
 function layoutCore(){ coreBaseY = innerHeight>innerWidth ? 0.95 : 0.25; }
@@ -390,6 +318,7 @@ const labelEls=[];
 
 let think=0;
 let targetThink=0;
+let voiceLevel=0, speaking=false;
 let lastPhase=0;
 let dragging=false, px=0, py=0, rotX=0, rotY=0, autoRot=0.0016;
 
@@ -398,54 +327,37 @@ addEventListener('pointerup',()=>dragging=false);
 addEventListener('pointermove',e=>{ if(!dragging)return;
   rotY+=(e.clientX-px)*0.005; rotX+=(e.clientY-py)*0.005; px=e.clientX; py=e.clientY;});
 
-const tmp=new THREE.Vector3();
 function animate(){
   requestAnimationFrame(animate);
+  const now=Date.now();
   think += (targetThink-think)*0.05;
-  rotY += autoRot*(1+think*2);
-  core.rotation.y = rotY; core.rotation.x = rotX*0.6 + Math.sin(Date.now()*0.0002)*0.05;
-  const now=Date.now(), sec=now*0.001;
-  const beat=heartbeat(sec);
-  const breathe = 1 + Math.sin(now*0.0012)*0.012 + think*0.04 + beat*0.055;
-  // morph in place: keep the core centered, deform it so its walls push outward to the sides
-  const sideways = Math.sin(now*0.0007)*0.14 + beat*0.10 + think*0.06;
-  core.scale.set(breathe*(1+sideways), breathe*(1-sideways*0.55), breathe*(1-sideways*0.25));
-  core.position.x = 0;
-  core.position.y = coreBaseY;
-  lineMat.opacity = 0.34 + think*0.3 + beat*0.14;
-  glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.25+think*0.6) + Math.sin(now*0.004+i)*0.02; });
-  glows[1].material.color.setHSL(0.5 + beat*0.02, 1, 0.6);
-  coreLights.forEach((s)=>{
-    const u=s.userData, a=u.ang + now*u.sp, rad=u.rad + Math.sin(now*0.0011+u.ph)*0.05;
-    s.position.set(Math.cos(a)*rad, Math.sin(a)*rad*0.8, 0);
-    s.material.opacity = u.base*(0.7+beat*0.6) + Math.sin(now*0.002+u.ph)*0.12*(0.3+think*0.7);
-    const sc=u.sz*(1+beat*0.4)+Math.sin(now*0.0015+u.ph)*0.2; s.scale.set(sc,sc,1);
+  const sp = speaking ? (0.55+0.45*Math.abs(Math.sin(now*0.018))) : 0;
+  voiceLevel += (sp - voiceLevel)*0.18;
+  // uVoiceBright: gentle idle breathing + thinking + speaking flare
+  const idle = 0.5 + Math.sin(now*0.0016)*0.12;
+  const vb = idle*0.45 + think*0.5 + Math.max(0,voiceLevel)*0.8;
+  orbLayers.forEach(s=>{
+    const u=s.userData;
+    s.material.opacity = Math.min(1, u.base*(1 + vb*u.vf*2.4));
+    const sc=u.baseScale*(1 + vb*u.vf*0.14 + Math.sin(now*0.002)*0.01);
+    s.scale.set(sc,sc,1);
   });
-  rays.material.opacity = think * (0.18 + Math.abs(Math.sin(now*0.004))*0.18);
-  rays.material.rotation = Math.sin(now*0.0004)*0.15;
-  const rs=6 + think*3 + Math.abs(Math.sin(now*0.011))*1.4*think; rays.scale.set(rs,rs,1);
-  const phase=(now%1500)/1500;
-  if(phase<lastPhase && think>0.25) emitRing();
-  lastPhase=phase;
-  for(const s of rings){
-    if(s.userData.life<=1){ s.userData.life+=0.018; const lf=s.userData.life;
-      s.position.copy(core.position); const sc=1.6+lf*5.5; s.scale.set(sc,sc,1);
-      s.material.opacity=Math.max(0,(1-lf))*0.28*(1+think*0.6);
-    } else s.material.opacity=0;
-  }
-  for(let i=0;i<NP;i++){
-    const p=pulses[i]; p.t += p.speed*(1+think*4);
-    if(p.t>=1){ seedPulse(i); continue; }
-    const a=nodePos[p.a], b=nodePos[p.b];
-    tmp.lerpVectors(a,b,p.t);
-    pPos[i*3]=tmp.x; pPos[i*3+1]=tmp.y; pPos[i*3+2]=tmp.z;
-    const c=nodeCol[p.b];
-    const boost=1+think*1.5;
-    pCol[i*3]=Math.min(1,c.r*boost); pCol[i*3+1]=Math.min(1,c.g*boost); pCol[i*3+2]=Math.min(1,c.b*boost);
-  }
-  pg.attributes.position.needsUpdate=true; pg.attributes.color.needsUpdate=true;
-  pulseMat.size = 0.11 + think*0.1 + beat*0.05;
-  nodeMat.size = 0.058 + Math.sin(now*0.003)*0.005 + think*0.015 + beat*0.014;
+  orbCoreMesh.material.color.setHSL(0.45, 0.7, 0.58 + Math.min(0.32, vb*0.22));
+  const cs=1 + Math.sin(now*0.0012)*0.02 + vb*0.06;
+  orbCoreMesh.scale.set(cs,cs,cs); orbShell.scale.set(cs*1.02,cs*1.02,cs*1.02);
+  orbShell.material.opacity = 0.16 + vb*0.18;
+  rotY += autoRot*(1+think*1.5);
+  core.rotation.y = rotY; core.rotation.x = rotX*0.6 + Math.sin(now*0.0002)*0.05;
+  core.position.x=0; core.position.y=coreBaseY;
+  const breathe=1 + Math.sin(now*0.0012)*0.015 + think*0.03;
+  core.scale.setScalar(breathe);
+  nebula.forEach(s=>{ const u=s.userData;
+    s.position.x=u.bx + Math.sin(now*u.sp+u.ph)*0.7;
+    s.position.y=u.by + Math.cos(now*u.sp*0.8+u.ph)*0.5;
+    s.material.rotation += 0.0002;
+    s.material.opacity = u.base*(0.75+0.35*Math.sin(now*0.0006+u.ph)) + vb*0.02;
+  });
+  if(starMat) starMat.opacity = 0.5 + Math.sin(now*0.002)*0.18;
   renderer.render(scene,camera);
 }
 animate();
@@ -524,7 +436,7 @@ function speak(text){
   const u=new SpeechSynthesisUtterance(text);
   if(gabbyVoice){ u.voice=gabbyVoice; u.lang=gabbyVoice.lang; } else { u.lang='en-US'; }
   u.rate=1.0; u.pitch=1.0;
-  u.onend=()=>resumeRec(); u.onerror=()=>resumeRec();
+  u.onstart=()=>{speaking=true;}; u.onend=()=>{speaking=false; resumeRec();}; u.onerror=()=>{speaking=false; resumeRec();};
   speechSynthesis.speak(u);
 }
 
