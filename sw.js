@@ -1,6 +1,6 @@
 /* Gabby service worker — network-first so updates always reach you.
    Cache is only an offline fallback. Bump CACHE on any cache-shape change. */
-const CACHE = 'gabby-v4.7.11';
+const CACHE = 'gabby-v4.7.16';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -25,9 +25,14 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
-          return res;
+          // Only cache/serve a GOOD page. A 404/5xx (deploy hiccup) must NOT be
+          // cached or shown — fall back to the last good page instead.
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+            return res;
+          }
+          return caches.match('./index.html').then((r) => r || caches.match('./').then((r2) => r2 || res));
         })
         .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
     );
@@ -39,8 +44,10 @@ self.addEventListener('fetch', (e) => {
     caches.match(req).then((cached) =>
       cached ||
       fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
       }).catch(() => cached)
     )
