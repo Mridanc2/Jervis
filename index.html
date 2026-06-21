@@ -874,6 +874,32 @@ senseNotify = function(title, body){
 SENSE.start=SENSE_API.start; SENSE.enable=SENSE_API.enable; SENSE.disable=SENSE_API.disable; SENSE.requestGeo=SENSE_API.requestGeo;
 if(SENSE.enabled) SENSE.start();
 
+// ---- PROACTIVE INBOX: surface messages Gabby pushed on her own (reminders, morning brief) ----
+// The brain queues these server-side; GET /pending drains them. We poll on load,
+// when the tab regains focus, and on an interval, then show them in chat + notify.
+let pendingPolling=false;
+async function pollPending(){
+  if(!CFG.brainUrl || pendingPolling) return;
+  pendingPolling=true;
+  try{
+    const res=await fetch(CFG.brainUrl.replace(/\/+$/,'')+'/pending',{ headers:{'Authorization':'Bearer '+CFG.brainToken} });
+    if(res.ok){
+      const data=await res.json();
+      const items=Array.isArray(data.pending)?data.pending:[];
+      for(const it of items){
+        const text=(it&&it.text)?String(it.text):'';
+        if(!text) continue;
+        addMsg(text,'jv');
+        try{ senseNotify('Gabby', text.slice(0,180)); }catch(e){}
+      }
+    }
+  }catch(e){}
+  pendingPolling=false;
+}
+setTimeout(pollPending, 2500);
+setInterval(pollPending, 60000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) pollPending(); });
+
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
 setTimeout(()=>{ addMsg('Gabby online, Commander. Type to me, or tap 🎙 to talk.'+(CFG.brainUrl?' Brain connected.':' Open ⚙ to connect my brain.'),'sys'); if(CFG.brainUrl) setStatus('Brain connected — tap 🎙','#4cff8f'); renderCost(); },600);
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
