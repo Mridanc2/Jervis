@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.7.12" />
+<meta name="gabby-build" content="gabby-core-v4.7.13" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -73,9 +73,10 @@
   .btn{flex:0 0 auto; white-space:nowrap; background:rgba(0,229,255,.15); border:1px solid rgba(0,229,255,.4); color:var(--hud);
     border-radius:10px; padding:7px 12px; cursor:pointer; font-size:12px; letter-spacing:1px;
     transition:.2s;}
-  /* icon buttons (folder/mic): keep compact so the row never overflows on phones */
-  #folder,#mic{padding:7px 9px; font-size:15px; line-height:1;}
+  /* icon buttons (folder/mic/machine): keep compact so the row never overflows on phones */
+  #folder,#mic,#machine{padding:7px 9px; font-size:15px; line-height:1;}
   .btn:hover{background:rgba(0,229,255,.3);}
+  .btn.active{background:rgba(0,229,255,.45); border-color:var(--cyan); box-shadow:0 0 12px rgba(0,229,255,.55);}
   #gear{position:fixed; top:24px; right:74px; z-index:6; cursor:pointer; font-size:18px;
     color:rgba(191,238,255,.6); user-select:none;}
   #gear:hover{color:var(--cyan);}
@@ -152,6 +153,7 @@
     <input id="cmd" type="text" dir="auto" placeholder="Talk to me, Commander…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
     <button class="btn" id="send">SEND</button>
     <button class="btn" id="folder" title="Connect a local folder">📁</button>
+    <button class="btn" id="machine" title="Run on your machine">🖥</button>
     <button class="btn" id="mic" title="Voice input">🎙</button>
   </div>
 </div>
@@ -162,6 +164,9 @@
     <p>Connect Gabby to her "brain" (Cloudflare) so she can reach your calendar, mail and files. Paste the brain URL and token. Values are stored in this browser only.</p>
     <input id="brainUrl" type="text" dir="ltr" placeholder="https://zero-brain.xxx.workers.dev" />
     <input id="brainToken" type="password" placeholder="SHARED_TOKEN" />
+    <div class="lbl" style="margin-top:8px;">Your machine (local runner — 🖥 in the bar)</div>
+    <input id="machineUrl" type="text" dir="ltr" placeholder="https://xxxx.trycloudflare.com" />
+    <input id="machineToken" type="password" placeholder="DEVICE_TOKEN (from your .env)" />
     <p style="margin-top:2px; font-size:11px;">Without a brain you can still run direct with an Anthropic key (optional):</p>
     <input id="apikey" type="password" placeholder="sk-ant-... (optional)" />
     <div class="lbl">Model</div>
@@ -185,7 +190,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const CFG = { key:"", voice:true, model:"claude-sonnet-4-6", brainUrl:"", brainToken:"", webSearch:true, awareness:true };
+const CFG = { key:"", voice:true, model:"claude-sonnet-4-6", brainUrl:"", brainToken:"", machineUrl:"", machineToken:"", webSearch:true, awareness:true };
 try{ Object.assign(CFG, JSON.parse(localStorage.getItem('zeroCfg')||'{}')); }catch(e){}
 
 // ---- MEMORY (stored only in this browser) ----
@@ -542,6 +547,26 @@ async function ask(text){
   addMsg(text,'you'); history.push({role:'user',content:text}); showThoughts(text);
   targetThink=1; setStatus('Thinking…','#ff8a3c');
   const cmd=document.getElementById('cmd'); cmd.value=''; cmd.disabled=true;
+  // Run-on-your-machine: route this task to the local runner instead of the brain.
+  if(machineMode && CFG.machineUrl){
+    try{
+      const res=await fetch(CFG.machineUrl.replace(/\/+$/,'')+'/task',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.machineToken},
+        body:JSON.stringify({prompt:text})
+      });
+      if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,120)); }
+      const data=await res.json();
+      if(data.error) throw new Error(data.error);
+      const reply=data.text||'(no output)';
+      addMsg(reply,'jv'); history.push({role:'assistant',content:reply}); speak(reply);
+      setStatus(data.cost!=null ? ('Machine done · $'+(Math.round(data.cost*1000)/1000)) : 'Machine done', '#4cff8f');
+    }catch(err){
+      addMsg('Machine error, Commander: '+err.message,'sys');
+      setStatus('Machine unreachable','#ff4d6d');
+    }
+    targetThink=0; cmd.disabled=false; refocus(); return;
+  }
   let folderExtra=''; try{ folderExtra = await folderInfoForTurn(text); }catch(e){}
   if(CFG.brainUrl){
     try{
@@ -608,6 +633,27 @@ try{
   const unlockCmd = ()=>{ cmd.readOnly = false; };
   ['pointerdown','touchstart','mousedown','focus'].forEach(ev=> cmd.addEventListener(ev, unlockCmd, {passive:true}));
 }catch(e){}
+// ---- Run-on-your-machine toggle (🖥) ----
+let machineMode=false;
+const machineBtn=document.getElementById('machine');
+machineBtn.onclick=()=>{
+  if(!CFG.machineUrl){
+    document.getElementById('gear').click(); // open settings (also fills the fields)
+    addMsg('Paste your machine URL (the https trycloudflare link) + device token, then ENGAGE.','sys');
+    return;
+  }
+  machineMode=!machineMode;
+  machineBtn.classList.toggle('active', machineMode);
+  cmd.placeholder = machineMode ? 'Run on your machine…' : 'Talk to me, Commander…';
+  if(machineMode){
+    setStatus('Checking your machine…','#ffb347');
+    fetch(CFG.machineUrl.replace(/\/+$/,'')+'/health').then(r=>r.json()).then(d=>{
+      setStatus(d.ok ? ('Machine ready · '+(d.name||'')) : 'Machine: no runner', d.ok?'#4cff8f':'#ff8a3c');
+    }).catch(()=>setStatus('Machine unreachable — check the tunnel','#ff4d6d'));
+  } else {
+    setStatus(CFG.brainUrl?'Brain connected — tap 🎙':'Tap 🎙 to speak', CFG.brainUrl?'#4cff8f':'var(--cyan)');
+  }
+};
 function fire(){ const t=cmd.value.trim(); if(t) ask(t); }
 document.getElementById('send').onclick=fire;
 cmd.addEventListener('keydown',e=>{ if(e.key==='Enter') fire(); });
@@ -682,6 +728,7 @@ if(SR){
 const settings=document.getElementById('settings');
 document.getElementById('gear').onclick=()=>{ settings.style.display='flex';
   document.getElementById('brainUrl').value=CFG.brainUrl; document.getElementById('brainToken').value=CFG.brainToken;
+  document.getElementById('machineUrl').value=CFG.machineUrl; document.getElementById('machineToken').value=CFG.machineToken;
   document.getElementById('apikey').value=CFG.key; document.getElementById('voice').checked=CFG.voice;
   document.getElementById('model').value=CFG.model; document.getElementById('memProfile').value=MEM.profile;
   document.getElementById('webSearch').checked=CFG.webSearch;
@@ -690,13 +737,15 @@ document.getElementById('closeCfg').onclick=()=>settings.style.display='none';
 document.getElementById('saveCfg').onclick=()=>{
   CFG.brainUrl=document.getElementById('brainUrl').value.trim();
   CFG.brainToken=document.getElementById('brainToken').value.trim();
+  CFG.machineUrl=document.getElementById('machineUrl').value.trim().replace(/\/+$/,'');
+  CFG.machineToken=document.getElementById('machineToken').value.trim();
   CFG.key=document.getElementById('apikey').value.trim();
   CFG.voice=document.getElementById('voice').checked;
   CFG.model=document.getElementById('model').value;
   CFG.webSearch=document.getElementById('webSearch').checked;
   const wasAware=CFG.awareness; CFG.awareness=document.getElementById('awareness').checked;
   MEM.profile=document.getElementById('memProfile').value.trim()||DEFAULT_PROFILE; saveMem();
-  try{ localStorage.setItem('zeroCfg', JSON.stringify({brainUrl:CFG.brainUrl, brainToken:CFG.brainToken, key:CFG.key, voice:CFG.voice, model:CFG.model, webSearch:CFG.webSearch, awareness:CFG.awareness})); }catch(e){}
+  try{ localStorage.setItem('zeroCfg', JSON.stringify({brainUrl:CFG.brainUrl, brainToken:CFG.brainToken, machineUrl:CFG.machineUrl, machineToken:CFG.machineToken, key:CFG.key, voice:CFG.voice, model:CFG.model, webSearch:CFG.webSearch, awareness:CFG.awareness})); }catch(e){}
   if(CFG.awareness && !wasAware) SENSE.enable(true);
   else if(!CFG.awareness && wasAware) SENSE.disable();
   settings.style.display='none';
