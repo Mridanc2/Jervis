@@ -64,7 +64,30 @@ You'll see the agent's output stream back. Try one that uses sub-agents:
 
 ---
 
-## Wiring the real coordinator (next step)
+## Talk to your machine from your phone (tunnel path)
+
+The fastest way to reach the runner from your phone — no cloud relay needed.
+
+```bash
+# 1. start the serve-mode server (uses your .env)
+npm run serve            # listens on http://localhost:8788
+
+# 2. in another terminal, expose it with a free Cloudflare tunnel
+#    (install once: `winget install --id Cloudflare.cloudflared` on Windows)
+cloudflared tunnel --url http://localhost:8788
+```
+
+`cloudflared` prints a public URL like `https://something-random.trycloudflare.com`.
+Open that on your **phone** — you'll get a built-in page where you type a task and
+it runs on your machine. `GET /health` is a quick reachability check.
+
+- The page talks to `POST /task` with the `DEVICE_TOKEN` from your `.env`.
+- The tunnel URL is unguessable and the endpoint is token-gated, but treat this as
+  a **test** convenience: keep `ALLOW_ALL=0` and `WORK_DIR` scoped to a project folder.
+- Your PC must be on with both commands running. The always-on cloud relay below
+  removes that requirement later.
+
+## Wiring the real coordinator (later, always-on)
 
 The runner speaks a tiny JSON protocol over one WebSocket. To replace the mock
 with your Worker, the Worker needs to:

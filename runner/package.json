@@ -6,7 +6,8 @@
   "description": "Local agent runner for Gabby — receives tasks from the cloud coordinator and runs them (with sub-agents) on your machine via the Claude Agent SDK.",
   "scripts": {
     "start": "node runner.mjs",
-    "mock": "node mock-coordinator.mjs"
+    "mock": "node mock-coordinator.mjs",
+    "serve": "node serve.mjs"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.0",
