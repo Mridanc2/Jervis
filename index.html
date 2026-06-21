@@ -64,15 +64,17 @@
   .msg.you{align-self:flex-end; background:rgba(0,229,255,.12); border:1px solid rgba(0,229,255,.3);}
   .msg.jv{align-self:flex-start; background:rgba(10,40,56,.5); border:1px solid rgba(0,229,255,.18); color:#dffaff;}
   .msg.sys{align-self:center; background:transparent; color:rgba(191,238,255,.5); font-size:11px; letter-spacing:1px;}
-  #bar{display:flex; gap:8px; align-items:center;
+  #bar{display:flex; gap:7px; align-items:center; max-width:100%; box-sizing:border-box;
     background:rgba(4,14,20,.7); border:1px solid rgba(0,229,255,.35); border-radius:14px;
     padding:8px 10px; backdrop-filter:blur(10px); box-shadow:0 0 30px rgba(0,229,255,.12);}
-  #cmd{flex:1; background:transparent; border:0; outline:0; color:var(--hud); font-size:14px;
-    letter-spacing:.5px;}
+  #cmd{flex:1 1 auto; min-width:0; background:transparent; border:0; outline:0; color:var(--hud); font-size:14px;
+    letter-spacing:.5px; text-overflow:ellipsis;}
   #cmd::placeholder{color:rgba(191,238,255,.4);}
-  .btn{background:rgba(0,229,255,.15); border:1px solid rgba(0,229,255,.4); color:var(--hud);
+  .btn{flex:0 0 auto; white-space:nowrap; background:rgba(0,229,255,.15); border:1px solid rgba(0,229,255,.4); color:var(--hud);
     border-radius:10px; padding:7px 12px; cursor:pointer; font-size:12px; letter-spacing:1px;
     transition:.2s;}
+  /* icon buttons (folder/mic): keep compact so the row never overflows on phones */
+  #folder,#mic{padding:7px 9px; font-size:15px; line-height:1;}
   .btn:hover{background:rgba(0,229,255,.3);}
   #gear{position:fixed; top:24px; right:74px; z-index:6; cursor:pointer; font-size:18px;
     color:rgba(191,238,255,.6); user-select:none;}
