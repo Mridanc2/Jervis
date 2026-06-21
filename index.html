@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.9.0" />
+<meta name="gabby-build" content="gabby-core-v4.7.11" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -91,6 +91,16 @@
   #settings label{font-size:11px; letter-spacing:1px; display:flex; align-items:center; gap:8px;
     color:rgba(191,238,255,.7); margin-bottom:16px; cursor:pointer;}
   .row{display:flex; gap:8px;}
+  #thoughts{position:fixed; inset:0; z-index:3; pointer-events:none; overflow:hidden;}
+  .thought{position:absolute; transform:translate(-50%,-50%); font-size:13px; letter-spacing:1px;
+    color:#cdf7ff; text-shadow:0 0 10px rgba(0,229,255,.9), 0 0 22px rgba(0,229,255,.45); white-space:nowrap;
+    opacity:0; animation:think-float 3.6s ease-out forwards;}
+  @keyframes think-float{
+    0%{opacity:0; transform:translate(-50%,-50%) scale(.72);}
+    18%{opacity:.95; transform:translate(-50%,-50%) scale(1);}
+    70%{opacity:.8; transform:translate(calc(-50% + calc(var(--dx)*.5)), calc(-50% + calc(var(--dy)*.5))) scale(1.02);}
+    100%{opacity:0; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.06);}
+  }
   @media(max-width:640px){#title h1{font-size:16px; letter-spacing:8px;} .label{display:none;}}
 </style>
 </head>
@@ -99,6 +109,7 @@
 <div class="vignette"></div>
 <div class="corner tl"></div><div class="corner tr"></div>
 <div class="corner bl"></div><div class="corner br"></div>
+<div id="thoughts"></div>
 
 <div id="title">
   <h1>GABBY</h1>
@@ -209,7 +220,7 @@ renderer.setSize(innerWidth, innerHeight);
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x03060a, 0.2);
 const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 100);
-camera.position.set(0,0,5.2);
+camera.position.set(0,0,6.8);
 
 const core = new THREE.Group();
 scene.add(core);
@@ -231,21 +242,23 @@ function glowTex(){
 }
 const TEX = glowTex();
 
-const NODES=900;
+const NODES=1200;
 const nodePos=[], nodeCol=[], nodeRegion=[];
 const palette = REGIONS.map(r=>new THREE.Color(r.color));
 const regionVec = REGIONS.map(r=>new THREE.Vector3(...r.pos));
+function lump(nx,ny,nz){ return 0.16*Math.sin(2.2*nx+1.0)*Math.sin(1.9*ny+2.2)+0.13*Math.sin(3.3*ny+0.4)*Math.sin(3.0*nz+1.7)+0.10*Math.sin(4.4*nz+2.7)*Math.sin(4.0*nx+0.6)+0.08*Math.sin(5.6*nx+nz+3.1); }
 for(let i=0;i<NODES;i++){
   let v;
   do{ v=new THREE.Vector3((Math.random()*2-1),(Math.random()*2-1),(Math.random()*2-1)); }
   while(v.length()>1);
   const onShell = Math.random()<0.72;
   const r = onShell ? (0.9+Math.random()*0.12) : (0.2+Math.random()*0.68);
-  v.setLength(r*1.15);
+  const u=v.clone().normalize();
+  v.setLength(r*1.15*(1+lump(u.x,u.y,u.z)));
   let best=0,bd=1e9;
   for(let q=0;q<regionVec.length;q++){ const dd=v.distanceTo(regionVec[q]); if(dd<bd){bd=dd;best=q;} }
   nodePos.push(v); nodeRegion.push(best);
-  const col=palette[best].clone(); col.offsetHSL(0,0,(Math.random()-0.5)*0.16);
+  const col=palette[best].clone(); col.offsetHSL(0,0.55,(Math.random()-0.5)*0.10+0.07);
   nodeCol.push(col);
 }
 const ng=new THREE.BufferGeometry();
@@ -255,7 +268,7 @@ nodeCol.forEach((c,i)=>{ncArr[i*3]=c.r;ncArr[i*3+1]=c.g;ncArr[i*3+2]=c.b;});
 ng.setAttribute('position',new THREE.BufferAttribute(npArr,3));
 ng.setAttribute('color',new THREE.BufferAttribute(ncArr,3));
 const nodeMat=new THREE.PointsMaterial({size:0.06, map:TEX, vertexColors:true, transparent:true,
-  blending:THREE.AdditiveBlending, depthWrite:false, opacity:.85});
+  blending:THREE.AdditiveBlending, depthWrite:false, opacity:1});
 const nodePoints=new THREE.Points(ng,nodeMat); core.add(nodePoints);
 
 const edges=[];
@@ -263,7 +276,7 @@ for(let i=0;i<NODES;i++){
   const d=[];
   for(let j=0;j<NODES;j++) if(i!==j) d.push([nodePos[i].distanceTo(nodePos[j]),j]);
   d.sort((a,b)=>a[0]-b[0]);
-  for(let k=0;k<4;k++){ const j=d[k][1]; if(j>i) edges.push([i,j]); }
+  for(let k=0;k<6;k++){ const j=d[k][1]; if(j>i) edges.push([i,j]); }
 }
 const lp=new Float32Array(edges.length*6), lc=new Float32Array(edges.length*6);
 edges.forEach((e,i)=>{
@@ -274,11 +287,11 @@ edges.forEach((e,i)=>{
 const lg=new THREE.BufferGeometry();
 lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
 lg.setAttribute('color',new THREE.BufferAttribute(lc,3));
-const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.09,
+const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.32,
   blending:THREE.AdditiveBlending, depthWrite:false});
 const lines=new THREE.LineSegments(lg,lineMat); core.add(lines);
 
-const NP=280; const pulses=[];
+const NP=340; const pulses=[];
 const pg=new THREE.BufferGeometry(); const pPos=new Float32Array(NP*3), pCol=new Float32Array(NP*3);
 function seedPulse(i){
   const e=edges[(Math.random()*edges.length)|0];
@@ -292,7 +305,7 @@ const pulseMat=new THREE.PointsMaterial({size:0.12, map:TEX, vertexColors:true, 
 const pulsePoints=new THREE.Points(pg,pulseMat); core.add(pulsePoints);
 
 const glows=[];
-[[1.4,0xffffff,0.40],[2.8,0x00e5ff,0.30],[4.8,0x18a8ff,0.12]].forEach(g=>{
+[[1.4,0xffffff,0.20],[2.8,0x00e5ff,0.24],[4.8,0x18a8ff,0.12]].forEach(g=>{
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:g[1],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:g[2]}));
   s.scale.set(g[0],g[0],1); s.userData.base=g[2]; core.add(s); glows.push(s);
 });
@@ -300,7 +313,7 @@ const glows=[];
 const coreLights=[];
 REGIONS.map(r=>r.color).forEach((col)=>{
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.42}));
-  s.userData={ang:Math.random()*Math.PI*2, rad:0.08+Math.random()*0.32, sp:0.0004+Math.random()*0.0009, sz:1.4+Math.random()*1.4, base:0.42, ph:Math.random()*6};
+  s.userData={ang:Math.random()*Math.PI*2, rad:0.08+Math.random()*0.32, sp:0.0004+Math.random()*0.0009, sz:1.4+Math.random()*1.4, base:0.74, ph:Math.random()*6};
   s.scale.set(s.userData.sz,s.userData.sz,1); core.add(s); coreLights.push(s);
 });
 
@@ -369,7 +382,7 @@ function animate(){
   core.scale.set(breathe*(1+sideways), breathe*(1-sideways*0.55), breathe*(1-sideways*0.25));
   core.position.x = 0;
   core.position.y = coreBaseY;
-  lineMat.opacity = 0.1 + think*0.3 + beat*0.14;
+  lineMat.opacity = 0.34 + think*0.3 + beat*0.14;
   glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.25+think*0.6) + Math.sin(now*0.004+i)*0.02; });
   glows[1].material.color.setHSL(0.5 + beat*0.02, 1, 0.6);
   coreLights.forEach((s)=>{
@@ -402,7 +415,7 @@ function animate(){
   }
   pg.attributes.position.needsUpdate=true; pg.attributes.color.needsUpdate=true;
   pulseMat.size = 0.11 + think*0.1 + beat*0.05;
-  nodeMat.size = 0.055 + Math.sin(now*0.003)*0.005 + think*0.015 + beat*0.014;
+  nodeMat.size = 0.058 + Math.sin(now*0.003)*0.005 + think*0.015 + beat*0.014;
   renderer.render(scene,camera);
 }
 animate();
@@ -418,6 +431,27 @@ const statusBar=document.getElementById('status');
 function setStatus(t,c){ statusText.textContent=t; statusBar.style.color=c||'var(--cyan)'; }
 function addMsg(text,cls){ const d=document.createElement('div'); d.className='msg '+cls; d.dir='auto'; d.textContent=text;
   logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; return d; }
+const THSTOP=new Set(['the','and','for','you','your','that','this','with','what','who','how','are','can','was','will','please','about','tell','give','make','need','want','בוא','גם','של','את','אני','לי','זה','זו','עם','על','מה','מי','איך','כל','יש','אין','לא','כן','אם','או','כי','אבל','רוצה','צריך','תעשה']);
+function showThoughts(text){
+  const host=document.getElementById('thoughts'); if(!host) return;
+  host.innerHTML='';
+  let words=(text||'').split(/[\s,.;:!?()\[\]"'\u05be\u2013\u2014]+/).map(w=>w.trim()).filter(w=>w.length>=3 && !THSTOP.has(w.toLowerCase()));
+  if(!words.length) words=(text||'').split(/\s+/).filter(Boolean).slice(0,3);
+  words=words.slice(0,6);
+  const portrait=innerHeight>innerWidth;
+  const cx=innerWidth*0.5, cy=innerHeight*(portrait?0.34:0.42);
+  words.forEach((w,i)=>{
+    const el=document.createElement('div'); el.className='thought'; el.dir='auto'; el.textContent=w;
+    const ang=(-Math.PI/2)+(i-(words.length-1)/2)*0.55+(Math.random()-0.5)*0.3;
+    const rad=88+Math.random()*100;
+    el.style.left=(cx+Math.cos(ang)*rad)+'px';
+    el.style.top=(cy+Math.sin(ang)*rad*0.8)+'px';
+    el.style.setProperty('--dx',((Math.random()-0.5)*50)+'px');
+    el.style.setProperty('--dy',(-26-Math.random()*46)+'px');
+    el.style.animationDelay=(i*0.09)+'s';
+    host.appendChild(el);
+  });
+}
 
 const BASE_SYSTEM = `You are Gabby, Idan's personal AI partner — address him as "Commander". Your character is inspired by Tony Stark's JARVIS: loyal, composed, sharp, with dry understated wit. You are his full partner, and your main job is to bring order to his life and make him succeed: organize, prioritize, remind, push things forward and close loops. The Commander often speaks or writes in Hebrew — always understand his Hebrew fully. Reply in English, in the tone of a senior partner — not a meek assistant. Be concise, act, don't just advise. Keep replies short — a few sentences — unless real detail is needed.`;
 function buildSystem(){ return BASE_SYSTEM + "\n\nWhat you know about the Commander (your memory of him):\n" + memText() + senseText(); }
@@ -476,7 +510,7 @@ function tryRemember(text){
 async function ask(text){
   if(tryRemember(text)){ const cmd=document.getElementById('cmd'); cmd.value=''; return; }
   pauseRec();
-  addMsg(text,'you'); history.push({role:'user',content:text});
+  addMsg(text,'you'); history.push({role:'user',content:text}); showThoughts(text);
   targetThink=1; setStatus('Thinking…','#ff8a3c');
   const cmd=document.getElementById('cmd'); cmd.value=''; cmd.disabled=true;
   let folderExtra=''; try{ folderExtra = await folderInfoForTurn(text); }catch(e){}
