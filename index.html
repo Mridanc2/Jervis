@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.7.10" />
+<meta name="gabby-build" content="gabby-core-v4.7.11" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -235,7 +235,7 @@ function glowTex(){
 }
 const TEX = glowTex();
 
-const NODES=900;
+const NODES=1200;
 const nodePos=[], nodeCol=[], nodeRegion=[];
 const palette = REGIONS.map(r=>new THREE.Color(r.color));
 const regionVec = REGIONS.map(r=>new THREE.Vector3(...r.pos));
@@ -251,7 +251,7 @@ for(let i=0;i<NODES;i++){
   let best=0,bd=1e9;
   for(let q=0;q<regionVec.length;q++){ const dd=v.distanceTo(regionVec[q]); if(dd<bd){bd=dd;best=q;} }
   nodePos.push(v); nodeRegion.push(best);
-  const col=palette[best].clone(); col.offsetHSL(0,0.55,(Math.random()-0.5)*0.10+0.05);
+  const col=palette[best].clone(); col.offsetHSL(0,0.55,(Math.random()-0.5)*0.10+0.07);
   nodeCol.push(col);
 }
 const ng=new THREE.BufferGeometry();
@@ -269,7 +269,7 @@ for(let i=0;i<NODES;i++){
   const d=[];
   for(let j=0;j<NODES;j++) if(i!==j) d.push([nodePos[i].distanceTo(nodePos[j]),j]);
   d.sort((a,b)=>a[0]-b[0]);
-  for(let k=0;k<4;k++){ const j=d[k][1]; if(j>i) edges.push([i,j]); }
+  for(let k=0;k<6;k++){ const j=d[k][1]; if(j>i) edges.push([i,j]); }
 }
 const lp=new Float32Array(edges.length*6), lc=new Float32Array(edges.length*6);
 edges.forEach((e,i)=>{
@@ -280,11 +280,11 @@ edges.forEach((e,i)=>{
 const lg=new THREE.BufferGeometry();
 lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
 lg.setAttribute('color',new THREE.BufferAttribute(lc,3));
-const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.28,
+const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.32,
   blending:THREE.AdditiveBlending, depthWrite:false});
 const lines=new THREE.LineSegments(lg,lineMat); core.add(lines);
 
-const NP=280; const pulses=[];
+const NP=340; const pulses=[];
 const pg=new THREE.BufferGeometry(); const pPos=new Float32Array(NP*3), pCol=new Float32Array(NP*3);
 function seedPulse(i){
   const e=edges[(Math.random()*edges.length)|0];
@@ -298,7 +298,7 @@ const pulseMat=new THREE.PointsMaterial({size:0.12, map:TEX, vertexColors:true, 
 const pulsePoints=new THREE.Points(pg,pulseMat); core.add(pulsePoints);
 
 const glows=[];
-[[1.4,0xffffff,0.30],[2.8,0x00e5ff,0.26],[4.8,0x18a8ff,0.12]].forEach(g=>{
+[[1.4,0xffffff,0.20],[2.8,0x00e5ff,0.24],[4.8,0x18a8ff,0.12]].forEach(g=>{
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:g[1],transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:g[2]}));
   s.scale.set(g[0],g[0],1); s.userData.base=g[2]; core.add(s); glows.push(s);
 });
@@ -375,7 +375,7 @@ function animate(){
   core.scale.set(breathe*(1+sideways), breathe*(1-sideways*0.55), breathe*(1-sideways*0.25));
   core.position.x = 0;
   core.position.y = coreBaseY;
-  lineMat.opacity = 0.30 + think*0.3 + beat*0.14;
+  lineMat.opacity = 0.34 + think*0.3 + beat*0.14;
   glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.25+think*0.6) + Math.sin(now*0.004+i)*0.02; });
   glows[1].material.color.setHSL(0.5 + beat*0.02, 1, 0.6);
   coreLights.forEach((s)=>{
@@ -408,7 +408,7 @@ function animate(){
   }
   pg.attributes.position.needsUpdate=true; pg.attributes.color.needsUpdate=true;
   pulseMat.size = 0.11 + think*0.1 + beat*0.05;
-  nodeMat.size = 0.07 + Math.sin(now*0.003)*0.005 + think*0.015 + beat*0.014;
+  nodeMat.size = 0.058 + Math.sin(now*0.003)*0.005 + think*0.015 + beat*0.014;
   renderer.render(scene,camera);
 }
 animate();

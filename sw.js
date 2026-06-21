@@ -1,23 +1,48 @@
-const CACHE = 'gabby-v4.4';
-self.addEventListener('install', e => {
+/* Gabby service worker — network-first so updates always reach you.
+   Cache is only an offline fallback. Bump CACHE on any cache-shape change. */
+const CACHE = 'gabby-v4.7.11';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'])).catch(()=>{}));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).catch(() => {}));
 });
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
-  self.clients.claim();
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  const u = new URL(e.request.url);
-  // Network-first so new deploys show up; fall back to cache when offline.
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+
+  // App HTML / navigations: network-first (always latest online, cache fallback offline)
+  if (req.mode === 'navigate' || req.destination === 'document') {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+    );
+    return;
+  }
+
+  // Other static assets: cache-first, refresh in background
   e.respondWith(
-    fetch(e.request).then(r => {
-      if (u.origin === location.origin) {
-        const cp = r.clone();
-        caches.open(CACHE).then(c => c.put(e.request, cp)).catch(()=>{});
-      }
-      return r;
-    }).catch(() => caches.match(e.request).then(m => m || caches.match('./index.html')))
+    caches.match(req).then((cached) =>
+      cached ||
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => cached)
+    )
   );
 });
