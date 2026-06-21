@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.7.7" />
+<meta name="gabby-build" content="gabby-core-v4.7.8" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -238,7 +238,7 @@ for(let i=0;i<NODES;i++){
   let best=0,bd=1e9;
   for(let q=0;q<regionVec.length;q++){ const dd=v.distanceTo(regionVec[q]); if(dd<bd){bd=dd;best=q;} }
   nodePos.push(v); nodeRegion.push(best);
-  const col=palette[best].clone(); col.offsetHSL(0,0,(Math.random()-0.5)*0.16);
+  const col=palette[best].clone(); col.offsetHSL(0,0.16,(Math.random()-0.5)*0.14+0.04);
   nodeCol.push(col);
 }
 const ng=new THREE.BufferGeometry();
@@ -248,7 +248,7 @@ nodeCol.forEach((c,i)=>{ncArr[i*3]=c.r;ncArr[i*3+1]=c.g;ncArr[i*3+2]=c.b;});
 ng.setAttribute('position',new THREE.BufferAttribute(npArr,3));
 ng.setAttribute('color',new THREE.BufferAttribute(ncArr,3));
 const nodeMat=new THREE.PointsMaterial({size:0.06, map:TEX, vertexColors:true, transparent:true,
-  blending:THREE.AdditiveBlending, depthWrite:false, opacity:.85});
+  blending:THREE.AdditiveBlending, depthWrite:false, opacity:.97});
 const nodePoints=new THREE.Points(ng,nodeMat); core.add(nodePoints);
 
 const edges=[];
@@ -267,7 +267,7 @@ edges.forEach((e,i)=>{
 const lg=new THREE.BufferGeometry();
 lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
 lg.setAttribute('color',new THREE.BufferAttribute(lc,3));
-const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.09,
+const lineMat=new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:.17,
   blending:THREE.AdditiveBlending, depthWrite:false});
 const lines=new THREE.LineSegments(lg,lineMat); core.add(lines);
 
@@ -293,7 +293,7 @@ const glows=[];
 const coreLights=[];
 REGIONS.map(r=>r.color).forEach((col)=>{
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.42}));
-  s.userData={ang:Math.random()*Math.PI*2, rad:0.08+Math.random()*0.32, sp:0.0004+Math.random()*0.0009, sz:1.4+Math.random()*1.4, base:0.42, ph:Math.random()*6};
+  s.userData={ang:Math.random()*Math.PI*2, rad:0.08+Math.random()*0.32, sp:0.0004+Math.random()*0.0009, sz:1.4+Math.random()*1.4, base:0.52, ph:Math.random()*6};
   s.scale.set(s.userData.sz,s.userData.sz,1); core.add(s); coreLights.push(s);
 });
 
@@ -362,7 +362,7 @@ function animate(){
   core.scale.set(breathe*(1+sideways), breathe*(1-sideways*0.55), breathe*(1-sideways*0.25));
   core.position.x = 0;
   core.position.y = coreBaseY;
-  lineMat.opacity = 0.1 + think*0.3 + beat*0.14;
+  lineMat.opacity = 0.19 + think*0.3 + beat*0.14;
   glows.forEach((s,i)=>{ s.material.opacity = s.userData.base*(1+beat*0.25+think*0.6) + Math.sin(now*0.004+i)*0.02; });
   glows[1].material.color.setHSL(0.5 + beat*0.02, 1, 0.6);
   coreLights.forEach((s)=>{
@@ -395,7 +395,7 @@ function animate(){
   }
   pg.attributes.position.needsUpdate=true; pg.attributes.color.needsUpdate=true;
   pulseMat.size = 0.11 + think*0.1 + beat*0.05;
-  nodeMat.size = 0.055 + Math.sin(now*0.003)*0.005 + think*0.015 + beat*0.014;
+  nodeMat.size = 0.064 + Math.sin(now*0.003)*0.005 + think*0.015 + beat*0.014;
   renderer.render(scene,camera);
 }
 animate();
