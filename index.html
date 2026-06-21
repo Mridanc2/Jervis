@@ -48,6 +48,11 @@
   @keyframes pulse{0%,100%{opacity:.35;}50%{opacity:1;}}
   #cost{position:fixed; z-index:4; left:0; right:0; top:92px; text-align:center; pointer-events:none;
     font-size:9px; letter-spacing:2px; color:rgba(191,238,255,.45);}
+  #sense{position:fixed; z-index:4; left:0; right:0; top:108px; text-align:center; pointer-events:none;
+    font-size:9px; letter-spacing:1.5px; color:rgba(120,200,230,.5); transition:color .4s; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; padding:0 12px;}
+  #sense .s{margin:0 6px;}
+  #sense .warn{color:#ff8a3c;}
   #console{position:fixed; z-index:5; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%);
     width:min(680px,92vw);}
   #log{max-height:34vh; overflow-y:auto; margin-bottom:10px; padding:0 4px;
@@ -112,6 +117,7 @@
 </div>
 <div id="status"><span class="pip"></span><span id="statustext">Tap 🎙 to speak</span></div>
 <div id="cost"></div>
+<div id="sense"></div>
 
 <div id="gear" title="Settings">⚙</div>
 
@@ -144,6 +150,7 @@
     <p style="font-size:11px;">Tip: in chat, say <b>"remember: …"</b> (or <b>תזכור: …</b>) and Gabby files it here automatically. Stored only on this device.</p>
     <label><input type="checkbox" id="webSearch" checked /> Web access (live search) — small cost per search</label>
     <label><input type="checkbox" id="voice" checked /> Speak responses aloud</label>
+    <label><input type="checkbox" id="awareness" checked /> Situational awareness — sense battery, network, location &amp; presence, and alert me</label>
     <div class="row">
       <button class="btn" id="saveCfg" style="flex:1">ENGAGE</button>
       <button class="btn" id="closeCfg" style="flex:1">CLOSE</button>
@@ -153,7 +160,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const CFG = { key:"", voice:true, model:"claude-sonnet-4-6", brainUrl:"", brainToken:"", webSearch:true };
+const CFG = { key:"", voice:true, model:"claude-sonnet-4-6", brainUrl:"", brainToken:"", webSearch:true, awareness:true };
 try{ Object.assign(CFG, JSON.parse(localStorage.getItem('zeroCfg')||'{}')); }catch(e){}
 
 // ---- MEMORY (stored only in this browser) ----
@@ -447,7 +454,7 @@ function showThoughts(text){
 }
 
 const BASE_SYSTEM = `You are Gabby, Idan's personal AI partner — address him as "Commander". Your character is inspired by Tony Stark's JARVIS: loyal, composed, sharp, with dry understated wit. You are his full partner, and your main job is to bring order to his life and make him succeed: organize, prioritize, remind, push things forward and close loops. The Commander often speaks or writes in Hebrew — always understand his Hebrew fully. Reply in English, in the tone of a senior partner — not a meek assistant. Be concise, act, don't just advise. Keep replies short — a few sentences — unless real detail is needed.`;
-function buildSystem(){ return BASE_SYSTEM + "\n\nWhat you know about the Commander (your memory of him):\n" + memText(); }
+function buildSystem(){ return BASE_SYSTEM + "\n\nWhat you know about the Commander (your memory of him):\n" + memText() + senseText(); }
 const history=[];
 let pauseRec=()=>{}, resumeRec=()=>{};
 
@@ -515,7 +522,7 @@ async function ask(text){
       const res=await fetch(CFG.brainUrl.replace(/\/+$/,'')+'/chat',{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+CFG.brainToken},
-        body:JSON.stringify({messages:outgoing, memory:memText()})
+        body:JSON.stringify({messages:outgoing, memory:memText()+senseText()})
       });
       if(!res.ok){ const e=await res.text(); throw new Error(res.status+' '+e.slice(0,160)); }
       const data=await res.json();
@@ -638,7 +645,8 @@ document.getElementById('gear').onclick=()=>{ settings.style.display='flex';
   document.getElementById('brainUrl').value=CFG.brainUrl; document.getElementById('brainToken').value=CFG.brainToken;
   document.getElementById('apikey').value=CFG.key; document.getElementById('voice').checked=CFG.voice;
   document.getElementById('model').value=CFG.model; document.getElementById('memProfile').value=MEM.profile;
-  document.getElementById('webSearch').checked=CFG.webSearch; };
+  document.getElementById('webSearch').checked=CFG.webSearch;
+  document.getElementById('awareness').checked=CFG.awareness; };
 document.getElementById('closeCfg').onclick=()=>settings.style.display='none';
 document.getElementById('saveCfg').onclick=()=>{
   CFG.brainUrl=document.getElementById('brainUrl').value.trim();
@@ -647,12 +655,224 @@ document.getElementById('saveCfg').onclick=()=>{
   CFG.voice=document.getElementById('voice').checked;
   CFG.model=document.getElementById('model').value;
   CFG.webSearch=document.getElementById('webSearch').checked;
+  const wasAware=CFG.awareness; CFG.awareness=document.getElementById('awareness').checked;
   MEM.profile=document.getElementById('memProfile').value.trim()||DEFAULT_PROFILE; saveMem();
-  try{ localStorage.setItem('zeroCfg', JSON.stringify({brainUrl:CFG.brainUrl, brainToken:CFG.brainToken, key:CFG.key, voice:CFG.voice, model:CFG.model, webSearch:CFG.webSearch})); }catch(e){}
+  try{ localStorage.setItem('zeroCfg', JSON.stringify({brainUrl:CFG.brainUrl, brainToken:CFG.brainToken, key:CFG.key, voice:CFG.voice, model:CFG.model, webSearch:CFG.webSearch, awareness:CFG.awareness})); }catch(e){}
+  if(CFG.awareness && !wasAware) SENSE.enable(true);
+  else if(!CFG.awareness && wasAware) SENSE.disable();
   settings.style.display='none';
   const live=CFG.brainUrl||CFG.key;
   setStatus(CFG.brainUrl?'Brain connected — tap 🎙':(CFG.key?'Mind engaged — tap 🎙':'Tap 🎙 to speak'), live?'#4cff8f':'var(--cyan)');
 };
+
+// ---- SITUATIONAL AWARENESS (what Gabby can sense in the browser, with permission) ----
+const SENSE = {
+  enabled: CFG.awareness !== false,
+  started: false,
+  battery: null,            // {level:0..1, charging:bool}
+  online: navigator.onLine,
+  conn: null,               // effectiveType e.g. "4g"
+  geo: null,                // {lat, lon, acc, at}
+  presence: 'active',       // active | idle | away | returned
+  lastActive: Date.now(),
+  hiddenSince: null,
+  returnedAfter: 0,         // minutes away on last return (for one turn)
+  lowNotified: false,
+  desktop: false,           // true when running under the Electron native bridge
+  platform: null,           // 'darwin' | 'win32' | 'linux'
+  sys: null,                // {cpuLoad, memUsedPct, memTotalGB, onBattery, idleSec, uptimeSec, hostname}
+  lockedSince: null,        // timestamp of screen lock / suspend
+};
+
+// Build the live-context block injected into Gabby's prompt each turn.
+function senseText(){
+  if(!SENSE.enabled || !SENSE.started) return '';
+  const p=[];
+  const now=new Date();
+  p.push('Local time: '+now.toLocaleString());
+  if(SENSE.battery){ p.push('Battery: '+Math.round(SENSE.battery.level*100)+'%'+(SENSE.battery.charging?' (charging)':(SENSE.battery.level<=0.2?' — LOW, not charging':''))); }
+  p.push('Network: '+(SENSE.online ? ('online'+(SENSE.conn?' ('+SENSE.conn+')':'')) : 'OFFLINE'));
+  if(SENSE.geo){ p.push('Location: ~'+SENSE.geo.lat.toFixed(3)+', '+SENSE.geo.lon.toFixed(3)+' (±'+Math.round(SENSE.geo.acc)+'m)'); }
+  if(SENSE.sys){ const s=SENSE.sys;
+    p.push('System load: '+s.cpuLoad+'% CPU, '+s.memUsedPct+'% of '+s.memTotalGB+'GB RAM in use'+(s.onBattery?' · on battery':' · on AC'));
+    p.push('Machine: '+s.hostname+' ('+SENSE.platform+'), up ~'+Math.round(s.uptimeSec/3600)+'h, OS idle '+s.idleSec+'s');
+  }
+  let pres = SENSE.presence;
+  if(SENSE.presence==='returned' && SENSE.returnedAfter) pres = 'just returned after ~'+SENSE.returnedAfter+' min away';
+  else if(SENSE.presence==='idle') pres = 'present but idle (no activity for a few minutes)';
+  p.push('Presence: '+pres);
+  return '\n\n[Live situational awareness — what you can sense about the Commander right now. Use it naturally only when relevant; do not recite the list unless he asks:\n- '+p.join('\n- ')+']';
+}
+
+// Compact HUD line showing what Gabby senses.
+function updateSenseHud(){
+  const el=document.getElementById('sense'); if(!el) return;
+  if(!SENSE.enabled || !SENSE.started){ el.innerHTML=''; return; }
+  const parts=[];
+  const now=new Date();
+  parts.push('<span class="s">🕐 '+now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})+'</span>');
+  if(SENSE.battery){ const lvl=Math.round(SENSE.battery.level*100); const low=lvl<=20 && !SENSE.battery.charging;
+    parts.push('<span class="s'+(low?' warn':'')+'">'+(SENSE.battery.charging?'⚡':'🔋')+' '+lvl+'%</span>'); }
+  parts.push('<span class="s'+(SENSE.online?'':' warn')+'">'+(SENSE.online?'📶':'⛔')+' '+(SENSE.online?(SENSE.conn||'online'):'offline')+'</span>');
+  if(SENSE.geo) parts.push('<span class="s">📍 located</span>');
+  const pic = SENSE.presence==='away'?'🌙 away':(SENSE.presence==='idle'?'😴 idle':'🟢 present');
+  parts.push('<span class="s">'+pic+'</span>');
+  if(SENSE.desktop){ const cpu=SENSE.sys?(' '+SENSE.sys.cpuLoad+'%'):''; parts.unshift('<span class="s">💻'+cpu+'</span>'); }
+  el.innerHTML = parts.join('');
+}
+
+function senseNotify(title, body){
+  try{
+    if(!('Notification' in window) || Notification.permission!=='granted') return;
+    new Notification(title, { body, icon:'icon-192.png', badge:'icon-192.png' });
+  }catch(e){}
+}
+
+function markActive(){
+  SENSE.lastActive=Date.now();
+  if(SENSE.presence==='idle'){ SENSE.presence='active'; updateSenseHud(); }
+}
+
+const SENSE_API = {
+  enable(viaGesture){
+    SENSE.enabled=true;
+    if(!SENSE.started) SENSE.start();
+    if(viaGesture){
+      // Permissions can only be requested from a user gesture (the settings save click).
+      if('Notification' in window && Notification.permission==='default'){ try{ Notification.requestPermission(); }catch(e){} }
+      SENSE.requestGeo();
+    }
+    updateSenseHud();
+  },
+  disable(){
+    SENSE.enabled=false;
+    const el=document.getElementById('sense'); if(el) el.innerHTML='';
+  },
+  requestGeo(){
+    if(!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(pos=>{
+      SENSE.geo={ lat:pos.coords.latitude, lon:pos.coords.longitude, acc:pos.coords.accuracy, at:Date.now() };
+      updateSenseHud();
+    }, ()=>{}, { enableHighAccuracy:false, timeout:10000, maximumAge:300000 });
+  },
+  start(){
+    if(SENSE.started) return; SENSE.started=true;
+
+    // Battery
+    if(navigator.getBattery){
+      navigator.getBattery().then(b=>{
+        const sync=()=>{
+          SENSE.battery={ level:b.level, charging:b.charging };
+          if(b.level<=0.15 && !b.charging && !SENSE.lowNotified){
+            SENSE.lowNotified=true;
+            addMsg('Battery at '+Math.round(b.level*100)+'%, Commander — best to plug in.','sys');
+            senseNotify('Gabby', 'Battery low ('+Math.round(b.level*100)+'%), Commander. Plug in soon.');
+          }
+          if(b.charging) SENSE.lowNotified=false;
+          updateSenseHud();
+        };
+        ['levelchange','chargingchange'].forEach(ev=>b.addEventListener(ev, sync));
+        sync();
+      }).catch(()=>{});
+    }
+
+    // Network
+    const netSync=()=>{
+      const was=SENSE.online; SENSE.online=navigator.onLine;
+      const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+      SENSE.conn = c && c.effectiveType ? c.effectiveType : null;
+      if(was && !SENSE.online){ addMsg('Network lost, Commander — running offline until it returns.','sys'); senseNotify('Gabby','Network connection lost, Commander.'); }
+      else if(!was && SENSE.online){ addMsg('Back online, Commander.','sys'); }
+      updateSenseHud();
+    };
+    addEventListener('online', netSync); addEventListener('offline', netSync);
+    const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+    if(conn && conn.addEventListener) conn.addEventListener('change', netSync);
+    netSync();
+
+    // Geolocation — only auto-fetch if already granted, so we never surprise-prompt.
+    if(navigator.permissions && navigator.permissions.query){
+      navigator.permissions.query({name:'geolocation'}).then(st=>{ if(st.state==='granted') SENSE_API.requestGeo(); }).catch(()=>{});
+    }
+
+    // Presence: foreground/background + idle detection.
+    document.addEventListener('visibilitychange', ()=>{
+      if(document.hidden){ SENSE.hiddenSince=Date.now(); SENSE.presence='away'; }
+      else {
+        const away = SENSE.hiddenSince ? Math.round((Date.now()-SENSE.hiddenSince)/60000) : 0;
+        SENSE.hiddenSince=null; SENSE.lastActive=Date.now();
+        if(away>=10){
+          SENSE.presence='returned'; SENSE.returnedAfter=away;
+          const h=new Date().getHours();
+          const greet = h<5?'Late one, Commander':h<12?'Morning, Commander':h<18?'Welcome back, Commander':'Evening, Commander';
+          addMsg(greet+' — you were away about '+away+' min. I kept watch.','sys');
+          senseNotify('Gabby', greet+' — welcome back.');
+        } else { SENSE.presence='active'; SENSE.returnedAfter=0; }
+      }
+      updateSenseHud();
+    });
+    ['pointerdown','keydown','pointermove','touchstart'].forEach(ev=>addEventListener(ev, markActive, {passive:true}));
+
+    // Native desktop bridge (Electron) — richer OS-level awareness when present.
+    if(window.jervisNative && window.jervisNative.isDesktop) initNativeBridge();
+
+    // Idle sweep + clock tick.
+    setInterval(()=>{
+      if(!document.hidden && SENSE.presence!=='away'){
+        const idleMs = Date.now()-SENSE.lastActive;
+        if(idleMs>5*60000 && SENSE.presence!=='idle'){ SENSE.presence='idle'; }
+        else if(idleMs<=5*60000 && SENSE.presence==='idle'){ SENSE.presence='active'; }
+      }
+      updateSenseHud();
+    }, 20000);
+
+    updateSenseHud();
+  }
+};
+// Desktop-only: consume the native bridge for OS-level signals the browser can't see.
+function initNativeBridge(){
+  const N=window.jervisNative; if(!N) return;
+  SENSE.desktop=true; SENSE.platform=N.platform;
+  const poll=async()=>{
+    try{
+      const s=await N.getSystemStats(); SENSE.sys=s;
+      // System-wide idle (whole OS) is far more accurate than in-app idle.
+      if(SENSE.enabled && !document.hidden && SENSE.presence!=='away'){
+        if(s.idleSec>300 && SENSE.presence!=='idle') SENSE.presence='idle';
+        else if(s.idleSec<=300 && SENSE.presence==='idle') SENSE.presence='active';
+      }
+      updateSenseHud();
+    }catch(e){}
+  };
+  poll(); setInterval(poll, 15000);
+  N.onPowerEvent(ev=>{
+    if(!SENSE.enabled) return;
+    if(ev==='lock' || ev==='suspend'){ SENSE.presence='away'; SENSE.lockedSince=Date.now(); }
+    else if(ev==='unlock' || ev==='resume'){
+      const away = SENSE.lockedSince ? Math.round((Date.now()-SENSE.lockedSince)/60000) : 0;
+      SENSE.lockedSince=null; SENSE.presence='active'; SENSE.lastActive=Date.now();
+      if(away>=10){
+        const h=new Date().getHours();
+        const g=h<5?'Late one, Commander':h<12?'Morning, Commander':h<18?'Welcome back, Commander':'Evening, Commander';
+        addMsg(g+' — '+(ev==='resume'?'machine was asleep':'screen was locked')+' ~'+away+' min. All quiet.','sys');
+        senseNotify('Gabby', g+' — welcome back.');
+      }
+    }
+    else if(ev==='on-battery'){ addMsg('Switched to battery power, Commander.','sys'); }
+    else if(ev==='on-ac'){ addMsg('Back on AC power, Commander.','sys'); }
+    updateSenseHud();
+  });
+}
+
+// Prefer native notifications on desktop (they fire even when the window is hidden to tray).
+const _baseNotify = senseNotify;
+senseNotify = function(title, body){
+  if(window.jervisNative && window.jervisNative.isDesktop){ try{ window.jervisNative.notify(title, body); return; }catch(e){} }
+  return _baseNotify(title, body);
+};
+
+SENSE.start=SENSE_API.start; SENSE.enable=SENSE_API.enable; SENSE.disable=SENSE_API.disable; SENSE.requestGeo=SENSE_API.requestGeo;
+if(SENSE.enabled) SENSE.start();
 
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
 setTimeout(()=>{ addMsg('Gabby online, Commander. Type to me, or tap 🎙 to talk.'+(CFG.brainUrl?' Brain connected.':' Open ⚙ to connect my brain.'),'sys'); if(CFG.brainUrl) setStatus('Brain connected — tap 🎙','#4cff8f'); renderCost(); },600);

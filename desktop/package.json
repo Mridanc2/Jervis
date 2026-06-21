@@ -1,0 +1,34 @@
+{
+  "name": "gabby-desktop",
+  "productName": "Gabby",
+  "version": "1.0.0",
+  "description": "Gabby — Living Core, desktop edition with native situational awareness (Electron).",
+  "main": "main.js",
+  "author": "Idan",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "pack": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.idan.gabby",
+    "productName": "Gabby",
+    "directories": { "output": "dist" },
+    "files": [ "main.js", "preload.js" ],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "web",
+        "filter": [ "index.html", "manifest.json", "sw.js", "icon-192.png", "icon-512.png" ]
+      }
+    ],
+    "mac": { "category": "public.app-category.productivity", "icon": "../icon-512.png" },
+    "win": { "target": "nsis", "icon": "../icon-512.png" },
+    "linux": { "target": "AppImage", "icon": "../icon-512.png", "category": "Utility" }
+  }
+}
