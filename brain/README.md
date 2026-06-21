@@ -11,9 +11,32 @@ repo (no secrets in code) and extended with **persistent memory**.
 | 📅 **Calendar** | `list_events`, `create_event`, `find_free_time` |
 | 📧 **Gmail** | `search_email`, `draft_email`, `send_email`* |
 | 📁 **Drive** | `search_drive` |
-| 🧠 **Memory** *(new)* | `recall_memory`, `save_memory`, `update_memory`, `forget_memory` |
+| 🧠 **Memory** | `recall_memory`, `save_memory`, `update_memory`, `forget_memory` |
+| ⏰ **Reminders** *(new)* | `set_reminder`, `list_reminders`, `cancel_reminder` |
 
 \* `send_email` only fires after you explicitly approve sending; by default she drafts.
+
+## Proactivity (the scheduler)
+
+A Cron Trigger (`*/15 * * * *`) runs the `scheduled()` handler even when no
+one has the app open:
+
+- **Reminders** — say "remind me tomorrow at 9 to call the accountant" and
+  Gabby schedules it. The scheduler fires it at the due time.
+- **Daily morning brief** — once a day at `BRIEF_HOUR` (local `BRIEF_TZ`),
+  Gabby pulls today's calendar + the emails that matter and sends you the top
+  3 priorities. She claims the day's slot before generating, so it never
+  double-sends.
+
+**Delivery** goes through two channels:
+
+1. **Email to yourself** — sent via the connected Gmail account (defaults to
+   that account's own address, or set `COMMANDER_EMAIL`). Reaches your phone
+   even when the app is closed. This needs no app change.
+2. **In-app outbox** — queued in KV and drained by `GET /pending`. The web/
+   desktop app *can* poll this to show proactive messages in chat and pop a
+   notification. That small `index.html` poller is a follow-up (kept out for
+   now to avoid colliding with parallel edits) — email works today regardless.
 
 ## What's new in this version
 

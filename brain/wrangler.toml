@@ -11,6 +11,15 @@ id = "REPLACE_WITH_YOUR_ZERO_KV_NAMESPACE_ID"
 [vars]
 REDIRECT_URI = "https://zero-brain.<your-subdomain>.workers.dev/oauth/callback"
 ALLOWED_ORIGIN = "https://mridanc2.github.io"
+# Proactivity: timezone + local hour for the daily morning brief.
+BRIEF_TZ = "Asia/Jerusalem"
+BRIEF_HOUR = "7"
+# Optional — defaults to the connected Gmail address if left unset:
+# COMMANDER_EMAIL = "mr.idanc@gmail.com"
+
+# Scheduler: runs every 15 minutes to fire due reminders and the morning brief.
+[triggers]
+crons = ["*/15 * * * *"]
 
 # Secrets are NOT stored here. Set them once with:
 #   wrangler secret put ANTHROPIC_API_KEY

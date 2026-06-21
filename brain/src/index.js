@@ -1,21 +1,28 @@
 /**
  * Z.E.R.O brain — Cloudflare Worker  (Gabby persona, English-default)
  * The HUD (mridanc2.github.io/Jervis) talks to this. This holds the keys
- * and gives Gabby real hands: Google Calendar, Gmail, Drive — and now a
- * PERSISTENT MEMORY that follows the Commander across every device.
+ * and gives Gabby real hands: Google Calendar, Gmail, Drive — a PERSISTENT
+ * MEMORY across devices, and PROACTIVITY (a scheduler that delivers
+ * reminders and a daily morning brief even when no one is looking).
  *
  * Routes:
  *   GET  /                -> health check
  *   GET  /oauth/start     -> begin Google authorization (visit once)
  *   GET  /oauth/callback  -> Google redirects here; stores refresh token
  *   GET  /audit           -> last 100 actions Gabby took (Bearer-protected)
+ *   GET  /pending         -> drain queued proactive messages (Bearer-protected)
  *   POST /chat            -> { messages:[...], memory?:string }  the HUD calls this
  *
+ * Cron: see wrangler.toml [triggers]. The scheduled() handler fires due
+ * reminders and the morning brief.
+ *
  * Required bindings / vars (set in Cloudflare dashboard):
- *   KV namespace binding:  ZERO_KV   (also holds long-term memory + audit log)
+ *   KV namespace binding:  ZERO_KV   (tokens, memory, reminders, outbox, audit)
  *   Secrets: ANTHROPIC_API_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SHARED_TOKEN
  *   Vars:    REDIRECT_URI (https://<your-worker>.workers.dev/oauth/callback)
  *            ALLOWED_ORIGIN (https://mridanc2.github.io)
+ *            BRIEF_TZ (default Asia/Jerusalem), BRIEF_HOUR (default 7)
+ *            COMMANDER_EMAIL (optional; defaults to the connected Gmail address)
  */
 
 const MODEL = "claude-sonnet-4-6";
@@ -33,11 +40,12 @@ const SYSTEM = `You are Gabby, Idan's personal AI partner — address him as "Co
 
 The Commander often speaks or writes in Hebrew — always understand his Hebrew fully. ALWAYS reply in English (important: his voice readout only pronounces English correctly), unless he explicitly asks you to write in another language or to translate. When you translate, give the translation without quotation marks.
 
-You have real access through tools: Google Calendar, Gmail and Drive. You also have a PERSISTENT MEMORY (recall_memory / save_memory / update_memory / forget_memory) that survives across sessions and devices.
+You have real access through tools: Google Calendar, Gmail and Drive. You have a PERSISTENT MEMORY (recall_memory / save_memory / update_memory / forget_memory) that survives across sessions and devices. You can also schedule REMINDERS (set_reminder / list_reminders / cancel_reminder); a background scheduler delivers them — and a daily morning brief — even when the Commander isn't looking at the app.
 
 Operating rules:
 - Read data (events, emails, files) freely whenever it helps.
 - Use memory on your own initiative: when the Commander tells you something durable about himself, his people, his goals, preferences, decisions or routines, call save_memory without being asked. Before answering anything that might depend on remembered context, call recall_memory. Keep it clean with update_memory / forget_memory. Do not announce routine memory bookkeeping — just do it and answer naturally.
+- When the Commander asks to be reminded of something, call set_reminder with an absolute ISO 8601 datetime you compute from the current time in context (mind his timezone), and a short reminder text.
 - Before creating a calendar event (create_event), confirm the details with the Commander if anything is unclear.
 - Never send an email (send_email) unless the Commander has explicitly approved sending in the current message. By default prepare a draft (draft_email) and present it for approval.
 - Do not invent information. If a tool returns nothing, say so plainly.
@@ -69,6 +77,14 @@ const TOOLS = [
     input_schema: { type: "object", properties: { id: { type: "number" }, fact: { type: "string" } }, required: ["id", "fact"] } },
   { name: "forget_memory", description: "Delete a memory by id when it is wrong or obsolete.",
     input_schema: { type: "object", properties: { id: { type: "number" } }, required: ["id"] } },
+
+  // ---- Reminders (delivered by the scheduler) ----
+  { name: "set_reminder", description: "Schedule a reminder. Provide an absolute ISO 8601 datetime in `when` (compute it from the current time in context) and a short `text`. The scheduler will deliver it.",
+    input_schema: { type: "object", properties: { when: { type: "string", description: "ISO 8601 datetime, e.g. 2026-06-22T09:00:00+03:00" }, text: { type: "string" } }, required: ["when", "text"] } },
+  { name: "list_reminders", description: "List the Commander's upcoming (not-yet-fired) reminders.",
+    input_schema: { type: "object", properties: {} } },
+  { name: "cancel_reminder", description: "Cancel a scheduled reminder by id.",
+    input_schema: { type: "object", properties: { id: { type: "number" } }, required: ["id"] } },
 ];
 
 export default {
@@ -79,12 +95,18 @@ export default {
       if (url.pathname === "/oauth/start") return oauthStart(env);
       if (url.pathname === "/oauth/callback") return oauthCallback(env, url);
       if (url.pathname === "/audit" && request.method === "GET") return auditView(request, env);
+      if (url.pathname === "/pending" && request.method === "GET") return pendingView(request, env);
       if (url.pathname === "/chat" && request.method === "POST") return chat(request, env);
       if (url.pathname === "/") return new Response("Z.E.R.O brain online, Commander.", { headers: cors(env) });
       return new Response("Not found", { status: 404, headers: cors(env) });
     } catch (e) {
       return json({ error: String((e && e.message) || e) }, 500, env);
     }
+  },
+
+  // Cron entrypoint — fires due reminders and the daily morning brief.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runScheduled(env));
   }
 };
 
@@ -98,6 +120,10 @@ function cors(env, extra = {}) {
 }
 function json(obj, status, env) {
   return new Response(JSON.stringify(obj), { status: status || 200, headers: { "Content-Type": "application/json", ...cors(env) } });
+}
+function bearerOk(request, env) {
+  const auth = request.headers.get("Authorization") || "";
+  return !env.SHARED_TOKEN || auth === "Bearer " + env.SHARED_TOKEN;
 }
 
 /* ---------- Google OAuth ---------- */
@@ -217,6 +243,11 @@ async function runTool(env, name, input) {
   if (name === "update_memory") return await updateMemory(env, input.id, input.fact);
   if (name === "forget_memory") return await forgetMemory(env, input.id);
 
+  // ---- Reminders ----
+  if (name === "set_reminder")    return await setReminder(env, input.when, input.text);
+  if (name === "list_reminders")  return await listReminders(env);
+  if (name === "cancel_reminder") return await cancelReminder(env, input.id);
+
   throw new Error("Unknown tool " + name);
 }
 
@@ -287,6 +318,39 @@ async function forgetMemory(env, id) {
   return "Forgot memory #" + id + ".";
 }
 
+/* ---------- Reminders (ZERO_KV) ---------- */
+async function loadReminders(env) {
+  try { return (await env.ZERO_KV.get("reminders", "json")) || []; } catch (e) { return []; }
+}
+async function putReminders(env, arr) {
+  await env.ZERO_KV.put("reminders", JSON.stringify(arr.slice(-200)));
+}
+async function setReminder(env, when, text) {
+  const dueTs = Date.parse(when);
+  if (isNaN(dueTs)) return "I couldn't read that time — give me an absolute date/time.";
+  if (!text || !text.trim()) return "What should I remind you about?";
+  const arr = await loadReminders(env);
+  const id = arr.reduce((mx, x) => Math.max(mx, x.id || 0), 0) + 1;
+  arr.push({ id, dueTs, text: text.trim(), fired: false, created: Date.now() });
+  await putReminders(env, arr);
+  await audit(env, "set_reminder", { id, when, text });
+  return "Reminder #" + id + " set for " + new Date(dueTs).toISOString() + ".";
+}
+async function listReminders(env) {
+  const arr = (await loadReminders(env)).filter(r => !r.fired).sort((a, b) => a.dueTs - b.dueTs);
+  if (!arr.length) return "No upcoming reminders.";
+  return arr.map(r => `#${r.id} ${new Date(r.dueTs).toISOString()} — ${r.text}`).join("\n");
+}
+async function cancelReminder(env, id) {
+  const arr = await loadReminders(env);
+  const i = arr.findIndex(x => x.id === id);
+  if (i < 0) return "No reminder #" + id + " found.";
+  arr.splice(i, 1);
+  await putReminders(env, arr);
+  await audit(env, "cancel_reminder", { id });
+  return "Cancelled reminder #" + id + ".";
+}
+
 /* ---------- Audit log (transparency for full autonomy) ---------- */
 async function audit(env, kind, detail) {
   try {
@@ -296,31 +360,97 @@ async function audit(env, kind, detail) {
   } catch (e) { /* never let auditing break a turn */ }
 }
 async function auditView(request, env) {
-  const auth = request.headers.get("Authorization") || "";
-  if (env.SHARED_TOKEN && auth !== "Bearer " + env.SHARED_TOKEN) return json({ error: "unauthorized" }, 401, env);
+  if (!bearerOk(request, env)) return json({ error: "unauthorized" }, 401, env);
   const log = (await env.ZERO_KV.get("audit", "json")) || [];
   return json({ audit: log.slice(-100).reverse() }, 200, env);
 }
 
-/* ---------- Chat (Anthropic tool loop) ---------- */
-async function chat(request, env) {
-  const auth = request.headers.get("Authorization") || "";
-  if (env.SHARED_TOKEN && auth !== "Bearer " + env.SHARED_TOKEN) return json({ error: "unauthorized" }, 401, env);
-  const inb = await request.json();
-  let messages = inb.messages;
-  if (!messages && inb.text) messages = [{ role: "user", content: inb.text }];
-  if (!Array.isArray(messages)) return json({ error: "no input" }, 400, env);
+/* ---------- Proactive outbox + delivery ---------- */
+async function queueProactive(env, kind, text) {
+  const out = (await env.ZERO_KV.get("outbox", "json")) || [];
+  out.push({ id: Date.now(), kind, text, ts: Date.now() });
+  await env.ZERO_KV.put("outbox", JSON.stringify(out.slice(-50)));
+}
+async function pendingView(request, env) {
+  if (!bearerOk(request, env)) return json({ error: "unauthorized" }, 401, env);
+  const out = (await env.ZERO_KV.get("outbox", "json")) || [];
+  await env.ZERO_KV.put("outbox", "[]");   // drain on read
+  return json({ pending: out }, 200, env);
+}
+async function getSelfEmail(env) {
+  let e = await env.ZERO_KV.get("self_email");
+  if (e) return e;
+  const p = await gfetch(env, "https://gmail.googleapis.com/gmail/v1/users/me/profile");
+  e = p && p.emailAddress;
+  if (e) await env.ZERO_KV.put("self_email", e);
+  return e;
+}
+async function sendSelfEmail(env, subject, body) {
+  const to = env.COMMANDER_EMAIL || await getSelfEmail(env);
+  if (!to) return;
+  const raw = buildRaw(to, subject, body);
+  await gfetch(env, "https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ raw }) });
+}
+// Deliver a proactive message: queue it for the app AND email it to the Commander.
+async function deliver(env, kind, subject, text) {
+  await queueProactive(env, kind, text);
+  try { await sendSelfEmail(env, subject, text); } catch (e) { await audit(env, "deliver_email_error", String((e && e.message) || e)); }
+  await audit(env, "proactive_" + kind, text.slice(0, 200));
+}
 
-  // Stored long-term memory + the live device context the app sends each turn
-  // (profile + situational awareness). The old brain dropped `inb.memory` —
-  // now it actually reaches Gabby.
+/* ---------- Scheduler (cron) ---------- */
+async function runScheduled(env) {
+  try { await fireDueReminders(env); } catch (e) { await audit(env, "cron_reminders_error", String((e && e.message) || e)); }
+  try { await maybeMorningBrief(env); } catch (e) { await audit(env, "cron_brief_error", String((e && e.message) || e)); }
+}
+
+async function fireDueReminders(env) {
+  const arr = await loadReminders(env);
+  const now = Date.now();
+  const due = arr.filter(r => !r.fired && r.dueTs <= now);
+  if (!due.length) return;
+  for (const r of due) {
+    await deliver(env, "reminder", "Gabby — Reminder", "Reminder, Commander: " + r.text);
+    r.fired = true;
+  }
+  // keep pending + recently fired (prune anything fired more than 7 days ago)
+  const keep = arr.filter(r => !r.fired || (now - r.dueTs) < 7 * 864e5);
+  await putReminders(env, keep);
+}
+
+function localParts(env) {
+  const tz = env.BRIEF_TZ || "Asia/Jerusalem";
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: tz, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit" });
+  const parts = Object.fromEntries(fmt.formatToParts(new Date()).map(p => [p.type, p.value]));
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: parseInt(parts.hour, 10) % 24 };
+}
+async function maybeMorningBrief(env) {
+  const { date, hour } = localParts(env);
+  const briefHour = parseInt(env.BRIEF_HOUR || "7", 10);
+  if (hour !== briefHour) return;
+  const last = await env.ZERO_KV.get("last_brief");
+  if (last === date) return;
+  await env.ZERO_KV.put("last_brief", date);   // claim the slot first to avoid double-send
+  const brief = await generateBrief(env);
+  await deliver(env, "brief", "Gabby — Morning Brief, Commander", brief);
+}
+async function generateBrief(env) {
+  const system = SYSTEM + (await buildContext(env, "")) +
+    "\n\nThis is an automated morning brief. Produce it now without asking questions.";
+  const messages = [{ role: "user", content: "Generate my morning brief: today's calendar, the few emails that actually matter, and the top 3 priorities for today. Keep it tight and scannable." }];
+  const { reply } = await runAgentLoop(env, messages, system);
+  return reply;
+}
+
+/* ---------- Chat (Anthropic tool loop) ---------- */
+async function buildContext(env, live) {
   const mem = await memorySummary(env);
-  const live = (typeof inb.memory === "string") ? inb.memory.trim() : "";
-  const system = SYSTEM
-    + (mem ? "\n\nWhat you remember about the Commander:\n" + mem : "")
+  return (mem ? "\n\nWhat you remember about the Commander:\n" + mem : "")
     + (live ? "\n\nLive context from his device right now:\n" + live : "")
     + "\n\nCurrent time (ISO): " + new Date().toISOString();
+}
 
+async function runAgentLoop(env, messages, system) {
   let loop = 0;
   while (loop++ < 8) {
     const resp = await fetch("https://api.anthropic.com/v1/messages", {
@@ -329,7 +459,7 @@ async function chat(request, env) {
       body: JSON.stringify({ model: MODEL, max_tokens: 1024, system, tools: TOOLS, messages })
     });
     const data = await resp.json();
-    if (data.type === "error") return json({ error: data.error }, 500, env);
+    if (data.type === "error") throw new Error(JSON.stringify(data.error));
     messages.push({ role: "assistant", content: data.content });
 
     if (data.stop_reason === "tool_use") {
@@ -347,7 +477,23 @@ async function chat(request, env) {
     }
 
     const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
-    return json({ reply: text || "(no response)", messages }, 200, env);
+    return { reply: text || "(no response)", messages };
   }
-  return json({ reply: "Stopped after too many steps, Commander.", messages }, 200, env);
+  return { reply: "Stopped after too many steps, Commander.", messages };
+}
+
+async function chat(request, env) {
+  if (!bearerOk(request, env)) return json({ error: "unauthorized" }, 401, env);
+  const inb = await request.json();
+  let messages = inb.messages;
+  if (!messages && inb.text) messages = [{ role: "user", content: inb.text }];
+  if (!Array.isArray(messages)) return json({ error: "no input" }, 400, env);
+
+  // Stored long-term memory + the live device context the app sends each turn
+  // (profile + situational awareness). The old brain dropped `inb.memory`.
+  const live = (typeof inb.memory === "string") ? inb.memory.trim() : "";
+  const system = SYSTEM + (await buildContext(env, live));
+
+  const result = await runAgentLoop(env, messages, system);
+  return json({ reply: result.reply, messages: result.messages }, 200, env);
 }
