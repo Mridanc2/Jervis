@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.7.15" />
+<meta name="gabby-build" content="gabby-core-v4.7.16" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -175,6 +175,25 @@
   .fcard.bob{animation:fcardin .5s cubic-bezier(.16,1,.3,1) forwards, fbob 4s ease-in-out .6s infinite;}
   @keyframes fbob{0%,100%{margin-top:0;}50%{margin-top:-6px;}}
   .fcard.out{opacity:0 !important; transition:opacity .6s;}
+
+  /* ---- Bottom mic control (voice-first hero) ---- */
+  #mic{display:none !important;}                 /* retired — replaced by the big mic */
+  #console{bottom:calc(120px + env(safe-area-inset-bottom));}  /* sit above the big mic */
+  #micwrap{position:fixed; left:0; right:0; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:6;
+    display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none;}
+  #bigmic{pointer-events:auto; width:64px; height:64px; border-radius:50%; background:#16171d;
+    border:1px solid rgba(255,255,255,.08); color:#fff; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; position:relative; transition:border-color .2s, box-shadow .2s, transform .12s;}
+  #bigmic:active{transform:scale(.94);}
+  #bigmic .stopglyph{display:none; width:18px; height:18px; background:#fff; border-radius:3px;}
+  #bigmic.active{border-color:var(--teal); box-shadow:0 0 24px rgba(45,212,168,.5);}
+  #bigmic.active .micglyph{display:none;}
+  #bigmic.active .stopglyph{display:block;}
+  #bigmic.active::after{content:''; position:absolute; inset:-1px; border-radius:50%; border:2px solid var(--teal);
+    animation:micpulse 1.4s cubic-bezier(.16,1,.3,1) infinite;}
+  @keyframes micpulse{0%{transform:scale(1); opacity:.9;}100%{transform:scale(1.55); opacity:0;}}
+  #michint{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.4);
+    font-family:Inter,system-ui,sans-serif;}
 </style>
 </head>
 <body>
@@ -200,6 +219,13 @@
   <h4>Activity</h4><div id="pactivity"></div>
 </aside>
 <div id="cards"></div>
+<div id="micwrap">
+  <button id="bigmic" aria-label="Tap to speak">
+    <svg class="micglyph" viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+    <span class="stopglyph"></span>
+  </button>
+  <div id="michint">TAP TO SPEAK</div>
+</div>
 
 <div id="title">
   <h1>GABBY</h1>
@@ -1066,6 +1092,23 @@ if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catc
     setTimeout(()=>{ c.classList.add('out'); setTimeout(()=>c.remove(),650); }, 14000);
     while(layer.children.length>3) layer.removeChild(layer.firstChild);
   };
+})();
+
+// ---- Big mic control wiring ----
+(function(){
+  const big=document.getElementById('bigmic'); if(!big) return;
+  const hasRec = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  big.onclick=()=>{
+    const m=document.getElementById('mic');
+    if(hasRec && m){ m.click(); }                 // reuse existing recognition logic
+    else { try{ document.getElementById('cmd').focus(); }catch(e){} }
+  };
+  const hint=document.getElementById('michint');
+  setInterval(()=>{
+    const on = (typeof micOn!=='undefined' && micOn);
+    big.classList.toggle('active', !!on);
+    if(hint) hint.textContent = on ? 'LISTENING…' : 'TAP TO SPEAK';
+  },160);
 })();
 </script>
 </body>
