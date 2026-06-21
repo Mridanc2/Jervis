@@ -36,6 +36,8 @@ You complete the given task by calling browser tools one step at a time. After m
 
 CRITICAL SAFETY RULE: before ANY irreversible or consequential action — completing a purchase, entering payment, placing an order, sending a message/email, deleting something, submitting a form that commits the Commander to something, or anything costing money — you MUST call request_confirmation first and then STOP. Do not click the final button yourself until you are re-invoked with confirmation. Navigating, searching, reading, and filling fields up to (but not including) the committing click are fine to do autonomously.
 
+For sites the Commander has saved a login for, you start already logged in (cookies are restored automatically on navigate). If you complete a fresh login on a site, call save_session once so future tasks start authenticated. If a site shows a login wall and you have no session and no credentials, don't guess passwords — call finish and tell him the site needs a one-time login.
+
 When the task is complete (or you've gathered what was asked), call finish with a clear, concise result. If you get stuck or a site blocks you, call finish and explain plainly.`;
 
 const TOOLS = [
@@ -47,6 +49,7 @@ const TOOLS = [
   { name: "press", description: "Press a keyboard key (e.g. Enter, Tab, Escape).", input_schema: { type: "object", properties: { key: { type: "string" } }, required: ["key"] } },
   { name: "scroll", description: "Scroll the page 'down' or 'up'.", input_schema: { type: "object", properties: { direction: { type: "string" } } } },
   { name: "request_confirmation", description: "Pause and ask the Commander to approve an irreversible/consequential action before doing it. Always call this before buying, paying, sending, deleting, or committing.", input_schema: { type: "object", properties: { action: { type: "string", description: "Short label, e.g. 'Place order for $42'" }, details: { type: "string", description: "What exactly will happen if approved." } }, required: ["action", "details"] } },
+  { name: "save_session", description: "Persist the current site's login session (cookies, encrypted) so future tasks on this site start already logged in. Call this once you are logged in to a site.", input_schema: { type: "object", properties: {} } },
   { name: "finish", description: "End the task and report the outcome to the Commander.", input_schema: { type: "object", properties: { result: { type: "string" } }, required: ["result"] } },
 ];
 
@@ -61,6 +64,25 @@ export default {
     if (url.pathname === "/audit" && request.method === "GET") {
       const log = (await env.OP_KV.get("audit", "json")) || [];
       return json({ audit: log.slice(-100).reverse() });
+    }
+    // ---- Session vault management ----
+    if (url.pathname === "/session/list" && request.method === "GET") {
+      return json({ hosts: (await env.OP_KV.get("session_hosts", "json")) || [] });
+    }
+    if (url.pathname === "/session/import" && request.method === "POST") {
+      if (!env.SESSION_KEY) return json({ error: "SESSION_KEY not set — refusing to store a session unencrypted." }, 400);
+      let b; try { b = await request.json(); } catch { return json({ error: "bad json" }, 400); }
+      if (!b.host || !Array.isArray(b.cookies)) return json({ error: "need { host, cookies:[...] }" }, 400);
+      await saveSession(env, normHost(b.host), b.cookies);
+      return json({ ok: true, host: normHost(b.host), cookies: b.cookies.length });
+    }
+    if (url.pathname === "/session" && request.method === "DELETE") {
+      const host = normHost(url.searchParams.get("host") || "");
+      if (!host) return json({ error: "need ?host=" }, 400);
+      await env.OP_KV.delete("session:" + host);
+      const hosts = ((await env.OP_KV.get("session_hosts", "json")) || []).filter(h => h !== host);
+      await env.OP_KV.put("session_hosts", JSON.stringify(hosts));
+      return json({ ok: true, removed: host });
     }
     if (url.pathname === "/operate" && request.method === "POST") {
       let body; try { body = await request.json(); } catch { return json({ error: "bad json" }, 400); }
@@ -185,6 +207,57 @@ function toBase64(buf) {
   for (let i = 0; i < a.length; i += chunk) s += String.fromCharCode.apply(null, a.subarray(i, i + chunk));
   return btoa(s);
 }
+function fromBase64(b64) {
+  const bin = atob(b64); const a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return a;
+}
+function normHost(h) { return String(h || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, ""); }
+
+/* ---------- Encrypted session vault (AES-GCM; SESSION_KEY required) ---------- */
+async function vaultKey(env) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env.SESSION_KEY));
+  return crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+async function encJSON(env, obj) {
+  const key = await vaultKey(env);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return JSON.stringify({ iv: toBase64(iv), ct: toBase64(ct) });
+}
+async function decJSON(env, str) {
+  const key = await vaultKey(env);
+  const o = JSON.parse(str);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(o.iv) }, key, fromBase64(o.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function saveSession(env, host, cookies) {
+  if (!env.SESSION_KEY) throw new Error("SESSION_KEY not set");
+  await env.OP_KV.put("session:" + host, await encJSON(env, { cookies, savedAt: Date.now() }));
+  const hosts = new Set((await env.OP_KV.get("session_hosts", "json")) || []);
+  hosts.add(host);
+  await env.OP_KV.put("session_hosts", JSON.stringify([...hosts]));
+  await audit(env, "save_session", host);
+}
+async function loadSession(env, host) {
+  if (!env.SESSION_KEY) return null;
+  const blob = await env.OP_KV.get("session:" + host);
+  if (!blob) return null;
+  try { return await decJSON(env, blob); } catch (e) { return null; }
+}
+// Inject any saved cookies for a URL's host before navigation, so the page loads logged in.
+async function restoreCookies(env, page, url) {
+  try {
+    const host = normHost(new URL(url).hostname);
+    const s = await loadSession(env, host);
+    if (s && Array.isArray(s.cookies) && s.cookies.length) {
+      await page.setCookie(...s.cookies);
+      await audit(env, "restore_session", host);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
 // Page state for the model: text snapshot + a screenshot (vision), unless VISION=off.
 async function stateResult(env, page) {
   const text = await readPage(page);
@@ -209,9 +282,17 @@ async function callClaude(env, messages) {
 async function runBrowserTool(env, page, name, input) {
   try {
     if (name === "navigate") {
+      await restoreCookies(env, page, input.url); // start logged in if we have a saved session
       await page.goto(input.url, { waitUntil: "domcontentloaded", timeout: 30000 });
       await audit(env, "navigate", input.url);
       return await stateResult(env, page);
+    }
+    if (name === "save_session") {
+      const host = normHost(page.url());
+      if (!env.SESSION_KEY) return "Can't save — SESSION_KEY isn't set on the operator.";
+      const cookies = await page.cookies();
+      await saveSession(env, host, cookies);
+      return "Saved the login session for " + host + " (encrypted). Future tasks here start logged in.";
     }
     if (name === "read_page") return await stateResult(env, page);
     if (name === "click") {

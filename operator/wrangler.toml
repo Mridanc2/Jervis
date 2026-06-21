@@ -20,3 +20,4 @@ MODEL = "claude-sonnet-4-6"
 # Secrets are NOT stored here. Set them once with:
 #   wrangler secret put ANTHROPIC_API_KEY
 #   wrangler secret put SHARED_TOKEN     # same token the brain uses to call the operator
+#   wrangler secret put SESSION_KEY      # required to use the encrypted login vault (any long random string)
