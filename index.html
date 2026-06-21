@@ -64,15 +64,17 @@
   .msg.you{align-self:flex-end; background:rgba(0,229,255,.12); border:1px solid rgba(0,229,255,.3);}
   .msg.jv{align-self:flex-start; background:rgba(10,40,56,.5); border:1px solid rgba(0,229,255,.18); color:#dffaff;}
   .msg.sys{align-self:center; background:transparent; color:rgba(191,238,255,.5); font-size:11px; letter-spacing:1px;}
-  #bar{display:flex; gap:8px; align-items:center;
+  #bar{display:flex; gap:7px; align-items:center; max-width:100%; box-sizing:border-box;
     background:rgba(4,14,20,.7); border:1px solid rgba(0,229,255,.35); border-radius:14px;
     padding:8px 10px; backdrop-filter:blur(10px); box-shadow:0 0 30px rgba(0,229,255,.12);}
-  #cmd{flex:1; background:transparent; border:0; outline:0; color:var(--hud); font-size:14px;
-    letter-spacing:.5px;}
+  #cmd{flex:1 1 auto; min-width:0; background:transparent; border:0; outline:0; color:var(--hud); font-size:14px;
+    letter-spacing:.5px; text-overflow:ellipsis;}
   #cmd::placeholder{color:rgba(191,238,255,.4);}
-  .btn{background:rgba(0,229,255,.15); border:1px solid rgba(0,229,255,.4); color:var(--hud);
+  .btn{flex:0 0 auto; white-space:nowrap; background:rgba(0,229,255,.15); border:1px solid rgba(0,229,255,.4); color:var(--hud);
     border-radius:10px; padding:7px 12px; cursor:pointer; font-size:12px; letter-spacing:1px;
     transition:.2s;}
+  /* icon buttons (folder/mic): keep compact so the row never overflows on phones */
+  #folder,#mic{padding:7px 9px; font-size:15px; line-height:1;}
   .btn:hover{background:rgba(0,229,255,.3);}
   #gear{position:fixed; top:24px; right:74px; z-index:6; cursor:pointer; font-size:18px;
     color:rgba(191,238,255,.6); user-select:none;}
@@ -92,17 +94,27 @@
     color:rgba(191,238,255,.7); margin-bottom:16px; cursor:pointer;}
   .row{display:flex; gap:8px;}
   #media{position:fixed; inset:0; z-index:3; pointer-events:none; overflow:hidden;}
-  .mediacard{position:absolute; transform:translate(-50%,-50%); pointer-events:none; opacity:0; animation:media-float 7s ease-out forwards;}
-  .mediacard img{width:96px; height:96px; border-radius:14px; object-fit:cover; display:block;
-    border:1px solid rgba(0,229,255,.5); box-shadow:0 0 18px rgba(0,229,255,.45), 0 0 40px rgba(0,229,255,.2);}
+  .mediacard{position:absolute; pointer-events:auto; cursor:pointer; opacity:0;
+    transform:translate(-50%,-50%) scale(.6);
+    transition:opacity .6s ease, transform .8s cubic-bezier(.2,.9,.3,1.2);}
+  .mediacard.in{opacity:1; transform:translate(-50%,-50%) scale(1);}
+  .mediacard.out{opacity:0; transform:translate(-50%,-50%) scale(.7);}
+  .mediacard:hover{filter:brightness(1.12);}
+  .mediacard img{width:104px; height:104px; border-radius:14px; object-fit:cover; display:block;
+    border:1px solid rgba(0,229,255,.55); box-shadow:0 0 18px rgba(0,229,255,.5), 0 0 42px rgba(0,229,255,.22);
+    animation:bob 5s ease-in-out infinite;}
   .mediacard b{display:block; text-align:center; margin-top:5px; font-size:10px; letter-spacing:1px;
     color:#cdf7ff; text-shadow:0 0 8px rgba(0,229,255,.8);}
-  @keyframes media-float{
-    0%{opacity:0; transform:translate(-50%,-50%) scale(.6);}
-    14%{opacity:1; transform:translate(-50%,-50%) scale(1);}
-    72%{opacity:.92; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.02);}
-    100%{opacity:0; transform:translate(calc(-50% + calc(var(--dx)*1.4)), calc(-50% + calc(var(--dy)*1.4))) scale(1.05);}
-  }
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+  #lightbox{position:fixed; inset:0; z-index:9; display:flex; align-items:center; justify-content:center;
+    background:rgba(2,6,10,.82); backdrop-filter:blur(5px); padding:16px; animation:rise .25s ease;}
+  .lbpanel{width:min(460px,94vw); max-height:90vh; overflow-y:auto; background:rgba(6,16,22,.96);
+    border:1px solid rgba(0,229,255,.4); border-radius:16px; padding:18px; box-shadow:0 0 50px rgba(0,229,255,.2);}
+  .lbpanel h3{color:var(--cyan); font-size:15px; letter-spacing:2px; margin-bottom:12px; text-align:center; text-transform:uppercase;}
+  .lbgrid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;}
+  .lbgrid img{width:100%; height:120px; object-fit:cover; border-radius:10px; border:1px solid rgba(0,229,255,.3);}
+  .lbrow{display:flex; gap:8px;}
+  .lbrow .btn{flex:1; text-align:center;}
   #thoughts{position:fixed; inset:0; z-index:3; pointer-events:none; overflow:hidden;}
   .thought{position:absolute; transform:translate(-50%,-50%); font-size:13px; letter-spacing:1px;
     color:#cdf7ff; text-shadow:0 0 10px rgba(0,229,255,.9), 0 0 22px rgba(0,229,255,.45); white-space:nowrap;
@@ -915,28 +927,49 @@ setInterval(pollPending, 60000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) pollPending(); });
 
 // ---- LIVING HUD: float images Gabby emits (data.media) around her core ----
+function mediaUrl(q, seed){
+  const tags=String(q||'image').trim().split(/\s+/).slice(0,4).map(encodeURIComponent).join(',');
+  return 'https://loremflickr.com/320/320/'+tags+'?r='+(seed!=null?seed:Math.floor(Math.random()*100000));
+}
 function floatMedia(items){
   const layer=document.getElementById('media'); if(!layer || !Array.isArray(items)) return;
-  const cx=innerWidth/2, cy=innerHeight*0.36;
+  const cx=innerWidth/2, cy=innerHeight*0.34;
   const list=items.slice(0,5); const n=list.length;
+  // keep the scene from getting crowded: retire oldest cards beyond 8
+  while(layer.children.length > 8) layer.firstChild.remove();
   list.forEach((it,i)=>{
-    const tags=String(it.query||it.label||'abstract').trim().split(/\s+/).slice(0,4).map(encodeURIComponent).join(',');
-    const url='https://loremflickr.com/240/240/'+tags+'?r='+Math.floor(Math.random()*100000);
-    const ang=(-Math.PI/2)+(i-(n-1)/2)*(Math.PI/3.6); // fan across the top of the core
+    const ang=(-Math.PI/2)+(i-(n-1)/2)*(Math.PI/3.4); // fan across the top of the core
     const rad=Math.min(innerWidth,innerHeight)*0.30;
-    const x=cx+Math.cos(ang)*rad, y=cy+Math.sin(ang)*rad*0.8;
-    const dx=Math.cos(ang)*46, dy=Math.sin(ang)*46-18;
-    const w=document.createElement('div'); w.className='mediacard';
-    w.style.left=x+'px'; w.style.top=y+'px';
-    w.style.setProperty('--dx', dx.toFixed(0)+'px');
-    w.style.setProperty('--dy', dy.toFixed(0)+'px');
-    w.style.animationDelay=(i*0.45)+'s';
-    const img=document.createElement('img'); img.src=url; img.alt=it.label||''; img.onerror=()=>w.remove();
+    const x=cx+Math.cos(ang)*rad, y=cy+Math.sin(ang)*rad*0.85;
+    const card=document.createElement('div'); card.className='mediacard';
+    card.style.left=x.toFixed(0)+'px'; card.style.top=y.toFixed(0)+'px';
+    const img=document.createElement('img'); img.src=mediaUrl(it.query||it.label); img.alt=it.label||''; img.onerror=()=>card.remove();
     const cap=document.createElement('b'); cap.textContent=String(it.label||'').slice(0,28);
-    w.appendChild(img); w.appendChild(cap); layer.appendChild(w);
-    setTimeout(()=>w.remove(), 7200 + i*450);
+    card.appendChild(img); card.appendChild(cap); layer.appendChild(card);
+    card.onclick=()=>openLightbox(it);
+    setTimeout(()=>card.classList.add('in'), 40 + i*120);    // ease in, staggered
+    // linger ~35s, then fade out (vs. the old ~7s)
+    setTimeout(()=>{ card.classList.add('out'); setTimeout(()=>card.remove(), 800); }, 35000 + i*500);
   });
 }
+// Tap a floating image -> a panel with more images + ask Gabby for more.
+function openLightbox(it){
+  closeLightbox();
+  const ov=document.createElement('div'); ov.id='lightbox';
+  ov.onclick=(e)=>{ if(e.target===ov) closeLightbox(); };
+  const panel=document.createElement('div'); panel.className='lbpanel';
+  const h=document.createElement('h3'); h.textContent=String(it.label||it.query||'').slice(0,40);
+  const grid=document.createElement('div'); grid.className='lbgrid';
+  for(let k=0;k<6;k++){ const im=document.createElement('img'); im.src=mediaUrl(it.query||it.label, k+1); im.onerror=()=>im.remove(); grid.appendChild(im); }
+  const row=document.createElement('div'); row.className='lbrow';
+  const more=document.createElement('button'); more.className='btn'; more.textContent='Tell me more';
+  more.onclick=()=>{ const q=it.label||it.query; closeLightbox(); if(typeof ask==='function') ask('Tell me more about '+q+' — details and a few more images.'); };
+  const close=document.createElement('button'); close.className='btn'; close.textContent='Close'; close.onclick=closeLightbox;
+  row.appendChild(more); row.appendChild(close);
+  panel.appendChild(h); panel.appendChild(grid); panel.appendChild(row); ov.appendChild(panel);
+  document.body.appendChild(ov);
+}
+function closeLightbox(){ const x=document.getElementById('lightbox'); if(x) x.remove(); }
 
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
 setTimeout(()=>{ addMsg('Gabby online, Commander. Type to me, or tap 🎙 to talk.'+(CFG.brainUrl?' Brain connected.':' Open ⚙ to connect my brain.'),'sys'); if(CFG.brainUrl) setStatus('Brain connected — tap 🎙','#4cff8f'); renderCost(); },600);
