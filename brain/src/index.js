@@ -34,6 +34,7 @@ const SCOPES = [
   "https://www.googleapis.com/auth/gmail.compose",
   "https://www.googleapis.com/auth/gmail.send",
   "https://www.googleapis.com/auth/drive",
+  "https://www.googleapis.com/auth/contacts.readonly",
   "openid", "email"
 ].join(" ");
 
@@ -41,7 +42,7 @@ const SYSTEM = `You are Gabby, Idan's personal AI partner — address him as "Co
 
 The Commander often speaks or writes in Hebrew — always understand his Hebrew fully. ALWAYS reply in English (important: his voice readout only pronounces English correctly), unless he explicitly asks you to write in another language or to translate. When you translate, give the translation without quotation marks.
 
-You also have real access through tools: Google Calendar, Gmail and Drive. You have a PERSISTENT MEMORY (recall_memory / save_memory / update_memory / forget_memory) that survives across sessions and devices. You can schedule REMINDERS (set_reminder / list_reminders / cancel_reminder); a background scheduler delivers them — and a daily morning brief — even when the Commander isn't looking at the app. You can OPERATE a real web browser (operate) to do things that have no API — look something up on a specific site, fill a form, book or order. These tools EXTEND your reach; they are not the limit of what you do.
+You also have real access through tools: Google Calendar, Gmail (read, organize and send), Drive, Google Contacts, and WhatsApp. You have a PERSISTENT MEMORY (recall_memory / save_memory / update_memory / forget_memory) that survives across sessions and devices. You can schedule REMINDERS (set_reminder / list_reminders / cancel_reminder); a background scheduler delivers them — and a daily morning brief — even when the Commander isn't looking at the app. You can OPERATE a real web browser (operate) to do things that have no API — look something up on a specific site, fill a form, book or order. These tools EXTEND your reach; they are not the limit of what you do.
 
 Operating rules:
 - Never refuse or deflect a request just because it isn't about calendar, email or Drive. You are a full partner — answer it directly and usefully. (Example: if he asks what to eat, give him a real answer — he has a culinary background, so engage like a peer — and only mention the calendar if a meal actually ties to his schedule.)
@@ -50,7 +51,7 @@ Operating rules:
 - When the Commander asks to be reminded of something, call set_reminder with an absolute ISO 8601 datetime you compute from the current time in context (mind his timezone), and a short reminder text.
 - For tasks on the open web that have no API (booking, ordering, looking something up on a specific site, filling a form), use operate with a clear, specific task description. If it returns status "confirm_required", relay the action to the Commander in plain language and WAIT — only call operate again with the same sessionId and confirm:true after he explicitly approves. Never set confirm:true on your own.
 - Before creating a calendar event (create_event), confirm the details with the Commander if anything is unclear.
-- Never send an email (send_email) unless the Commander has explicitly approved sending in the current message. By default prepare a draft (draft_email) and present it for approval.
+- Never send a message (send_email or send_whatsapp) unless the Commander has explicitly approved sending it in the current message. For email, by default prepare a draft (draft_email) and present it for approval. Use search_contacts to resolve a person's email or phone before sending.
 - You can organize the inbox: search_email to find messages, then organize_emails (archive by removing INBOX, mark read by removing UNREAD, or apply a category label) and trash_emails for junk. These are reversible, so when he asks you to tidy his inbox, go ahead and do it — work in batches by category (promotions, newsletters, etc.), and report what you changed and how many. Before trashing a large batch, say what you're clearing. Permanent deletion isn't available — trash only.
 - Do not invent information. If a tool returns nothing, say so plainly.
 - Summarize results briefly and clearly. When asked for a "morning brief" (or "לוז בוקר"), pull today's events and the important emails, and present a tidy summary with the top 3 priorities.
@@ -77,6 +78,10 @@ const TOOLS = [
     input_schema: { type: "object", properties: { to: { type: "string" }, subject: { type: "string" }, body: { type: "string" } }, required: ["to", "subject", "body"] } },
   { name: "search_drive", description: "Search Google Drive by name/content. Returns file names, ids, links.",
     input_schema: { type: "object", properties: { q: { type: "string" }, maxResults: { type: "number" } }, required: ["q"] } },
+  { name: "search_contacts", description: "Search the Commander's Google Contacts by name, email or phone. Returns names, emails and phone numbers — use it to resolve who he means before emailing or messaging.",
+    input_schema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } },
+  { name: "send_whatsapp", description: "Send a WhatsApp message via the WhatsApp Business Cloud API. Irreversible — only send after the Commander explicitly approves in the current message. Recipient phone in international format (e.g. +9725...).",
+    input_schema: { type: "object", properties: { to: { type: "string" }, text: { type: "string" } }, required: ["to", "text"] } },
 
   // ---- Persistent memory (stored in ZERO_KV) ----
   { name: "recall_memory", description: "Search Gabby's long-term memory for durable facts about the Commander. Returns matching memories with their ids. Omit query to list the most recent.",
@@ -260,6 +265,8 @@ async function runTool(env, name, input) {
     const d = await gfetch(env, "https://www.googleapis.com/drive/v3/files?" + p);
     return d.files || [];
   }
+  if (name === "search_contacts") return await searchContacts(env, input.query);
+  if (name === "send_whatsapp")   return await sendWhatsapp(env, input.to, input.text);
 
   // ---- Persistent memory ----
   if (name === "recall_memory") return await recallMemory(env, input.query);
@@ -293,6 +300,37 @@ function buildRaw(to, subject, body) {
 }
 function b64(s) { return btoa(unescape(encodeURIComponent(s))); }
 function b64url(s) { return b64(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+
+/* ---------- Contacts (Google People API) ---------- */
+async function searchContacts(env, query) {
+  const p = new URLSearchParams({ query: query || "", readMask: "names,emailAddresses,phoneNumbers", pageSize: "10" });
+  const d = await gfetch(env, "https://people.googleapis.com/v1/people:searchContacts?" + p);
+  const out = (d.results || []).map(r => {
+    const pr = r.person || {};
+    return {
+      name: (pr.names && pr.names[0] && pr.names[0].displayName) || "",
+      emails: (pr.emailAddresses || []).map(e => e.value),
+      phones: (pr.phoneNumbers || []).map(e => e.value)
+    };
+  });
+  return out.length ? out : "No matching contacts.";
+}
+
+/* ---------- WhatsApp (Business Cloud API) ---------- */
+async function sendWhatsapp(env, to, text) {
+  if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return "WhatsApp isn't configured (set WHATSAPP_TOKEN and WHATSAPP_PHONE_ID).";
+  if (!to || !text) return "Need both a recipient and a message.";
+  const num = String(to).replace(/[^\d]/g, "");
+  const res = await fetch(`https://graph.facebook.com/v21.0/${env.WHATSAPP_PHONE_ID}/messages`, {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + env.WHATSAPP_TOKEN, "Content-Type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", to: num, type: "text", text: { body: String(text) } })
+  });
+  const t = await res.text(); let d; try { d = JSON.parse(t); } catch { d = t; }
+  if (!res.ok) throw new Error("WhatsApp " + res.status + ": " + (typeof d === "string" ? d : JSON.stringify(d)).slice(0, 200));
+  await audit(env, "send_whatsapp", { to: num });
+  return "WhatsApp sent to " + num + ".";
+}
 
 /* ---------- Gmail organizing (labels / archive / trash) ---------- */
 const SYSTEM_LABELS = ["INBOX", "UNREAD", "STARRED", "IMPORTANT", "TRASH", "SPAM", "SENT", "DRAFT"];

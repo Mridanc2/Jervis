@@ -28,3 +28,6 @@ crons = ["*/15 * * * *"]
 #   wrangler secret put GOOGLE_CLIENT_ID
 #   wrangler secret put GOOGLE_CLIENT_SECRET
 #   wrangler secret put SHARED_TOKEN
+# Optional, for WhatsApp (Business Cloud API):
+#   wrangler secret put WHATSAPP_TOKEN
+#   wrangler secret put WHATSAPP_PHONE_ID

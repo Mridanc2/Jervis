@@ -32,7 +32,7 @@ const KEEP_ALIVE_MS = 600000; // 10 min — max; lets a confirmation round-trip 
 
 const SYSTEM = `You are Gabby's Operator — the part of Gabby that physically drives a web browser to get things done for the Commander. You are precise, methodical and careful.
 
-You complete the given task by calling browser tools one step at a time. After most actions, call read_page to see the current state before deciding the next move. Work from what read_page actually shows — never assume an element exists.
+You complete the given task by calling browser tools one step at a time. After most actions you receive the page state as text (title, URL, visible text, a numbered list of interactive elements) AND a screenshot — use both. Prefer clicking elements by their number; when something is only visible in the screenshot and has no number (a canvas, a custom widget, an icon), use click_at with the pixel coordinates you see. Work from what you actually observe — never assume an element exists.
 
 CRITICAL SAFETY RULE: before ANY irreversible or consequential action — completing a purchase, entering payment, placing an order, sending a message/email, deleting something, submitting a form that commits the Commander to something, or anything costing money — you MUST call request_confirmation first and then STOP. Do not click the final button yourself until you are re-invoked with confirmation. Navigating, searching, reading, and filling fields up to (but not including) the committing click are fine to do autonomously.
 
@@ -42,6 +42,7 @@ const TOOLS = [
   { name: "navigate", description: "Go to a URL.", input_schema: { type: "object", properties: { url: { type: "string" } }, required: ["url"] } },
   { name: "read_page", description: "Read the current page: title, URL, visible text, and a numbered list of interactive elements (links, buttons, inputs) you can click or type into.", input_schema: { type: "object", properties: {} } },
   { name: "click", description: "Click an interactive element by its number from read_page (preferred), or by visible text.", input_schema: { type: "object", properties: { index: { type: "number" }, text: { type: "string" } } } },
+  { name: "click_at", description: "Click at pixel coordinates (x from left, y from top) — for things visible only in the screenshot with no element number.", input_schema: { type: "object", properties: { x: { type: "number" }, y: { type: "number" } }, required: ["x", "y"] } },
   { name: "type_text", description: "Type into an input element by its number from read_page. Set submit=true to press Enter after.", input_schema: { type: "object", properties: { index: { type: "number" }, text: { type: "string" }, submit: { type: "boolean" } }, required: ["index", "text"] } },
   { name: "press", description: "Press a keyboard key (e.g. Enter, Tab, Escape).", input_schema: { type: "object", properties: { key: { type: "string" } }, required: ["key"] } },
   { name: "scroll", description: "Scroll the page 'down' or 'up'.", input_schema: { type: "object", properties: { direction: { type: "string" } } } },
@@ -169,8 +170,29 @@ async function operate(env, body) {
   }
 }
 
-function tr(tu, content) {
-  return { type: "tool_result", tool_use_id: tu.id, content: typeof content === "string" ? content : JSON.stringify(content).slice(0, 6000) };
+function tr(tu, out) {
+  // out can be a string, or { text, image } where image is base64 JPEG (vision).
+  if (out && typeof out === "object" && out.text !== undefined) {
+    const content = [{ type: "text", text: String(out.text) }];
+    if (out.image) content.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: out.image } });
+    return { type: "tool_result", tool_use_id: tu.id, content };
+  }
+  return { type: "tool_result", tool_use_id: tu.id, content: typeof out === "string" ? out : JSON.stringify(out).slice(0, 6000) };
+}
+
+function toBase64(buf) {
+  const a = new Uint8Array(buf); let s = ""; const chunk = 0x8000;
+  for (let i = 0; i < a.length; i += chunk) s += String.fromCharCode.apply(null, a.subarray(i, i + chunk));
+  return btoa(s);
+}
+// Page state for the model: text snapshot + a screenshot (vision), unless VISION=off.
+async function stateResult(env, page) {
+  const text = await readPage(page);
+  let image = null;
+  if (env.VISION !== "off") {
+    try { image = toBase64(await page.screenshot({ type: "jpeg", quality: 55 })); } catch (e) {}
+  }
+  return { text, image };
 }
 
 async function callClaude(env, messages) {
@@ -189,9 +211,9 @@ async function runBrowserTool(env, page, name, input) {
     if (name === "navigate") {
       await page.goto(input.url, { waitUntil: "domcontentloaded", timeout: 30000 });
       await audit(env, "navigate", input.url);
-      return await readPage(page);
+      return await stateResult(env, page);
     }
-    if (name === "read_page") return await readPage(page);
+    if (name === "read_page") return await stateResult(env, page);
     if (name === "click") {
       if (typeof input.index === "number") {
         const ok = await clickByIndex(page, input.index);
@@ -202,25 +224,31 @@ async function runBrowserTool(env, page, name, input) {
       } else return "Provide index or text.";
       await settle(page);
       await audit(env, "click", JSON.stringify(input).slice(0, 120));
-      return await readPage(page);
+      return await stateResult(env, page);
+    }
+    if (name === "click_at") {
+      await page.mouse.click(Number(input.x) || 0, Number(input.y) || 0);
+      await settle(page);
+      await audit(env, "click_at", input.x + "," + input.y);
+      return await stateResult(env, page);
     }
     if (name === "type_text") {
       const ok = await typeByIndex(page, input.index, input.text, input.submit === true);
       if (!ok) return "No input #" + input.index + " found. Call read_page again.";
       await settle(page);
       await audit(env, "type", "#" + input.index);
-      return await readPage(page);
+      return await stateResult(env, page);
     }
     if (name === "press") {
       await page.keyboard.press(input.key || "Enter");
       await settle(page);
-      return await readPage(page);
+      return await stateResult(env, page);
     }
     if (name === "scroll") {
       const dy = (input.direction === "up") ? -800 : 800;
       await page.evaluate(y => window.scrollBy(0, y), dy);
       await settle(page, 400);
-      return await readPage(page);
+      return await stateResult(env, page);
     }
     return "Unknown tool " + name;
   } catch (e) {
