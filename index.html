@@ -92,12 +92,12 @@
     color:rgba(191,238,255,.7); margin-bottom:16px; cursor:pointer;}
   .row{display:flex; gap:8px;}
   #media{position:fixed; inset:0; z-index:3; pointer-events:none; overflow:hidden;}
-  .foodwrap{position:absolute; transform:translate(-50%,-50%); pointer-events:none; opacity:0; animation:food-float 7s ease-out forwards;}
-  .foodwrap img{width:96px; height:96px; border-radius:14px; object-fit:cover; display:block;
+  .mediacard{position:absolute; transform:translate(-50%,-50%); pointer-events:none; opacity:0; animation:media-float 7s ease-out forwards;}
+  .mediacard img{width:96px; height:96px; border-radius:14px; object-fit:cover; display:block;
     border:1px solid rgba(0,229,255,.5); box-shadow:0 0 18px rgba(0,229,255,.45), 0 0 40px rgba(0,229,255,.2);}
-  .foodwrap b{display:block; text-align:center; margin-top:5px; font-size:10px; letter-spacing:1px;
+  .mediacard b{display:block; text-align:center; margin-top:5px; font-size:10px; letter-spacing:1px;
     color:#cdf7ff; text-shadow:0 0 8px rgba(0,229,255,.8);}
-  @keyframes food-float{
+  @keyframes media-float{
     0%{opacity:0; transform:translate(-50%,-50%) scale(.6);}
     14%{opacity:1; transform:translate(-50%,-50%) scale(1);}
     72%{opacity:.92; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.02);}
@@ -920,13 +920,13 @@ function floatMedia(items){
   const cx=innerWidth/2, cy=innerHeight*0.36;
   const list=items.slice(0,5); const n=list.length;
   list.forEach((it,i)=>{
-    const tags=String(it.query||it.label||'food').trim().split(/\s+/).slice(0,4).map(encodeURIComponent).join(',');
+    const tags=String(it.query||it.label||'abstract').trim().split(/\s+/).slice(0,4).map(encodeURIComponent).join(',');
     const url='https://loremflickr.com/240/240/'+tags+'?r='+Math.floor(Math.random()*100000);
     const ang=(-Math.PI/2)+(i-(n-1)/2)*(Math.PI/3.6); // fan across the top of the core
     const rad=Math.min(innerWidth,innerHeight)*0.30;
     const x=cx+Math.cos(ang)*rad, y=cy+Math.sin(ang)*rad*0.8;
     const dx=Math.cos(ang)*46, dy=Math.sin(ang)*46-18;
-    const w=document.createElement('div'); w.className='foodwrap';
+    const w=document.createElement('div'); w.className='mediacard';
     w.style.left=x+'px'; w.style.top=y+'px';
     w.style.setProperty('--dx', dx.toFixed(0)+'px');
     w.style.setProperty('--dy', dy.toFixed(0)+'px');
