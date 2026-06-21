@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.7.6" />
+<meta name="gabby-build" content="gabby-core-v4.7.7" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19,11 +19,9 @@
   *{box-sizing:border-box; margin:0; padding:0;}
   html,body{height:100%; overflow:hidden; font-family:"Segoe UI",system-ui,sans-serif; color:var(--hud);
     background:
-      radial-gradient(120% 80% at 28% 24%, rgba(120,30,180,.55), transparent 55%),
-      radial-gradient(120% 90% at 74% 42%, rgba(36,120,235,.50), transparent 55%),
-      radial-gradient(130% 95% at 52% 82%, rgba(200,40,165,.45), transparent 55%),
-      #06081e;}
-  #nebula{position:fixed; inset:0; z-index:0; width:100%; height:100%; display:block;}
+      radial-gradient(130% 85% at 50% 26%, rgba(0,120,170,.18), transparent 58%),
+      radial-gradient(110% 100% at 50% 120%, rgba(110,70,200,.16), transparent 55%),
+      #02060c;}
   #scene{position:fixed; inset:0; z-index:0;}
   .vignette{position:fixed; inset:0; z-index:1; pointer-events:none;
     background:radial-gradient(ellipse at 50% 34%, transparent 40%, rgba(0,0,0,.55) 100%);}
@@ -92,7 +90,6 @@
 </style>
 </head>
 <body>
-<canvas id="nebula"></canvas>
 <canvas id="scene"></canvas>
 <div class="vignette"></div>
 <div class="corner tl"></div><div class="corner tr"></div>
@@ -626,62 +623,6 @@ document.getElementById('saveCfg').onclick=()=>{
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
 setTimeout(()=>{ addMsg('Gabby online, Commander. Type to me, or tap 🎙 to talk.'+(CFG.brainUrl?' Brain connected.':' Open ⚙ to connect my brain.'),'sys'); if(CFG.brainUrl) setStatus('Brain connected — tap 🎙','#4cff8f'); renderCost(); },600);
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
-</script>
-<script>
-/* Living nebula backdrop — animated plasma behind Gabby's core (graceful fallback to CSS) */
-(function(){
-  try{
-    var cv=document.getElementById('nebula');
-    var gl=cv.getContext('webgl',{antialias:false,depth:false,alpha:false})||cv.getContext('experimental-webgl');
-    if(!gl) return;
-    var VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}';
-    var FS=[
-      'precision highp float;',
-      'uniform vec2 u_res; uniform float u_time;',
-      'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
-      'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);',
-      ' float a=hash(i),b=hash(i+vec2(1.0,0.0)),c=hash(i+vec2(0.0,1.0)),d=hash(i+vec2(1.0,1.0));',
-      ' return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}',
-      'float fbm(vec2 p){float v=0.0,a=0.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);',
-      ' for(int i=0;i<5;i++){v+=a*noise(p);p=m*p;a*=0.55;}return v;}',
-      'void main(){',
-      ' vec2 p=(gl_FragCoord.xy-0.5*u_res)/u_res.y;',
-      ' float t=u_time*0.035;',
-      ' vec2 q=vec2(fbm(p*1.7+vec2(0.0,t)),fbm(p*1.7+vec2(5.2,-t)));',
-      ' float d=clamp(fbm(p*1.9+2.3*q+vec2(1.7,9.2)),0.0,1.0);',
-      ' float hue=fbm(p*0.9+1.5*q+10.0);',
-      ' vec3 cool=mix(vec3(0.02,0.03,0.13),vec3(0.10,0.80,0.98),smoothstep(0.2,0.95,d));',
-      ' cool=mix(cool,vec3(0.85,1.0,1.0),smoothstep(0.82,1.0,d));',
-      ' vec3 warm=mix(vec3(0.05,0.02,0.17),vec3(0.92,0.24,0.86),smoothstep(0.2,0.95,d));',
-      ' warm=mix(warm,vec3(1.0,0.92,1.0),smoothstep(0.84,1.0,d));',
-      ' vec3 col=mix(cool,warm,smoothstep(0.32,0.68,hue));',
-      ' col=mix(col,vec3(1.0),smoothstep(0.88,1.0,d)*0.85);',
-      ' float rad=length(p);',
-      ' col*=mix(0.40,1.0,smoothstep(0.0,0.85,rad));',
-      ' col*=smoothstep(1.4,0.15,rad);',
-      ' gl_FragColor=vec4(col,1.0);',
-      '}'
-    ].join('\n');
-    function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
-    var prog=gl.createProgram();
-    gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));
-    gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));
-    gl.linkProgram(prog);
-    if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
-    var buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-    var loc=gl.getAttribLocation(prog,'p'); gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-    var uRes=gl.getUniformLocation(prog,'u_res'), uT=gl.getUniformLocation(prog,'u_time');
-    var scale=0.6;
-    function resize(){ cv.width=Math.max(2,Math.floor(innerWidth*scale)); cv.height=Math.max(2,Math.floor(innerHeight*scale)); gl.viewport(0,0,cv.width,cv.height); }
-    resize(); addEventListener('resize',resize);
-    var t0=Date.now();
-    function frame(){ gl.uniform2f(uRes,cv.width,cv.height); gl.uniform1f(uT,(Date.now()-t0)/1000); gl.drawArrays(gl.TRIANGLES,0,3); requestAnimationFrame(frame); }
-    frame();
-  }catch(e){}
-})();
 </script>
 </body>
 </html>
