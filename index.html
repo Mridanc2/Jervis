@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="gabby-build" content="gabby-core-v4.7.11" />
+<meta name="gabby-build" content="gabby-core-v4.7.12" />
 <meta name="theme-color" content="#02060c" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -532,6 +532,10 @@ function tryRemember(text){
   return true;
 }
 
+// On phones, auto-focusing the input after a reply re-opens the keyboard and
+// shoves the screen up. Only refocus on desktop (fine-pointer) devices.
+const IS_TOUCH = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || ('ontouchstart' in window);
+function refocus(){ if(IS_TOUCH) return; const c=document.getElementById('cmd'); if(c) c.focus(); }
 async function ask(text){
   if(tryRemember(text)){ const cmd=document.getElementById('cmd'); cmd.value=''; return; }
   pauseRec();
@@ -561,13 +565,13 @@ async function ask(text){
       addMsg('Brain error, Commander: '+err.message,'sys');
       setStatus('Connection error','#ff4d6d'); resumeRec();
     }
-    targetThink=0; cmd.disabled=false; cmd.focus(); return;
+    targetThink=0; cmd.disabled=false; refocus(); return;
   }
   if(!CFG.key){
     await new Promise(r=>setTimeout(r,1100));
     const demo=`Offline mode, Commander — I'm alive but mindless until you give me my key (⚙). The core still reacts to you.`;
     addMsg(demo,'jv'); history.push({role:'assistant',content:demo}); speak(demo);
-    targetThink=0; setStatus('Tap 🎙 to speak'); cmd.disabled=false; cmd.focus(); return;
+    targetThink=0; setStatus('Tap 🎙 to speak'); cmd.disabled=false; refocus(); return;
   }
   try{
     const body={model:CFG.model, max_tokens:700, system:buildSystem()+folderExtra, messages:history};
@@ -588,13 +592,22 @@ async function ask(text){
     addMsg('Link error, Commander: '+err.message,'sys');
     setStatus('Connection error','#ff4d6d'); resumeRec();
   }
-  targetThink=0; cmd.disabled=false; cmd.focus();
+  targetThink=0; cmd.disabled=false; refocus();
 }
 
 const cmd=document.getElementById('cmd');
-// Stop the browser from popping up a dropdown of previously typed messages.
-// A randomized name each load means the browser has no saved history to match.
-try{ cmd.setAttribute('autocomplete','off'); cmd.setAttribute('name','cmd_'+Math.random().toString(36).slice(2)); }catch(e){}
+// Stop the browser from popping up a dropdown of previously typed messages ("memories").
+// 1) A randomized name each load means the browser has no saved history to match.
+// 2) Start read-only and only unlock on first real interaction, so the autofill/
+//    suggestion panel never gets a chance to open. Unlocking on pointerdown/touchstart
+//    (which precede focus) means typing still works on the first tap.
+try{
+  cmd.setAttribute('autocomplete','off');
+  cmd.setAttribute('name','cmd_'+Math.random().toString(36).slice(2));
+  cmd.readOnly = true;
+  const unlockCmd = ()=>{ cmd.readOnly = false; };
+  ['pointerdown','touchstart','mousedown','focus'].forEach(ev=> cmd.addEventListener(ev, unlockCmd, {passive:true}));
+}catch(e){}
 function fire(){ const t=cmd.value.trim(); if(t) ask(t); }
 document.getElementById('send').onclick=fire;
 cmd.addEventListener('keydown',e=>{ if(e.key==='Enter') fire(); });
@@ -929,7 +942,16 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) pollPen
 // ---- LIVING HUD: float images Gabby emits (data.media) around her core ----
 function mediaUrl(q, seed){
   const tags=String(q||'image').trim().split(/\s+/).slice(0,4).map(encodeURIComponent).join(',');
-  return 'https://loremflickr.com/320/320/'+tags+'?r='+(seed!=null?seed:Math.floor(Math.random()*100000));
+  return 'https://loremflickr.com/320/320/'+tags+'?lock='+(seed!=null?seed:Math.floor(Math.random()*100000));
+}
+// loremflickr is flaky; if it fails to load, fall back to picsum so a visual still appears.
+function mediaFallback(q, seed){
+  return 'https://picsum.photos/seed/'+encodeURIComponent(String(q||'x').slice(0,24)+'-'+(seed||0))+'/320/320';
+}
+function loadImg(img, q, seed){
+  img.referrerPolicy='no-referrer';
+  img.onerror=function(){ if(img.dataset.fb!=='1'){ img.dataset.fb='1'; img.src=mediaFallback(q, seed); } };
+  img.src=mediaUrl(q, seed);
 }
 function floatMedia(items){
   const layer=document.getElementById('media'); if(!layer || !Array.isArray(items)) return;
@@ -943,7 +965,7 @@ function floatMedia(items){
     const x=cx+Math.cos(ang)*rad, y=cy+Math.sin(ang)*rad*0.85;
     const card=document.createElement('div'); card.className='mediacard';
     card.style.left=x.toFixed(0)+'px'; card.style.top=y.toFixed(0)+'px';
-    const img=document.createElement('img'); img.src=mediaUrl(it.query||it.label); img.alt=it.label||''; img.onerror=()=>card.remove();
+    const img=document.createElement('img'); img.alt=it.label||''; loadImg(img, it.query||it.label);
     const cap=document.createElement('b'); cap.textContent=String(it.label||'').slice(0,28);
     card.appendChild(img); card.appendChild(cap); layer.appendChild(card);
     card.onclick=()=>openLightbox(it);
@@ -960,7 +982,7 @@ function openLightbox(it){
   const panel=document.createElement('div'); panel.className='lbpanel';
   const h=document.createElement('h3'); h.textContent=String(it.label||it.query||'').slice(0,40);
   const grid=document.createElement('div'); grid.className='lbgrid';
-  for(let k=0;k<6;k++){ const im=document.createElement('img'); im.src=mediaUrl(it.query||it.label, k+1); im.onerror=()=>im.remove(); grid.appendChild(im); }
+  for(let k=0;k<6;k++){ const im=document.createElement('img'); loadImg(im, it.query||it.label, k+1); grid.appendChild(im); }
   const row=document.createElement('div'); row.className='lbrow';
   const more=document.createElement('button'); more.className='btn'; more.textContent='Tell me more';
   more.onclick=()=>{ const q=it.label||it.query; closeLightbox(); if(typeof ask==='function') ask('Tell me more about '+q+' — details and a few more images.'); };
