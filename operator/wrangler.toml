@@ -1,0 +1,22 @@
+name = "gabby-operator"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Cloudflare Browser Rendering — the real Chromium Gabby drives.
+# Requires the Workers Paid plan. Enable Browser Rendering on the account first.
+[browser]
+binding = "BROWSER"
+
+# Holds the audit log (and any operator state). Reuse a new namespace:
+#   wrangler kv namespace create gabby-operator
+[[kv_namespaces]]
+binding = "OP_KV"
+id = "REPLACE_WITH_YOUR_OP_KV_NAMESPACE_ID"
+
+[vars]
+MODEL = "claude-sonnet-4-6"
+
+# Secrets are NOT stored here. Set them once with:
+#   wrangler secret put ANTHROPIC_API_KEY
+#   wrangler secret put SHARED_TOKEN     # same token the brain uses to call the operator

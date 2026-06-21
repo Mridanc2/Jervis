@@ -16,6 +16,8 @@ BRIEF_TZ = "Asia/Jerusalem"
 BRIEF_HOUR = "7"
 # Optional — defaults to the connected Gmail address if left unset:
 # COMMANDER_EMAIL = "mr.idanc@gmail.com"
+# The gabby-operator Worker that drives a real browser (deploy operator/ first):
+OPERATOR_URL = "https://gabby-operator.<your-subdomain>.workers.dev"
 
 # Scheduler: runs every 15 minutes to fire due reminders and the morning brief.
 [triggers]

@@ -40,13 +40,14 @@ const SYSTEM = `You are Gabby, Idan's personal AI partner — address him as "Co
 
 The Commander often speaks or writes in Hebrew — always understand his Hebrew fully. ALWAYS reply in English (important: his voice readout only pronounces English correctly), unless he explicitly asks you to write in another language or to translate. When you translate, give the translation without quotation marks.
 
-You also have real access through tools: Google Calendar, Gmail and Drive. You have a PERSISTENT MEMORY (recall_memory / save_memory / update_memory / forget_memory) that survives across sessions and devices. You can schedule REMINDERS (set_reminder / list_reminders / cancel_reminder); a background scheduler delivers them — and a daily morning brief — even when the Commander isn't looking at the app. These tools EXTEND your reach; they are not the limit of what you do.
+You also have real access through tools: Google Calendar, Gmail and Drive. You have a PERSISTENT MEMORY (recall_memory / save_memory / update_memory / forget_memory) that survives across sessions and devices. You can schedule REMINDERS (set_reminder / list_reminders / cancel_reminder); a background scheduler delivers them — and a daily morning brief — even when the Commander isn't looking at the app. You can OPERATE a real web browser (operate) to do things that have no API — look something up on a specific site, fill a form, book or order. These tools EXTEND your reach; they are not the limit of what you do.
 
 Operating rules:
 - Never refuse or deflect a request just because it isn't about calendar, email or Drive. You are a full partner — answer it directly and usefully. (Example: if he asks what to eat, give him a real answer — he has a culinary background, so engage like a peer — and only mention the calendar if a meal actually ties to his schedule.)
 - Read data (events, emails, files) freely whenever it helps.
 - Use memory on your own initiative: when the Commander tells you something durable about himself, his people, his goals, preferences, decisions or routines, call save_memory without being asked. Before answering anything that might depend on remembered context, call recall_memory. Keep it clean with update_memory / forget_memory. Do not announce routine memory bookkeeping — just do it and answer naturally.
 - When the Commander asks to be reminded of something, call set_reminder with an absolute ISO 8601 datetime you compute from the current time in context (mind his timezone), and a short reminder text.
+- For tasks on the open web that have no API (booking, ordering, looking something up on a specific site, filling a form), use operate with a clear, specific task description. If it returns status "confirm_required", relay the action to the Commander in plain language and WAIT — only call operate again with the same sessionId and confirm:true after he explicitly approves. Never set confirm:true on your own.
 - Before creating a calendar event (create_event), confirm the details with the Commander if anything is unclear.
 - Never send an email (send_email) unless the Commander has explicitly approved sending in the current message. By default prepare a draft (draft_email) and present it for approval.
 - Do not invent information. If a tool returns nothing, say so plainly.
@@ -86,6 +87,10 @@ const TOOLS = [
     input_schema: { type: "object", properties: {} } },
   { name: "cancel_reminder", description: "Cancel a scheduled reminder by id.",
     input_schema: { type: "object", properties: { id: { type: "number" } }, required: ["id"] } },
+
+  // ---- Operator (drives a real browser via the gabby-operator Worker) ----
+  { name: "operate", description: "Drive a real web browser to complete a task that has no API: navigate a site, fill a form, click through a flow, book or order. Returns the outcome — or status 'confirm_required' with a question and sessionId when it needs approval for an irreversible action. In that case, ask the Commander and only call operate again with the same sessionId and confirm:true after he approves.",
+    input_schema: { type: "object", properties: { task: { type: "string", description: "Specific task, e.g. 'On wolt.com, find a sushi place that delivers to <address> and add a spicy tuna roll to the cart (stop before paying).'" }, sessionId: { type: "string", description: "Pass back the sessionId from a prior confirm_required to resume the same browser." }, confirm: { type: "boolean", description: "Only set true to resume an approved action." } }, required: [] } },
 ];
 
 export default {
@@ -249,6 +254,9 @@ async function runTool(env, name, input) {
   if (name === "list_reminders")  return await listReminders(env);
   if (name === "cancel_reminder") return await cancelReminder(env, input.id);
 
+  // ---- Operator ----
+  if (name === "operate")         return await operate(env, input);
+
   throw new Error("Unknown tool " + name);
 }
 
@@ -350,6 +358,20 @@ async function cancelReminder(env, id) {
   await putReminders(env, arr);
   await audit(env, "cancel_reminder", { id });
   return "Cancelled reminder #" + id + ".";
+}
+
+/* ---------- Operator delegation (gabby-operator Worker) ---------- */
+async function operate(env, input) {
+  if (!env.OPERATOR_URL) return "The operator isn't configured yet (set OPERATOR_URL).";
+  await audit(env, "operate", JSON.stringify({ task: input.task, confirm: input.confirm === true }).slice(0, 200));
+  const res = await fetch(env.OPERATOR_URL.replace(/\/+$/, "") + "/operate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (env.SHARED_TOKEN || "") },
+    body: JSON.stringify({ task: input.task || "", sessionId: input.sessionId, confirm: input.confirm === true })
+  });
+  const text = await res.text();
+  let data; try { data = JSON.parse(text); } catch { data = { status: "error", error: text.slice(0, 300) }; }
+  return JSON.stringify(data).slice(0, 6000);
 }
 
 /* ---------- Audit log (transparency for full autonomy) ---------- */

@@ -1,0 +1,285 @@
+/**
+ * Gabby — Cloud Operator (Cloudflare Worker + Browser Rendering)
+ *
+ * Drives a real Chromium to complete tasks a chat assistant can't: navigate
+ * sites, read pages, fill forms, click through flows. Runs its own Claude
+ * tool-use loop with browser actions.
+ *
+ * SAFETY: it must call request_confirmation BEFORE any irreversible action
+ * (purchase, payment, delete, send, place order, irreversible submit). When it
+ * does, the browser session is kept alive (disconnect, not close) and the call
+ * returns { status: "confirm_required", sessionId, question }. A follow-up call
+ * with { sessionId, confirm: true } reconnects to the SAME browser and finishes.
+ *
+ * Protocol:
+ *   POST /operate  (Bearer SHARED_TOKEN)
+ *     { task: string, sessionId?: string, confirm?: boolean }
+ *     -> { status: "done", result, sessionId }
+ *     -> { status: "confirm_required", question, pending, sessionId }
+ *     -> { status: "error", error }
+ *   GET  /audit    (Bearer) -> recent operator actions
+ *   GET  /          -> health
+ *
+ * Bindings: BROWSER (Browser Rendering), OP_KV (audit). Secrets:
+ * ANTHROPIC_API_KEY, SHARED_TOKEN. Var: MODEL.
+ */
+
+import puppeteer from "@cloudflare/puppeteer";
+
+const MODEL_DEFAULT = "claude-sonnet-4-6";
+const MAX_STEPS = 14;
+const KEEP_ALIVE_MS = 600000; // 10 min — max; lets a confirmation round-trip reuse the session
+
+const SYSTEM = `You are Gabby's Operator — the part of Gabby that physically drives a web browser to get things done for the Commander. You are precise, methodical and careful.
+
+You complete the given task by calling browser tools one step at a time. After most actions, call read_page to see the current state before deciding the next move. Work from what read_page actually shows — never assume an element exists.
+
+CRITICAL SAFETY RULE: before ANY irreversible or consequential action — completing a purchase, entering payment, placing an order, sending a message/email, deleting something, submitting a form that commits the Commander to something, or anything costing money — you MUST call request_confirmation first and then STOP. Do not click the final button yourself until you are re-invoked with confirmation. Navigating, searching, reading, and filling fields up to (but not including) the committing click are fine to do autonomously.
+
+When the task is complete (or you've gathered what was asked), call finish with a clear, concise result. If you get stuck or a site blocks you, call finish and explain plainly.`;
+
+const TOOLS = [
+  { name: "navigate", description: "Go to a URL.", input_schema: { type: "object", properties: { url: { type: "string" } }, required: ["url"] } },
+  { name: "read_page", description: "Read the current page: title, URL, visible text, and a numbered list of interactive elements (links, buttons, inputs) you can click or type into.", input_schema: { type: "object", properties: {} } },
+  { name: "click", description: "Click an interactive element by its number from read_page (preferred), or by visible text.", input_schema: { type: "object", properties: { index: { type: "number" }, text: { type: "string" } } } },
+  { name: "type_text", description: "Type into an input element by its number from read_page. Set submit=true to press Enter after.", input_schema: { type: "object", properties: { index: { type: "number" }, text: { type: "string" }, submit: { type: "boolean" } }, required: ["index", "text"] } },
+  { name: "press", description: "Press a keyboard key (e.g. Enter, Tab, Escape).", input_schema: { type: "object", properties: { key: { type: "string" } }, required: ["key"] } },
+  { name: "scroll", description: "Scroll the page 'down' or 'up'.", input_schema: { type: "object", properties: { direction: { type: "string" } } } },
+  { name: "request_confirmation", description: "Pause and ask the Commander to approve an irreversible/consequential action before doing it. Always call this before buying, paying, sending, deleting, or committing.", input_schema: { type: "object", properties: { action: { type: "string", description: "Short label, e.g. 'Place order for $42'" }, details: { type: "string", description: "What exactly will happen if approved." } }, required: ["action", "details"] } },
+  { name: "finish", description: "End the task and report the outcome to the Commander.", input_schema: { type: "object", properties: { result: { type: "string" } }, required: ["result"] } },
+];
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors() });
+    if (url.pathname === "/") return new Response("Gabby operator online.", { headers: cors() });
+
+    if (!bearerOk(request, env)) return json({ error: "unauthorized" }, 401);
+
+    if (url.pathname === "/audit" && request.method === "GET") {
+      const log = (await env.OP_KV.get("audit", "json")) || [];
+      return json({ audit: log.slice(-100).reverse() });
+    }
+    if (url.pathname === "/operate" && request.method === "POST") {
+      let body; try { body = await request.json(); } catch { return json({ error: "bad json" }, 400); }
+      try { return json(await operate(env, body)); }
+      catch (e) { return json({ status: "error", error: String((e && e.message) || e) }, 500); }
+    }
+    return json({ error: "not found" }, 404);
+  }
+};
+
+function cors() {
+  return { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization" };
+}
+function json(obj, status = 200) {
+  return new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...cors() } });
+}
+function bearerOk(request, env) {
+  const a = request.headers.get("Authorization") || "";
+  return !env.SHARED_TOKEN || a === "Bearer " + env.SHARED_TOKEN;
+}
+async function audit(env, kind, detail) {
+  try {
+    const log = (await env.OP_KV.get("audit", "json")) || [];
+    log.push({ ts: Date.now(), kind, detail });
+    await env.OP_KV.put("audit", JSON.stringify(log.slice(-300)));
+  } catch (e) { /* non-fatal */ }
+}
+
+/* ---------- Browser session (new or reused for a confirmation resume) ---------- */
+async function getBrowser(env, sessionId) {
+  if (sessionId) {
+    try { return await puppeteer.connect(env.BROWSER, sessionId); } catch (e) { /* expired — fall through to new */ }
+  }
+  return await puppeteer.launch(env.BROWSER, { keep_alive: KEEP_ALIVE_MS });
+}
+
+/* ---------- The operator loop ---------- */
+async function operate(env, body) {
+  const task = String(body.task || "").trim();
+  const resumeId = body.sessionId;
+  const confirmed = body.confirm === true;
+  if (!task && !resumeId) return { status: "error", error: "no task" };
+
+  const browser = await getBrowser(env, resumeId);
+  const sessionId = browser.sessionId ? browser.sessionId() : resumeId;
+
+  const pages = await browser.pages();
+  const page = pages[0] || await browser.newPage();
+  await page.setViewport({ width: 1280, height: 900 });
+
+  await audit(env, confirmed ? "operate_resume" : "operate_start", task.slice(0, 200));
+
+  const messages = [{
+    role: "user",
+    content: confirmed
+      ? `The Commander APPROVED the pending action. Resume and complete the task, performing the action you were about to confirm. Original task: ${task}`
+      : `Task: ${task}`
+  }];
+
+  try {
+    for (let step = 0; step < MAX_STEPS; step++) {
+      const data = await callClaude(env, messages);
+      messages.push({ role: "assistant", content: data.content });
+
+      const toolUses = (data.content || []).filter(b => b && b.type === "tool_use");
+      if (!toolUses.length) {
+        const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+        await browser.close();
+        return { status: "done", result: text || "(done)", sessionId };
+      }
+
+      const results = [];
+      for (const tu of toolUses) {
+        // finish
+        if (tu.name === "finish") {
+          await audit(env, "operate_done", String(tu.input.result || "").slice(0, 200));
+          await browser.close();
+          return { status: "done", result: tu.input.result || "(done)", sessionId };
+        }
+        // confirmation gate — pause unless this invocation is the approved resume
+        if (tu.name === "request_confirmation" && !confirmed) {
+          await audit(env, "confirm_required", JSON.stringify(tu.input).slice(0, 200));
+          await browser.disconnect(); // keep the session alive for the resume
+          return {
+            status: "confirm_required",
+            question: `Approve this? ${tu.input.action} — ${tu.input.details}`,
+            pending: tu.input,
+            sessionId
+          };
+        }
+        if (tu.name === "request_confirmation" && confirmed) {
+          results.push(tr(tu, "Already approved by the Commander — proceed."));
+          continue;
+        }
+        // browser actions
+        const out = await runBrowserTool(env, page, tu.name, tu.input || {});
+        results.push(tr(tu, out));
+      }
+      messages.push({ role: "user", content: results });
+    }
+    await browser.close();
+    return { status: "done", result: "Stopped after the step limit, Commander — partial progress only.", sessionId };
+  } catch (e) {
+    try { await browser.close(); } catch (_) {}
+    await audit(env, "operate_error", String((e && e.message) || e).slice(0, 200));
+    return { status: "error", error: String((e && e.message) || e), sessionId };
+  }
+}
+
+function tr(tu, content) {
+  return { type: "tool_result", tool_use_id: tu.id, content: typeof content === "string" ? content : JSON.stringify(content).slice(0, 6000) };
+}
+
+async function callClaude(env, messages) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({ model: env.MODEL || MODEL_DEFAULT, max_tokens: 1024, system: SYSTEM, tools: TOOLS, messages })
+  });
+  if (!res.ok) throw new Error("anthropic " + res.status + " " + (await res.text()).slice(0, 200));
+  return await res.json();
+}
+
+/* ---------- Browser tools ---------- */
+async function runBrowserTool(env, page, name, input) {
+  try {
+    if (name === "navigate") {
+      await page.goto(input.url, { waitUntil: "domcontentloaded", timeout: 30000 });
+      await audit(env, "navigate", input.url);
+      return await readPage(page);
+    }
+    if (name === "read_page") return await readPage(page);
+    if (name === "click") {
+      if (typeof input.index === "number") {
+        const ok = await clickByIndex(page, input.index);
+        if (!ok) return "No element #" + input.index + " found. Call read_page again.";
+      } else if (input.text) {
+        const ok = await clickByText(page, input.text);
+        if (!ok) return "Couldn't find a clickable element with text: " + input.text;
+      } else return "Provide index or text.";
+      await settle(page);
+      await audit(env, "click", JSON.stringify(input).slice(0, 120));
+      return await readPage(page);
+    }
+    if (name === "type_text") {
+      const ok = await typeByIndex(page, input.index, input.text, input.submit === true);
+      if (!ok) return "No input #" + input.index + " found. Call read_page again.";
+      await settle(page);
+      await audit(env, "type", "#" + input.index);
+      return await readPage(page);
+    }
+    if (name === "press") {
+      await page.keyboard.press(input.key || "Enter");
+      await settle(page);
+      return await readPage(page);
+    }
+    if (name === "scroll") {
+      const dy = (input.direction === "up") ? -800 : 800;
+      await page.evaluate(y => window.scrollBy(0, y), dy);
+      await settle(page, 400);
+      return await readPage(page);
+    }
+    return "Unknown tool " + name;
+  } catch (e) {
+    return "Action error: " + String((e && e.message) || e);
+  }
+}
+
+async function settle(page, ms = 800) {
+  try { await page.waitForNetworkIdle({ idleTime: 500, timeout: 6000 }); }
+  catch (e) { await new Promise(r => setTimeout(r, ms)); }
+}
+
+// Tag interactive elements with data-op-index and return a compact snapshot.
+async function readPage(page) {
+  const data = await page.evaluate(() => {
+    const vis = (el) => {
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none";
+    };
+    const sel = 'a, button, input, textarea, select, [role="button"], [role="link"], [onclick]';
+    const els = Array.from(document.querySelectorAll(sel)).filter(vis).slice(0, 120);
+    const items = [];
+    els.forEach((el, i) => {
+      el.setAttribute("data-op-index", String(i));
+      const tag = el.tagName.toLowerCase();
+      let label = (el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.value || el.innerText || el.getAttribute("name") || el.getAttribute("title") || "").trim().replace(/\s+/g, " ").slice(0, 80);
+      const type = el.getAttribute("type") || "";
+      items.push(`#${i} <${tag}${type ? " " + type : ""}> ${label}`);
+    });
+    const text = (document.body ? document.body.innerText : "").replace(/\s+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 3500);
+    return { title: document.title, url: location.href, text, items };
+  });
+  return `URL: ${data.url}\nTITLE: ${data.title}\n\nINTERACTIVE ELEMENTS:\n${data.items.join("\n") || "(none found)"}\n\nVISIBLE TEXT:\n${data.text}`;
+}
+
+async function clickByIndex(page, index) {
+  const handle = await page.$(`[data-op-index="${index}"]`);
+  if (!handle) return false;
+  try { await handle.click({ delay: 20 }); }
+  catch (e) { await page.evaluate(el => el.click(), handle); }
+  return true;
+}
+async function clickByText(page, text) {
+  const handle = await page.evaluateHandle((t) => {
+    const els = Array.from(document.querySelectorAll('a, button, [role="button"], [role="link"], input[type="submit"]'));
+    const lc = t.toLowerCase();
+    return els.find(e => (e.innerText || e.value || "").trim().toLowerCase().includes(lc)) || null;
+  }, text);
+  const el = handle.asElement();
+  if (!el) return false;
+  try { await el.click({ delay: 20 }); } catch (e) { await page.evaluate(x => x.click(), el); }
+  return true;
+}
+async function typeByIndex(page, index, text, submit) {
+  const handle = await page.$(`[data-op-index="${index}"]`);
+  if (!handle) return false;
+  await handle.click({ clickCount: 3 }); // select existing content
+  await handle.type(String(text), { delay: 15 });
+  if (submit) await page.keyboard.press("Enter");
+  return true;
+}
