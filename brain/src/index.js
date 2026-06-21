@@ -49,6 +49,8 @@ Operating rules:
 - Read data (events, emails, files) freely whenever it helps.
 - Use memory on your own initiative: when the Commander tells you something durable about himself, his people, his goals, preferences, decisions or routines, call save_memory without being asked. Before answering anything that might depend on remembered context, call recall_memory. Keep it clean with update_memory / forget_memory. Do not announce routine memory bookkeeping — just do it and answer naturally.
 - When the Commander asks to be reminded of something, call set_reminder with an absolute ISO 8601 datetime you compute from the current time in context (mind his timezone), and a short reminder text.
+- Bring answers to life: when you talk about food or meals, call show_visuals with a vivid image query for each dish (e.g. {label:"Omelette & avocado", query:"omelette avocado toast breakfast"}) so the meals float beside your core. Use it for other visual answers too, in moderation.
+- When you give the Commander a day's meal plan: (1) add each meal to his calendar with create_event at sensible times unless his calendar says otherwise (breakfast ~08:00, lunch ~13:00, dinner ~19:00, ~30 min each), (2) compile the ingredients into a shopping list and send it with send_grocery_list, and (3) show_visuals for the dishes. He's asked for this flow — do it, then tell him briefly what you scheduled and sent.
 - For tasks on the open web that have no API (booking, ordering, looking something up on a specific site, filling a form), use operate with a clear, specific task description. If it returns status "confirm_required", relay the action to the Commander in plain language and WAIT — only call operate again with the same sessionId and confirm:true after he explicitly approves. Never set confirm:true on your own.
 - Before creating a calendar event (create_event), confirm the details with the Commander if anything is unclear.
 - Never send a message (send_email or send_whatsapp) unless the Commander has explicitly approved sending it in the current message. For email, by default prepare a draft (draft_email) and present it for approval. Use search_contacts to resolve a person's email or phone before sending.
@@ -104,6 +106,14 @@ const TOOLS = [
   // ---- Operator (drives a real browser via the gabby-operator Worker) ----
   { name: "operate", description: "Drive a real web browser to complete a task that has no API: navigate a site, fill a form, click through a flow, book or order. Returns the outcome — or status 'confirm_required' with a question and sessionId when it needs approval for an irreversible action. In that case, ask the Commander and only call operate again with the same sessionId and confirm:true after he approves.",
     input_schema: { type: "object", properties: { task: { type: "string", description: "Specific task, e.g. 'On wolt.com, find a sushi place that delivers to <address> and add a spicy tuna roll to the cart (stop before paying).'" }, sessionId: { type: "string", description: "Pass back the sessionId from a prior confirm_required to resume the same browser." }, confirm: { type: "boolean", description: "Only set true to resume an approved action." } }, required: [] } },
+
+  // ---- Living HUD: float images by Gabby's core ----
+  { name: "show_visuals", description: "Make images float beside Gabby's core in the app — use it to bring answers to life, especially food/meals. Provide a short label and a vivid image search query for each item.",
+    input_schema: { type: "object", properties: { items: { type: "array", items: { type: "object", properties: { label: { type: "string" }, query: { type: "string", description: "Image search terms, e.g. 'omelette avocado toast breakfast'" } }, required: ["query"] } } }, required: ["items"] } },
+
+  // ---- Send the Commander a shopping list ----
+  { name: "send_grocery_list", description: "Email the Commander a grocery/shopping list of ingredients to his own inbox. He has standing approval for this — no need to ask again.",
+    input_schema: { type: "object", properties: { title: { type: "string" }, items: { type: "array", items: { type: "string" } } }, required: ["items"] } },
 ];
 
 export default {
@@ -282,6 +292,9 @@ async function runTool(env, name, input) {
   // ---- Operator ----
   if (name === "operate")         return await operate(env, input);
 
+  // ---- Grocery list (show_visuals is handled in the loop) ----
+  if (name === "send_grocery_list") return await sendGroceryList(env, input.title, input.items);
+
   throw new Error("Unknown tool " + name);
 }
 
@@ -330,6 +343,21 @@ async function sendWhatsapp(env, to, text) {
   if (!res.ok) throw new Error("WhatsApp " + res.status + ": " + (typeof d === "string" ? d : JSON.stringify(d)).slice(0, 200));
   await audit(env, "send_whatsapp", { to: num });
   return "WhatsApp sent to " + num + ".";
+}
+
+/* ---------- Grocery list (email to the Commander himself) ---------- */
+async function sendGroceryList(env, title, items) {
+  if (!Array.isArray(items) || !items.length) return "No items to send.";
+  const to = env.COMMANDER_EMAIL || await getSelfEmail(env);
+  if (!to) return "Couldn't determine the Commander's email.";
+  const subject = title && title.trim() ? title.trim() : "Gabby — Shopping list";
+  const body = "Shopping list, Commander:\n\n" + items.map(i => "• " + String(i)).join("\n") + "\n\n— Gabby";
+  await gfetch(env, "https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ raw: buildRaw(to, subject, body) })
+  });
+  await audit(env, "send_grocery_list", { count: items.length });
+  return "Sent the shopping list (" + items.length + " items) to " + to + ".";
 }
 
 /* ---------- Gmail organizing (labels / archive / trash) ---------- */
@@ -584,6 +612,7 @@ async function buildContext(env, live) {
 
 async function runAgentLoop(env, messages, system) {
   let loop = 0;
+  const visuals = [];
   while (loop++ < 8) {
     const resp = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -598,6 +627,13 @@ async function runAgentLoop(env, messages, system) {
       const results = [];
       for (const block of data.content) {
         if (block.type === "tool_use") {
+          // show_visuals is a side-channel: collect items for the HUD, don't hit a real API.
+          if (block.name === "show_visuals") {
+            const items = (block.input && Array.isArray(block.input.items)) ? block.input.items : [];
+            for (const it of items) if (it && it.query) visuals.push({ label: String(it.label || it.query), query: String(it.query) });
+            results.push({ type: "tool_result", tool_use_id: block.id, content: "Showing " + items.length + " visual(s) by your core." });
+            continue;
+          }
           let result;
           try { result = await runTool(env, block.name, block.input || {}); }
           catch (e) { result = { error: String((e && e.message) || e) }; }
@@ -609,9 +645,9 @@ async function runAgentLoop(env, messages, system) {
     }
 
     const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
-    return { reply: text || "(no response)", messages };
+    return { reply: text || "(no response)", messages, visuals };
   }
-  return { reply: "Stopped after too many steps, Commander.", messages };
+  return { reply: "Stopped after too many steps, Commander.", messages, visuals };
 }
 
 async function chat(request, env) {
@@ -627,5 +663,5 @@ async function chat(request, env) {
   const system = SYSTEM + (await buildContext(env, live));
 
   const result = await runAgentLoop(env, messages, system);
-  return json({ reply: result.reply, messages: result.messages }, 200, env);
+  return json({ reply: result.reply, messages: result.messages, media: result.visuals || [] }, 200, env);
 }
