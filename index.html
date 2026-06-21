@@ -91,6 +91,18 @@
   #settings label{font-size:11px; letter-spacing:1px; display:flex; align-items:center; gap:8px;
     color:rgba(191,238,255,.7); margin-bottom:16px; cursor:pointer;}
   .row{display:flex; gap:8px;}
+  #media{position:fixed; inset:0; z-index:3; pointer-events:none; overflow:hidden;}
+  .foodwrap{position:absolute; transform:translate(-50%,-50%); pointer-events:none; opacity:0; animation:food-float 7s ease-out forwards;}
+  .foodwrap img{width:96px; height:96px; border-radius:14px; object-fit:cover; display:block;
+    border:1px solid rgba(0,229,255,.5); box-shadow:0 0 18px rgba(0,229,255,.45), 0 0 40px rgba(0,229,255,.2);}
+  .foodwrap b{display:block; text-align:center; margin-top:5px; font-size:10px; letter-spacing:1px;
+    color:#cdf7ff; text-shadow:0 0 8px rgba(0,229,255,.8);}
+  @keyframes food-float{
+    0%{opacity:0; transform:translate(-50%,-50%) scale(.6);}
+    14%{opacity:1; transform:translate(-50%,-50%) scale(1);}
+    72%{opacity:.92; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.02);}
+    100%{opacity:0; transform:translate(calc(-50% + calc(var(--dx)*1.4)), calc(-50% + calc(var(--dy)*1.4))) scale(1.05);}
+  }
   #thoughts{position:fixed; inset:0; z-index:3; pointer-events:none; overflow:hidden;}
   .thought{position:absolute; transform:translate(-50%,-50%); font-size:13px; letter-spacing:1px;
     color:#cdf7ff; text-shadow:0 0 10px rgba(0,229,255,.9), 0 0 22px rgba(0,229,255,.45); white-space:nowrap;
@@ -109,6 +121,7 @@
 <div class="vignette"></div>
 <div class="corner tl"></div><div class="corner tr"></div>
 <div class="corner bl"></div><div class="corner br"></div>
+<div id="media"></div>
 <div id="thoughts"></div>
 
 <div id="title">
@@ -529,6 +542,7 @@ async function ask(text){
       if(Array.isArray(data.messages)){ const extra=data.messages.slice(outgoing.length); history.push(...extra); }
       const reply=data.reply||'(no response)';
       addMsg(reply,'jv'); speak(reply);
+      if(Array.isArray(data.media) && data.media.length) floatMedia(data.media);
       if(data.usage) addCost(data.usage, data.model);
       setStatus('Brain connected — tap 🎙','#4cff8f');
     }catch(err){
@@ -899,6 +913,30 @@ async function pollPending(){
 setTimeout(pollPending, 2500);
 setInterval(pollPending, 60000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) pollPending(); });
+
+// ---- LIVING HUD: float images Gabby emits (data.media) around her core ----
+function floatMedia(items){
+  const layer=document.getElementById('media'); if(!layer || !Array.isArray(items)) return;
+  const cx=innerWidth/2, cy=innerHeight*0.36;
+  const list=items.slice(0,5); const n=list.length;
+  list.forEach((it,i)=>{
+    const tags=String(it.query||it.label||'food').trim().split(/\s+/).slice(0,4).map(encodeURIComponent).join(',');
+    const url='https://loremflickr.com/240/240/'+tags+'?r='+Math.floor(Math.random()*100000);
+    const ang=(-Math.PI/2)+(i-(n-1)/2)*(Math.PI/3.6); // fan across the top of the core
+    const rad=Math.min(innerWidth,innerHeight)*0.30;
+    const x=cx+Math.cos(ang)*rad, y=cy+Math.sin(ang)*rad*0.8;
+    const dx=Math.cos(ang)*46, dy=Math.sin(ang)*46-18;
+    const w=document.createElement('div'); w.className='foodwrap';
+    w.style.left=x+'px'; w.style.top=y+'px';
+    w.style.setProperty('--dx', dx.toFixed(0)+'px');
+    w.style.setProperty('--dy', dy.toFixed(0)+'px');
+    w.style.animationDelay=(i*0.45)+'s';
+    const img=document.createElement('img'); img.src=url; img.alt=it.label||''; img.onerror=()=>w.remove();
+    const cap=document.createElement('b'); cap.textContent=String(it.label||'').slice(0,28);
+    w.appendChild(img); w.appendChild(cap); layer.appendChild(w);
+    setTimeout(()=>w.remove(), 7200 + i*450);
+  });
+}
 
 setTimeout(()=>{ if(window.speechSynthesis) speechSynthesis.getVoices(); },300);
 setTimeout(()=>{ addMsg('Gabby online, Commander. Type to me, or tap 🎙 to talk.'+(CFG.brainUrl?' Brain connected.':' Open ⚙ to connect my brain.'),'sys'); if(CFG.brainUrl) setStatus('Brain connected — tap 🎙','#4cff8f'); renderCost(); },600);
