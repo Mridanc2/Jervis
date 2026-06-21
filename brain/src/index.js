@@ -30,6 +30,7 @@ const MODEL = "claude-sonnet-4-6";
 const SCOPES = [
   "https://www.googleapis.com/auth/calendar.events",
   "https://www.googleapis.com/auth/gmail.readonly",
+  "https://www.googleapis.com/auth/gmail.modify",
   "https://www.googleapis.com/auth/gmail.compose",
   "https://www.googleapis.com/auth/gmail.send",
   "https://www.googleapis.com/auth/drive",
@@ -50,6 +51,7 @@ Operating rules:
 - For tasks on the open web that have no API (booking, ordering, looking something up on a specific site, filling a form), use operate with a clear, specific task description. If it returns status "confirm_required", relay the action to the Commander in plain language and WAIT — only call operate again with the same sessionId and confirm:true after he explicitly approves. Never set confirm:true on your own.
 - Before creating a calendar event (create_event), confirm the details with the Commander if anything is unclear.
 - Never send an email (send_email) unless the Commander has explicitly approved sending in the current message. By default prepare a draft (draft_email) and present it for approval.
+- You can organize the inbox: search_email to find messages, then organize_emails (archive by removing INBOX, mark read by removing UNREAD, or apply a category label) and trash_emails for junk. These are reversible, so when he asks you to tidy his inbox, go ahead and do it — work in batches by category (promotions, newsletters, etc.), and report what you changed and how many. Before trashing a large batch, say what you're clearing. Permanent deletion isn't available — trash only.
 - Do not invent information. If a tool returns nothing, say so plainly.
 - Summarize results briefly and clearly. When asked for a "morning brief" (or "לוז בוקר"), pull today's events and the important emails, and present a tidy summary with the top 3 priorities.
 - Keep replies short — a few sentences — unless real detail is needed.`;
@@ -61,8 +63,14 @@ const TOOLS = [
     input_schema: { type: "object", properties: { summary: { type: "string" }, description: { type: "string" }, start: { type: "string", description: "ISO datetime, or YYYY-MM-DD for all-day" }, end: { type: "string" }, location: { type: "string" }, attendees: { type: "array", items: { type: "string" } } }, required: ["summary", "start", "end"] } },
   { name: "find_free_time", description: "Free/busy on primary calendar between ISO timeMin and timeMax.",
     input_schema: { type: "object", properties: { timeMin: { type: "string" }, timeMax: { type: "string" } }, required: ["timeMin", "timeMax"] } },
-  { name: "search_email", description: "Search Gmail with Gmail query syntax. Returns matching messages with snippets.",
+  { name: "search_email", description: "Search Gmail with Gmail query syntax. Returns matching messages with id, sender, subject, snippet and current labels (so you can see what's unread/in inbox).",
     input_schema: { type: "object", properties: { q: { type: "string" }, maxResults: { type: "number" } }, required: ["q"] } },
+  { name: "list_labels", description: "List the Gmail labels (folders) on the account.",
+    input_schema: { type: "object", properties: {} } },
+  { name: "organize_emails", description: "Organize messages: add and/or remove labels on one or more message ids (use ids from search_email). To ARCHIVE, remove 'INBOX'. To MARK READ, remove 'UNREAD'. To categorize, add a label name (created automatically if new). Reversible.",
+    input_schema: { type: "object", properties: { ids: { type: "array", items: { type: "string" } }, add_labels: { type: "array", items: { type: "string" } }, remove_labels: { type: "array", items: { type: "string" } } }, required: ["ids"] } },
+  { name: "trash_emails", description: "Move messages to Trash by id (recoverable for 30 days). Use for clearing junk/promotions. Tell the Commander what and how many you're clearing.",
+    input_schema: { type: "object", properties: { ids: { type: "array", items: { type: "string" } } }, required: ["ids"] } },
   { name: "draft_email", description: "Create a Gmail draft. Does NOT send.",
     input_schema: { type: "object", properties: { to: { type: "string" }, subject: { type: "string" }, body: { type: "string" } }, required: ["to", "subject", "body"] } },
   { name: "send_email", description: "Send an email. ONLY after the Commander explicitly confirms sending.",
@@ -221,9 +229,19 @@ async function runTool(env, name, input) {
     for (const m of (list.messages || []).slice(0, input.maxResults || 8)) {
       const msg = await gfetch(env, "https://gmail.googleapis.com/gmail/v1/users/me/messages/" + m.id + "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date");
       const h = Object.fromEntries(((msg.payload && msg.payload.headers) || []).map(x => [x.name, x.value]));
-      out.push({ id: m.id, from: h.From, subject: h.Subject, date: h.Date, snippet: msg.snippet });
+      out.push({ id: m.id, from: h.From, subject: h.Subject, date: h.Date, snippet: msg.snippet, labels: msg.labelIds });
     }
     return out;
+  }
+  if (name === "list_labels") {
+    const d = await gfetch(env, "https://gmail.googleapis.com/gmail/v1/users/me/labels");
+    return (d.labels || []).map(l => l.name).sort();
+  }
+  if (name === "organize_emails") {
+    return await organizeEmails(env, input.ids, input.add_labels, input.remove_labels);
+  }
+  if (name === "trash_emails") {
+    return await trashEmails(env, input.ids);
   }
   if (name === "draft_email" || name === "send_email") {
     const raw = buildRaw(input.to, input.subject, input.body);
@@ -275,6 +293,59 @@ function buildRaw(to, subject, body) {
 }
 function b64(s) { return btoa(unescape(encodeURIComponent(s))); }
 function b64url(s) { return b64(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+
+/* ---------- Gmail organizing (labels / archive / trash) ---------- */
+const SYSTEM_LABELS = ["INBOX", "UNREAD", "STARRED", "IMPORTANT", "TRASH", "SPAM", "SENT", "DRAFT"];
+async function getLabelMap(env) {
+  const d = await gfetch(env, "https://gmail.googleapis.com/gmail/v1/users/me/labels");
+  const map = {};
+  for (const l of (d.labels || [])) map[l.name.toLowerCase()] = l.id;
+  return map;
+}
+// Resolve label names to ids; system labels pass through, user labels created on demand.
+async function resolveLabels(env, names, createMissing) {
+  if (!Array.isArray(names) || !names.length) return [];
+  const map = await getLabelMap(env);
+  const out = [];
+  for (const raw of names) {
+    const n = String(raw).trim();
+    if (!n) continue;
+    if (SYSTEM_LABELS.includes(n.toUpperCase())) { out.push(n.toUpperCase()); continue; }
+    let id = map[n.toLowerCase()];
+    if (!id && createMissing) {
+      const created = await gfetch(env, "https://gmail.googleapis.com/gmail/v1/users/me/labels", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: n, labelListVisibility: "labelShow", messageListVisibility: "show" })
+      });
+      id = created.id; if (id) map[n.toLowerCase()] = id;
+    }
+    if (id) out.push(id);
+  }
+  return out;
+}
+async function organizeEmails(env, ids, addLabels, removeLabels) {
+  if (!Array.isArray(ids) || !ids.length) return "No message ids given.";
+  const addLabelIds = await resolveLabels(env, addLabels, true);
+  const removeLabelIds = await resolveLabels(env, removeLabels, false);
+  if (!addLabelIds.length && !removeLabelIds.length) return "Nothing to change — give add_labels and/or remove_labels.";
+  await gfetch(env, "https://gmail.googleapis.com/gmail/v1/users/me/messages/batchModify", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids: ids.slice(0, 1000), addLabelIds, removeLabelIds })
+  });
+  await audit(env, "organize_emails", { count: ids.length, add: addLabels || [], remove: removeLabels || [] });
+  return `Updated ${ids.length} message(s)` +
+    (addLabels && addLabels.length ? ` +[${addLabels.join(", ")}]` : "") +
+    (removeLabels && removeLabels.length ? ` -[${removeLabels.join(", ")}]` : "") + ".";
+}
+async function trashEmails(env, ids) {
+  if (!Array.isArray(ids) || !ids.length) return "No message ids given.";
+  await gfetch(env, "https://gmail.googleapis.com/gmail/v1/users/me/messages/batchModify", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids: ids.slice(0, 1000), addLabelIds: ["TRASH"], removeLabelIds: ["INBOX", "UNREAD"] })
+  });
+  await audit(env, "trash_emails", { count: ids.length });
+  return `Moved ${ids.length} message(s) to Trash (recoverable for 30 days).`;
+}
 
 /* ---------- Persistent memory store (ZERO_KV) ---------- */
 async function loadMemories(env) {
