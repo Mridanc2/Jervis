@@ -1,17 +1,19 @@
-name = "gabby-brain"
+name = "zero-brain"
 main = "src/index.js"
 compatibility_date = "2024-11-01"
 
-# Persistent memory lives in D1. Create it once, then paste the id below:
-#   wrangler d1 create gabby-memory
-[[d1_databases]]
-binding = "DB"
-database_name = "gabby-memory"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+# Existing KV namespace — holds Google OAuth tokens AND long-term memory + audit log.
+# Find the id with:  wrangler kv namespace list
+[[kv_namespaces]]
+binding = "ZERO_KV"
+id = "REPLACE_WITH_YOUR_ZERO_KV_NAMESPACE_ID"
 
 [vars]
-MODEL = "claude-sonnet-4-6"
+REDIRECT_URI = "https://zero-brain.<your-subdomain>.workers.dev/oauth/callback"
+ALLOWED_ORIGIN = "https://mridanc2.github.io"
 
 # Secrets are NOT stored here. Set them once with:
 #   wrangler secret put ANTHROPIC_API_KEY
+#   wrangler secret put GOOGLE_CLIENT_ID
+#   wrangler secret put GOOGLE_CLIENT_SECRET
 #   wrangler secret put SHARED_TOKEN

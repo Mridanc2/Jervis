@@ -1,76 +1,67 @@
-# Gabby — Brain (Cloudflare Worker)
+# Gabby — Brain (`zero-brain` Cloudflare Worker)
 
-Gabby's server-side mind. This is the foundation that turns her from a chat
-window into a partner that *acts*: it holds her credentials, runs an
-**agentic tool-use loop**, and gives her **persistent memory** that follows
-the Commander across every device.
+Gabby's server-side mind: it holds the keys and gives her real hands.
+This is the **actual deployed `zero-brain`**, now version-controlled in the
+repo (no secrets in code) and extended with **persistent memory**.
 
-It speaks the exact protocol the web/desktop app already expects, so once
-it's deployed you just paste its URL + token into Gabby's ⚙ Settings.
+## What Gabby can already do
 
-## What it does (Phase 1)
+| Area | Tools |
+|---|---|
+| 📅 **Calendar** | `list_events`, `create_event`, `find_free_time` |
+| 📧 **Gmail** | `search_email`, `draft_email`, `send_email`* |
+| 📁 **Drive** | `search_drive` |
+| 🧠 **Memory** *(new)* | `recall_memory`, `save_memory`, `update_memory`, `forget_memory` |
 
-- **Persistent memory** in Cloudflare **D1** (SQLite). Gabby decides, on her
-  own, when to `save_memory`, `recall_memory`, `update_memory`,
-  `forget_memory` — driven by Claude tool-use.
-- **One-time import**: on first call it seeds D1 from whatever memory the app
-  sends, so nothing is lost moving from `localStorage` to the cloud.
-- **Audit log**: every memory write is recorded in an `audit_log` table.
-  This is the safety floor for *full autonomy* — when destructive/outward
-  tools are added later, they'll be gated and logged here, and you can read
-  the trail (and pull the plug) any time.
+\* `send_email` only fires after you explicitly approve sending; by default she drafts.
+
+## What's new in this version
+
+1. **Persistent memory** in the existing `ZERO_KV` store (no new infra). Gabby
+   decides on her own when to save/recall/update/forget durable facts about
+   you — driven by Claude tool-use. It follows you across every device.
+2. **Live device context now reaches her.** The app sends `memory` (your
+   profile + the new situational-awareness signals) on every `/chat`; the old
+   brain silently dropped it. Now it's injected into her context each turn.
+3. **Audit log** in KV + `GET /audit` (Bearer-protected) — a transparent record
+   of every action she takes (calendar writes, emails, memory edits). This is
+   the safety floor for full autonomy: you can always see what she did.
 
 ## Endpoints
 
 | Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/chat` | Main loop. Body `{ messages, memory? }`, header `Authorization: Bearer <token>`. Returns `{ reply, messages, usage, model }`. |
-| `GET` | `/audit` | Last 100 audit entries (Bearer-protected). Your window into everything she's done. |
-| `GET` | `/health` | Liveness check. |
+| `POST` | `/chat` | Main loop. `{ messages, memory? }`, `Authorization: Bearer <token>`. Returns `{ reply, messages }`. |
+| `GET` | `/oauth/start` | Begin Google authorization (visit once). |
+| `GET` | `/oauth/callback` | Google redirect target; stores the refresh token. |
+| `GET` | `/audit` | Last 100 actions (Bearer-protected). |
+| `GET` | `/` | Health check. |
 
-## Deploy
-
-```bash
-cd brain
-npm i -g wrangler          # if you don't have it
-wrangler login
-
-# 1) Create the memory database, then paste its id into wrangler.toml
-wrangler d1 create gabby-memory
-#   -> copy database_id into wrangler.toml ([[d1_databases]].database_id)
-
-# 2) (optional) create the tables now; they're also auto-created on first call
-wrangler d1 execute gabby-memory --remote --file=schema.sql
-
-# 3) Set secrets (never committed)
-wrangler secret put ANTHROPIC_API_KEY     # your sk-ant-... key
-wrangler secret put SHARED_TOKEN          # any strong random string you choose
-
-# 4) Ship it
-wrangler deploy
-```
-
-Then in Gabby (⚙ Settings):
-
-- **Brain URL** → the deployed `https://gabby-brain.<you>.workers.dev`
-- **Token** → the same `SHARED_TOKEN` you set above
-
-That's it — Gabby now thinks server-side and remembers permanently.
-
-## Configuration
+## Bindings / configuration
 
 | Name | Where | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | secret | Claude API key (stays server-side, never in the browser) |
-| `SHARED_TOKEN` | secret | Shared bearer secret the app sends |
-| `MODEL` | `wrangler.toml` `[vars]` | Model id (default `claude-sonnet-4-6`) |
-| `DB` | `wrangler.toml` d1 binding | The persistent-memory database |
+| `ZERO_KV` | KV binding | Google tokens + long-term memory + audit log |
+| `ANTHROPIC_API_KEY` | secret | Claude API key |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | secrets | Google OAuth app |
+| `SHARED_TOKEN` | secret | Bearer secret the app sends |
+| `REDIRECT_URI` | var | `https://<worker>.workers.dev/oauth/callback` |
+| `ALLOWED_ORIGIN` | var | e.g. `https://mridanc2.github.io` |
 
-## Why server-side?
+## Deploy
 
-Credentials and power must never live in a browser. The brain keeps the API
-key and the action tools on the server, runs the agent loop, enforces the
-audit trail, and (once deployed) runs 24/7 — so Gabby can remember and act
-even when your laptop is closed. This is the seam every future capability
-(calendar, mail, files, automations) plugs into: add a tool here, and she
-can do it.
+You currently maintain `zero-brain` by editing it in the Cloudflare dashboard.
+To ship this version, **paste `src/index.js` over the existing Worker code**
+(bindings/secrets are unchanged, so nothing else needs touching), or use
+wrangler:
+
+```bash
+cd brain
+# one-time: put your KV id into wrangler.toml ([[kv_namespaces]].id)
+wrangler kv namespace list      # find the ZERO_KV id
+wrangler deploy
+```
+
+No Settings change is needed in the app — same URL, same token. Memory and the
+audit log start working immediately; existing calendar/mail/drive behaviour is
+unchanged.
