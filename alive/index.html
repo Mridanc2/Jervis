@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v34" />
+<meta name="jervis-build" content="v35" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1034,11 +1034,12 @@
     }catch(e){ afterSpeak(); }
   }
   // Conversation mode: one tap starts it; after every reply he listens again by himself.
-  var convo=false, heard="", silent=0;
+  var convo=false, heard="", silent=0, chain=0, asksBack=false, lastSpoken="", spokeAt=0;
   function afterSpeak(){
     setState("idle","TAP THE CORE TO SPEAK");
-    if(convo && cfg.auto) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(false); }, 800);
-    else rearm(1000);
+    spokeAt=Date.now();
+    if(convo && cfg.auto && asksBack && chain<3) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(false); }, 800);
+    else { convo=false; chain=0; rearm(1200); }
   }
   function speak(t){
     var text=cfg.speak ? clean(t) : "";
@@ -1308,6 +1309,7 @@
           .map(function(m){ return { role:m.role, text:m.content.slice(0,240) }; });
         memSave();
         addMsg("jervis", reply);
+        lastSpoken=reply; asksBack=/[?؟]["”')\]]*\s*$/.test(reply);
         vaultLog("nova", reply);
         if(voice){ if(!streamed) voice.push(reply); voice.end(); }
         else { speak(reply); setState("idle","TAP THE CORE TO SPEAK"); }
@@ -1372,8 +1374,7 @@
       if(core.getAttribute("data-state")!=="listening") return;   // already thinking or talking
       setState("idle","TAP THE CORE TO SPEAK");
       if(convo && cfg.auto){
-        if(++silent<3){ setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(false); }, 300); return; }
-        convo=false; silent=0;                  // three quiet rounds: the conversation is over
+        convo=false; silent=0; chain=0;         // nothing was said in answer: the conversation is over
       }
       rearm(400);
     };
@@ -1395,20 +1396,37 @@
     clearTimeout(quietT); heard="";
     if(rec && (listening || starting)){ starting=false; clearTimeout(startT); try{ rec.abort(); }catch(e){} }
   }
+  // Her own voice, coming back through the microphone: most of the words just heard are words she just said.
+  function isEcho(text){
+    if(!lastSpoken || Date.now()-spokeAt>25000) return false;
+    var norm=function(t){ return String(t).toLowerCase().replace(/[^֐-׿a-z0-9\s]/g," ").split(/\s+/).filter(function(w){ return w.length>1; }); };
+    var words=norm(text), said=norm(lastSpoken), hit=0;
+    if(words.length<3) return false;
+    words.forEach(function(w){ if(said.indexOf(w)>=0) hit++; });
+    return hit/words.length>=0.6;
+  }
+  var STOP_WORDS=/^(נובה[\s,]*)?(שקט|די|עצרי|תעצרי|תפסיקי|מספיק|סטופ|stop|quiet)[\s.!]*$/i;
   function sendHeard(){
     var f=heard.trim(); heard=""; clearTimeout(quietT);
     if(!f) return;
+    if(isEcho(f)) return;                        // she heard herself: nothing is sent
+    if(STOP_WORDS.test(f)){                     // "quiet" ends everything at once, without a reply
+      convo=false; chain=0; inputEl.value=""; stopSpeaking(); closeMic();
+      setState("idle","TAP THE CORE TO SPEAK"); rearm(1500);
+      return;
+    }
     if(passive){
       var m=WAKE.exec(f);
       if(!m || m.index>12) return;              // not for her, or her name only came up mid-sentence: nothing is sent
       var rest=f.slice(m.index+m[0].length).replace(/^[\s,.:;!?]+/,"").trim();
-      convo=true; silent=0;
+      convo=true; silent=0; chain=0;
+      if(STOP_WORDS.test(rest)){ convo=false; return; }
       if(rest.length>1){ ask(rest); return; }
-      closeMic();                               // just his name: he turns to you and waits for the request
+      closeMic();                               // just her name: she turns to you and waits for the request
       setTimeout(function(){ if(!listening && core.getAttribute("data-state")==="idle") startListening(false); }, 250);
       return;
     }
-    silent=0; inputEl.value=""; ask(f);
+    silent=0; chain++; inputEl.value=""; ask(f);
   }
   function startListening(asPassive){
     if(!rec || listening || starting) return;
@@ -1431,7 +1449,7 @@
     if(listening && !passive){ convo=false; try{rec.stop();}catch(e){} return; }   // a tap while he listens ends the conversation
     if(listening || starting){ closeMic(); listening=false; }                                    // a tap during background listening: straight to you
     if(core.getAttribute("data-state")==="speaking"){ stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK"); }
-    convo=true; silent=0; setTimeout(function(){ startListening(false); }, 250);      // a tap while he talks cuts in
+    convo=true; silent=0; chain=0; setTimeout(function(){ startListening(false); }, 250);      // a tap while he talks cuts in
   }
   // the screen has to stay on for him to keep hearing you
   var wakeLock=null;
@@ -1475,7 +1493,7 @@
     // Out loud only when it is private: headphones or the car. On the phone's own speaker she stays
     // silent and just shows the message, unless you switched speaker reading on yourself.
     if(!cfg.speak || !(cfg.speakerRead || privateAudio())) return;
-    closeMic(); convo=true; silent=1;            // after reading it out she listens once for your answer
+    closeMic(); convo=true; silent=0; chain=0; asksBack=!!m.canReply; lastSpoken=m.text;   // after reading it out she listens once for your answer
     var v=Speaker();
     var mail=m.app==="Gmail";
     v.push(L((mail ? "Email from " : "Message from ")+m.from+": "+m.text.slice(0,400)+". "+(m.canReply ? "Want to answer?" : ""), (mail ? "מייל מ" : "הודעה מ")+m.from+": "+m.text.slice(0,400)+". "+(m.canReply ? "לענות?" : "")));
