@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v32" />
+<meta name="jervis-build" content="v33" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -353,6 +353,11 @@
         <div class="hint">From your ElevenLabs account → Profile → API key. Stored locally only. Without it, Nova falls back to the basic browser voice.</div>
       </div>
       <div class="field">
+        <label>GOOGLE HELPER KEY (Gmail and Drive, through your cloud helper)</label>
+        <input id="cfgBrainKey" type="password" placeholder="the key you set in Cloudflare" autocomplete="off" />
+        <div class="hint" id="brainInfo"></div>
+      </div>
+      <div class="field">
         <label>HOME STATION PAIRING CODE (long memory on your computer)</label>
         <input id="cfgPair" type="text" placeholder="station name and code" autocomplete="off" autocapitalize="off" dir="ltr" />
         <div class="hint" id="pairInfo"></div>
@@ -429,7 +434,7 @@
     apiKey:"", model:"claude-sonnet-5-5", lang:"he-IL",
     name:"Commander", speak:true, auto:true,
     elKey:"", elVoice:"4tRn1lSkEn13EVTuqb0g", elOn:true,
-    web:true, budget:true, always:true, readMsgs:true, readGroups:false, speakerRead:false
+    web:true, budget:true, always:true, readMsgs:true, readGroups:false, speakerRead:false, brainUrl:"https://zero-brain.mr-idanc.workers.dev", brainToken:""
   }, load());
   if(!cfg.heDefault){ cfg.lang="he-IL"; cfg.heDefault=true; save(); }   // Hebrew is the default; applied once
   // Move once to the current generation of models. The old choice is remembered, and if the new
@@ -473,6 +478,7 @@
       (cfg.budget ? "HIS MONEY. You are linked to his spending tracker, Rega Lifney. Whenever he mentions wanting to buy something, or asks about his money or spending, call budget_status first and answer from its numbers: what is left of today's cap, how many purchases he already made today, and how this compares with his usual spending. If the purchase would break the daily cap or continue a run of same-type purchases today, say so plainly and suggest waiting 48 hours. Call budget_record only after he tells you his decision. Amounts are in Israeli shekels. This is budgeting and awareness only; never give investment advice." : ""),
       "YOUR HANDS. You can see: when he attaches a photo, a screenshot or a PDF, look at it and answer about it directly. You cannot send messages, place calls or open apps yourself. When he wants to navigate somewhere, call someone, send a WhatsApp, SMS or email, or open a site, call offer_action: it puts a button on screen and the action happens only when he taps it, so say it is ready, never that it was sent. When he shares a message he received and wants help answering, give two or three short reply options in his own voice and call offer_action (kind whatsapp, text = the reply) once per option. Use list_edit for shopping lists and any other list.",
       (stationOn() ? "YOUR LONG MEMORY. Besides the short memory you carry, you keep a notebook on his home computer: a folder of notes he can open and edit himself. Its heart is the note אני.md, which you are given every turn, plus a note per person (אנשים/), per project (פרויקטים/), lists (רשימות/) and a daily note with your conversations (יומן/). Treat it as your own memory. When someone or something comes up that you may have notes on, look it up with vault_search or vault_read before answering; never say you do not remember without looking. When you learn something that should still be known in a month (about him, a person in his life, a plan, a decision, a preference), write it down with vault_write in the right note, in a short factual line, without announcing it. Keep אני.md tidy: add under the right heading rather than piling lines at the end. If the notebook cannot be reached, say so plainly when it matters and carry on." : ""),
+      (cloudOn() ? "HIS EMAIL AND FILES. Through google_helper you can search and read his Gmail, sum up what came in, find files in his Drive and prepare draft replies. Use it when he asks about mail or a document, and in the morning brief if something important may be waiting. For a reply: agree the wording with him, read the exact text aloud, and only after a clear yes ask the helper to send it; until then every request says 'draft only, do not send'. If the helper reports that Google is not connected, tell him it needs to be reconnected once." : ""),
       (hasCal ? "HIS CALENDAR. You see his calendar for the next day and a half every turn; use calendar_list for anything further. Use it without being asked: mention what is coming up when it is relevant, warn about clashes, and work out free time yourself. When he asks to schedule something, call calendar_add straight away with sensible defaults (one hour unless he said otherwise), then say in one sentence what you added. Work out dates from the current date and time you are given; never guess a weekday. Delete an event only after he confirmed exactly which one." : ""),
       "HIS MESSAGES. If he asks what messages came in, read out the recent incoming messages listed for you. When he wants to answer one, work out the wording with him, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If he changes the wording, read the new version back and ask again. If he says no or goes quiet, send nothing."
     ].filter(Boolean).join("\n\n");
@@ -707,6 +713,29 @@
     }catch(e){ return Promise.resolve(false); }
   }
 
+  // ---------- his Google account, through the cloud helper ----------
+  // A small service of his own, set up in June, already holds the connection to his Gmail and Drive.
+  // She hands it a request in plain words and gets the answer back. It needs its own key.
+  function cloudOn(){ return !!(cfg.brainUrl && cfg.brainToken); }
+  var CLOUD_TOOLS=[
+    { name:"google_helper", description:"Hand a request about the user's Gmail or Google Drive to the helper that is connected to their Google account. It can search and read emails, summarise what came in, find a file in Drive, and prepare a draft reply. Write the whole request in plain words, with names, dates and what you want back. It can also send an email, so every request must say either 'draft only, do not send' or, only after the user heard the exact text and clearly said yes, 'send it'. It takes a few seconds; say you are checking.",
+      input_schema:{ type:"object", properties:{ request:strProp("The full request, in plain words") }, required:["request"] } }
+  ];
+  function runCloudTool(name, inp){
+    if(name!=="google_helper") return null;
+    if(!cloudOn()) return { error:"The Google helper is not connected on this device. He can add its key in the settings." };
+    var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 60000);
+    return fetch(cfg.brainUrl.replace(/\/+$/,"")+"/chat", {
+      method:"POST", signal:ctl.signal,
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+cfg.brainToken },
+      body:JSON.stringify({ text:String(inp.request||""), memory:"You are being called by Nova, the user's assistant, as a helper for Gmail and Drive. Answer Nova with the facts only, briefly, in Hebrew. Never send an email unless the request explicitly says 'send it'." })
+    }).then(function(r){
+      clearTimeout(timer);
+      if(r.status===401) return { error:"The helper rejected the key. He should check it in the settings." };
+      return r.json().then(function(d){ return d.reply ? { answer:String(d.reply).slice(0,6000) } : { error:String(d.error || "The helper gave no answer.") }; });
+    }, function(){ clearTimeout(timer); return { error:"The Google helper did not answer in time." }; });
+  }
+
   function runTool(name, input){
     var c=toolCard(name, input||{}), card=holoCard(c[0], c[1], c[2]), r;
     var finish=function(out){
@@ -720,6 +749,7 @@
       if(r===null) r=runMessageTool(name, input||{});
       if(r===null) r=runCalendarTool(name, input||{});
       if(r===null) r=runVaultTool(name, input||{});
+      if(r===null) r=runCloudTool(name, input||{});
       if(r===null) r=runBudgetTool(name, input);
     }catch(e){ r={ error:String(e&&e.message||e) }; }
     if(r && typeof r.then==="function") return r.then(finish, function(e){ return finish({ error:String(e&&e.message||e) }); });
@@ -781,6 +811,7 @@
     if(name==="set_inner_state") return ["mood","INNER STATE",[inp.mood, up(inp.reason)]];
     if(name==="budget_status") return ["budget","READING SPENDING TRACKER",["Today, the daily cap, the waiting list and your history"]];
     if(name==="budget_record") return ["budget","LOGGING DECISION",[inp.name, (inp.price||"?")+" NIS · "+up(inp.decision)]];
+    if(name==="google_helper") return ["mail","ASKING GOOGLE HELPER",[inp.request]];
     if(name==="vault_search") return ["memory","SEARCHING LONG MEMORY",[inp.query]];
     if(name==="vault_read") return ["memory","READING NOTE",[inp.path]];
     if(name==="vault_write") return ["memory","WRITING TO LONG MEMORY",[inp.path]];
@@ -801,6 +832,7 @@
     if(name==="budget_status") return ["Spent today: "+out.today.spent+" NIS in "+out.today.purchases+(out.today.purchases===1?" purchase":" purchases"),
       out.daily_cap ? "CAP LEFT "+out.cap_left_today+" NIS" : "NO DAILY CAP SET", out.waiting_48_hours.length+" WAITING 48H"];
     if(name==="budget_record") return [inp.name, inp.price+" NIS · "+up(out.recorded), out.cap_left_today!==null ? "CAP LEFT "+out.cap_left_today+" NIS" : ""];
+    if(name==="google_helper") return [String(out.answer||"").slice(0,90), "ANSWERED"];
     if(name==="vault_search") return [inp.query, (out.results||[]).length+" PASSAGES"];
     if(name==="vault_read") return [out.note||inp.path];
     if(name==="vault_write") return [out.saved||inp.path, "SAVED"];
@@ -1210,6 +1242,7 @@
     if(inApp && cfg.readMsgs) tools=tools.concat(MESSAGE_TOOLS);
     if(hasCal) tools=tools.concat(CALENDAR_TOOLS);
     if(stationOn()) tools=tools.concat(VAULT_TOOLS);
+    if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
     if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
     var hops=0; // guards the budget tool loop
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
@@ -1575,7 +1608,7 @@
   function openSettings(){
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
     $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead;
-    $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? "Paired"+(vaultUp ? " and reachable." : ", but the computer is not answering right now.")+" Paste a new code to change it, or type OFF to unpair." : "Not paired."; $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
+    $("#cfgBrainKey").value=cfg.brainToken; $("#brainInfo").textContent= cloudOn() ? "Connected to "+cfg.brainUrl.replace(/^https:\/\//,"")+"." : "Not connected."; $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? "Paired"+(vaultUp ? " and reachable." : ", but the computer is not answering right now.")+" Paste a new code to change it, or type OFF to unpair." : "Not paired."; $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
     $("#memInfo").textContent="Nova remembers "+mem.facts.length+" facts and "+mem.tasks.filter(function(t){ return !t.done; }).length+" open tasks. Kept in this browser and sent to Anthropic with each message.";
     modal.classList.add("show");
@@ -1585,7 +1618,7 @@
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
     cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; if(!cfg.always && passive) closeMic();
-    var pc=$("#cfgPair").value.trim(); if(/^off$/i.test(pc)){ cfg.stationUrl=""; cfg.stationToken=""; } else if(pc) pairStation(pc).then(function(ok){
+    cfg.brainToken=$("#cfgBrainKey").value.trim(); var pc=$("#cfgPair").value.trim(); if(/^off$/i.test(pc)){ cfg.stationUrl=""; cfg.stationToken=""; } else if(pc) pairStation(pc).then(function(ok){
       if(!ok){ addMsg("error",L("That pairing code is wrong, used or expired.","קוד הצימוד שגוי, כבר נוצל או שפג תוקפו.")); return; }
       vaultRefresh().then(function(){ addMsg("jervis", vaultUp ? L("Paired. My long memory is connected.","צומדתי. הזיכרון הארוך שלי מחובר.") : L("Paired, but the home computer is not answering right now.","צומדתי, אבל המחשב בבית לא עונה כרגע.")); });
     }); else vaultRefresh(); cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
