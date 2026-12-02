@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v41" />
+<meta name="jervis-build" content="v42" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -653,7 +653,7 @@
     img.src=url;
   }
   var shellVer=""; try{ if(window.NovaNative) shellVer=String(window.NovaNative.shell()).replace("android-",""); }catch(e){}
-  var multiOk=!window.NovaNative || parseFloat(shellVer)>=0.5;
+  var multiOk=!window.NovaNative || parseFloat(shellVer)>=0.6;
   if(!multiOk) fileIn.removeAttribute("multiple");
   document.getElementById("camBtn").onclick=function(){ fileIn.value=""; fileIn.click(); };
   fileIn.onchange=function(){
