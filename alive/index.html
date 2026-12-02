@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v23" />
+<meta name="jervis-build" content="v24" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1029,6 +1029,8 @@
         } else if(ev.type==="content_block_delta"){
           b=data.content[ev.index]; var dl=ev.delta; if(!b || !dl) return;
           if(dl.type==="text_delta"){ b.text=(b.text||"")+dl.text; onText(dl.text); }
+          else if(dl.type==="thinking_delta") b.thinking=(b.thinking||"")+dl.thinking;
+          else if(dl.type==="signature_delta") b.signature=dl.signature;
           else if(dl.type==="input_json_delta") parts[ev.index]+=dl.partial_json;
           else if(dl.type==="citations_delta"){ if(!b.citations) b.citations=[]; b.citations.push(dl.citation); }
         } else if(ev.type==="content_block_stop"){
@@ -1051,7 +1053,7 @@
           }
           if(!x.done) return read();
           // an empty text block is not allowed when the reply is sent back during a tool round
-          data.content=data.content.filter(function(c){ return c && !(c.type==="text" && !c.text); });
+          data.content=data.content.filter(function(c){ return c && !(c.type==="text" && !c.text) && !(c.type==="thinking" && !c.signature); });
           return data;
         });
       }
@@ -1092,7 +1094,8 @@
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
 
     function send(){
-      var body={ model:cfg.model, max_tokens:1024, system:systemPrompt(), messages:turn };
+      var body={ model:cfg.model, max_tokens:4096, system:systemPrompt(), messages:turn };
+      if(/-5-5$/.test(cfg.model)) body.output_config={ effort:"low" };
       if(tools && tools.length){ body.tools=tools.slice(); var lt=body.tools.length-1; body.tools[lt]=Object.assign({}, body.tools[lt], { cache_control:{ type:"ephemeral" } }); }
       claudeStream(body, function(t){
         streamed=true; live+=t;
@@ -1138,7 +1141,8 @@
         }
         thinking.remove();
         var reply=(data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim();
-        if(!reply) reply="…I don't have a response for that.";
+        if(!reply && data.stop_reason==="refusal") reply=L("I can't help with that one.","עם זה אני לא יכולה לעזור.");
+        if(!reply) reply=L("I don't have an answer for that.","אין לי תשובה לזה.");
         history.push({role:"assistant", content:reply});
         // keep the tail of this conversation so the next session can pick up from it
         mem.lastSeen=Date.now();
