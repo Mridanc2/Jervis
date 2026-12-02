@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jervis" />
 <title>JERVIS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v7-hebrew" />
+<meta name="jervis-build" content="v8" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -789,7 +789,7 @@
     // working copy for this turn — grows if a server-side tool (web search) pauses
     var turn=history.slice();
     var tools=[];
-    if(cfg.web) tools.push({type:"web_search_20260209", name:"web_search"});
+    if(cfg.web) tools.push({type:"web_search_20260209", name:"web_search", allowed_callers:["direct"]});   // "direct" keeps it usable on every model, Haiku included
     tools=tools.concat(MEMORY_TOOLS);
     if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
     var hops=0; // guards the budget tool loop
@@ -1140,11 +1140,11 @@
       }
 
       for(i=0;i<N;i++){
-        var pn=pts[i], z=P[i*3+2], depth=.3+.7*(z+1)/2, gl=glow[i], s=pn.w*unit*(1+z*.25)*(1+gl*1.2);
+        var pn=pts[i], z=P[i*3+2], depth=.3+.7*(z+1)/2, gl=glow[i], s0=pn.w*unit*(1+z*.25), s=s0*(1+gl*.9);
         ctx.fillStyle= (pn.c>.86 || gl>.5) ? "rgb(255,238,215)" : pn.c>.58 ? "rgb(255,"+Math.round(84+90*heat)+",104)" : "rgb(255,"+Math.round(150+60*heat)+",72)";
         ctx.globalAlpha=Math.min(1,depth*E*.9+gl*.4);
         ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],Math.max(.5,s),0,TAU); ctx.fill();
-        if(pn.c>.86 || gl>.08){ ctx.globalAlpha=Math.min(1,(.12+gl*.3)*depth*E); ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],s*4,0,TAU); ctx.fill(); }
+        if(pn.c>.86 || gl>.08){ ctx.globalAlpha=Math.min(1,(.1+gl*.14)*depth*E); ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],s0*(3+gl*1.5),0,TAU); ctx.fill(); }
       }
 
       // arcs: each one wobbles on its own axis; comets fade from a bright head to nothing
