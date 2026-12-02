@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v20" />
+<meta name="jervis-build" content="v21" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -361,6 +361,14 @@
         <label class="switch"><input type="checkbox" id="cfgAlways" checked /><span class="slider"></span></label>
       </div>
       <div class="toggle">
+        <span>Read incoming WhatsApp messages aloud (Android app)</span>
+        <label class="switch"><input type="checkbox" id="cfgReadMsgs" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
+        <span>… including group chats</span>
+        <label class="switch"><input type="checkbox" id="cfgReadGroups" /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
         <span>Auto-send after voice</span>
         <label class="switch"><input type="checkbox" id="cfgAuto" checked /><span class="slider"></span></label>
       </div>
@@ -403,7 +411,7 @@
     apiKey:"", model:"claude-sonnet-4-6", lang:"he-IL",
     name:"Commander", speak:true, auto:true,
     elKey:"", elVoice:"4tRn1lSkEn13EVTuqb0g", elOn:true,
-    web:true, budget:true, always:true
+    web:true, budget:true, always:true, readMsgs:true, readGroups:false
   }, load());
   if(!cfg.heDefault){ cfg.lang="he-IL"; cfg.heDefault=true; save(); }   // Hebrew is the default; applied once
   function isHe(){ return cfg.lang.slice(0,2)==="he"; }
@@ -439,6 +447,7 @@
       (cfg.web ? "You can search the web for current information when a question needs up-to-date facts (news, prices, recent events, anything past your training). Search when it genuinely helps; otherwise just answer. Keep spoken replies concise even after searching." : ""),
       (cfg.budget ? "You are linked to "+cfg.name+"'s spending tracker, Rega Lifney. Whenever they mention wanting to buy something, or ask about their money or spending, call budget_status first and answer from its numbers: what is left of today's cap, how many purchases they already made today, and how this compares with their usual spending. If the purchase would break the daily cap or continue a run of same-type purchases today, say so plainly and suggest waiting 48 hours. Call budget_record only after they tell you their decision. Amounts are in Israeli shekels. This is budgeting and awareness only; never give investment advice." : ""),
       "You can see: when they attach a photo, a screenshot or a PDF, look at it and answer about it directly. You cannot send messages, place calls or open apps yourself. When they want to navigate somewhere, call someone, send a WhatsApp, SMS or email, or open a site, call offer_action: it puts a button on screen and the action happens only when they tap it, so say it is ready, never that it was sent. When they share a message they received and want help answering, give two or three short reply options in their own voice and call offer_action (kind whatsapp, text = the reply) once per option. Use list_edit for shopping lists and any other list.",
+      "When recent incoming messages are listed and they want to answer one, work out the wording with them, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If they change the wording, read the new version back and ask again. If they say no or go quiet, send nothing.",
       "Never read out markdown symbols, asterisks, or emoji as words. Write plainly."
     ].join(" ");
   }
@@ -463,6 +472,7 @@
     if(mem.facts.length) out.push("What you remember about them: "+mem.facts.slice(-60).map(function(f){ return "["+f.d+"] "+f.text; }).join(" | ")+".");
     if(open.length) out.push("Their open tasks and reminders: "+open.map(function(t){ return t.text+(t.due?" (due "+t.due+")":""); }).join(" | ")+".");
     var ln=Object.keys(mem.lists||{}); if(ln.length) out.push("Their lists: "+ln.map(function(k){ return k+": "+mem.lists[k].join(", "); }).join(" | ")+".");
+    var mc=msgContext(); if(mc) out.push(mc);
     if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
     if(prevLast.length) out.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
     return out.join(" ");
@@ -599,7 +609,7 @@
 
   function runTool(name, input){
     var c=toolCard(name, input||{}), card=holoCard(c[0], c[1], c[2]), r;
-    try{ r=runMemoryTool(name, input||{}); if(r===null) r=runActionTool(name, input||{}); if(r===null) r=runBudgetTool(name, input); }
+    try{ r=runMemoryTool(name, input||{}); if(r===null) r=runActionTool(name, input||{}); if(r===null) r=runMessageTool(name, input||{}); if(r===null) r=runBudgetTool(name, input); }
     catch(e){ r={ error:String(e&&e.message||e) }; }
     if(r && r.error) card.fail(r.error); else card.done(toolDone(name, input||{}, r));
     renderHud();
@@ -661,6 +671,7 @@
     if(name==="set_inner_state") return ["mood","INNER STATE",[inp.mood, up(inp.reason)]];
     if(name==="budget_status") return ["budget","READING SPENDING TRACKER",["Today, the daily cap, the waiting list and your history"]];
     if(name==="budget_record") return ["budget","LOGGING DECISION",[inp.name, (inp.price||"?")+" NIS · "+up(inp.decision)]];
+    if(name==="send_reply") return ["mail","SENDING REPLY",[inp.text]];
     if(name==="offer_action") return ["task","PREPARING ACTION",[inp.label, up(inp.kind)]];
     if(name==="list_edit") return ["task","UPDATING LIST",[inp.list]];
     return ["memory", up(name).replace(/_/g," "), []];
@@ -674,6 +685,7 @@
     if(name==="budget_status") return ["Spent today: "+out.today.spent+" NIS in "+out.today.purchases+(out.today.purchases===1?" purchase":" purchases"),
       out.daily_cap ? "CAP LEFT "+out.cap_left_today+" NIS" : "NO DAILY CAP SET", out.waiting_48_hours.length+" WAITING 48H"];
     if(name==="budget_record") return [inp.name, inp.price+" NIS · "+up(out.recorded), out.cap_left_today!==null ? "CAP LEFT "+out.cap_left_today+" NIS" : ""];
+    if(name==="send_reply") return [out.to, "SENT"];
     if(name==="offer_action") return [inp.label, "READY · TAP THE BUTTON"];
     if(name==="list_edit") return [inp.list, out.items.length+" ITEMS"];
     return null;
@@ -1057,6 +1069,7 @@
     // Haiku cannot run the newer search tool (it relies on programmatic tool calling), so it gets the basic one
     if(cfg.web) tools.push(/haiku/.test(cfg.model) ? {type:"web_search_20250305", name:"web_search", max_uses:3} : {type:"web_search_20260209", name:"web_search"});
     tools=tools.concat(MEMORY_TOOLS, ACTION_TOOLS);
+    if(inApp && cfg.readMsgs) tools=tools.concat(MESSAGE_TOOLS);
     if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
     var hops=0; // guards the budget tool loop
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
@@ -1215,7 +1228,7 @@
   function rearm(ms){
     if(!rec || !cfg.always || micBlocked) return;
     setTimeout(function(){
-      if(cfg.always && !micBlocked && !listening && !convo && !document.hidden && core.getAttribute("data-state")==="idle") startListening(true);
+      if(cfg.always && !micBlocked && !listening && !convo && (inApp || !document.hidden) && core.getAttribute("data-state")==="idle") startListening(true);
     }, ms||400);
   }
   function listen(){
@@ -1232,9 +1245,58 @@
     navigator.wakeLock.request("screen").then(function(w){ wakeLock=w; w.addEventListener("release",function(){ wakeLock=null; }); }).catch(function(){});
   }
   document.addEventListener("visibilitychange", function(){
-    if(document.hidden){ if(passive) closeMic(); }
+    if(document.hidden){ if(passive && !inApp) closeMic(); }
     else { keepAwake(); rearm(600); }
   });
+
+  // ---------- incoming messages (Android app only) ----------
+  // The app passes on WhatsApp notifications. She reads a new message aloud, then listens: you can
+  // dictate an answer, and it is sent only after she has read it back and you said yes.
+  var inbox=[], msgQueue=[];
+  function msgContext(){
+    if(!inbox.length) return "";
+    return "Recent incoming messages on their phone, newest last (id, sender, text): "+inbox.slice(-6).map(function(m){ return "["+m.id+"] "+m.app+" from "+m.from+": "+m.text.slice(0,300)+(m.canReply ? "" : " (cannot be answered from here)"); }).join(" | ")+".";
+  }
+  var MESSAGE_TOOLS=[
+    { name:"send_reply", description:"Send a reply to one of the recent incoming messages, through the phone, as the user. Never call this on your own initiative. First say the exact reply aloud and ask whether to send it; call this only after they clearly said yes to that exact wording.",
+      input_schema:{ type:"object", properties:{ id:strProp("The id of the message being answered, e.g. m3"), text:strProp("The exact reply they approved") }, required:["id","text"] } }
+  ];
+  function runMessageTool(name, inp){
+    if(name!=="send_reply") return null;
+    var m=inbox.filter(function(x){ return x.id===inp.id; })[0];
+    if(!m) return { error:"No such message. Use an id from the recent messages." };
+    if(!String(inp.text||"").trim()) return { error:"Empty reply." };
+    var ok=false; try{ ok=window.NovaNative.replyMessage(m.id, String(inp.text)); }catch(e){}
+    if(!ok) return { error:"The phone could not send it. That message can no longer be answered from here; offer a WhatsApp button instead." };
+    m.canReply=false; m.answered=String(inp.text);
+    addMsg("user","↩ "+m.from+": "+inp.text);
+    return { sent:true, to:m.from };
+  }
+  function announce(m){
+    inbox.push(m); if(inbox.length>20) inbox.shift();
+    var d=document.createElement("div"); d.className="msg act";
+    var p=document.createElement("div"); p.className="actprev"; p.dir="auto"; p.textContent="💬 "+m.app+" · "+m.from+"\n"+m.text; d.appendChild(p);
+    logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
+    if(!cfg.speak) return;
+    closeMic(); convo=true; silent=1;            // after reading it out she listens once for your answer
+    var v=Speaker();
+    v.push(L("Message from "+m.from+": "+m.text.slice(0,400)+". "+(m.canReply ? "Want to answer?" : ""), "הודעה מ"+m.from+": "+m.text.slice(0,400)+". "+(m.canReply ? "לענות?" : "")));
+    v.end();
+  }
+  function pumpMessages(){
+    if(!msgQueue.length || listening && !passive) return;
+    if(core.getAttribute("data-state")!=="idle" || convo) return;     // never talk over a conversation
+    announce(msgQueue.shift());
+  }
+  if(inApp){
+    window.NovaBridge.onMessage=function(m){
+      if(!cfg.readMsgs || !m || !m.text) return;
+      if(m.group && !cfg.readGroups) return;       // group chats stay quiet unless switched on
+      msgQueue.push(m); if(msgQueue.length>8) msgQueue.shift();
+      pumpMessages();
+    };
+    setInterval(pumpMessages, 2500);
+  }
 
   // ---------- events ----------
   function submit(){ var v=inputEl.value.trim(); if(!v) return; inputEl.value=""; ask(v); }
@@ -1287,7 +1349,7 @@
   // ---------- settings ----------
   function openSettings(){
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
-    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always;
+    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups;
     $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
     $("#memInfo").textContent="Nova remembers "+mem.facts.length+" facts and "+mem.tasks.filter(function(t){ return !t.done; }).length+" open tasks. Kept in this browser and sent to Anthropic with each message.";
@@ -1297,7 +1359,7 @@
   modal.addEventListener("click",function(e){ if(e.target===modal) modal.classList.remove("show"); });
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
-    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; if(!cfg.always && passive) closeMic();
+    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; if(!cfg.always && passive) closeMic();
     cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
     cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
@@ -1611,6 +1673,19 @@
     setState("idle", cfg.apiKey ? "TAP THE CORE TO SPEAK" : "ADD A KEY IN SETTINGS");
     setInterval(function(){ rearm(0); }, 4000); keepAwake();   // background listening restarts itself whenever he is idle
     document.addEventListener("pointerdown", function(){ keepAwake(); micBlocked=false; }, { passive:true });
+    if(inApp && cfg.readMsgs && window.NovaNative.messagesEnabled){
+      var hasAccess=false; try{ hasAccess=window.NovaNative.messagesEnabled(); }catch(e){}
+      if(!hasAccess){
+        var ad=document.createElement("div"); ad.className="msg act";
+        var ap=document.createElement("div"); ap.className="actprev"; ap.dir="auto";
+        ap.textContent=L("To read your WhatsApp messages aloud I need notification access. Android will show a list: switch Nova on.","כדי להקריא לך הודעות וואטסאפ אני צריכה גישה להתראות. Android יציג רשימה: הפעל בה את Nova.");
+        var ab=document.createElement("button"); ab.className="actbtn"; ab.textContent=L("Open the setting","פתח את ההגדרה");
+        ab.onclick=function(){ try{ window.NovaNative.openMessageAccess(); }catch(e){} };
+        ad.appendChild(ap); ad.appendChild(ab); logEl.appendChild(ad);
+      } else {
+        try{ JSON.parse(window.NovaNative.pendingMessages()).forEach(function(m){ window.NovaBridge.onMessage(m); }); }catch(e){}
+      }
+    }
     if(cfg.apiKey) wake(); else greet();   // with a brain, Jervis opens the conversation himself
     if(/[?#&]demo\b/.test(location.search+location.hash)) setTimeout(holoDemo, 600);
   }, 1700);
