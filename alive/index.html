@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v37" />
+<meta name="jervis-build" content="v38" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -276,7 +276,7 @@
       <div class="chips" id="chips"></div>
 
       <div class="attach" id="attach" hidden></div>
-      <input type="file" id="fileIn" accept="image/*,application/pdf" hidden />
+      <input type="file" id="fileIn" accept="image/*,application/pdf" multiple hidden />
       <div class="bar">
         <button class="mic" id="micBtn" aria-label="Voice input">&#127897;</button>
         <button class="mic" id="camBtn" aria-label="Attach a photo or file">&#128247;</button>
@@ -610,23 +610,28 @@
     return null;
   }
 
-  // a photo, a picture from the gallery or a PDF, attached to the next thing you say or type
-  var pending=null, attachEl=document.getElementById("attach"), fileIn=document.getElementById("fileIn");
+  // photos, pictures from the gallery and PDFs, several at once, attached to the next thing you say or type
+  var pending=[], MAX_FILES=8, attachEl=document.getElementById("attach"), fileIn=document.getElementById("fileIn");
   function showAttach(){
     attachEl.innerHTML="";
-    if(!pending){ attachEl.hidden=true; return; }
+    if(!pending.length){ attachEl.hidden=true; return; }
     attachEl.hidden=false;
-    var s=document.createElement("span"); s.dir="auto"; s.textContent="📎 "+pending.name+" · "+L("now say or type what to do with it","עכשיו אמור או הקלד מה לעשות עם זה");
-    var x=document.createElement("button"); x.textContent="✕"; x.setAttribute("aria-label","Remove attachment"); x.onclick=function(){ pending=null; showAttach(); };
+    var s=document.createElement("span"); s.dir="auto";
+    s.textContent="📎 "+(pending.length===1 ? pending[0].name : L(pending.length+" files", pending.length+" קבצים"))+" · "+L("now say or type what to do with "+(pending.length===1 ? "it" : "them"),"עכשיו אמור או הקלד מה לעשות "+(pending.length===1 ? "עם זה" : "איתם"));
+    var x=document.createElement("button"); x.textContent="✕"; x.setAttribute("aria-label","Remove attachments"); x.onclick=function(){ pending=[]; showAttach(); };
     attachEl.appendChild(s); attachEl.appendChild(x);
+  }
+  function addPending(block, name){
+    if(pending.length>=MAX_FILES){ addMsg("error",L("Up to "+MAX_FILES+" files at a time.","עד "+MAX_FILES+" קבצים בכל פעם.")); return; }
+    pending.push({ block:block, name:name }); showAttach();
   }
   function takeFile(file){
     if(!file) return;
     var name=file.name||"file";
     if(file.type==="application/pdf"){
-      if(file.size>8*1024*1024){ addMsg("error",L("That PDF is too large (limit 8 MB).","הקובץ גדול מדי (עד 8 מ״ב).")); return; }
+      if(file.size>8*1024*1024){ addMsg("error",L(name+" is too large (limit 8 MB).",name+" גדול מדי (עד 8 מ״ב).")); return; }
       var fr=new FileReader();
-      fr.onload=function(){ pending={ block:{ type:"document", source:{ type:"base64", media_type:"application/pdf", data:String(fr.result).split(",")[1] } }, name:name }; showAttach(); };
+      fr.onload=function(){ addPending({ type:"document", source:{ type:"base64", media_type:"application/pdf", data:String(fr.result).split(",")[1] } }, name); };
       fr.readAsDataURL(file); return;
     }
     if(!/^image\//.test(file.type)){ addMsg("error",L("I can read images and PDF files.","אני יודעת לקרוא תמונות וקובצי PDF.")); return; }
@@ -636,14 +641,13 @@
       var k=Math.min(1, 1568/Math.max(img.width,img.height)), c=document.createElement("canvas");
       c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
       c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
-      pending={ block:{ type:"image", source:{ type:"base64", media_type:"image/jpeg", data:c.toDataURL("image/jpeg",.85).split(",")[1] } }, name:name };
-      showAttach();
+      addPending({ type:"image", source:{ type:"base64", media_type:"image/jpeg", data:c.toDataURL("image/jpeg",.85).split(",")[1] } }, name);
     };
-    img.onerror=function(){ URL.revokeObjectURL(url); addMsg("error",L("I could not open that image.","לא הצלחתי לפתוח את התמונה.")); };
+    img.onerror=function(){ URL.revokeObjectURL(url); addMsg("error",L("I could not open "+name+".","לא הצלחתי לפתוח את "+name+".")); };
     img.src=url;
   }
   document.getElementById("camBtn").onclick=function(){ fileIn.value=""; fileIn.click(); };
-  fileIn.onchange=function(){ takeFile(fileIn.files && fileIn.files[0]); };
+  fileIn.onchange=function(){ [].slice.call(fileIn.files||[], 0, MAX_FILES).forEach(takeFile); };
 
   // ---------- long memory: the home station ----------
   // A small server on his own computer keeps a folder of notes (an Obsidian vault). When it is paired,
@@ -1237,10 +1241,10 @@
     if(!hidden) lat={ t0:performance.now() };
     // earlier attachments are dropped from the running conversation so they are not paid for again on every turn
     history=history.map(function(m){ return Array.isArray(m.content) ? { role:m.role, content:(m.content[m.content.length-1].text||"")+" [they showed you a file here earlier]" } : m; });
-    var att= hidden ? null : pending;
-    if(att){ pending=null; showAttach(); }
-    if(!hidden) addMsg("user", (att ? "📎 " : "")+text);
-    history.push({role:"user", content: att ? [att.block, { type:"text", text:text }] : text });
+    var att= hidden ? [] : pending;
+    if(att.length){ pending=[]; showAttach(); }
+    if(!hidden) addMsg("user", (att.length ? "📎"+(att.length>1 ? "×"+att.length : "")+" " : "")+text);
+    history.push({role:"user", content: att.length ? att.map(function(x){ return x.block; }).concat([{ type:"text", text:text }]) : text });
     if(!hidden) vaultLog("me", text);
     if(history.length>16) history=history.slice(-16);
 
