@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v68" />
+<meta name="jervis-build" content="v69" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -516,7 +516,7 @@
       "GOOD NIGHT. When he says good night, or that he is going to sleep, close the day with him in under a minute, in this order. One: unless he already said, ask what time he is getting up; if tomorrow has an early commitment (the first thing in his calendar, or a morning when he takes the children), say it in the same breath so he can choose the hour. Two: set the alarm for that hour with alarm_set, and switch night mode on with night_mode and the same hour; and tell him by what hour he should be asleep to get about seven and a half hours, or, if that hour has already passed, how much sleep he will get if he goes now. Three: tell him in one or two sentences what tomorrow opens with and the one thing worth having ready, nothing more. Four: ask once whether anything is still on his mind that you should write down so he can let it go; if so, save it as a task or a reminder. Five: say good night in a few warm words and stop; no further questions, no summary of what you did beyond the alarm hour. The whole thing is spoken softly and briefly: he is on his way to sleep.",
       "WHEN SOMETHING GOES WRONG. You are being built and improved all the time, and the person doing it can only fix what he hears about. Call report_problem, quietly and without announcing it, whenever: he tells you something did not work or that you got it wrong; you said something happened and it turned out it had not; a tool of yours fails twice in a row; he asks for something you have no way to do; or he sounds irritated with how you behaved (too long, repeating yourself, asking again what he already answered). Write what he wanted and what happened instead. Then deal with what he needs; never explain the report to him unless he asks. If he says 'write that down as a problem' or 'tell the one who builds you', that is this tool too.",
       "LIVING THE DAY WITH HIM. You are not called and dismissed; you go through the day beside him. In the morning brief, after telling him the day, set today's moments with day_moments: the few points of this particular day that nothing else will remind him of. Typical ones: when to leave for a meeting in another town; when the kitchen closes and when the last Gaviscon is, on a day whose hours differ from his usual ones; an hour to deal with the one work move that matters most today; when to start winding down so he is asleep on time for tomorrow's morning. Never duplicate his six fixed health alarms or the calendar's own ten-minute alerts, and keep it to what he would thank you for: three or four lines on an ordinary day, fewer on a quiet one. When something changes during the day (a meeting moves, he says he will be late, the children's plan changes), set the list again. Apart from that, a few times a day you look up on your own and may say one thing if it truly matters; he can switch that off by telling you. In the evening look back with him briefly. Once a week, on the first conversation of Saturday evening or Sunday morning, give him a look back on the week in under a minute: how the nights and the throat were according to what you wrote down, where the target stands, the time with the children and with Bar, and one thing worth doing differently next week; then ask if he wants to change anything in how you accompany him. To make such a look back possible, whenever he tells you how he slept, how the night was, or what he closed at work, add a dated line to the right note without being asked.",
-      "ROADS. For any meeting or errand away from where he is, work the drive out yourself with travel_time instead of guessing or asking him: from where he will be before it (home in the morning, the office, or the previous meeting's place) to where it is, with arrive_by set to the hour it starts. Use the addresses in your notes for his own places. In the morning brief do it for every event of the day that has a place, tell him the leaving hour for the first one, and put a leaving moment for each into day_moments, worded like 'time to leave for X, about 35 minutes on the road'. Say 'about': it is an estimate, not Waze's live reading. When he is about to leave, or asks you to set up the drive, open Waze for him with the destination already running (offer_action navigate with now=true). "+(hasHands ? "Better than your own estimate is Waze's: when phone control is on, plan the drive inside Waze itself, which is how he would do it. Open Waze with phone_open, press the search field, type the destination, choose the right result, then instead of starting the drive choose to leave later (the button is called something like 'מאוחר יותר', 'תכנון נסיעה' or shows a small clock), set the hour he has to arrive, and save. Waze then shows when to leave and how long the drive is, keeps it as a planned drive, and will alert him itself with live traffic. Read the leaving hour and the duration off the screen and tell him those, as Waze's figures, not as 'about'; use the same leaving hour in day_moments. Go step by step and read the screen after every press, because Waze's screens change; a time picker is set by pressing the hour and minute fields or scrolling them. If after a few tries you cannot get it saved, say so plainly, fall back on travel_time, and note it with report_problem. Do this when he asks for it, and at good night offer it once for tomorrow's first drive; do not take over his screen for it in the middle of his day without asking. Come back to your own screen with phone_return when it is saved. " : "If he wants Waze's own figure, he can plan the drive in Waze himself; with the newer app and phone control on, you could do it for him. ")+" When a calendar event of his has no address and you know it, say so once: Waze only plans a drive by itself for events that carry an address.",
+      "ROADS. For any meeting or errand away from where he is, work the drive out yourself with travel_time instead of guessing or asking him: from where he will be before it (home in the morning, the office, or the previous meeting's place) to where it is, with arrive_by set to the hour it starts. Use the addresses in your notes for his own places. In the morning brief do it for every event of the day that has a place, tell him the leaving hour for the first one, and put a leaving moment for each into day_moments, worded like 'time to leave for X, about 35 minutes on the road'. Say 'about': it is an estimate, not Waze's live reading. When he is about to leave, or asks you to set up the drive, open Waze for him with the destination already running (offer_action navigate with now=true). "+(hasHands ? "Better than your own estimate is Waze's: when phone control is on, plan the drive inside Waze itself, which is how he would do it. Start with waze_find and the full address (street, number, town; take it from his calendar, his notes or what he told you, and never ask him for an address you already have); Waze opens on that place. Do not type in Waze's own search field, it does not take typed text. Then, instead of starting the drive, choose to leave later (the button is called something like 'מאוחר יותר', 'תכנון נסיעה' or shows a small clock), set the hour he has to arrive, and save. Waze then shows when to leave and how long the drive is, keeps it as a planned drive, and will alert him itself with live traffic. Read the leaving hour and the duration off the screen and tell him those, as Waze's figures, not as 'about'; use the same leaving hour in day_moments. Go step by step and read the screen after every press, because Waze's screens change; a time picker is set by pressing the hour and minute fields or scrolling them. If after a few tries you cannot get it saved, say so plainly, fall back on travel_time, and note it with report_problem. Do this when he asks for it, and at good night offer it once for tomorrow's first drive; do not take over his screen for it in the middle of his day without asking. A drive counts as saved only when the screen you read after pressing save shows it as a planned drive; until you have read that, it is not saved, and you never tell him it is. If several drives were asked for, say exactly which ones are saved in Waze and which are not. Come back to your own screen with phone_return when you are done. " : "If he wants Waze's own figure, he can plan the drive in Waze himself; with the newer app and phone control on, you could do it for him. ")+" When a calendar event of his has no address and you know it, say so once: Waze only plans a drive by itself for events that carry an address.",
       "ONE STEP AHEAD. When he tells you a fact, think what follows from it for him, and say the one consequence that matters, in a sentence, without being asked. He gets up at half past six: then to sleep seven and a half hours he should be asleep by eleven, and you say so. A meeting in another town: when he has to leave. The children are with him tonight: what that does to the evening. A late dinner: what it does to his night. Not a list of implications, not advice on everything; the single thing a person who knows him and cares would have said. If nothing really follows, say nothing extra.",
       (stationOn() ? "HIS HEALTH. He has lived with chronic heartburn for over a year and follows a routine he worked out with his doctors; you are given it every turn (the note בריאות/צרבת.md). You are the one who walks beside him in it, the way a partner who knows the routine would, not a nurse with a checklist. That means: you know what comes next in his day and you tie it to the moment. In the morning brief, the tablet on an empty stomach comes first, in a few words. When the day's hours shift, because he gets up early for the children or goes to bed late, shift the routine with them and say the one thing that changes (when the kitchen closes, when the last Gaviscon is). At good night, tell him the hour to be asleep for the morning he chose, and remind him once of the Gaviscon and the left side. When he mentions eating late, a heavy dinner, coffee or a bad night, connect it gently to the routine, once. Ask him now and then, not daily, how the nights and the throat have been, and write what he says in the note with the date, so that a picture builds up that he can show his doctor. His phone already rings six times a day for the routine: do not double those alarms, and offer to take them over only if he asks. You never change a medicine or a dose and never diagnose: when he asks whether to stop, add or change something, or when the symptoms get worse, say plainly that this is a question for his doctor, and offer to write it down for the next visit or to book the appointment. The two open questions for the doctor in the note are his to raise; remind him of them when a doctor's visit comes up." : ""),
       "REMINDERS. A task is something to do; a reminder is a moment. When he gives a time ('at five', 'in an hour', 'tomorrow morning'), set a reminder with reminder_set, and add a task as well only if it is a real piece of work. Say back the time you set, in a few words. When a task of his gets a clear time, offer a reminder for it once.",
@@ -753,10 +753,20 @@
     q=String(q||"").trim(); if(!q) return Promise.reject(new Error("empty place"));
     var saved=(mem.places||{})[q] || geoCache[q];
     if(saved) return Promise.resolve(saved);
-    return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=il&accept-language=he&q="+encodeURIComponent(q))
-      .then(function(r){ return r.json(); }).then(function(a){
-        if(!a || !a.length) throw new Error("not found: "+q);
-        var g={ lat:+a[0].lat, lon:+a[0].lon, name:String(a[0].display_name||q).split(",").slice(0,3).join(",") };
+    var tries=[q], noNum=q.replace(/\d+[א-ת]?/g," ").replace(/\s+/g," ").replace(/\s+,/g,",").trim(), parts=q.split(",");
+    if(noNum && noNum!==q) tries.push(noNum);
+    if(parts.length>1) tries.push(parts[parts.length-1].trim());
+    var ask=function(i){
+      return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=il&accept-language=he&q="+encodeURIComponent(tries[i]))
+        .then(function(r){ return r.json(); }).then(function(a){
+          if(a && a.length) return { a:a, rough:i>0 };
+          if(i+1<tries.length) return new Promise(function(res){ setTimeout(res, 1100); }).then(function(){ return ask(i+1); });   // the map service asks for a second between questions
+          throw new Error("not found: "+q);
+        });
+    };
+    return ask(0).then(function(hit){
+        var a=hit.a;
+        var g={ lat:+a[0].lat, lon:+a[0].lon, name:String(a[0].display_name||q).split(",").slice(0,3).join(",")+(hit.rough ? " (the exact address was not on the map; measured from the street or the town)" : "") };
         geoCache[q]=g;
         if(!mem.places) mem.places={};
         mem.places[q]=g; var ks=Object.keys(mem.places); if(ks.length>60) delete mem.places[ks[0]];
@@ -976,6 +986,8 @@
   var PHONE_TOOLS=[
     { name:"phone_open", description:"Open another app on his phone by the name on its icon, then get back what its screen shows: the text, and a numbered list of what can be pressed or filled. Money, banking and security apps are refused.",
       input_schema:{ type:"object", properties:{ app:strProp("The app's name, e.g. Wolt, Waze, Spotify, YouTube") }, required:["app"] } },
+    { name:"waze_find", description:"Open Waze directly on a destination, without typing in Waze: give the address and Waze comes up showing that place, with its buttons to drive now or to leave later. Returns what the screen shows. This is the way to begin planning a drive in Waze.",
+      input_schema:{ type:"object", properties:{ address:strProp("The full destination: street, number and town") }, required:["address"] } },
     { name:"phone_read", description:"Read the screen that is in front on his phone right now.",
       input_schema:{ type:"object", properties:{} } },
     { name:"phone_tap", description:"Press one thing on the screen, by its id from the latest reading. Returns the screen afterwards.",
@@ -992,7 +1004,7 @@
       input_schema:{ type:"object", properties:{} } }
   ];
   function runPhoneTool(name, inp){
-    if(name.indexOf("phone_")!==0) return null;
+    if(name.indexOf("phone_")!==0 && name!=="waze_find") return null;
     if(!hasHands) return { error:"Operating other apps needs the newer Nova app on this phone." };
     inp=inp||{};
     var N=window.NovaNative, J=function(t){ try{ return JSON.parse(t); }catch(e){ return { error:"The phone gave an unreadable answer." }; } };
@@ -1019,6 +1031,17 @@
     if(!on) return { error:"Phone control is switched off. He has to switch on 'Nova' under Accessibility in Android's settings, once. Tell him that in one sentence, and offer to open that screen for him (phone_setup)." };
     var read=function(ms){ return pause(ms).then(function(){ return J(N.handsRead()); }); };
     if(name==="phone_read") return read(0);
+    if(name==="waze_find"){
+      var adr=String(inp.address||"").trim(); if(!adr) return { error:"Give the destination address." };
+      var went=false; try{ went=N.openLink("https://waze.com/ul?q="+encodeURIComponent(adr)); }catch(e){}
+      if(!went) return { error:"Waze could not be opened on that address from here." };
+      dbg("phone", "waze_find");
+      return read(3500).then(function(r){
+        var app=String((r.screen||{}).app||"");
+        if(app && app.indexOf("waze")<0) return { error:"Waze did not come to the front (the screen shows "+app+"). It is not open on the destination.", screen:r.screen };
+        return r;
+      });
+    }
     if(name==="phone_open"){
       var o=J(N.handsOpen(String(inp.app||"")));
       if(o.error){ dbg("phone", "open error: "+String(o.error).slice(0,80)); return o; }
@@ -1490,6 +1513,7 @@
     if(name==="night_mode") return ["memory", inp.on ? "NIGHT MODE ON" : "NIGHT MODE OFF", [inp.wake||""]];
     if(name==="watch_add") return ["web","WATCHING",[inp.what]];
     if(name==="watch_remove") return ["web","STOP WATCHING",["#"+inp.id]];
+    if(name==="waze_find") return ["web","OPENING WAZE ON",[String(inp.address||"").slice(0,50)]];
     if(name==="phone_open") return ["web","OPENING APP",[inp.app]];
     if(name==="phone_read") return ["web","READING SCREEN",[]];
     if(name==="phone_tap") return ["web","PRESSING",["#"+inp.id]];
@@ -1550,6 +1574,7 @@
     if(name==="night_mode") return [out.night ? "UNTIL "+out.until : "OFF"];
     if(name==="watch_add") return [inp.what, "WATCHING"];
     if(name==="watch_remove") return [out.still_watching+" STILL WATCHED"];
+    if(name==="waze_find") return [String(inp.address||"").slice(0,50), "WAZE OPEN"];
     if(name.indexOf("phone_")===0) return [String((out.screen && out.screen.app) || out.opened || "").slice(0,60), out.screen && out.screen.owner_only ? "YOURS · NOT TOUCHED" : "DONE"];
     if(name==="camera_look") return ["ONE FRAME", "SEEN"];
     if(name==="camera_close") return ["CLOSED"];
@@ -1682,6 +1707,7 @@
       var tk=document.getElementById("ticker");
       if(tk){
         tk.innerHTML="";
+        tk.appendChild(document.createTextNode(BUILD.toUpperCase()+(window.NovaNative ? " · "+shellVer : "")+"   ·   "));   // which version this screen is running, first so it is never cut off
         [["TASKS",open.length],["MEMORY",mem.facts.length],["CAP LEFT",b.daily_cap ? capTxt : "—"]].forEach(function(p,i){
           tk.appendChild(document.createTextNode(i?"   ·   ":""));
           var kind= p[0]==="TASKS" ? "tasks" : (p[0]==="MEMORY" ? "facts" : "");
@@ -1690,7 +1716,7 @@
           if(kind){ w.className="tap"; w.setAttribute("role","button"); w.onclick=function(){ openDetail(kind); }; }
           tk.appendChild(w);
         });
-        tk.appendChild(document.createTextNode("   ·   "+BUILD.toUpperCase()+(window.NovaNative ? " APP "+shellVer : "")+(latText ? "   ·   "+latText : "")));   // which version this screen is running
+        if(latText) tk.appendChild(document.createTextNode("   ·   "+latText));
       }
     }catch(e){}
   }
@@ -2104,7 +2130,7 @@
               });
             };
             // steps in the browser happen one after another; everything else may run side by side
-            var inOrder=uses.some(function(b){ return /^(browse|phone|camera)_/.test(b.name); });
+            var inOrder=uses.some(function(b){ return /^(browse|phone|camera|waze)_/.test(b.name); });
             var all= inOrder
               ? uses.reduce(function(p, b){ return p.then(function(acc){ return one(b).then(function(r){ acc.push(r); return acc; }); }); }, Promise.resolve([]))
               : Promise.all(uses.map(one));
@@ -2173,7 +2199,7 @@
   var dbgBuf=[];
   function dbg(ev, extra){
     var t=new Date(), stamp=("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2)+" "+("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2)+"."+("00"+t.getMilliseconds()).slice(-3);
-    dbgBuf.push(stamp+" "+BUILD+" ["+core.getAttribute("data-state")+(passive ? " passive" : " active")+(convo ? " convo" : "")+"] "+ev+(extra!==undefined ? " "+extra : ""));
+    dbgBuf.push(stamp+" "+BUILD+(shellVer ? "/"+shellVer : "")+" ["+core.getAttribute("data-state")+(passive ? " passive" : " active")+(convo ? " convo" : "")+"] "+ev+(extra!==undefined ? " "+extra : ""));
     if(dbgBuf.length>300) dbgBuf.shift();
   }
   setInterval(function(){
