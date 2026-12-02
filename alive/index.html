@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v35" />
+<meta name="jervis-build" content="v36" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -905,7 +905,7 @@
           tk.appendChild(document.createTextNode((i?"   ·   ":"")+p[0]+" "));
           var v=document.createElement("b"); v.textContent=p[1]; tk.appendChild(v);
         });
-        tk.appendChild(document.createTextNode("   ·   "+BUILD.toUpperCase()+(window.NovaNative ? " APP" : "")));   // which version this screen is running
+        tk.appendChild(document.createTextNode("   ·   "+BUILD.toUpperCase()+(window.NovaNative ? " APP" : "")+(latText ? "   ·   "+latText : "")));   // which version this screen is running
       }
     }catch(e){}
   }
@@ -1087,22 +1087,40 @@
     if(cur){ if(out.length && cur.length<25) out[out.length-1]+=" "+cur; else out.push(cur); }
     return out;
   }
+  // The voice model: the quick conversational one first, and the slower full-quality one if this account
+  // or this voice cannot use it. Whatever worked is remembered until the page is reopened.
+  var elModels=null;
   function elFetch(text){
-    return fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(cfg.elVoice),{
-      method:"POST",
-      headers:{ "xi-api-key":cfg.elKey, "Content-Type":"application/json", "Accept":"audio/mpeg" },
-      body:JSON.stringify({
-        text:text,
-        model_id: isHe() ? "eleven_v3" : "eleven_multilingual_v2",
-        voice_settings:{ stability:0.45, similarity_boost:0.8, style:0.0, use_speaker_boost:true }
-      })
-    }).then(function(r){
-      if(r.ok) return r.blob();
-      return r.text().then(function(body){
-        var why=""; try{ var j=JSON.parse(body), d=j.detail||j; why=(d && (d.message||d.status)) || (typeof d==="string" ? d : ""); }catch(e){}
-        throw new Error(r.status+(why ? " — "+why : ""));
+    var list= elModels || (isHe() ? ["eleven_v3_conversational","eleven_v3"] : ["eleven_flash_v2_5","eleven_multilingual_v2"]);
+    var attempt=function(k){
+      return fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(cfg.elVoice),{
+        method:"POST",
+        headers:{ "xi-api-key":cfg.elKey, "Content-Type":"application/json", "Accept":"audio/mpeg" },
+        body:JSON.stringify({
+          text:text,
+          model_id:list[k],
+          voice_settings:{ stability:0.45, similarity_boost:0.8, style:0.0, use_speaker_boost:true }
+        })
+      }).then(function(r){
+        if(r.ok){ elModels=list.slice(k); elModelName=list[k]; return r.blob(); }
+        if(k+1<list.length && r.status!==401 && r.status!==429) return attempt(k+1);     // not a key or quota problem: try the next model
+        return r.text().then(function(body){
+          var why=""; try{ var j=JSON.parse(body), d=j.detail||j; why=(d && (d.message||d.status)) || (typeof d==="string" ? d : ""); }catch(e){}
+          throw new Error(r.status+(why ? " — "+why : ""));
+        });
       });
-    });
+    };
+    return attempt(0);
+  }
+  // How long she took, shown in the small status line: seconds until her first words were written,
+  // and seconds until her voice was heard. It is there to find what is slow, not to look at every day.
+  var lat=null, latText="", elModelName="";
+  function markText(){ if(lat && !lat.text) lat.text=performance.now(); }
+  function markAudio(){
+    if(!lat || lat.audio) return;
+    lat.audio=performance.now();
+    latText="⏱ "+(((lat.text||lat.audio)-lat.t0)/1000).toFixed(1)+" / "+((lat.audio-lat.t0)/1000).toFixed(1)+"s"+(elModelName==="eleven_v3_conversational" ? " F" : "");
+    renderHud();
   }
 
   // ---------- talking while still thinking ----------
@@ -1128,12 +1146,12 @@
       if(run!==speakRun || busy) return;
       if(i>=chunks.length){ if(ended) afterSpeak(); return; }
       busy=true; setState("speaking","SPEAKING");
-      if(!useEL){ sayBrowser(chunks[i], function(){ if(run===speakRun) done(); }); return; }
+      if(!useEL){ markAudio(); sayBrowser(chunks[i], function(){ if(run===speakRun) done(); }); return; }
       job(i+1);
       job(i).then(function(blob){
         if(run!==speakRun) return;
         var url=URL.createObjectURL(blob), next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; done(); };
-        elAudio=new Audio(url); elAudio.onended=next; elAudio.onerror=next; elAudio.play().catch(next);
+        elAudio=new Audio(url); elAudio.onended=next; elAudio.onerror=next; elAudio.onplaying=markAudio; elAudio.play().catch(next);
       }).catch(function(err){
         if(run!==speakRun) return;
         if(!elWarned){ elWarned=true; addMsg("error", L("ElevenLabs voice failed, using the basic voice. Reason: ","הקול של ElevenLabs נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
@@ -1216,6 +1234,7 @@
   function ask(text, hidden){
     if(!text) return;
     closeMic();     // the microphone is shut the moment something is sent, so he never hears himself
+    if(!hidden) lat={ t0:performance.now() };
     // earlier attachments are dropped from the running conversation so they are not paid for again on every turn
     history=history.map(function(m){ return Array.isArray(m.content) ? { role:m.role, content:(m.content[m.content.length-1].text||"")+" [they showed you a file here earlier]" } : m; });
     var att= hidden ? null : pending;
@@ -1253,7 +1272,7 @@
       if(/-5-5$/.test(cfg.model)) body.output_config={ effort:"low" };
       if(tools && tools.length){ body.tools=tools.slice(); var lt=body.tools.length-1; body.tools[lt]=Object.assign({}, body.tools[lt], { cache_control:{ type:"ephemeral" } }); }
       claudeStream(body, function(t){
-        streamed=true; live+=t;
+        streamed=true; live+=t; markText();
         if(voice) voice.push(t);
         if(thinking.lastChild) thinking.lastChild.textContent=clean(live) || "…";
         logEl.scrollTop=logEl.scrollHeight;
@@ -1389,7 +1408,7 @@
       if(e.results[e.results.length-1].isFinal){ sendHeard(); return; }
       if(passive && t.length>220 && !WAKE.test(t)){ closeMic(); return; }   // long background chatter without his name: drop it
       // With music or noise around, the phone never decides you have finished. So: no new words for a moment = send.
-      quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, 1600);
+      quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, 1200);
     };
   }
   function closeMic(){
