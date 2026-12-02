@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v40" />
+<meta name="jervis-build" content="v41" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -2004,6 +2004,20 @@
       new MutationObserver(function(){ S=goal(core.getAttribute("data-state")); draw(0); }).observe(core,{ attributes:true, attributeFilter:["data-state"] });
     } else requestAnimationFrame(loop);
   })();
+
+  // ---------- keeping itself up to date ----------
+  var lastBusy=Date.now();
+  function checkUpdate(){
+    fetch(location.pathname+"?u="+Date.now(), { cache:"no-store" }).then(function(r){ return r.text(); }).then(function(t){
+      var m=/name="jervis-build" content="([^"]+)"/.exec(t);
+      if(!m || m[1]===BUILD) return;
+      var idle=core.getAttribute("data-state")==="idle" && !convo && !(listening && !passive) && !pending.length && !modal.classList.contains("show") && !inputEl.value.trim();
+      if(idle && Date.now()-lastBusy>90000) location.replace(location.pathname+"?v="+encodeURIComponent(m[1]));   // a fresh address, so an old cached copy is not loaded again
+    }).catch(function(){});
+  }
+  new MutationObserver(function(){ if(core.getAttribute("data-state")!=="idle") lastBusy=Date.now(); }).observe(core,{ attributes:true, attributeFilter:["data-state"] });
+  setInterval(checkUpdate, 4*60000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(checkUpdate, 1500); });
 
   // ---------- boot ----------
   window.addEventListener("scroll", function(){ if(window.scrollY || window.scrollX) window.scrollTo(0,0); }, { passive:true });   // if anything ever nudges the page, put it back
