@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v38" />
+<meta name="jervis-build" content="v39" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -611,30 +611,36 @@
   }
 
   // photos, pictures from the gallery and PDFs, several at once, attached to the next thing you say or type
-  var pending=[], MAX_FILES=8, attachEl=document.getElementById("attach"), fileIn=document.getElementById("fileIn");
+  var pending=[], lookT=0, MAX_FILES=8, attachEl=document.getElementById("attach"), fileIn=document.getElementById("fileIn");
   function showAttach(){
     attachEl.innerHTML="";
     if(!pending.length){ attachEl.hidden=true; return; }
     attachEl.hidden=false;
     var s=document.createElement("span"); s.dir="auto";
-    s.textContent="📎 "+(pending.length===1 ? pending[0].name : L(pending.length+" files", pending.length+" קבצים"))+" · "+L("now say or type what to do with "+(pending.length===1 ? "it" : "them"),"עכשיו אמור או הקלד מה לעשות "+(pending.length===1 ? "עם זה" : "איתם"));
-    var x=document.createElement("button"); x.textContent="✕"; x.setAttribute("aria-label","Remove attachments"); x.onclick=function(){ pending=[]; showAttach(); };
+    s.textContent="📎 "+(pending.length===1 ? pending[0].name : L(pending.length+" files", pending.length+" קבצים"))+" · "+L("say what to do, or wait a moment and I will look","אמור מה לעשות, או חכה רגע ואסתכל");
+    var x=document.createElement("button"); x.textContent="✕"; x.setAttribute("aria-label","Remove attachments"); x.onclick=function(){ clearTimeout(lookT); pending=[]; showAttach(); };
     attachEl.appendChild(s); attachEl.appendChild(x);
   }
   function addPending(block, name){
     if(pending.length>=MAX_FILES){ addMsg("error",L("Up to "+MAX_FILES+" files at a time.","עד "+MAX_FILES+" קבצים בכל פעם.")); return; }
     pending.push({ block:block, name:name }); showAttach();
+    clearTimeout(lookT);
+    lookT=setTimeout(function(){
+      if(!pending.length || inputEl.value.trim() || (listening && !passive) || core.getAttribute("data-state")!=="idle") return;
+      ask(L("Look at what I just attached. Tell me briefly what it is and what stands out, then ask what I want done with it.","תסתכלי על מה שצירפתי עכשיו. תגידי בקצרה מה זה ומה בולט שם, ואז תשאלי מה אני רוצה לעשות עם זה."));
+    }, 3500);
   }
   function takeFile(file){
     if(!file) return;
     var name=file.name||"file";
-    if(file.type==="application/pdf"){
+    var type=file.type || (/\.pdf$/i.test(name) ? "application/pdf" : "");
+    if(type==="application/pdf"){
       if(file.size>8*1024*1024){ addMsg("error",L(name+" is too large (limit 8 MB).",name+" גדול מדי (עד 8 מ״ב).")); return; }
       var fr=new FileReader();
       fr.onload=function(){ addPending({ type:"document", source:{ type:"base64", media_type:"application/pdf", data:String(fr.result).split(",")[1] } }, name); };
       fr.readAsDataURL(file); return;
     }
-    if(!/^image\//.test(file.type)){ addMsg("error",L("I can read images and PDF files.","אני יודעת לקרוא תמונות וקובצי PDF.")); return; }
+    if(type && !/^image\//.test(type)){ addMsg("error",L("I can read images and PDF files, not "+name+".","אני יודעת לקרוא תמונות וקובצי PDF, לא את "+name+".")); return; }
     var url=URL.createObjectURL(file), img=new Image();
     img.onload=function(){
       // shrink big photos: faster, cheaper, and still perfectly readable
@@ -1242,7 +1248,7 @@
     // earlier attachments are dropped from the running conversation so they are not paid for again on every turn
     history=history.map(function(m){ return Array.isArray(m.content) ? { role:m.role, content:(m.content[m.content.length-1].text||"")+" [they showed you a file here earlier]" } : m; });
     var att= hidden ? [] : pending;
-    if(att.length){ pending=[]; showAttach(); }
+    if(att.length){ clearTimeout(lookT); pending=[]; showAttach(); }
     if(!hidden) addMsg("user", (att.length ? "📎"+(att.length>1 ? "×"+att.length : "")+" " : "")+text);
     history.push({role:"user", content: att.length ? att.map(function(x){ return x.block; }).concat([{ type:"text", text:text }]) : text });
     if(!hidden) vaultLog("me", text);
