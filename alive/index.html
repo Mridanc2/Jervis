@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v31" />
+<meta name="jervis-build" content="v32" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -880,7 +880,19 @@
   window.addEventListener("storage", renderHud);   // the Budget page in another tab changed something
   var KICKOFF="[SESSION START";
   function wake(){
-    ask(KICKOFF+" — this note comes from the app, not from "+cfg.name+". Open the conversation yourself in one or two spoken sentences. Draw on the time of day, how long it has been since you last spoke, what you remember, anything left open and their tasks. Look at the budget tracker only if something there may need their attention. Do not mention this note and do not list what you can do."+(mem.facts.length<6 ? " You still know very little about them: after your opening line, ask one natural question that starts getting to know them." : "")+"]", true);
+    // She opens the conversation herself. The first time each morning that is a short brief of the day;
+    // the first time each evening it is a short look back. Otherwise it is just a natural hello.
+    var h=new Date().getHours(), day=today(), extra="";
+    if(h>=5 && h<12 && mem.briefDay!==day){
+      mem.briefDay=day; memSave();
+      extra=" This is their first conversation today, so open with the morning brief: spoken, under a minute, no lists. Say what the day looks like from the calendar, and whether the children are with them today or tonight according to your notes. Name the one or two things that matter most today, taken from what is open and from the work target. Mention anything in the coming days that is worth preparing for now, such as a birthday or an appointment that still has to be booked on a suitable day. Finish with one question that helps them start the day.";
+    } else if(h>=19 && mem.eveDay!==day){
+      mem.eveDay=day; memSave();
+      extra=" It is evening and you have not looked back on today with them yet. Ask briefly how the day went: what was closed toward the work target, and whether anything should move to tomorrow. Then update your notes with what they tell you (the target table, the list of what is open), and write two or three lines that sum up the day into today's daily note. Keep it light; if they are tired, one question is enough.";
+    } else if(mem.facts.length<6 && !stationOn()){
+      extra=" You still know very little about them: after your opening line, ask one natural question that starts getting to know them.";
+    }
+    ask(KICKOFF+" — this note comes from the app, not from "+cfg.name+". Open the conversation yourself in one or two spoken sentences. Draw on the time of day, how long it has been since you last spoke, what you remember, anything left open and their tasks. Look at the budget tracker only if something there may need their attention. Do not mention this note and do not list what you can do."+extra+"]", true);
   }
 
   // ---------- budget link (Rega Lifney, the same-origin page at ./budget/) ----------
