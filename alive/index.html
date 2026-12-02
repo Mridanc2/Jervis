@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jervis" />
 <title>JERVIS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v14" />
+<meta name="jervis-build" content="v15" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1062,10 +1062,10 @@
     }
     var N=270, pts=[];
     for(i=0;i<N;i++){
-      var px, py, pz;
+      var px, py, pz, hue=Math.floor(rnd()*6);
       if(rnd()<.8){
-        var pick=rnd()*lobeSum, L=lobes[0];
-        for(j=0;j<lobes.length;j++){ pick-=lobes[j].n; if(pick<=0){ L=lobes[j]; break; } }
+        var pick=rnd()*lobeSum, L=lobes[0]; hue=0;
+        for(j=0;j<lobes.length;j++){ pick-=lobes[j].n; if(pick<=0){ L=lobes[j]; hue=j; break; } }
         px=L.x+gs()*L.s; py=L.y+gs()*L.s; pz=L.z+gs()*L.s;
       } else {
         var a=rnd()*TAU, b=Math.acos(2*rnd()-1), rr=.55+rnd()*.55;
@@ -1073,15 +1073,18 @@
       }
       var len=Math.sqrt(px*px+py*py+pz*pz);
       if(len>1.06){ px*=1.06/len; py*=1.06/len; pz*=1.06/len; }
-      pts.push({ x:px, y:py, z:pz, w:.5+rnd()*1.5, c:rnd(), p1:rnd()*TAU, p2:rnd()*TAU, p3:rnd()*TAU, f:.3+rnd()*.7, amp:.015+rnd()*.045 });
+      pts.push({ x:px, y:py, z:pz, w:.5+rnd()*1.5, c:rnd(), p1:rnd()*TAU, p2:rnd()*TAU, p3:rnd()*TAU, f:.3+rnd()*.7, amp:.015+rnd()*.045, h:hue });
     }
-    var links=[], adj=[], deg=new Uint8Array(N);
+    // one colour per cluster: amber heart, then rose, violet, turquoise, gold and electric blue
+    var PAL=[[255,150,72],[255,84,140],[178,110,255],[60,210,230],[255,205,90],[90,150,255]], BOLT=["120,190,255","190,130,255","255,120,190","110,240,230"];
+    function tint(h, heat, a){ var c=PAL[h], k=heat*.45; return "rgba("+Math.round(c[0]+(255-c[0])*k)+","+Math.round(c[1]+(215-c[1])*k)+","+Math.round(c[2]+(120-c[2])*k)+","+a+")"; }
+    var links=[], linkHue=[], adj=[], deg=new Uint8Array(N);
     for(i=0;i<N;i++) adj.push([]);
     for(i=0;i<N;i++) for(j=i+1;j<N;j++){
       if(deg[i]>=4) break;
       if(deg[j]>=4) continue;
       var dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, dz=pts[i].z-pts[j].z;
-      if(dx*dx+dy*dy+dz*dz<.075){ links.push(i,j); adj[i].push(j); adj[j].push(i); deg[i]++; deg[j]++; }
+      if(dx*dx+dy*dy+dz*dz<.075){ links.push(i,j); linkHue.push(pts[i].h); adj[i].push(j); adj[j].push(i); deg[i]++; deg[j]++; }
     }
     // arcs: two faint full orbits with uneven light, the rest are comets of different lengths
     var arcs=[];
@@ -1119,7 +1122,7 @@
       var n0=from, tries=0;
       while(n0<0 || !adj[n0].length){ n0=Math.floor(Math.random()*N); if(++tries>14) return; }
       var nb=adj[n0];
-      bolts.push({ a:n0, b:nb[Math.floor(Math.random()*nb.length)], life:1, gen:gen||0 });
+      bolts.push({ a:n0, b:nb[Math.floor(Math.random()*nb.length)], life:1, gen:gen||0, col:BOLT[Math.floor(Math.random()*BOLT.length)] });
     }
     function size(){
       var r=cv.getBoundingClientRect();
@@ -1183,15 +1186,16 @@
         P[i*3]=ox; P[i*3+1]=oy; P[i*3+2]=oz; glow[i]*=fade;
       }
       ctx.lineWidth=Math.max(.5,.6*unit);
-      for(var pass=0;pass<2;pass++){
+      for(var hu=0;hu<PAL.length;hu++) for(var pass=0;pass<2;pass++){
         ctx.beginPath();
         for(i=0;i<links.length;i+=2){
+          if(linkHue[i>>1]!==hu) continue;
           var p=links[i]*3, q=links[i+1]*3, front=(P[p+2]+P[q+2])>0;
           if(front!==(pass===1)) continue;
           ctx.moveTo(P[p],P[p+1]); ctx.lineTo(P[q],P[q+1]);
         }
         ctx.globalAlpha=1;
-        ctx.strokeStyle= pass ? "rgba(255,"+Math.round(130+70*heat)+",90,"+(.36*E)+")" : "rgba(255,90,90,"+(.15*E)+")";
+        ctx.strokeStyle=tint(hu, heat, (pass ? .4 : .17)*E);
         ctx.stroke();
       }
 
@@ -1229,7 +1233,7 @@
         var bo=bolts[i]; bo.life-=dt*7;
         if(bo.life<=0){
           glow[bo.b]=1;
-          if(bo.gen<4 && Math.random()<.62){ var bn=adj[bo.b], bx=bn[Math.floor(Math.random()*bn.length)]; if(bx!==bo.a) bolts.push({ a:bo.b, b:bx, life:1, gen:bo.gen+1 }); }
+          if(bo.gen<4 && Math.random()<.62){ var bn=adj[bo.b], bx=bn[Math.floor(Math.random()*bn.length)]; if(bx!==bo.a) bolts.push({ a:bo.b, b:bx, life:1, gen:bo.gen+1, col:bo.col }); }
           bolts.splice(i,1); continue;
         }
         var BA=bo.a*3, BB=bo.b*3, ax=P[BA], ay=P[BA+1], ex2=P[BB]-ax, ey2=P[BB+1]-ay, bl=Math.sqrt(ex2*ex2+ey2*ey2)||1, jx=-ey2/bl, jy=ex2/bl;
@@ -1237,13 +1241,13 @@
         ctx.beginPath(); ctx.moveTo(ax,ay);
         for(k=1;k<4;k++){ var jo=(Math.random()-.5)*bl*.28; ctx.lineTo(ax+ex2*k/4+jx*jo, ay+ey2*k/4+jy*jo); }
         ctx.lineTo(ax+ex2,ay+ey2);
-        ctx.globalAlpha=Math.min(1,bo.life*.35*E); ctx.strokeStyle="rgb(120,190,255)"; ctx.lineWidth=Math.max(2,3.6*unit); ctx.stroke();
+        ctx.globalAlpha=Math.min(1,bo.life*.35*E); ctx.strokeStyle="rgb("+bo.col+")"; ctx.lineWidth=Math.max(2,3.6*unit); ctx.stroke();
         ctx.globalAlpha=Math.min(1,bo.life*E); ctx.strokeStyle="rgb(225,240,255)"; ctx.lineWidth=Math.max(.8,1.1*unit); ctx.stroke();
       }
 
       for(i=0;i<N;i++){
         var pn=pts[i], z=P[i*3+2], depth=.3+.7*(z+1)/2, gl=glow[i], s0=pn.w*unit*(1+z*.25), s=s0*(1+gl*.9);
-        ctx.fillStyle= (pn.c>.86 || gl>.5) ? "rgb(255,238,215)" : pn.c>.58 ? "rgb(255,"+Math.round(84+90*heat)+",104)" : "rgb(255,"+Math.round(150+60*heat)+",72)";
+        ctx.fillStyle= (pn.c>.9 || gl>.5) ? "rgb(255,240,225)" : tint(pn.h, heat, 1);
         ctx.globalAlpha=Math.min(1,depth*E*.9+gl*.4);
         ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],Math.max(.5,s),0,TAU); ctx.fill();
         if(pn.c>.86 || gl>.08){ ctx.globalAlpha=Math.min(1,(.1+gl*.14)*depth*E); ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],s0*(3+gl*1.5),0,TAU); ctx.fill(); }
