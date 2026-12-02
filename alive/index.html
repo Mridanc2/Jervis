@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jervis" />
 <title>JERVIS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v9-convo" />
+<meta name="jervis-build" content="v10" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -378,6 +378,7 @@
   "use strict";
 
   // ---------- storage (safe in sandboxed previews) ----------
+  var BUILD=(document.querySelector('meta[name="jervis-build"]')||{}).content||"?";
   var KEY="jervis_cfg_v1";
   function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ return {}; } }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(e){} }
@@ -794,7 +795,8 @@
     // working copy for this turn — grows if a server-side tool (web search) pauses
     var turn=history.slice();
     var tools=[];
-    if(cfg.web) tools.push({type:"web_search_20260209", name:"web_search", allowed_callers:["direct"]});   // "direct" keeps it usable on every model, Haiku included
+    // Haiku cannot run the newer search tool (it relies on programmatic tool calling), so it gets the basic one
+    if(cfg.web) tools.push(/haiku/.test(cfg.model) ? {type:"web_search_20250305", name:"web_search", max_uses:3} : {type:"web_search_20260209", name:"web_search"});
     tools=tools.concat(MEMORY_TOOLS);
     if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
     var hops=0; // guards the budget tool loop
@@ -820,7 +822,7 @@
           var m=data.error.message||"Unknown error.";
           if(/credit|billing/i.test(m)) m="Your Anthropic account needs credits to run me.";
           if(/authentication|api[- ]key|invalid x-api-key/i.test(m)) m="That API key was rejected. Check it in ⚙ Settings.";
-          addMsg("error","Brain offline: "+m);
+          addMsg("error","Brain offline: "+m+" [build "+BUILD+"]");
           return;
         }
         showServerTools(data.content);
@@ -1226,6 +1228,7 @@
   })();
 
   // ---------- boot ----------
+  (function(){ var v=document.createElement("div"); v.textContent=BUILD; v.style.cssText="position:fixed;left:8px;bottom:3px;font:9px/1 monospace;letter-spacing:.1em;color:#7fa8c4;opacity:.45;pointer-events:none;z-index:5"; document.body.appendChild(v); })();   // tiny build tag, to tell which version a screenshot shows
   renderHud();
   muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
   if(synth){ synth.onvoiceschanged=function(){}; }
