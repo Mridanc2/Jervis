@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jervis" />
 <title>JERVIS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v8" />
+<meta name="jervis-build" content="v9-convo" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -728,21 +728,26 @@
     try{ if(elAudio){ elAudio.pause(); elAudio.src=""; elAudio=null; } }catch(e){}
   }
   function browserSpeak(text){
-    if(!synth) { setState("idle","TAP THE CORE TO SPEAK"); return; }
+    if(!synth) { afterSpeak(); return; }
     try{
       var u=new SpeechSynthesisUtterance(text);
       u.lang=cfg.lang; u.rate=1.04; u.pitch=.95;
       var vs=synth.getVoices().filter(function(v){return v.lang && v.lang.slice(0,2)===cfg.lang.slice(0,2);});
       if(vs.length) u.voice=vs[0];
       u.onstart=function(){ setState("speaking","SPEAKING"); };
-      u.onend=function(){ setState("idle","TAP THE CORE TO SPEAK"); };
+      u.onend=afterSpeak; u.onerror=afterSpeak;
       synth.speak(u);
-    }catch(e){ setState("idle","TAP THE CORE TO SPEAK"); }
+    }catch(e){ afterSpeak(); }
+  }
+  // Conversation mode: one tap starts it; after every reply he listens again by himself.
+  var convo=false, heard="", silent=0;
+  function afterSpeak(){
+    setState("idle","TAP THE CORE TO SPEAK");
+    if(convo && cfg.auto) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(); }, 350);
   }
   function speak(t){
-    if(!cfg.speak) return;
-    var text=clean(t);
-    if(!text) return;
+    var text=cfg.speak ? clean(t) : "";
+    if(!text){ if(convo) afterSpeak(); return; }
     stopSpeaking();
     // ElevenLabs voice (her voice) when a key is present
     if(cfg.elOn && cfg.elKey && cfg.elVoice){
@@ -760,9 +765,9 @@
       .then(function(blob){
         var url=URL.createObjectURL(blob);
         elAudio=new Audio(url);
-        elAudio.onended=function(){ setState("idle","TAP THE CORE TO SPEAK"); URL.revokeObjectURL(url); elAudio=null; };
-        elAudio.onerror=function(){ setState("idle","TAP THE CORE TO SPEAK"); };
-        elAudio.play().catch(function(){ setState("idle","TAP THE CORE TO SPEAK"); });
+        elAudio.onended=function(){ URL.revokeObjectURL(url); elAudio=null; afterSpeak(); };
+        elAudio.onerror=afterSpeak;
+        elAudio.play().catch(afterSpeak);
       })
       .catch(function(){ browserSpeak(text); });  // fall back to browser voice if the key/CORS fails
       return;
@@ -865,19 +870,39 @@
   var rec=null, listening=false;
   if(SR){
     rec=new SR(); rec.continuous=false; rec.interimResults=true;
-    rec.onstart=function(){ listening=true; micBtn.classList.add("live"); setState("listening","LISTENING…"); };
-    rec.onerror=function(e){ listening=false; micBtn.classList.remove("live"); setState("idle","TAP THE CORE TO SPEAK"); if(e.error==="not-allowed"){ addMsg("error","Microphone access was blocked. You can still type below."); } };
-    rec.onend=function(){ listening=false; micBtn.classList.remove("live"); if(core.getAttribute("data-state")==="listening") setState("idle","TAP THE CORE TO SPEAK"); };
+    rec.onstart=function(){ listening=true; heard=""; micBtn.classList.add("live"); setState("listening","LISTENING…"); };
+    rec.onerror=function(e){
+      if(e.error==="not-allowed" || e.error==="service-not-allowed"){ convo=false; addMsg("error",L("Microphone access was blocked. You can still type below.","הגישה למיקרופון נחסמה. אפשר עדיין להקליד למטה.")); }
+    };
+    // The sentence is sent when you stop talking. Some phones never mark a result as final, so the end of listening sends it too.
+    rec.onend=function(){
+      listening=false; micBtn.classList.remove("live");
+      if(heard.trim() && cfg.auto){ sendHeard(); return; }
+      if(core.getAttribute("data-state")!=="listening") return;   // already thinking or talking
+      setState("idle","TAP THE CORE TO SPEAK");
+      if(convo && cfg.auto){
+        if(++silent<3) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(); }, 300);
+        else { convo=false; silent=0; }     // three quiet rounds: stop listening until the next tap
+      }
+    };
     rec.onresult=function(e){
       var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
-      inputEl.value=t;
-      if(e.results[e.results.length-1].isFinal && cfg.auto){ var f=t.trim(); inputEl.value=""; if(f) ask(f); }
+      inputEl.value=t; heard=t;
+      if(e.results[e.results.length-1].isFinal && cfg.auto){ try{ rec.stop(); }catch(x){} sendHeard(); }
     };
   }
-  function listen(){
-    if(!rec){ addMsg("error","Voice input isn't supported in this browser — try Chrome, or just type below."); inputEl.focus(); return; }
-    if(listening){ try{rec.stop();}catch(e){} return; }
+  function sendHeard(){
+    var f=heard.trim(); heard=""; silent=0;
+    if(!f) return;
+    inputEl.value=""; ask(f);
+  }
+  function startListening(){
     try{ stopSpeaking(); rec.lang=cfg.lang; rec.start(); }catch(e){}
+  }
+  function listen(){
+    if(!rec){ addMsg("error",L("Voice input isn't supported in this browser — try Chrome, or just type below.","הדפדפן הזה לא תומך בדיבור. נסה Chrome, או הקלד למטה.")); inputEl.focus(); return; }
+    if(listening){ convo=false; try{rec.stop();}catch(e){} return; }   // a tap while he listens ends the conversation
+    convo=true; silent=0; startListening();                              // a tap while he talks cuts in
   }
 
   // ---------- events ----------
