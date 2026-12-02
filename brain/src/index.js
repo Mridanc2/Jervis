@@ -126,6 +126,7 @@ export default {
       if (url.pathname === "/audit" && request.method === "GET") return auditView(request, env);
       if (url.pathname === "/pending" && request.method === "GET") return pendingView(request, env);
       if (url.pathname === "/chat" && request.method === "POST") return chat(request, env);
+      if (url.pathname === "/tool" && request.method === "POST") return toolDirect(request, env);
       if (url.pathname === "/") return new Response("Z.E.R.O brain online, Commander.", { headers: cors(env) });
       return new Response("Not found", { status: 404, headers: cors(env) });
     } catch (e) {
@@ -154,6 +155,54 @@ function bearerOk(request, env) {
   const auth = request.headers.get("Authorization") || "";
   return !env.SHARED_TOKEN || auth === "Bearer " + env.SHARED_TOKEN;
 }
+
+/* ---------- Direct tools ----------
+   Lets the assistant app run one Google tool itself, without a second model in between:
+   POST /tool { name, input } with the same Bearer key, answered with { result }.
+   Only the tools listed here can be reached this way. */
+const DIRECT_TOOLS = new Set([
+  "search_email", "read_email", "list_labels", "organize_emails", "trash_emails", "draft_email", "send_email",
+  "search_drive", "search_contacts", "list_events", "create_event", "find_free_time"
+]);
+async function toolDirect(request, env) {
+  if (!bearerOk(request, env)) return json({ error: "unauthorized" }, 401, env);
+  if (!env.SHARED_TOKEN) return json({ error: "direct tools need SHARED_TOKEN to be set" }, 403, env);
+  const inb = await request.json();
+  const name = String(inb.name || "");
+  const input = inb.input || {};
+  if (!DIRECT_TOOLS.has(name)) return json({ error: "unknown or unavailable tool: " + name }, 400, env);
+  try {
+    // One call may make only a limited number of requests to Google, so searches stay modest.
+    if (name === "search_email") input.maxResults = Math.max(1, Math.min(40, Number(input.maxResults) || 10));
+    const result = name === "read_email" ? await readEmail(env, input.id) : await runTool(env, name, input);
+    return json({ result }, 200, env);
+  } catch (e) {
+    return json({ error: String((e && e.message) || e).slice(0, 400) }, 200, env);
+  }
+}
+// The readable text of one message, for when the short preview is not enough.
+async function readEmail(env, id) {
+  if (!id) return "No message id given.";
+  const msg = await gfetch(env, "https://gmail.googleapis.com/gmail/v1/users/me/messages/" + encodeURIComponent(id) + "?format=full");
+  const h = Object.fromEntries(((msg.payload && msg.payload.headers) || []).map(x => [x.name, x.value]));
+  const dec = (d) => {
+    try { return new TextDecoder().decode(Uint8Array.from(atob(String(d).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))); } catch (e) { return ""; }
+  };
+  let plain = "", html = "";
+  const walk = (part) => {
+    if (!part) return;
+    if (part.body && part.body.data) {
+      if (part.mimeType === "text/plain") plain += dec(part.body.data);
+      else if (part.mimeType === "text/html") html += dec(part.body.data);
+    }
+    (part.parts || []).forEach(walk);
+  };
+  walk(msg.payload);
+  let text = plain || html.replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ");
+  text = text.replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+  return { id, from: h.From, to: h.To, subject: h.Subject, date: h.Date, labels: msg.labelIds, text: text.slice(0, 6000) || msg.snippet || "" };
+}
+
 
 /* ---------- Google OAuth ---------- */
 function oauthStart(env) {

@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v48" />
+<meta name="jervis-build" content="v50" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -483,7 +483,7 @@
       (cfg.budget ? "HIS MONEY. You are linked to his spending tracker, Rega Lifney. Whenever he mentions wanting to buy something, or asks about his money or spending, call budget_status first and answer from its numbers: what is left of today's cap, how many purchases he already made today, and how this compares with his usual spending. If the purchase would break the daily cap or continue a run of same-type purchases today, say so plainly and suggest waiting 48 hours. Call budget_record only after he tells you his decision. Amounts are in Israeli shekels. This is budgeting and awareness only; never give investment advice." : ""),
       "YOUR HANDS. You can see: when he attaches a photo, a screenshot or a PDF, look at it and answer about it directly. You cannot send messages, place calls or open apps yourself. When he wants to navigate somewhere, call someone, send a WhatsApp, SMS or email, or open a site, call offer_action: it puts a button on screen and the action happens only when he taps it, so say it is ready, never that it was sent. When he shares a message he received and wants help answering, give two or three short reply options in his own voice and call offer_action (kind whatsapp, text = the reply) once per option. Use list_edit for shopping lists and any other list.",
       (stationOn() ? "YOUR LONG MEMORY. Besides the short memory you carry, you keep a notebook on his home computer: a folder of notes he can open and edit himself. Its heart is the note אני.md, which you are given every turn, plus a note per person (אנשים/), per project (פרויקטים/), lists (רשימות/) and a daily note with your conversations (יומן/). Treat it as your own memory. When someone or something comes up that you may have notes on, look it up with vault_search or vault_read before answering; never say you do not remember without looking. When you learn something that should still be known in a month (about him, a person in his life, a plan, a decision, a preference), write it down with vault_write in the right note, in a short factual line, without announcing it. Keep אני.md tidy: add under the right heading rather than piling lines at the end. If the notebook cannot be reached, say so plainly when it matters and carry on." : ""),
-      (cloudOn() ? "HIS EMAIL AND FILES. Through google_helper you can search and read his Gmail, sum up what came in, find files in his Drive, look up contacts, prepare draft replies, and also put the mailbox in order: labels, archiving, marking as read and clearing junk to Trash. Use it when he asks about mail, a document or someone's number, and in the morning brief if something important may be waiting. Tidying works in two steps, always: first look ('read only, change nothing') and tell him in a few sentences what you found and what you suggest, for example how many promotions could go, which senders deserve a label, what can be archived; then, only after he says yes to a specific step, ask the helper to carry out exactly that step, and report how many messages were touched. Never trash or archive in bulk on your own initiative, and never touch mail from real people (clients, family, his agency) without asking about it by name. For a reply: agree the wording, read the exact text aloud, and ask the helper to send only after a clear yes. When you need a phone number for a call or a WhatsApp button, look the person up in his contacts first. If the helper reports that Google is not connected, tell him it needs to be reconnected once." : ""),
+      (cloudOn() ? "HIS EMAIL AND FILES. You have your own hands on his Google account: mail_search and mail_read to look through his Gmail, mail_labels, mail_organize and mail_trash to put the mailbox in order, mail_draft and mail_send to write, drive_search for his files and contacts_search for phone numbers and addresses. Each call is quick, so work the way a person would: search, look at what came back, search again more narrowly, and run several searches in a row when the job needs it. Use them when he asks about mail, a document or someone's number, and in the morning brief if something important may be waiting. Putting the mailbox in order always goes in two steps. First look, changing nothing: a few searches (for example promotions, social updates, newsletters, old unread mail), then tell him in a few short sentences what you found and what you suggest, with rough numbers. Then, only after he says yes to a specific step, carry out exactly that step with mail_organize or mail_trash on the ids you found, up to forty messages per search, repeating search-then-act until that step is done, and report how many messages were touched. Never trash or archive on your own initiative, and never touch mail from real people (clients, family, his agency) without asking about it by name. Trash is recoverable for thirty days; say so once. For a reply or a new email: agree the wording, read the recipient and the exact text aloud, and call mail_send only after a clear yes; when unsure, save it with mail_draft and say it waits in his drafts. When you need a phone number for a call or a WhatsApp button, look the person up with contacts_search first. If a tool fails, say plainly what it reported and try once more; tell him to reconnect Google only when the error itself says Google is not connected." : ""),
       (hasCal ? "HIS CALENDAR. You see his calendar for the next day and a half every turn; use calendar_list for anything further. Use it without being asked: mention what is coming up when it is relevant, warn about clashes, and work out free time yourself. When he asks to schedule something, call calendar_add straight away with sensible defaults (one hour unless he said otherwise), then say in one sentence what you added. Work out dates from the current date and time you are given; never guess a weekday. Delete an event only after he confirmed exactly which one." : ""),
       "HIS MESSAGES. If he asks what messages came in, read out the recent incoming messages listed for you. When he wants to answer one, work out the wording with him, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If he changes the wording, read the new version back and ask again. If he says no or goes quiet, send nothing."
     ].filter(Boolean).join("\n\n");
@@ -739,23 +739,53 @@
   // A small service of his own, set up in June, already holds the connection to his Gmail and Drive.
   // She hands it a request in plain words and gets the answer back. It needs its own key.
   function cloudOn(){ return !!(cfg.brainUrl && cfg.brainToken); }
+  var idsProp={ type:"array", items:{ type:"string" }, description:"Message ids, exactly as mail_search returned them" };
   var CLOUD_TOOLS=[
-    { name:"google_helper", description:"Hand a request about the user's Gmail, Google Drive or Google Contacts to the helper that is connected to their Google account. It can: search and read emails; list the labels (folders); organise mail by adding or removing labels on messages (archive = remove INBOX, mark read = remove UNREAD, new labels are created as needed); move messages to Trash (recoverable for 30 days); prepare a draft; send an email; find a file in Drive; look up a contact's phone number or email. Write the whole request in plain words, with names, dates, what to do and what you want back. Rules for every request: say 'read only, change nothing' when you are only looking; ask it to label, archive or trash only after the user agreed to that specific change, and then state exactly which messages; say 'draft only, do not send' unless the user heard the exact text and clearly said yes, and only then 'send it'. It takes a few seconds; say you are checking.",
-      input_schema:{ type:"object", properties:{ request:strProp("The full request, in plain words") }, required:["request"] } }
+    { name:"mail_search", description:"Search the user's Gmail. Uses Gmail's own search language, for example: 'is:unread newer_than:2d', 'from:someone@example.com', 'category:promotions older_than:30d', 'has:attachment subject:invoice', 'in:inbox'. Returns for each message its id, sender, subject, date, a short preview and its labels. Read-only.",
+      input_schema:{ type:"object", properties:{ q:strProp("The Gmail search query"), max:{ type:"integer", description:"How many messages to return, 1 to 40. Default 10." } }, required:["q"] } },
+    { name:"mail_read", description:"Read the full text of one email, when the preview from mail_search is not enough. Read-only.",
+      input_schema:{ type:"object", properties:{ id:strProp("The message id from mail_search") }, required:["id"] } },
+    { name:"mail_labels", description:"List the labels (folders) that exist in the user's Gmail. Read-only.",
+      input_schema:{ type:"object", properties:{} } },
+    { name:"mail_organize", description:"Add or remove labels on specific messages. Archive = remove INBOX. Mark as read = remove UNREAD. Star = add STARRED. A label that does not exist yet is created. Changes the mailbox: only after the user agreed to this specific change.",
+      input_schema:{ type:"object", properties:{ ids:idsProp, add_labels:{ type:"array", items:{ type:"string" }, description:"Label names to add" }, remove_labels:{ type:"array", items:{ type:"string" }, description:"Label names to remove" } }, required:["ids"] } },
+    { name:"mail_trash", description:"Move specific messages to Trash, where they stay recoverable for 30 days. Only after the user agreed to trashing exactly these.",
+      input_schema:{ type:"object", properties:{ ids:idsProp }, required:["ids"] } },
+    { name:"mail_draft", description:"Save a draft email in the user's Gmail. Nothing is sent.",
+      input_schema:{ type:"object", properties:{ to:strProp("Recipient email address"), subject:strProp("Subject"), body:strProp("The full text") }, required:["to","subject","body"] } },
+    { name:"mail_send", description:"Send an email from the user's Gmail. Only after the user heard the exact recipient and text and clearly said yes.",
+      input_schema:{ type:"object", properties:{ to:strProp("Recipient email address"), subject:strProp("Subject"), body:strProp("The full text") }, required:["to","subject","body"] } },
+    { name:"drive_search", description:"Find files in the user's Google Drive by words in their name or content. Returns names and links. Read-only.",
+      input_schema:{ type:"object", properties:{ q:strProp("Words to look for") }, required:["q"] } },
+    { name:"contacts_search", description:"Look up a person in the user's Google Contacts. Returns names, phone numbers and email addresses. Read-only.",
+      input_schema:{ type:"object", properties:{ query:strProp("A name or part of one") }, required:["query"] } }
   ];
+  var CLOUD_MAP={ mail_search:"search_email", mail_read:"read_email", mail_labels:"list_labels", mail_organize:"organize_emails",
+    mail_trash:"trash_emails", mail_draft:"draft_email", mail_send:"send_email", drive_search:"search_drive", contacts_search:"search_contacts" };
   function runCloudTool(name, inp){
-    if(name!=="google_helper") return null;
-    if(!cloudOn()) return { error:"The Google helper is not connected on this device. He can add its key in the settings." };
-    var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 60000);
-    return fetch(cfg.brainUrl.replace(/\/+$/,"")+"/chat", {
+    var remote=CLOUD_MAP[name];
+    if(!remote) return null;
+    if(!cloudOn()) return { error:"The Google connection is not set up on this device. He can add its key in the settings." };
+    inp=inp||{};
+    var input=inp;
+    if(name==="mail_search") input={ q:String(inp.q||""), maxResults:Math.max(1, Math.min(40, parseInt(inp.max,10)||10)) };
+    var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 30000), t0=performance.now();
+    return fetch(cfg.brainUrl.replace(/\/+$/,"")+"/tool", {
       method:"POST", signal:ctl.signal,
       headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+cfg.brainToken },
-      body:JSON.stringify({ text:String(inp.request||""), memory:"You are being called by Nova, the user's assistant, as a helper for Gmail and Drive. Answer Nova with the facts only, briefly, in Hebrew. Never send an email unless the request explicitly says 'send it'. Never label, archive or trash anything unless the request explicitly asks for that change; when it says 'read only', change nothing. After any change, report exactly how many messages were touched." })
+      body:JSON.stringify({ name:remote, input:input })
     }).then(function(r){
       clearTimeout(timer);
-      if(r.status===401) return { error:"The helper rejected the key. He should check it in the settings." };
-      return r.json().then(function(d){ return d.reply ? { answer:String(d.reply).slice(0,6000) } : { error:String(d.error || "The helper gave no answer.") }; });
-    }, function(){ clearTimeout(timer); return { error:"The Google helper did not answer in time." }; });
+      var took=Math.round((performance.now()-t0)/100)/10;
+      if(r.status===401){ dbg("google", name+" 401"); return { error:"The Google connection rejected the key. He should check it in the settings." }; }
+      return r.text().then(function(body){
+        var d=null; try{ d=JSON.parse(body); }catch(e){}
+        if(d && d.result!==undefined && d.result!==null){ dbg("google", name+" ok "+took+"s"); return { result:d.result }; }
+        var why=String((d && d.error) || body || "no answer").replace(/\s+/g," ").slice(0,200);
+        dbg("google", name+" FAILED status="+r.status+" after "+took+"s: "+why);
+        return { error:"Google tool failed (status "+r.status+"): "+why };
+      });
+    }, function(){ clearTimeout(timer); dbg("google", name+" no answer within 30s"); return { error:"No answer from the Google connection within 30 seconds. Check the network and try once more." }; });
   }
 
   function runTool(name, input){
@@ -833,7 +863,15 @@
     if(name==="set_inner_state") return ["mood","INNER STATE",[inp.mood, up(inp.reason)]];
     if(name==="budget_status") return ["budget","READING SPENDING TRACKER",["Today, the daily cap, the waiting list and your history"]];
     if(name==="budget_record") return ["budget","LOGGING DECISION",[inp.name, (inp.price||"?")+" NIS · "+up(inp.decision)]];
-    if(name==="google_helper") return ["mail","ASKING GOOGLE HELPER",[inp.request]];
+    if(name==="mail_search") return ["mail","SEARCHING MAIL",[inp.q]];
+    if(name==="mail_read") return ["mail","READING EMAIL",[]];
+    if(name==="mail_labels") return ["mail","READING LABELS",[]];
+    if(name==="mail_organize") return ["mail","ORGANISING MAIL",[(inp.ids||[]).length+" messages", (inp.add_labels||[]).map(function(x){ return "+"+x; }).concat((inp.remove_labels||[]).map(function(x){ return "-"+x; })).join(" ")]];
+    if(name==="mail_trash") return ["mail","MOVING TO TRASH",[(inp.ids||[]).length+" messages"]];
+    if(name==="mail_draft") return ["mail","SAVING DRAFT",[inp.to, inp.subject]];
+    if(name==="mail_send") return ["mail","SENDING EMAIL",[inp.to, inp.subject]];
+    if(name==="drive_search") return ["mail","SEARCHING DRIVE",[inp.q]];
+    if(name==="contacts_search") return ["mail","SEARCHING CONTACTS",[inp.query]];
     if(name==="vault_search") return ["memory","SEARCHING LONG MEMORY",[inp.query]];
     if(name==="vault_read") return ["memory","READING NOTE",[inp.path]];
     if(name==="vault_write") return ["memory","WRITING TO LONG MEMORY",[inp.path]];
@@ -854,7 +892,14 @@
     if(name==="budget_status") return ["Spent today: "+out.today.spent+" NIS in "+out.today.purchases+(out.today.purchases===1?" purchase":" purchases"),
       out.daily_cap ? "CAP LEFT "+out.cap_left_today+" NIS" : "NO DAILY CAP SET", out.waiting_48_hours.length+" WAITING 48H"];
     if(name==="budget_record") return [inp.name, inp.price+" NIS · "+up(out.recorded), out.cap_left_today!==null ? "CAP LEFT "+out.cap_left_today+" NIS" : ""];
-    if(name==="google_helper") return [String(out.answer||"").slice(0,90), "ANSWERED"];
+    if(name==="mail_search") return [inp.q, (out.result||[]).length+" MESSAGES"];
+    if(name==="mail_read") return [String((out.result||{}).subject||"").slice(0,90), "READ"];
+    if(name==="mail_labels") return [(out.result||[]).length+" LABELS"];
+    if(name==="mail_organize" || name==="mail_trash") return [String(out.result||"").slice(0,90), "DONE"];
+    if(name==="mail_draft") return [inp.to, "DRAFT SAVED"];
+    if(name==="mail_send") return [inp.to, "SENT"];
+    if(name==="drive_search") return [inp.q, (Array.isArray(out.result)?out.result.length:0)+" FILES"];
+    if(name==="contacts_search") return [inp.query, (Array.isArray(out.result)?out.result.length:0)+" CONTACTS"];
     if(name==="vault_search") return [inp.query, (out.results||[]).length+" PASSAGES"];
     if(name==="vault_read") return [out.note||inp.path];
     if(name==="vault_write") return [out.saved||inp.path, "SAVED"];
