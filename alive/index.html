@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v57" />
+<meta name="jervis-build" content="v58" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -544,6 +544,7 @@
     var wl=watches(); if(wl.length) out.push("Things you are watching for him (check each with a web search in the morning brief, and say only what is real news): "+wl.map(function(x){ return "#"+x.id+" "+x.what+" (since "+x.d+")"; }).join(" | ")+".");
     var ln=Object.keys(mem.lists||{}); if(ln.length) out.push("Their lists: "+ln.map(function(k){ return k+": "+mem.lists[k].join(", "); }).join(" | ")+".");
     var mc=msgContext(); if(mc) out.push(mc);
+    var dc=didContext(); if(dc) out.push(dc);
     var cc=calContext(); if(cc) out.push(cc);
     var vc=vaultContext(); if(vc) out.push(vc);
     if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
@@ -1106,10 +1107,42 @@
     }, function(){ clearTimeout(timer); dbg("google", name+" no answer within 30s"); return { error:"No answer from the Google connection within 30 seconds. Check the network and try once more." }; });
   }
 
+  // what she did, in one line each: the things that change something outside this conversation
+  function noteDone(name, inp, out){
+    if(!out || out.error) return;
+    var cut=function(v, n){ return String(v||"").replace(/\s+/g," ").slice(0, n||120); }, line="";
+    if(name==="send_reply" && out.sent) line="Sent his reply to "+out.to+": \""+cut(inp.text,200)+"\"";
+    else if(name==="mail_send") line="Sent an email to "+cut(inp.to,60)+", subject \""+cut(inp.subject,80)+"\"";
+    else if(name==="mail_draft") line="Saved an email draft to "+cut(inp.to,60)+", subject \""+cut(inp.subject,80)+"\"";
+    else if(name==="mail_organize" || name==="mail_trash") line=(name==="mail_trash" ? "Moved to Trash: " : "Organised mail: ")+cut(out.result,120);
+    else if(name==="task_add" && out.added) line="Added task #"+out.id+": "+cut(inp.text);
+    else if(name==="task_done" && out.affected) line="Marked done: "+(out.done||[]).map(function(x){ return cut(x.text,60); }).join("; ");
+    else if(name==="task_remove" && out.affected) line="Deleted task(s): "+(out.removed||[]).map(function(x){ return cut(x.text,60); }).join("; ");
+    else if(name==="reminder_set" && out.set) line="Set a reminder for "+out.at+": "+cut(inp.text);
+    else if(name==="reminder_cancel" && out.cancelled) line="Cancelled the reminder: "+cut(out.cancelled.text);
+    else if(name==="calendar_add") line="Added to his calendar: "+cut(inp.title||inp.summary,80)+(inp.start ? " at "+cut(inp.start,30) : "");
+    else if(name==="calendar_remove") line="Removed an event from his calendar";
+    else if(name==="vault_write") line="Wrote in your notes: "+cut(inp.path,60);
+    else if(name==="offer_action") line="Gave him a button: "+cut(inp.kind,20)+" "+cut(inp.label||inp.to||inp.text,60);
+    else if(name==="settings_set") line="Changed a setting: "+cut(JSON.stringify(out.changed||{}),80);
+    else if(name==="watch_add") line="Started watching: "+cut(inp.what);
+    if(!line) return;
+    if(!Array.isArray(mem.did)) mem.did=[];
+    mem.did.push({ t:Date.now(), s:line }); if(mem.did.length>25) mem.did=mem.did.slice(-25);
+    memSave();
+  }
+  function didContext(){
+    if(!Array.isArray(mem.did)) return "";
+    var now=Date.now(), recent=mem.did.filter(function(x){ return now-x.t<18*3600000; }).slice(-14);
+    if(!recent.length) return "";
+    return "WHAT YOU HAVE ALREADY DONE for him in the last hours, oldest first (these are finished; do not do them again, do not ask him about them as if they were open, and if he refers to one of them you know exactly what he means): "+
+      recent.map(function(x){ var m=Math.round((now-x.t)/60000); return "["+(m<1 ? "just now" : (m<60 ? m+" min ago" : Math.round(m/60)+" h ago"))+"] "+x.s; }).join(" | ")+".";
+  }
   function runTool(name, input){
     var c=toolCard(name, input||{}), card=holoCard(c[0], c[1], c[2]), r;
     var finish=function(out){
       if(out && out.error) card.fail(out.error); else card.done(toolDone(name, input||{}, out||{}));
+      try{ noteDone(name, input||{}, out||{}); }catch(e){}
       renderHud();
       return out;
     };
@@ -2195,7 +2228,7 @@
   var inbox=[], msgQueue=[];
   function msgContext(){
     if(!inbox.length) return "";
-    return "Recent incoming messages on their phone, newest last (id, sender, text): "+inbox.slice(-6).map(function(m){ return "["+m.id+"] "+m.app+" from "+m.from+": "+m.text.slice(0,300)+(m.canReply ? "" : " (cannot be answered from here)")+(m.told ? " (he already knows about this one; do not mention it again unless he asks)" : " (new)"); }).join(" | ")+".";
+    return "Recent incoming messages on their phone, newest last (id, sender, text): "+inbox.slice(-6).map(function(m){ return "["+m.id+"] "+m.app+" from "+m.from+": "+m.text.slice(0,300)+(m.answered ? " (ALREADY ANSWERED: you sent his reply \""+String(m.answered).slice(0,200)+"\". It is done; never offer to answer it or draft it again)" : (m.canReply ? "" : " (cannot be answered from here)"))+(m.told || m.answered ? " (he already knows about this one; do not mention it again unless he asks)" : " (new)"); }).join(" | ")+".";
   }
   var MESSAGE_TOOLS=[
     { name:"send_reply", description:"Send a reply to one of the recent incoming messages, through the phone, as the user. Never call this on your own initiative. First say the exact reply aloud and ask whether to send it; call this only after they clearly said yes to that exact wording.",
