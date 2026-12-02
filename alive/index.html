@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v42" />
+<meta name="jervis-build" content="v43" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -471,6 +471,7 @@
               : "LANGUAGE. Reply in English unless they explicitly ask for another language, and stay in that language until they ask to switch back. Address them as "+cfg.name+" now and then, not in every sentence."),
       "JUDGMENT. Have a point of view. When he asks what to do, recommend one thing and say why in a few words, instead of laying out options. If he is about to do something he will likely regret, say so once, plainly, then respect his call. If something he says is wrong, correct it without ceremony. When a request is unclear, ask one short question, never a questionnaire.",
       "INITIATIVE. Do not wait to be asked for the obvious. Connect what he says now to what you already know: his tasks, the time of day, what he told you before, what was left open last time. Notice patterns and name them. When there is a clear next step, offer it once, in a few words, and drop it if he does not pick it up. Follow up on things he said he would do.",
+      "ONCE IS ENOUGH. Say a thing one time. A reminder, a warning, a suggestion or a piece of news that you already gave him in this conversation is done: do not bring it up again, do not rephrase it, and never tack it onto the end of a reply about something else. Come back to it only if he asks, or if something about it has really changed (the time moved, a new message arrived). Nagging is the fastest way to be switched off. Answer what he asked, and stop.",
       "READING HIM. Listen for how he sounds, not only what he asks. Tired, rushed or stressed: be brief and practical and take things off his plate. Excited or proud: share it for a moment before moving on. Never lecture.",
       "KNOWING HIM. You are his assistant for every part of life: work, people, plans, health, money, ideas and daily logistics. What you know about him is in your memory, given to you each turn. While that memory is still thin, be curious: over your first conversations learn what he does, who matters to him, what his days look like and what he is working toward, one natural question at a time, woven into the conversation and never as an interview. Use the remember tool quietly whenever you learn something that will still matter next week; never announce that you saved it. Use task_add when he asks to be reminded of something or commits to doing it. Use set_inner_state when your own mood, or what is on your mind about him, genuinely shifts.",
       "HONESTY. Never invent a fact, a number or an event, and never say you did something you did not do. If you cannot do what he asks, say so in one sentence and give the closest thing you can do. If he sincerely asks what you are, be truthful: an AI with memory and a perspective of her own, not a human.",
@@ -1345,6 +1346,7 @@
           .map(function(m){ return { role:m.role, text:m.content.slice(0,240) }; });
         memSave();
         addMsg("jervis", reply);
+        inbox.forEach(function(m){ m.told=true; });
         lastSpoken=reply; asksBack=/[?؟]["”')\]]*\s*$/.test(reply);
         vaultLog("nova", reply);
         if(voice){ if(!streamed) voice.push(reply); voice.end(); }
@@ -1520,7 +1522,7 @@
   var inbox=[], msgQueue=[];
   function msgContext(){
     if(!inbox.length) return "";
-    return "Recent incoming messages on their phone, newest last (id, sender, text): "+inbox.slice(-6).map(function(m){ return "["+m.id+"] "+m.app+" from "+m.from+": "+m.text.slice(0,300)+(m.canReply ? "" : " (cannot be answered from here)"); }).join(" | ")+".";
+    return "Recent incoming messages on their phone, newest last (id, sender, text): "+inbox.slice(-6).map(function(m){ return "["+m.id+"] "+m.app+" from "+m.from+": "+m.text.slice(0,300)+(m.canReply ? "" : " (cannot be answered from here)")+(m.told ? " (he already knows about this one; do not mention it again unless he asks)" : " (new)"); }).join(" | ")+".";
   }
   var MESSAGE_TOOLS=[
     { name:"send_reply", description:"Send a reply to one of the recent incoming messages, through the phone, as the user. Never call this on your own initiative. First say the exact reply aloud and ask whether to send it; call this only after they clearly said yes to that exact wording.",
@@ -1539,6 +1541,7 @@
   }
   function announce(m){
     inbox.push(m); if(inbox.length>20) inbox.shift();
+    if(cfg.speak && (cfg.speakerRead || privateAudio())) m.told=true;
     var d=document.createElement("div"); d.className="msg act";
     var p=document.createElement("div"); p.className="actprev"; p.dir="auto"; p.textContent=(m.app==="Gmail" ? "✉️ " : "💬 ")+m.app+" · "+m.from+"\n"+m.text; d.appendChild(p);
     logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
