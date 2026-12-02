@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jervis" />
 <title>JERVIS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v10" />
+<meta name="jervis-build" content="v11" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -722,7 +722,7 @@
 
   // ---------- voice output ----------
   var synth=window.speechSynthesis;
-  var elAudio=null;
+  var elAudio=null, elWarned=false;
   function clean(t){ return t.replace(/[*_`#>]/g,"").replace(/\[(.*?)\]\(.*?\)/g,"$1").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu,"").trim(); }
   function stopSpeaking(){
     try{ if(synth) synth.cancel(); }catch(e){}
@@ -762,7 +762,13 @@
           voice_settings:{ stability:0.45, similarity_boost:0.8, style:0.0, use_speaker_boost:true }
         })
       })
-      .then(function(r){ if(!r.ok) throw new Error("EL "+r.status); return r.blob(); })
+      .then(function(r){
+        if(r.ok) return r.blob();
+        return r.text().then(function(body){
+          var why=""; try{ var j=JSON.parse(body), d=j.detail||j; why=(d && (d.message||d.status)) || (typeof d==="string" ? d : ""); }catch(e){}
+          throw new Error(r.status+(why ? " — "+why : ""));
+        });
+      })
       .then(function(blob){
         var url=URL.createObjectURL(blob);
         elAudio=new Audio(url);
@@ -770,7 +776,10 @@
         elAudio.onerror=afterSpeak;
         elAudio.play().catch(afterSpeak);
       })
-      .catch(function(){ browserSpeak(text); });  // fall back to browser voice if the key/CORS fails
+      .catch(function(err){
+        if(!elWarned){ elWarned=true; addMsg("error", L("ElevenLabs voice failed, using the basic voice. Reason: ","הקול של ElevenLabs נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
+        browserSpeak(text);
+      });  // fall back to browser voice if the key/CORS fails
       return;
     }
     browserSpeak(text);
@@ -779,6 +788,7 @@
   // ---------- the brain ----------
   function ask(text, hidden){
     if(!text) return;
+    closeMic();     // the microphone is shut the moment something is sent, so he never hears himself
     if(!hidden) addMsg("user", text);
     history.push({role:"user", content:text});
     if(history.length>16) history=history.slice(-16);
@@ -872,7 +882,7 @@
   var rec=null, listening=false;
   if(SR){
     rec=new SR(); rec.continuous=false; rec.interimResults=true;
-    rec.onstart=function(){ listening=true; heard=""; micBtn.classList.add("live"); setState("listening","LISTENING…"); };
+    rec.onstart=function(){ listening=true; heard=""; clearTimeout(quietT); micBtn.classList.add("live"); setState("listening","LISTENING…"); };
     rec.onerror=function(e){
       if(e.error==="not-allowed" || e.error==="service-not-allowed"){ convo=false; addMsg("error",L("Microphone access was blocked. You can still type below.","הגישה למיקרופון נחסמה. אפשר עדיין להקליד למטה.")); }
     };
@@ -888,13 +898,23 @@
       }
     };
     rec.onresult=function(e){
+      if(!listening || core.getAttribute("data-state")!=="listening") return;
       var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
       inputEl.value=t; heard=t;
-      if(e.results[e.results.length-1].isFinal && cfg.auto){ try{ rec.stop(); }catch(x){} sendHeard(); }
+      clearTimeout(quietT);
+      if(!cfg.auto) return;
+      if(e.results[e.results.length-1].isFinal){ sendHeard(); return; }
+      // With music or noise around, the phone never decides you have finished. So: no new words for a moment = send.
+      quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, 1600);
     };
   }
+  var quietT=0;
+  function closeMic(){
+    clearTimeout(quietT); heard="";
+    if(rec && listening){ try{ rec.abort(); }catch(e){} }
+  }
   function sendHeard(){
-    var f=heard.trim(); heard=""; silent=0;
+    var f=heard.trim(); heard=""; silent=0; clearTimeout(quietT);
     if(!f) return;
     inputEl.value=""; ask(f);
   }
@@ -957,7 +977,7 @@
     cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked;
     cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
     cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
-    save(); renderHud(); applyLang(); renderChips();
+    save(); renderHud(); applyLang(); renderChips(); elWarned=false;
     muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
     modal.classList.remove("show");
     setState("idle", cfg.apiKey ? "ONLINE · TAP TO SPEAK" : "ADD A KEY IN SETTINGS");
