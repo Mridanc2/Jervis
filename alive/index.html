@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v39" />
+<meta name="jervis-build" content="v40" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -652,8 +652,15 @@
     img.onerror=function(){ URL.revokeObjectURL(url); addMsg("error",L("I could not open "+name+".","לא הצלחתי לפתוח את "+name+".")); };
     img.src=url;
   }
+  var shellVer=""; try{ if(window.NovaNative) shellVer=String(window.NovaNative.shell()).replace("android-",""); }catch(e){}
+  var multiOk=!window.NovaNative || parseFloat(shellVer)>=0.5;
+  if(!multiOk) fileIn.removeAttribute("multiple");
   document.getElementById("camBtn").onclick=function(){ fileIn.value=""; fileIn.click(); };
-  fileIn.onchange=function(){ [].slice.call(fileIn.files||[], 0, MAX_FILES).forEach(takeFile); };
+  fileIn.onchange=function(){
+    var list=[].slice.call(fileIn.files||[], 0, MAX_FILES);
+    if(!list.length){ addMsg("error",L("No file reached me from the picker."+(multiOk ? "" : " This app version can take one file at a time; install the newest version to choose several."),"לא הגיע אליי שום קובץ מהבורר."+(multiOk ? "" : " גרסת האפליקציה הזו מקבלת קובץ אחד בכל פעם. כדי לבחור כמה, התקן את הגרסה החדשה."))); return; }
+    list.forEach(takeFile);
+  };
 
   // ---------- long memory: the home station ----------
   // A small server on his own computer keeps a folder of notes (an Obsidian vault). When it is paired,
@@ -915,7 +922,7 @@
           tk.appendChild(document.createTextNode((i?"   ·   ":"")+p[0]+" "));
           var v=document.createElement("b"); v.textContent=p[1]; tk.appendChild(v);
         });
-        tk.appendChild(document.createTextNode("   ·   "+BUILD.toUpperCase()+(window.NovaNative ? " APP" : "")+(latText ? "   ·   "+latText : "")));   // which version this screen is running
+        tk.appendChild(document.createTextNode("   ·   "+BUILD.toUpperCase()+(window.NovaNative ? " APP "+shellVer : "")+(latText ? "   ·   "+latText : "")));   // which version this screen is running
       }
     }catch(e){}
   }
