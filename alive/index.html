@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jervis" />
 <title>JERVIS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v15" />
+<meta name="jervis-build" content="v16" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -344,6 +344,10 @@
         <label class="switch"><input type="checkbox" id="cfgSpeak" checked /><span class="slider"></span></label>
       </div>
       <div class="toggle">
+        <span>Always listen for “Jervis” (no tap needed)</span>
+        <label class="switch"><input type="checkbox" id="cfgAlways" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
         <span>Auto-send after voice</span>
         <label class="switch"><input type="checkbox" id="cfgAuto" checked /><span class="slider"></span></label>
       </div>
@@ -386,7 +390,7 @@
     apiKey:"", model:"claude-sonnet-4-6", lang:"he-IL",
     name:"Commander", speak:true, auto:true,
     elKey:"", elVoice:"4tRn1lSkEn13EVTuqb0g", elOn:true,
-    web:true, budget:true
+    web:true, budget:true, always:true
   }, load());
   if(!cfg.heDefault){ cfg.lang="he-IL"; cfg.heDefault=true; save(); }   // Hebrew is the default; applied once
   function isHe(){ return cfg.lang.slice(0,2)==="he"; }
@@ -694,12 +698,13 @@
 
   // ---------- UI helpers ----------
   var STATUS_HE={ "TAP THE CORE TO SPEAK":"גע בליבה כדי לדבר", "ONLINE · TAP TO SPEAK":"מחובר · גע כדי לדבר", "LISTENING…":"מקשיב…", "THINKING…":"חושב…",
-                  "SPEAKING":"מדבר", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
+                  "SPEAKING":"מדבר", "SAY “JERVIS”":"אמור ״ג׳רוויס״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
   function setState(s, label){
     core.setAttribute("data-state", s);
     var sub=document.getElementById("coreSub");
     if(sub) sub.textContent={ listening:"LISTENING", thinking:"PROCESSING", speaking:"SPEAKING" }[s] || (cfg.apiKey ? "ONLINE" : "STANDBY");
     if(label!==undefined){
+      if(cfg.always && rec && !micBlocked && (label==="TAP THE CORE TO SPEAK" || label==="ONLINE · TAP TO SPEAK")) label="SAY “JERVIS”";
       if(isHe()) label=STATUS_HE[label] || label;
       statusEl.innerHTML=label;
       statusEl.classList.toggle("gold", s==="thinking");
@@ -746,7 +751,8 @@
   var convo=false, heard="", silent=0;
   function afterSpeak(){
     setState("idle","TAP THE CORE TO SPEAK");
-    if(convo && cfg.auto) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(); }, 350);
+    if(convo && cfg.auto) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(false); }, 350);
+    else rearm(500);
   }
   function speak(t){
     var text=cfg.speak ? clean(t) : "";
@@ -905,54 +911,101 @@
   }
 
   // ---------- voice input ----------
+  // Two ways of listening. Active: he is in a conversation and sends whatever you say.
+  // Passive (the "always listening" setting): the microphone stays open in the background and nothing is
+  // sent anywhere until he hears his name. Then the rest of that sentence is the request, and the
+  // conversation carries on without the name until you go quiet.
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  var rec=null, listening=false;
+  var rec=null, listening=false, passive=false, micBlocked=false, quietT=0;
+  var WAKE=/ג['׳’`]?א?ר[בו]{1,2}יס|j[ae]rvis/i;
   if(SR){
     rec=new SR(); rec.continuous=false; rec.interimResults=true;
-    rec.onstart=function(){ listening=true; heard=""; clearTimeout(quietT); micBtn.classList.add("live"); setState("listening","LISTENING…"); };
+    rec.onstart=function(){
+      listening=true; heard=""; clearTimeout(quietT);
+      if(passive) return;                       // background listening changes nothing on screen
+      micBtn.classList.add("live"); setState("listening","LISTENING…");
+    };
     rec.onerror=function(e){
-      if(e.error==="not-allowed" || e.error==="service-not-allowed"){ convo=false; addMsg("error",L("Microphone access was blocked. You can still type below.","הגישה למיקרופון נחסמה. אפשר עדיין להקליד למטה.")); }
+      if(e.error==="not-allowed" || e.error==="service-not-allowed"){
+        convo=false;
+        if(!micBlocked){ micBlocked=true; addMsg("error",L("Microphone access was blocked. You can still type below.","הגישה למיקרופון נחסמה. אפשר עדיין להקליד למטה.")); }
+      }
     };
     // The sentence is sent when you stop talking. Some phones never mark a result as final, so the end of listening sends it too.
     rec.onend=function(){
+      var wasPassive=passive;
       listening=false; micBtn.classList.remove("live");
-      if(heard.trim() && cfg.auto){ sendHeard(); return; }
+      if(heard.trim() && cfg.auto){ sendHeard(); if(listening || core.getAttribute("data-state")!=="idle") return; }
+      if(wasPassive){ rearm(400); return; }
       if(core.getAttribute("data-state")!=="listening") return;   // already thinking or talking
       setState("idle","TAP THE CORE TO SPEAK");
       if(convo && cfg.auto){
-        if(++silent<3) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(); }, 300);
-        else { convo=false; silent=0; }     // three quiet rounds: stop listening until the next tap
+        if(++silent<3){ setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(false); }, 300); return; }
+        convo=false; silent=0;                  // three quiet rounds: the conversation is over
       }
+      rearm(400);
     };
     rec.onresult=function(e){
-      if(!listening || core.getAttribute("data-state")!=="listening") return;
+      if(!listening) return;
+      if(!passive && core.getAttribute("data-state")!=="listening") return;
       var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
-      inputEl.value=t; heard=t;
+      heard=t; if(!passive) inputEl.value=t;
       clearTimeout(quietT);
       if(!cfg.auto) return;
       if(e.results[e.results.length-1].isFinal){ sendHeard(); return; }
+      if(passive && t.length>220 && !WAKE.test(t)){ closeMic(); return; }   // long background chatter without his name: drop it
       // With music or noise around, the phone never decides you have finished. So: no new words for a moment = send.
       quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, 1600);
     };
   }
-  var quietT=0;
   function closeMic(){
     clearTimeout(quietT); heard="";
     if(rec && listening){ try{ rec.abort(); }catch(e){} }
   }
   function sendHeard(){
-    var f=heard.trim(); heard=""; silent=0; clearTimeout(quietT);
+    var f=heard.trim(); heard=""; clearTimeout(quietT);
     if(!f) return;
-    inputEl.value=""; ask(f);
+    if(passive){
+      var m=WAKE.exec(f);
+      if(!m) return;                            // not for him: nothing is sent, nothing is shown
+      var rest=f.slice(m.index+m[0].length).replace(/^[\s,.:;!?]+/,"").trim();
+      convo=true; silent=0;
+      if(rest.length>1){ ask(rest); return; }
+      closeMic();                               // just his name: he turns to you and waits for the request
+      setTimeout(function(){ if(!listening && core.getAttribute("data-state")==="idle") startListening(false); }, 250);
+      return;
+    }
+    silent=0; inputEl.value=""; ask(f);
   }
-  function startListening(){
-    try{ stopSpeaking(); rec.lang=cfg.lang; rec.start(); }catch(e){}
+  function startListening(asPassive){
+    if(!rec || listening) return;
+    passive=!!asPassive;
+    try{ if(!passive) stopSpeaking(); rec.lang=cfg.lang; rec.start(); }catch(e){}
+  }
+  // go back to background listening whenever nothing else is happening
+  function rearm(ms){
+    if(!rec || !cfg.always || micBlocked) return;
+    setTimeout(function(){
+      if(cfg.always && !micBlocked && !listening && !convo && !document.hidden && core.getAttribute("data-state")==="idle") startListening(true);
+    }, ms||400);
   }
   function listen(){
     if(!rec){ addMsg("error",L("Voice input isn't supported in this browser — try Chrome, or just type below.","הדפדפן הזה לא תומך בדיבור. נסה Chrome, או הקלד למטה.")); inputEl.focus(); return; }
-    if(listening){ convo=false; try{rec.stop();}catch(e){} return; }   // a tap while he listens ends the conversation
-    convo=true; silent=0; startListening();                              // a tap while he talks cuts in
+    micBlocked=false;
+    if(listening && !passive){ convo=false; try{rec.stop();}catch(e){} return; }   // a tap while he listens ends the conversation
+    if(listening){ closeMic(); listening=false; }                                    // a tap during background listening: straight to you
+    convo=true; silent=0; setTimeout(function(){ startListening(false); }, 60);      // a tap while he talks cuts in
   }
+  // the screen has to stay on for him to keep hearing you
+  var wakeLock=null;
+  function keepAwake(){
+    if(!cfg.always || !navigator.wakeLock || wakeLock) return;
+    navigator.wakeLock.request("screen").then(function(w){ wakeLock=w; w.addEventListener("release",function(){ wakeLock=null; }); }).catch(function(){});
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden){ if(passive) closeMic(); }
+    else { keepAwake(); rearm(600); }
+  });
 
   // ---------- events ----------
   function submit(){ var v=inputEl.value.trim(); if(!v) return; inputEl.value=""; ask(v); }
@@ -991,7 +1044,7 @@
   // ---------- settings ----------
   function openSettings(){
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
-    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto;
+    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always;
     $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
     $("#memInfo").textContent="Jervis remembers "+mem.facts.length+" facts and "+mem.tasks.filter(function(t){ return !t.done; }).length+" open tasks. Kept in this browser and sent to Anthropic with each message.";
@@ -1001,7 +1054,7 @@
   modal.addEventListener("click",function(e){ if(e.target===modal) modal.classList.remove("show"); });
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
-    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked;
+    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; if(!cfg.always && passive) closeMic();
     cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
     cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
@@ -1313,6 +1366,8 @@
   setTimeout(function(){
     $("#boot").classList.add("gone");
     setState("idle", cfg.apiKey ? "TAP THE CORE TO SPEAK" : "ADD A KEY IN SETTINGS");
+    setInterval(function(){ rearm(0); }, 4000); keepAwake();   // background listening restarts itself whenever he is idle
+    document.addEventListener("pointerdown", function(){ keepAwake(); micBlocked=false; }, { passive:true });
     if(cfg.apiKey) wake(); else greet();   // with a brain, Jervis opens the conversation himself
     if(/[?#&]demo\b/.test(location.search+location.hash)) setTimeout(holoDemo, 600);
   }, 1700);
