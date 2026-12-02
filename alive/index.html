@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v28" />
+<meta name="jervis-build" content="v29" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -654,7 +654,20 @@
   var vaultCtx="", vaultUp=false;
   function vaultRefresh(){
     if(!stationOn()){ vaultCtx=""; vaultUp=false; return Promise.resolve(); }
-    return station("/context").then(function(d){ vaultCtx=String(d.context||""); vaultUp=!d.error; }, function(){ vaultUp=false; });
+    return station("/context").then(function(d){
+      vaultCtx=String(d.context||""); vaultUp=!d.error;
+      if(vaultUp && !cfg.vaultSeeded){
+        cfg.vaultSeeded=true; save();
+        var lines=mem.facts.map(function(f){ return "- "+f.text+" ("+f.d+")"; });
+        mem.tasks.filter(function(t){ return !t.done; }).forEach(function(t){ lines.push("- משימה פתוחה: "+t.text+(t.due ? " (עד "+t.due+")" : "")); });
+        Object.keys(mem.lists||{}).forEach(function(k){ lines.push("- רשימת "+k+": "+mem.lists[k].join(", ")); });
+        if(lines.length) station("/write", { path:"אני.md", content:"
+## מה שנובה כבר ידעה מהטלפון
+
+"+lines.join("
+"), mode:"append" }).then(function(){ return station("/context"); }).then(function(d2){ if(d2 && d2.context) vaultCtx=String(d2.context); }).catch(function(){});
+      }
+    }, function(){ vaultUp=false; });
   }
   function vaultContext(){
     if(!stationOn()) return "";
