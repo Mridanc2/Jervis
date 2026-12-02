@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v19" />
+<meta name="jervis-build" content="v20" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -739,7 +739,7 @@
           tk.appendChild(document.createTextNode((i?"   ·   ":"")+p[0]+" "));
           var v=document.createElement("b"); v.textContent=p[1]; tk.appendChild(v);
         });
-        tk.appendChild(document.createTextNode("   ·   "+BUILD.toUpperCase()));   // which version this screen is running
+        tk.appendChild(document.createTextNode("   ·   "+BUILD.toUpperCase()+(window.NovaNative ? " APP" : "")));   // which version this screen is running
       }
     }catch(e){}
   }
@@ -1128,6 +1128,22 @@
   // Passive (the "always listening" setting): the microphone stays open in the background and nothing is
   // sent anywhere until he hears his name. Then the rest of that sentence is the request, and the
   // conversation carries on without the name until you go quiet.
+  // Inside the Android app there is no browser speech recognition, so the phone's own recognizer is
+  // wrapped to look exactly like it. The rest of this file does not know the difference.
+  var inApp=!!window.NovaNative;
+  if(inApp){
+    var NativeSR=function(){ NativeSR.cur=this; };
+    NativeSR.prototype.start=function(){ NativeSR.cur=this; window.NovaNative.startListening(this.lang||"he-IL"); };
+    NativeSR.prototype.stop=function(){ window.NovaNative.stopListening(); };
+    NativeSR.prototype.abort=function(){ window.NovaNative.abortListening(); };
+    window.NovaBridge={
+      onStart:function(){ var r=NativeSR.cur; if(r && r.onstart) r.onstart(); },
+      onResult:function(t, fin){ var r=NativeSR.cur; if(r && r.onresult){ var one=[{ transcript:t }]; one.isFinal=!!fin; r.onresult({ results:[one] }); } },
+      onError:function(code){ var r=NativeSR.cur; if(r && r.onerror) r.onerror({ error: code===9 ? "not-allowed" : "native-"+code }); },
+      onEnd:function(){ var r=NativeSR.cur; if(r && r.onend) r.onend(); }
+    };
+    window.SpeechRecognition=NativeSR;
+  }
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   var rec=null, listening=false, passive=false, micBlocked=false, quietT=0;
   var WAKE=/נוב[הא]|נוֹבָה|nova/i;
