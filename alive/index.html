@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v52" />
+<meta name="jervis-build" content="v53" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -105,6 +105,21 @@
   /* one-line read-out for narrow screens, where the side panels are hidden */
   .ticker{display:none;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--txt-dim);text-align:center;padding:8px 14px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ticker b{color:var(--cyan-soft);font-weight:500}
+  .ticker .tap{cursor:pointer;padding:9px 4px;margin:-9px 0;border-bottom:1px dotted rgba(127,219,255,.45)}
+  .detail .sheet{direction:rtl;text-align:right}
+  .detail h2{display:flex;justify-content:space-between;align-items:center;letter-spacing:.06em;font-size:16px}
+  .detail .x{background:none;border:1px solid var(--line);color:var(--txt-dim);font:inherit;font-size:13px;padding:6px 12px;cursor:pointer}
+  .detail .tabs{display:flex;gap:8px;margin:12px 0 6px}
+  .detail .tabs button{flex:1;background:none;border:1px solid var(--line);color:var(--txt-dim);font:inherit;font-size:13px;padding:9px 6px;cursor:pointer}
+  .detail .tabs button.on{color:var(--cyan);border-color:var(--cyan-soft)}
+  .detail .row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid rgba(127,219,255,.12)}
+  .detail .row .t{flex:1;font-size:15px;line-height:1.45;color:var(--txt);word-break:break-word}
+  .detail .row .m{display:block;font-size:11px;color:var(--txt-dim);margin-top:3px}
+  .detail .row.done .t{opacity:.5;text-decoration:line-through}
+  .detail .row button{flex:none;background:none;border:1px solid var(--line);color:var(--cyan-soft);font:inherit;font-size:12px;padding:7px 9px;cursor:pointer;white-space:nowrap}
+  .detail .row button.sure{color:#ff8a7a;border-color:#ff8a7a}
+  .detail .empty{padding:22px 0;color:var(--txt-dim);font-size:14px;text-align:center}
+  .detail h3{font-size:12px;color:var(--txt-dim);font-weight:400;margin:16px 0 0}
 
   /* ---- transcript ---- */
   .log{flex:1;min-height:0;overflow-y:auto;padding:16px 22px 8px;display:flex;flex-direction:column;gap:14px;width:min(780px,100%);margin:0 auto;scrollbar-width:thin;scrollbar-color:var(--cyan-deep) transparent;
@@ -1026,6 +1041,63 @@
       ul.appendChild(li);
     });
   }
+  var detailEl=null, detailKind="tasks";
+  function openDetail(kind){
+    detailKind=kind||detailKind;
+    if(!detailEl){
+      detailEl=document.createElement("div"); detailEl.className="modal detail";
+      detailEl.addEventListener("click", function(e){ if(e.target===detailEl) closeDetail(); });
+      document.body.appendChild(detailEl);
+    }
+    drawDetail(); detailEl.classList.add("show");
+  }
+  function closeDetail(){ if(detailEl) detailEl.classList.remove("show"); }
+  function drawDetail(){
+    taskIds();
+    var mk=function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; };
+    var sheet=mk("div","sheet"), open=mem.tasks.filter(function(t){ return !t.done; }), done=mem.tasks.filter(function(t){ return t.done; });
+    var h=mk("h2","", detailKind==="tasks" ? "המשימות שלי" : "מה נובה זוכרת"), x=mk("button","x","סגור"); x.type="button"; x.onclick=closeDetail; h.appendChild(x); sheet.appendChild(h);
+    var tabs=mk("div","tabs");
+    [["tasks","משימות · "+open.length],["facts","זיכרון · "+mem.facts.length]].forEach(function(p){
+      var b=mk("button", detailKind===p[0] ? "on" : "", p[1]); b.type="button"; b.onclick=function(){ detailKind=p[0]; drawDetail(); }; tabs.appendChild(b);
+    });
+    sheet.appendChild(tabs);
+    // deleting takes two taps, so a slip of the finger costs nothing
+    var delBtn=function(act){
+      var b=mk("button","","מחק"); b.type="button";
+      b.onclick=function(){ if(b.className==="sure"){ act(); memSave(); renderHud(); drawDetail(); } else { b.className="sure"; b.textContent="בטוח?"; setTimeout(function(){ b.className=""; b.textContent="מחק"; }, 3000); } };
+      return b;
+    };
+    var taskRow=function(t){
+      var r=mk("div","row"+(t.done ? " done" : "")), txt=mk("div","t",t.text);
+      txt.appendChild(mk("span","m","#"+t.id+(t.due ? " · עד "+t.due : "")+(t.d ? " · נוספה "+t.d : "")));
+      r.appendChild(txt);
+      var ok=mk("button","", t.done ? "החזר" : "בוצע"); ok.type="button";
+      ok.onclick=function(){ t.done=!t.done; memSave(); renderHud(); drawDetail(); };
+      r.appendChild(ok);
+      r.appendChild(delBtn(function(){ mem.tasks=mem.tasks.filter(function(q){ return q!==t; }); }));
+      return r;
+    };
+    if(detailKind==="tasks"){
+      if(!open.length) sheet.appendChild(mk("div","empty","אין משימות פתוחות."));
+      open.slice().reverse().forEach(function(t){ sheet.appendChild(taskRow(t)); });
+      if(done.length){
+        sheet.appendChild(mk("h3","","בוצעו · "+done.length));
+        done.slice(-15).reverse().forEach(function(t){ sheet.appendChild(taskRow(t)); });
+      }
+    } else {
+      if(!mem.facts.length) sheet.appendChild(mk("div","empty","עוד לא נשמר כלום."));
+      mem.facts.slice().reverse().forEach(function(f){
+        var r=mk("div","row"), txt=mk("div","t",f.text);
+        if(f.d) txt.appendChild(mk("span","m","נשמר "+f.d));
+        r.appendChild(txt);
+        r.appendChild(delBtn(function(){ mem.facts=mem.facts.filter(function(q){ return q!==f; }); }));
+        sheet.appendChild(r);
+      });
+      if(stationOn()) sheet.appendChild(mk("h3","","אלה העובדות הקצרות שבטלפון. הזיכרון הארוך שלה נמצא ב-Obsidian במחשב."));
+    }
+    detailEl.innerHTML=""; detailEl.appendChild(sheet);
+  }
   function renderHud(){
     try{
       var open=mem.tasks.filter(function(t){ return !t.done; }), b=budgetStatus();
@@ -1046,8 +1118,12 @@
       if(tk){
         tk.innerHTML="";
         [["TASKS",open.length],["MEMORY",mem.facts.length],["CAP LEFT",b.daily_cap ? capTxt : "—"]].forEach(function(p,i){
-          tk.appendChild(document.createTextNode((i?"   ·   ":"")+p[0]+" "));
-          var v=document.createElement("b"); v.textContent=p[1]; tk.appendChild(v);
+          tk.appendChild(document.createTextNode(i?"   ·   ":""));
+          var kind= p[0]==="TASKS" ? "tasks" : (p[0]==="MEMORY" ? "facts" : "");
+          var w=document.createElement("span"); w.appendChild(document.createTextNode(p[0]+" "));
+          var v=document.createElement("b"); v.textContent=p[1]; w.appendChild(v);
+          if(kind){ w.className="tap"; w.setAttribute("role","button"); w.onclick=function(){ openDetail(kind); }; }
+          tk.appendChild(w);
         });
         tk.appendChild(document.createTextNode("   ·   "+BUILD.toUpperCase()+(window.NovaNative ? " APP "+shellVer : "")+(latText ? "   ·   "+latText : "")));   // which version this screen is running
       }
@@ -1130,7 +1206,9 @@
                   "SPEAKING":"מדברת", "SAY “NOVA”":"אמור ״נובה״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
   function setState(s, label){
     core.setAttribute("data-state", s);
-    if(s!=="idle") wakeOff();
+    if(s==="speaking"){
+      if(nativeWake && cfg.always && !waking){ try{ if(window.NovaNative.wakeStart()) waking=true; }catch(e){} }
+    } else if(s!=="idle") wakeOff();
     var sub=document.getElementById("coreSub");
     if(sub) sub.textContent={ listening:"LISTENING", thinking:"PROCESSING", speaking:"SPEAKING" }[s] || (cfg.apiKey ? "ONLINE" : "STANDBY");
     if(label!==undefined){
@@ -1183,7 +1261,7 @@
   function afterSpeak(){
     setState("idle","TAP THE CORE TO SPEAK");
     spokeAt=Date.now();
-    if(convo && cfg.auto && chain<(asksBack ? 6 : 5)) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(false); }, 800);
+    if(convo && cfg.auto && asksBack && chain<6) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(false); }, 800);
     else { convo=false; chain=0; rearm(1200); }
   }
   function speak(t){
@@ -1647,6 +1725,13 @@
   }
   function heardName(){
     waking=false;
+    if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
+      dbg("barge-in");
+      stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK");
+      convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true;
+      setTimeout(function(){ startListening(false); }, 150);
+      return;
+    }
     if(listening || starting || core.getAttribute("data-state")!=="idle"){ dbg("wake-ignored"); return; }
     dbg("wake-native");
     convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true;
@@ -1663,6 +1748,11 @@
       if(passive) return;                       // background listening changes nothing on screen
       if(beepOnOpen){ beepOnOpen=false; blip(); }
       micBtn.classList.add("live"); setState("listening","LISTENING…");
+      clearTimeout(waitT);
+      waitT=setTimeout(function(){
+        if(!listening || passive || heard.trim() || core.getAttribute("data-state")!=="listening") return;
+        dbg("nothing-said"); endListening();
+      }, 8000);
     };
     rec.onerror=function(e){
       starting=false; clearTimeout(startT); dbg("mic-error", e && e.error);
@@ -1697,7 +1787,7 @@
       var st=core.getAttribute("data-state");
       if(passive ? st!=="idle" : st!=="listening") return;      // anything heard while she thinks or talks is her own voice
       var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
-      heard=t;
+      heard=t; clearTimeout(waitT);
       if(passive){
         var wm=WAKE.exec(t);
         if(wm && wm.index<=12){
@@ -1713,6 +1803,14 @@
       // With music or noise around, the phone never decides you have finished. So: no new words for a moment = send.
       quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, inApp ? 3200 : 1700);
     };
+  }
+  // stop listening and go back to waiting for her name
+  var waitT=0;
+  function endListening(){
+    clearTimeout(waitT);
+    convo=false; silent=0; chain=0; quickFails=0;
+    closeMic(); listening=false; micBtn.classList.remove("live");
+    setState("idle","TAP THE CORE TO SPEAK"); rearm(700);
   }
   function closeMic(){
     clearTimeout(quietT); heard="";
@@ -1797,8 +1895,7 @@
     if(!rec){ addMsg("error",L("Voice input isn't supported in this browser — try Chrome, or just type below.","הדפדפן הזה לא תומך בדיבור. נסה Chrome, או הקלד למטה.")); inputEl.focus(); return; }
     micBlocked=false;
     if((listening || starting) && !passive){        // a tap while she already listens: send what was said, or just keep listening
-      dbg("tap-while-listening"); convo=true;
-      if(heard.trim()) sendHeard(); else blip();
+      if(heard.trim()){ dbg("tap-send"); sendHeard(); } else { dbg("tap-close"); endListening(); }
       return;
     }
     if(listening || starting){ closeMic(); listening=false; }                                    // a tap during background listening: straight to you
