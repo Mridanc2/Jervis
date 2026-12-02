@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v33" />
+<meta name="jervis-build" content="v34" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1037,8 +1037,8 @@
   var convo=false, heard="", silent=0;
   function afterSpeak(){
     setState("idle","TAP THE CORE TO SPEAK");
-    if(convo && cfg.auto) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(false); }, 350);
-    else rearm(500);
+    if(convo && cfg.auto) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle") startListening(false); }, 800);
+    else rearm(1000);
   }
   function speak(t){
     var text=cfg.speak ? clean(t) : "";
@@ -1343,16 +1343,20 @@
     window.SpeechRecognition=NativeSR;
   }
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  var rec=null, listening=false, passive=false, micBlocked=false, quietT=0;
+  var rec=null, listening=false, starting=false, startT=0, passive=false, micBlocked=false, quietT=0;
   var WAKE=/נוב[הא]|נוֹבָה|nova/i;
   if(SR){
     rec=new SR(); rec.continuous=false; rec.interimResults=true;
     rec.onstart=function(){
+      starting=false; clearTimeout(startT);
       listening=true; heard=""; clearTimeout(quietT);
+      var now=core.getAttribute("data-state");
+      if(now==="thinking" || now==="speaking"){ closeMic(); return; }   // she began before the microphone finished opening
       if(passive) return;                       // background listening changes nothing on screen
       micBtn.classList.add("live"); setState("listening","LISTENING…");
     };
     rec.onerror=function(e){
+      starting=false; clearTimeout(startT);
       if(e.error==="not-allowed" || e.error==="service-not-allowed"){
         convo=false;
         if(!micBlocked){ micBlocked=true; addMsg("error",L("Microphone access was blocked. You can still type below.","הגישה למיקרופון נחסמה. אפשר עדיין להקליד למטה.")); }
@@ -1361,6 +1365,7 @@
     // The sentence is sent when you stop talking. Some phones never mark a result as final, so the end of listening sends it too.
     rec.onend=function(){
       var wasPassive=passive;
+      starting=false; clearTimeout(startT);
       listening=false; micBtn.classList.remove("live");
       if(heard.trim() && cfg.auto){ sendHeard(); if(listening || core.getAttribute("data-state")!=="idle") return; }
       if(wasPassive){ rearm(400); return; }
@@ -1374,7 +1379,8 @@
     };
     rec.onresult=function(e){
       if(!listening) return;
-      if(!passive && core.getAttribute("data-state")!=="listening") return;
+      var st=core.getAttribute("data-state");
+      if(passive ? st!=="idle" : st!=="listening") return;      // anything heard while she thinks or talks is her own voice
       var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
       heard=t; if(!passive) inputEl.value=t;
       clearTimeout(quietT);
@@ -1387,7 +1393,7 @@
   }
   function closeMic(){
     clearTimeout(quietT); heard="";
-    if(rec && listening){ try{ rec.abort(); }catch(e){} }
+    if(rec && (listening || starting)){ starting=false; clearTimeout(startT); try{ rec.abort(); }catch(e){} }
   }
   function sendHeard(){
     var f=heard.trim(); heard=""; clearTimeout(quietT);
@@ -1405,9 +1411,12 @@
     silent=0; inputEl.value=""; ask(f);
   }
   function startListening(asPassive){
-    if(!rec || listening) return;
+    if(!rec || listening || starting) return;
+    var cur=core.getAttribute("data-state");
+    if(cur==="thinking" || cur==="speaking") return;
+    starting=true; clearTimeout(startT); startT=setTimeout(function(){ starting=false; }, 6000);
     passive=!!asPassive;
-    try{ if(!passive) stopSpeaking(); rec.lang=cfg.lang; rec.start(); }catch(e){}
+    try{ if(!passive) stopSpeaking(); rec.lang=cfg.lang; rec.start(); }catch(e){ starting=false; }
   }
   // go back to background listening whenever nothing else is happening
   function rearm(ms){
@@ -1420,8 +1429,9 @@
     if(!rec){ addMsg("error",L("Voice input isn't supported in this browser — try Chrome, or just type below.","הדפדפן הזה לא תומך בדיבור. נסה Chrome, או הקלד למטה.")); inputEl.focus(); return; }
     micBlocked=false;
     if(listening && !passive){ convo=false; try{rec.stop();}catch(e){} return; }   // a tap while he listens ends the conversation
-    if(listening){ closeMic(); listening=false; }                                    // a tap during background listening: straight to you
-    convo=true; silent=0; setTimeout(function(){ startListening(false); }, 60);      // a tap while he talks cuts in
+    if(listening || starting){ closeMic(); listening=false; }                                    // a tap during background listening: straight to you
+    if(core.getAttribute("data-state")==="speaking"){ stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK"); }
+    convo=true; silent=0; setTimeout(function(){ startListening(false); }, 250);      // a tap while he talks cuts in
   }
   // the screen has to stay on for him to keep hearing you
   var wakeLock=null;
