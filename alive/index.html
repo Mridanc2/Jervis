@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jervis" />
 <title>JERVIS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v11" />
+<meta name="jervis-build" content="v12" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -725,6 +725,7 @@
   var elAudio=null, elWarned=false;
   function clean(t){ return t.replace(/[*_`#>]/g,"").replace(/\[(.*?)\]\(.*?\)/g,"$1").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu,"").trim(); }
   function stopSpeaking(){
+    speakRun++;      // anything still being fetched or queued for the old reply is dropped
     try{ if(synth) synth.cancel(); }catch(e){}
     try{ if(elAudio){ elAudio.pause(); elAudio.src=""; elAudio=null; } }catch(e){}
   }
@@ -750,39 +751,64 @@
     var text=cfg.speak ? clean(t) : "";
     if(!text){ if(convo) afterSpeak(); return; }
     stopSpeaking();
-    // ElevenLabs voice (her voice) when a key is present
+    // ElevenLabs voice when a key is present. The reply is voiced sentence by sentence: a short opener is
+    // requested first so sound starts quickly, and each next piece is fetched while the current one plays.
     if(cfg.elOn && cfg.elKey && cfg.elVoice){
       setState("speaking","SPEAKING");
-      fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(cfg.elVoice),{
-        method:"POST",
-        headers:{ "xi-api-key":cfg.elKey, "Content-Type":"application/json", "Accept":"audio/mpeg" },
-        body:JSON.stringify({
-          text:text,
-          model_id: isHe() ? "eleven_v3" : "eleven_multilingual_v2",
-          voice_settings:{ stability:0.45, similarity_boost:0.8, style:0.0, use_speaker_boost:true }
-        })
-      })
-      .then(function(r){
-        if(r.ok) return r.blob();
-        return r.text().then(function(body){
-          var why=""; try{ var j=JSON.parse(body), d=j.detail||j; why=(d && (d.message||d.status)) || (typeof d==="string" ? d : ""); }catch(e){}
-          throw new Error(r.status+(why ? " — "+why : ""));
+      var run=++speakRun, chunks=splitSpeech(text), jobs=[];
+      var job=function(i){
+        if(i<chunks.length && !jobs[i]){ jobs[i]=elFetch(chunks[i]); jobs[i].catch(function(){}); }
+        return jobs[i];
+      };
+      var play=function(i){
+        if(run!==speakRun) return;
+        if(i>=chunks.length){ afterSpeak(); return; }
+        job(i+1);
+        job(i).then(function(blob){
+          if(run!==speakRun) return;
+          var url=URL.createObjectURL(blob);
+          var next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; play(i+1); };
+          elAudio=new Audio(url);
+          elAudio.onended=next; elAudio.onerror=next;
+          elAudio.play().catch(next);
+        }).catch(function(err){
+          if(run!==speakRun) return;
+          if(!elWarned){ elWarned=true; addMsg("error", L("ElevenLabs voice failed, using the basic voice. Reason: ","הקול של ElevenLabs נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
+          browserSpeak(chunks.slice(i).join(" "));
         });
-      })
-      .then(function(blob){
-        var url=URL.createObjectURL(blob);
-        elAudio=new Audio(url);
-        elAudio.onended=function(){ URL.revokeObjectURL(url); elAudio=null; afterSpeak(); };
-        elAudio.onerror=afterSpeak;
-        elAudio.play().catch(afterSpeak);
-      })
-      .catch(function(err){
-        if(!elWarned){ elWarned=true; addMsg("error", L("ElevenLabs voice failed, using the basic voice. Reason: ","הקול של ElevenLabs נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
-        browserSpeak(text);
-      });  // fall back to browser voice if the key/CORS fails
+      };
+      job(0); job(1); play(0);
       return;
     }
     browserSpeak(text);
+  }
+  var speakRun=0;
+  function splitSpeech(text){
+    var parts=text.match(/[^.!?…\n]+[.!?…]*["”')\]]*\s*/g) || [text], out=[], cur="";
+    for(var i=0;i<parts.length;i++){
+      cur+=parts[i];
+      if(cur.trim().length >= (out.length ? 140 : 30)){ out.push(cur.trim()); cur=""; }
+    }
+    cur=cur.trim();
+    if(cur){ if(out.length && cur.length<25) out[out.length-1]+=" "+cur; else out.push(cur); }
+    return out;
+  }
+  function elFetch(text){
+    return fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(cfg.elVoice),{
+      method:"POST",
+      headers:{ "xi-api-key":cfg.elKey, "Content-Type":"application/json", "Accept":"audio/mpeg" },
+      body:JSON.stringify({
+        text:text,
+        model_id: isHe() ? "eleven_v3" : "eleven_multilingual_v2",
+        voice_settings:{ stability:0.45, similarity_boost:0.8, style:0.0, use_speaker_boost:true }
+      })
+    }).then(function(r){
+      if(r.ok) return r.blob();
+      return r.text().then(function(body){
+        var why=""; try{ var j=JSON.parse(body), d=j.detail||j; why=(d && (d.message||d.status)) || (typeof d==="string" ? d : ""); }catch(e){}
+        throw new Error(r.status+(why ? " — "+why : ""));
+      });
+    });
   }
 
   // ---------- the brain ----------
