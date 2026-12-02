@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v45" />
+<meta name="jervis-build" content="v47" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1056,7 +1056,7 @@
     }catch(e){ afterSpeak(); }
   }
   // Conversation mode: one tap starts it; after every reply he listens again by himself.
-  var convo=false, heard="", silent=0, chain=0, asksBack=false, lastSpoken="", spokeAt=0;
+  var stuck=0, woke=false, beepOnOpen=false, convo=false, heard="", silent=0, chain=0, asksBack=false, lastSpoken="", spokeAt=0;
   function afterSpeak(){
     setState("idle","TAP THE CORE TO SPEAK");
     spokeAt=Date.now();
@@ -1386,21 +1386,33 @@
     };
     window.SpeechRecognition=NativeSR;
   }
+  var dbgBuf=[];
+  function dbg(ev, extra){
+    var t=new Date(), stamp=("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2)+"."+("00"+t.getMilliseconds()).slice(-3);
+    dbgBuf.push(stamp+" "+BUILD+" ["+core.getAttribute("data-state")+(passive ? " passive" : " active")+(convo ? " convo" : "")+"] "+ev+(extra!==undefined ? " "+extra : ""));
+    if(dbgBuf.length>300) dbgBuf.shift();
+  }
+  setInterval(function(){
+    if(!dbgBuf.length || !stationOn() || !vaultUp) return;
+    var lines=dbgBuf.splice(0, dbgBuf.length);
+    station("/debug", { lines:lines }).catch(function(){});
+  }, 5000);
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  var rec=null, listening=false, starting=false, startT=0, passive=false, micBlocked=false, quietT=0;
+  var rec=null, listening=false, starting=false, startT=0, passive=false, micBlocked=false, quietT=0, openedAt=0, quickFails=0;
   var WAKE=/נוב[הא]|נוֹבָה|nova/i;
   if(SR){
     rec=new SR(); rec.continuous=false; rec.interimResults=true;
     rec.onstart=function(){
       starting=false; clearTimeout(startT);
-      listening=true; heard=""; clearTimeout(quietT);
+      listening=true; heard=""; clearTimeout(quietT); openedAt=Date.now(); dbg("mic-open");
       var now=core.getAttribute("data-state");
       if(now==="thinking" || now==="speaking"){ closeMic(); return; }   // she began before the microphone finished opening
       if(passive) return;                       // background listening changes nothing on screen
+      if(beepOnOpen){ beepOnOpen=false; blip(); }
       micBtn.classList.add("live"); setState("listening","LISTENING…");
     };
     rec.onerror=function(e){
-      starting=false; clearTimeout(startT);
+      starting=false; clearTimeout(startT); dbg("mic-error", e && e.error);
       if(e.error==="not-allowed" || e.error==="service-not-allowed"){
         convo=false;
         if(!micBlocked){ micBlocked=true; addMsg("error",L("Microphone access was blocked. You can still type below.","הגישה למיקרופון נחסמה. אפשר עדיין להקליד למטה.")); }
@@ -1408,8 +1420,15 @@
     };
     // The sentence is sent when you stop talking. Some phones never mark a result as final, so the end of listening sends it too.
     rec.onend=function(){
-      var wasPassive=passive;
-      starting=false; clearTimeout(startT);
+      var wasPassive=passive, lived=Date.now()-openedAt, hadWords=!!heard.trim();
+      starting=false; clearTimeout(startT); dbg("mic-end", "lived="+lived+"ms words="+(hadWords ? heard.trim().split(/\s+/).length : 0));
+      var stNow=core.getAttribute("data-state");
+      if(!wasPassive && !hadWords && convo && (stNow==="listening" || stNow==="idle") && (lived<1500 || !openedAt) && quickFails<3){
+        quickFails++; listening=false; micBtn.classList.remove("live"); dbg("retry-open", quickFails);
+        setTimeout(function(){ if(convo && !listening && !starting) { setState("idle","TAP THE CORE TO SPEAK"); startListening(false); } }, 600);
+        return;
+      }
+      if(!wasPassive && !hadWords && stNow==="idle" && convo){ convo=false; chain=0; dbg("gave-up-opening"); }   // it would not open: back to waiting for her name
       listening=false; micBtn.classList.remove("live");
       if(heard.trim() && cfg.auto){ sendHeard(); if(listening || core.getAttribute("data-state")!=="idle") return; }
       if(wasPassive){ rearm(400); return; }
@@ -1425,7 +1444,15 @@
       var st=core.getAttribute("data-state");
       if(passive ? st!=="idle" : st!=="listening") return;      // anything heard while she thinks or talks is her own voice
       var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
-      heard=t; if(!passive) inputEl.value=t;
+      heard=t;
+      if(passive){
+        var wm=WAKE.exec(t);
+        if(wm && wm.index<=12){
+          passive=false; woke=true; convo=true; silent=0; chain=0; quickFails=0;
+          micBtn.classList.add("live"); setState("listening","LISTENING…"); blip(); dbg("woke-in-place");
+        }
+      }
+      if(!passive) inputEl.value=t;
       clearTimeout(quietT);
       if(!cfg.auto) return;
       if(e.results[e.results.length-1].isFinal){ sendHeard(); return; }
@@ -1436,7 +1463,7 @@
   }
   function closeMic(){
     clearTimeout(quietT); heard="";
-    if(rec && (listening || starting)){ starting=false; clearTimeout(startT); try{ rec.abort(); }catch(e){} }
+    if(rec && (listening || starting)){ dbg("close-mic"); starting=false; clearTimeout(startT); try{ rec.abort(); }catch(e){} }
   }
   // Her own voice, coming back through the microphone: most of the words just heard are words she just said.
   function isEcho(text){
@@ -1466,31 +1493,33 @@
   function sendHeard(){
     var f=heard.trim(); heard=""; clearTimeout(quietT);
     if(!f) return;
-    if(isEcho(f)) return;                        // she heard herself: nothing is sent
+    if(isEcho(f)){ dbg("dropped-as-echo"); return; }   // she heard herself: nothing is sent
+    var m=WAKE.exec(f), named=!!(m && m.index<=12);
+    if(passive && !named) return;               // background talk that is not for her: nothing is sent
+    if(named){ f=f.slice(m.index+m[0].length).replace(/^[\s,.:;!?]+/,"").trim(); convo=true; silent=0; chain=0; }
+    else chain++;
+    var hadBeep=woke; woke=false; passive=false;
     if(STOP_WORDS.test(f)){                     // "quiet" ends everything at once, without a reply
       convo=false; chain=0; inputEl.value=""; stopSpeaking(); closeMic();
       setState("idle","TAP THE CORE TO SPEAK"); rearm(1500);
       return;
     }
-    if(passive){
-      var m=WAKE.exec(f);
-      if(!m || m.index>12) return;              // not for her, or her name only came up mid-sentence: nothing is sent
-      var rest=f.slice(m.index+m[0].length).replace(/^[\s,.:;!?]+/,"").trim();
-      convo=true; silent=0; chain=0;
-      if(STOP_WORDS.test(rest)){ convo=false; return; }
-      if(rest.length>1){ blip(); ask(rest); return; }
-      blip();
-      closeMic();                               // just her name: she turns to you and waits for the request
-      setTimeout(function(){ if(!listening && core.getAttribute("data-state")==="idle") startListening(false); }, 250);
+    if(f.length<2){
+      // only her name, and the phone already closed that take: open again at once, and beep when it is really open
+      dbg("name-only"); quickFails=0; beepOnOpen=true; closeMic(); setState("idle","TAP THE CORE TO SPEAK");
+      setTimeout(function(){ if(!listening && !starting && core.getAttribute("data-state")==="idle") startListening(false); }, 150);
       return;
     }
-    silent=0; chain++; inputEl.value=""; blip(); ask(f);
+    silent=0; quickFails=0; inputEl.value=""; dbg("send", "words="+f.split(/\s+/).length);
+    if(!hadBeep) blip();
+    ask(f);
   }
   function startListening(asPassive){
     if(!rec || listening || starting) return;
     var cur=core.getAttribute("data-state");
     if(cur==="thinking" || cur==="speaking") return;
-    starting=true; clearTimeout(startT); startT=setTimeout(function(){ starting=false; }, 6000);
+    starting=true; openedAt=0; clearTimeout(startT); startT=setTimeout(function(){ starting=false; dbg("open-timeout"); }, 6000);
+    dbg("ask-open", asPassive ? "passive" : "active");
     passive=!!asPassive;
     try{ if(!passive) stopSpeaking(); rec.lang=cfg.lang; rec.start(); }catch(e){ starting=false; }
   }
@@ -2087,7 +2116,10 @@
   setTimeout(function(){
     $("#boot").classList.add("gone");
     setState("idle", cfg.apiKey ? "TAP THE CORE TO SPEAK" : "ADD A KEY IN SETTINGS");
-    setInterval(function(){ rearm(0); }, 4000); keepAwake();   // background listening restarts itself whenever he is idle
+    setInterval(function(){
+      if(convo && !listening && !starting && core.getAttribute("data-state")==="idle"){ if(++stuck>=2){ convo=false; chain=0; stuck=0; dbg("unstuck"); } } else stuck=0;
+      rearm(0);
+    }, 4000); keepAwake();   // background listening restarts itself whenever he is idle
     document.addEventListener("pointerdown", function(){ keepAwake(); micBlocked=false; }, { passive:true });
     if(inApp && cfg.readMsgs && window.NovaNative.messagesEnabled){
       var hasAccess=false; try{ hasAccess=window.NovaNative.messagesEnabled(); }catch(e){}
