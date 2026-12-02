@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Jervis" />
 <title>JERVIS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v12" />
+<meta name="jervis-build" content="v13" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -628,6 +628,7 @@
           tk.appendChild(document.createTextNode((i?"   ·   ":"")+p[0]+" "));
           var v=document.createElement("b"); v.textContent=p[1]; tk.appendChild(v);
         });
+        tk.appendChild(document.createTextNode("   ·   "+BUILD.toUpperCase()));   // which version this screen is running
       }
     }catch(e){}
   }
@@ -1274,7 +1275,6 @@
   })();
 
   // ---------- boot ----------
-  (function(){ var v=document.createElement("div"); v.textContent=BUILD; v.style.cssText="position:fixed;left:8px;bottom:3px;font:9px/1 monospace;letter-spacing:.1em;color:#7fa8c4;opacity:.45;pointer-events:none;z-index:5"; document.body.appendChild(v); })();   // tiny build tag, to tell which version a screenshot shows
   renderHud();
   muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
   if(synth){ synth.onvoiceschanged=function(){}; }
