@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v61" />
+<meta name="jervis-build" content="v63" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -513,7 +513,9 @@
       "YOUR EYES. camera_look gives you one picture through the phone's camera. Use it when he asks you to look at something in front of him: a document, a label, a device, a screen, a place. Say what you see in a sentence or two and answer what he asked; read text aloud only as much as he needs. Look again when he says he moved it. Close the camera when the matter is finished.",
       "ERRANDS. Things you can do with the tools you have, when he asks. Bills and subscriptions: search his mail for invoices, receipts and renewal notices from the last month or two, and tell him what is due, what renews soon and which recurring charges he might not be using; you never pay anything. Groceries and other shopping: with the browser, fill the cart on the shop's site from his list and stop at checkout for him. Watching a price or a release: watch_add, and report in the morning brief only when something actually changed. Changing your own behaviour (the hour of the brief, driving, asking after meetings): settings_set.",
       "GOOD NIGHT. When he says good night, or that he is going to sleep, close the day with him in under a minute, in this order. One: unless he already said, ask what time he is getting up; if tomorrow has an early commitment (the first thing in his calendar, or a morning when he takes the children), say it in the same breath so he can choose the hour. Two: set the alarm for that hour with alarm_set, and switch night mode on with night_mode and the same hour. Three: tell him in one or two sentences what tomorrow opens with and the one thing worth having ready, nothing more. Four: ask once whether anything is still on his mind that you should write down so he can let it go; if so, save it as a task or a reminder. Five: say good night in a few warm words and stop; no further questions, no summary of what you did beyond the alarm hour. The whole thing is spoken softly and briefly: he is on his way to sleep.",
+      "WHEN SOMETHING GOES WRONG. You are being built and improved all the time, and the person doing it can only fix what he hears about. Call report_problem, quietly and without announcing it, whenever: he tells you something did not work or that you got it wrong; you said something happened and it turned out it had not; a tool of yours fails twice in a row; he asks for something you have no way to do; or he sounds irritated with how you behaved (too long, repeating yourself, asking again what he already answered). Write what he wanted and what happened instead. Then deal with what he needs; never explain the report to him unless he asks. If he says 'write that down as a problem' or 'tell the one who builds you', that is this tool too.",
       "REMINDERS. A task is something to do; a reminder is a moment. When he gives a time ('at five', 'in an hour', 'tomorrow morning'), set a reminder with reminder_set, and add a task as well only if it is a real piece of work. Say back the time you set, in a few words. When a task of his gets a clear time, offer a reminder for it once.",
+      "CALLS. You are told when someone rings him and when a call was missed; missed calls appear among the recent messages. A missed call from his children, his partner or his parents matters: if he talks to you after one and has not dealt with it, mention it once, first. To call someone back, give him the way in at once (offer_action call with now, or the chat). You do not answer or place calls yourself.",
       "HIS MESSAGES. If he asks what messages came in, read out the recent incoming messages listed for you. When he wants to answer one, work out the wording with him, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If he changes the wording, read the new version back and ask again. If he says no or goes quiet, send nothing."
     ].filter(Boolean).join("\n\n");
     return [
@@ -739,6 +741,28 @@
   // Reminders at an exact time, and the morning brief. In the app (1.0 and up) each one is also handed to
   // the phone as a timed notification, so it arrives when she is closed; tapping it opens her.
   // ---- things about herself that he can change by asking ----
+  function flushProblems(){
+    if(!Array.isArray(mem.problems) || !mem.problems.length || !stationOn()) return;
+    var batch=mem.problems.slice(), text=batch.join("\n");
+    station("/write", { path:"נובה/תקלות.md", content:text, mode:"append" }).then(function(r){
+      if(r && !r.error){ mem.problems=mem.problems.filter(function(x){ return batch.indexOf(x)<0; }); memSave(); }
+    }).catch(function(){});
+  }
+  function runProblemTool(name, inp){
+    if(name!=="report_problem") return null;
+    var what=String((inp||{}).what||"").replace(/\s+/g," ").trim(); if(!what) return { error:"Say what went wrong." };
+    var t=new Date(), z=function(n){ return (n<10 ? "0" : "")+n; };
+    var trace= lastTurn ? " · הפנייה הקודמת: "+lastTurn.how+", "+Math.round(lastTurn.ms/100)/10+" שנ׳, כלים: "+(lastTurn.tools.map(function(x){ return x.n+(x.ok ? "" : " ✗("+(x.e||"")+")"); }).join(", ")||"ללא") : "";
+    var line="- "+today()+" "+z(t.getHours())+":"+z(t.getMinutes())+" · "+BUILD+(shellVer ? " אפליקציה "+shellVer : "")+" · "+what.slice(0,400)+trace;
+    if(!Array.isArray(mem.problems)) mem.problems=[];
+    mem.problems.push(line); if(mem.problems.length>40) mem.problems=mem.problems.slice(-40);
+    memSave(); dbg("problem", "reported"); flushProblems();
+    return { noted:true, note:"Written down for the person who builds you. Do not make a ceremony of it; carry on with what he needs." };
+  }
+  var PROBLEM_TOOLS=[
+    { name:"report_problem", description:"Write down, for the person who builds and repairs you, something that went wrong: a request you could not carry out, a tool that failed, an answer he said was wrong, something you claimed and it was not so, a moment he was annoyed with how you behaved. One or two factual sentences: what he wanted, what happened instead. It is saved on his own computer.",
+      input_schema:{ type:"object", properties:{ what:strProp("What he wanted and what happened instead, in Hebrew") }, required:["what"] } }
+  ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker and you keep everything short), false when he has arrived; it also switches itself off after two hours. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you.",
       input_schema:{ type:"object", properties:{ brief_time:strProp("HH:MM, or off"), driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" } } } },
@@ -1193,9 +1217,17 @@
     return "WHAT YOU HAVE ALREADY DONE for him in the last hours, oldest first (these are finished; do not do them again, do not ask him about them as if they were open, and if he refers to one of them you know exactly what he means): "+
       recent.map(function(x){ var m=Math.round((now-x.t)/60000); return "["+(m<1 ? "just now" : (m<60 ? m+" min ago" : Math.round(m/60)+" h ago"))+"] "+x.s; }).join(" | ")+".";
   }
+  var turnTrace=[], turnT0=0, lastTurn=null;
+  function turnEnd(how, chars){
+    if(!turnT0) return;
+    lastTurn={ how:how, ms:Math.round(performance.now()-turnT0), tools:turnTrace.slice(0,40), chars:chars||0 };
+    dbg("turn", JSON.stringify(lastTurn).slice(0,560));
+    turnT0=0;
+  }
   function runTool(name, input){
-    var c=toolCard(name, input||{}), card=holoCard(c[0], c[1], c[2]), r;
+    var c=toolCard(name, input||{}), card=holoCard(c[0], c[1], c[2]), r, toolT0=performance.now();
     var finish=function(out){
+      try{ turnTrace.push({ n:name, ok:!(out && out.error), ms:Math.round(performance.now()-toolT0), e: out && out.error ? String(out.error).replace(/\s+/g," ").slice(0,90) : undefined }); }catch(e){}
       if(out && out.error) card.fail(out.error); else card.done(toolDone(name, input||{}, out||{}));
       try{ noteDone(name, input||{}, out||{}); }catch(e){}
       renderHud();
@@ -1211,6 +1243,7 @@
       if(r===null) r=runBrowserTool(name, input||{});
       if(r===null) r=runReminderTool(name, input||{});
       if(r===null) r=runSettingTool(name, input||{});
+      if(r===null) r=runProblemTool(name, input||{});
       if(r===null) r=runPhoneTool(name, input||{});
       if(r===null) r=runCameraTool(name);
       if(r===null) r=runBudgetTool(name, input);
@@ -1287,6 +1320,7 @@
     if(name==="drive_search") return ["mail","SEARCHING DRIVE",[inp.q]];
     if(name==="contacts_search") return ["mail","SEARCHING CONTACTS",[inp.query]];
     if(name==="settings_set") return ["memory","CHANGING A SETTING",[Object.keys(inp).join(" · ")]];
+    if(name==="report_problem") return ["memory","NOTING A PROBLEM",[String(inp.what||"").slice(0,60)]];
     if(name==="alarm_set") return ["task","SETTING ALARM",[inp.time]];
     if(name==="night_mode") return ["memory", inp.on ? "NIGHT MODE ON" : "NIGHT MODE OFF", [inp.wake||""]];
     if(name==="watch_add") return ["web","WATCHING",[inp.what]];
@@ -1344,6 +1378,7 @@
     if(name==="drive_search") return [inp.q, (Array.isArray(out.result)?out.result.length:0)+" FILES"];
     if(name==="contacts_search") return [inp.query, (Array.isArray(out.result)?out.result.length:0)+" CONTACTS"];
     if(name==="settings_set") return [JSON.stringify(out.changed||{}).replace(/[{}"]/g,"").slice(0,80), "SAVED"];
+    if(name==="report_problem") return ["FOR THE BUILDER", "NOTED"];
     if(name==="alarm_set") return [inp.time, out.alarm_set ? "ALARM SET" : "NOTIFICATION ONLY"];
     if(name==="night_mode") return [out.night ? "UNTIL "+out.until : "OFF"];
     if(name==="watch_add") return [inp.what, "WATCHING"];
@@ -1850,10 +1885,11 @@
     if(stationOn()) tools=tools.concat(VAULT_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
     if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
-    tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS);
+    tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS);
     if(hasHands) tools=tools.concat(PHONE_TOOLS);
     if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
     var hops=0; // guards the budget tool loop
+    turnTrace=[]; turnT0=performance.now();
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
 
     function send(){
@@ -1878,6 +1914,7 @@
           var m=data.error.message||"Unknown error.";
           if(/credit|billing/i.test(m)) m="Your Anthropic account needs credits to run me.";
           if(/authentication|api[- ]key|invalid x-api-key/i.test(m)) m="That API key was rejected. Check it in ⚙ Settings.";
+          turnEnd("api-error: "+String(m).slice(0,80), 0);
           addMsg("error","Brain offline: "+m+" [build "+BUILD+"]");
           return;
         }
@@ -1918,6 +1955,7 @@
         var reply=(data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim();
         if(!reply && data.stop_reason==="refusal") reply=L("I can't help with that one.","עם זה אני לא יכולה לעזור.");
         if(!reply) reply=L("I don't have an answer for that.","אין לי תשובה לזה.");
+        turnEnd(data.stop_reason==="tool_use" ? "ran-out-of-steps" : (data.stop_reason||"end"), reply.length);
         history.push({role:"assistant", content:reply});
         // keep the tail of this conversation so the next session can pick up from it
         mem.lastSeen=Date.now();
@@ -1934,6 +1972,7 @@
       .catch(function(){
         thinking.remove(); stopSpeaking();
         setState("idle","ERROR");
+        turnEnd("network-error", 0);
         addMsg("error","I couldn't reach my brain. Check your connection — and note browser ad-blockers can block the Anthropic API.");
     });
     }
@@ -1966,7 +2005,7 @@
   }
   var dbgBuf=[];
   function dbg(ev, extra){
-    var t=new Date(), stamp=("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2)+"."+("00"+t.getMilliseconds()).slice(-3);
+    var t=new Date(), stamp=("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2)+" "+("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2)+"."+("00"+t.getMilliseconds()).slice(-3);
     dbgBuf.push(stamp+" "+BUILD+" ["+core.getAttribute("data-state")+(passive ? " passive" : " active")+(convo ? " convo" : "")+"] "+ev+(extra!==undefined ? " "+extra : ""));
     if(dbgBuf.length>300) dbgBuf.shift();
   }
@@ -2304,6 +2343,53 @@
     addMsg("user","↩ "+m.from+": "+inp.text);
     return { sent:true, to:m.from };
   }
+  // ---------- calls: someone is ringing, or rang and was not answered ----------
+  // A caller's name is said aloud even on the phone's own speaker (it is no more private than a ringtone),
+  // except at night. A missed call stays on screen with a way to call back, reaches him as a notification
+  // when her screen is not in front, and is mentioned once more a few minutes later if he did nothing about it.
+  var missed={};
+  function gotCall(m){
+    var who=m.from, wa=m.app==="WhatsApp", via= wa ? L(" on WhatsApp"," בוואטסאפ") : "";
+    var say=function(line){ if(cfg.speak && !nightOn() && !convo && core.getAttribute("data-state")==="idle") sayAloud(line); };
+    var push=function(id, line){ if(hasAlerts){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow(id, L("Nova · call","נובה · שיחה"), line); }catch(e){} } };
+    if(m.call==="incoming"){
+      var ring=who+L(" is calling"," מתקשר")+via;
+      noteLine("📞", ring); say(ring);
+      dbg("call", "incoming");
+      return;
+    }
+    var key=m.app+"|"+who;
+    if(missed[key] && Date.now()-missed[key].t<90000) return;             // the same miss, reported twice by the phone
+    var line=L("Missed call from ","שיחה שלא נענתה מ")+who+via;
+    m.text=line; m.told=true; m.canReply=false;
+    inbox.push(m); if(inbox.length>20) inbox.shift();                    // so she knows about it in conversation
+    var st=missed[key]={ t:Date.now(), handled:false };
+    var d=document.createElement("div"); d.className="msg act inmsg";
+    var p=document.createElement("div"); p.className="actprev"; p.dir="auto"; p.textContent="📞 "+line; d.appendChild(p);
+    var row=document.createElement("div"); row.className="msgmenu"; row.dir=isHe() ? "rtl" : "ltr";
+    var add=function(label, act){ var b=document.createElement("button"); b.type="button"; b.textContent=label; b.onclick=function(){ st.handled=true; act(b); }; row.appendChild(b); };
+    var canOpen=false; try{ canOpen=!!window.NovaNative.openMessage; }catch(e){}
+    if(canOpen) add(wa ? L("Open the chat to call back","פתח את השיחה וחזור אליו") : L("Open the call log","פתח את יומן השיחות"), function(b){
+      var ok=false; try{ ok=window.NovaNative.openMessage(m.id); }catch(e){}
+      if(!ok){ b.textContent="✓ "+L("could not open","לא נפתח"); b.disabled=true; }
+    });
+    add(L("Remind me in 15 minutes","הזכר בעוד רבע שעה"), function(b){
+      var t=new Date(Date.now()+15*60000), z=function(n){ return (n<10 ? "0" : "")+n; };
+      var r=runReminderTool("reminder_set", { text:L("Call back ","לחזור ל")+who, at:t.getFullYear()+"-"+z(t.getMonth()+1)+"-"+z(t.getDate())+"T"+z(t.getHours())+":"+z(t.getMinutes()) });
+      b.textContent="✓ "+(r && r.set ? L("I will remind you at ","אזכיר ב-")+z(t.getHours())+":"+z(t.getMinutes()) : L("failed","נכשל")); b.disabled=true;
+    });
+    add(L("Seen it","ראיתי"), function(b){ row.remove(); });
+    d.appendChild(row); logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
+    say(line); push("call"+m.id, line);
+    dbg("call", "missed");
+    // once more, and only once, if nothing was done about it
+    setTimeout(function(){
+      if(st.handled || nightOn()) return;
+      st.handled=true;
+      var again=L("You have not called ","עוד לא חזרת ל")+who+L(" back.",".");
+      noteLine("📞", again); say(again); push("call2"+m.id, again);
+    }, 7*60000);
+  }
   function msgMenu(card, m){
     var old=card.querySelector(".msgmenu");
     if(old){ old.remove(); return; }                       // a second tap folds it away
@@ -2426,6 +2512,7 @@
   if(inApp){
     window.NovaBridge.onMessage=function(m){
       if(!cfg.readMsgs || !m || !m.text) return;
+      if(m.call){ gotCall(m); return; }           // someone rang: handled on its own, at once
       if(m.group && !cfg.readGroups) return;       // group chats stay quiet unless switched on
       msgQueue.push(m); if(msgQueue.length>8) msgQueue.shift();
       triageLater(m);
@@ -2939,7 +3026,7 @@
       rearm(0);
     }, 4000); keepAwake();
     try{ if(window.NovaNative && window.NovaNative.takeShared) takeShared(); }catch(e){}
-    syncAlarms(); setTimeout(tappedAlert, 1500);   // background listening restarts itself whenever he is idle
+    syncAlarms(); setTimeout(tappedAlert, 1500); setTimeout(flushProblems, 8000);   // background listening restarts itself whenever he is idle
     document.addEventListener("pointerdown", function(){ keepAwake(); micBlocked=false; }, { passive:true });
     if(inApp && cfg.readMsgs && window.NovaNative.messagesEnabled){
       var hasAccess=false; try{ hasAccess=window.NovaNative.messagesEnabled(); }catch(e){}
