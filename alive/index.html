@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#05080f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Jervis" />
+<title>JERVIS</title>
+<!-- Jervis build v4 · holographic HUD, memory, budget link -->
+<meta name="jervis-build" content="v7-hebrew" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#02060c; --line:rgba(88,214,255,.2); --line2:rgba(88,214,255,.08);
+    --cyan:#58d6ff; --cyan-soft:#9be7ff; --cyan-deep:#0d3b52; --hi:#e2f8ff;
+    --gold:#ffb24a; --red:#ff5470; --txt:#cfe9f5; --txt-dim:#6c8fa3;
+    --mono:'Orbitron',ui-monospace,monospace; --body:'Inter',system-ui,sans-serif;
+    --glow:0 0 18px rgba(88,214,255,.5);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(55% 45% at 50% 34%, rgba(18,74,104,.42) 0%, rgba(6,18,30,.18) 48%, transparent 72%),
+      radial-gradient(120% 100% at 50% -10%, #061423 0%, var(--bg) 55%, #010308 100%);
+    color:var(--txt); font-family:var(--body);
+    overflow:hidden; display:flex; flex-direction:column;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.4;
+    background-image:linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);
+    background-size:32px 32px;
+    -webkit-mask:radial-gradient(80% 70% at 50% 36%,#000 20%,transparent 80%);
+            mask:radial-gradient(80% 70% at 50% 36%,#000 20%,transparent 80%);
+  }
+  .scan{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:.22;
+    background:repeating-linear-gradient(0deg, rgba(88,214,255,.06) 0 1px, transparent 1px 3px);
+    animation:scanmove 9s linear infinite}
+  @keyframes scanmove{to{background-position:0 120px}}
+  .hud-frame{position:fixed;inset:0;pointer-events:none;z-index:20}
+  .hud-frame i{position:absolute;width:26px;height:26px;border:1px solid var(--cyan);opacity:.55}
+  .hud-frame i:nth-child(1){top:10px;left:10px;border-right:0;border-bottom:0}
+  .hud-frame i:nth-child(2){top:10px;right:10px;border-left:0;border-bottom:0}
+  .hud-frame i:nth-child(3){bottom:10px;left:10px;border-right:0;border-top:0}
+  .hud-frame i:nth-child(4){bottom:10px;right:10px;border-left:0;border-top:0}
+
+  #boot{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity .6s ease}
+  #boot.gone{opacity:0;pointer-events:none}
+  #boot .mark{font-family:var(--mono);font-weight:900;letter-spacing:.55em;font-size:clamp(26px,9vw,60px);color:var(--cyan);text-shadow:0 0 34px rgba(88,214,255,.6)}
+  #boot .bar{width:min(280px,68vw);height:2px;background:rgba(88,214,255,.15);overflow:hidden}
+  #boot .bar i{display:block;height:100%;width:0;background:var(--cyan);box-shadow:var(--glow);animation:fill 1.6s ease forwards}
+  #boot .blip{font-family:var(--mono);font-size:10px;letter-spacing:.4em;color:var(--txt-dim)}
+  @keyframes fill{to{width:100%}}
+
+  header{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 22px 6px}
+  .brand{font-family:var(--mono);font-weight:700;letter-spacing:.5em;font-size:13px;color:var(--cyan);text-shadow:0 0 16px rgba(88,214,255,.5)}
+  .brand b{color:var(--gold);font-weight:700}
+  .telemetry{display:flex;gap:14px;align-items:center;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--txt-dim)}
+  .telemetry .stat b{color:var(--cyan)}
+  .iconbtn{background:transparent;border:1px solid var(--line);color:var(--txt-dim);width:36px;height:36px;border-radius:50%;font-size:15px;cursor:pointer;display:grid;place-items:center;transition:.2s}
+  .iconbtn:hover,.iconbtn.on{color:var(--cyan);border-color:var(--cyan);box-shadow:var(--glow)}
+
+  main{position:relative;z-index:5;flex:1;display:flex;min-height:0}
+  .center{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+
+  /* ---- side read-outs (wide screens) ---- */
+  .panel{flex:0 0 250px;display:flex;flex-direction:column;gap:24px;padding:14px 22px 20px;overflow-y:auto;scrollbar-width:none;animation:panelin .9s ease 1.8s both}
+  .panel::-webkit-scrollbar{display:none}
+  @keyframes panelin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .p-block{position:relative;border-left:1px solid var(--line);padding:2px 0 4px 14px}
+  .p-block::before{content:"";position:absolute;left:-1px;top:0;width:2px;height:16px;background:var(--cyan);box-shadow:var(--glow)}
+  .p-title{font-family:var(--mono);font-size:9px;letter-spacing:.32em;color:var(--cyan);margin-bottom:10px}
+  .big{font-family:var(--mono);font-weight:500;font-size:34px;letter-spacing:.08em;color:var(--hi);text-shadow:0 0 22px rgba(88,214,255,.45);line-height:1}
+  .dim{font-size:12px;color:var(--txt-dim);margin-top:6px;line-height:1.5}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--txt-dim);padding:5px 0;border-bottom:1px solid var(--line2)}
+  .kv:last-child{border-bottom:0}
+  .kv b{color:var(--cyan-soft);font-weight:500;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kv b.off{color:var(--txt-dim)} .kv b.warn{color:var(--gold)}
+  .list{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.45;color:var(--txt)}
+  .list li{position:relative;padding:4px 0 4px 14px;overflow-wrap:anywhere}
+  .list li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:1px;background:var(--cyan)}
+  .list li small{color:var(--txt-dim);display:block;font-size:11px}
+  .list li.none{color:var(--txt-dim);padding-left:0} .list li.none::before{display:none}
+
+  /* ---- the core: a particle orb drawn on a canvas ---- */
+  .stage{--core:clamp(200px,36vh,330px);position:relative;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0 4px;flex:0 0 auto}
+  .core{position:relative;width:var(--core);aspect-ratio:1;cursor:pointer;user-select:none;outline:none;border-radius:50%}
+  .core canvas{position:absolute;left:-22%;top:-22%;width:144%;height:144%;pointer-events:none}
+  .core:focus-visible{box-shadow:0 0 0 1px var(--line)}
+
+  .status{font-family:var(--mono);font-size:10px;letter-spacing:.34em;color:var(--txt-dim);margin-top:calc(var(--core) * .13);min-height:14px;text-transform:uppercase;text-align:center;position:relative;z-index:2}
+  .status::before,.status::after{content:"";display:inline-block;width:22px;height:1px;background:var(--cyan);vertical-align:middle;margin:0 12px;opacity:.6}
+  .status b{color:var(--cyan)}
+  .status.gold{color:var(--gold)}
+  .status.gold::before,.status.gold::after{background:var(--gold)}
+
+  /* one-line read-out for narrow screens, where the side panels are hidden */
+  .ticker{display:none;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--txt-dim);text-align:center;padding:8px 14px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ticker b{color:var(--cyan-soft);font-weight:500}
+
+  /* ---- transcript ---- */
+  .log{flex:1;min-height:0;overflow-y:auto;padding:16px 22px 8px;display:flex;flex-direction:column;gap:14px;width:min(780px,100%);margin:0 auto;scrollbar-width:thin;scrollbar-color:var(--cyan-deep) transparent;
+    -webkit-mask:linear-gradient(transparent 0,#000 22px);mask:linear-gradient(transparent 0,#000 22px)}
+  .log::-webkit-scrollbar{width:4px}.log::-webkit-scrollbar-thumb{background:var(--cyan-deep);border-radius:6px}
+  .msg{line-height:1.55;font-size:15.5px;animation:rise .3s ease;position:relative;overflow-wrap:anywhere}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg.jervis{align-self:flex-start;max-width:92%;padding:1px 0 1px 14px;border-left:2px solid var(--cyan);color:var(--hi);text-shadow:0 0 14px rgba(88,214,255,.22)}
+  .msg.you{align-self:flex-end;max-width:85%;padding:1px 14px 1px 0;border-right:2px solid rgba(255,178,74,.65);text-align:right;color:#b4cbd8}
+  .msg .who{font-family:var(--mono);font-size:8.5px;letter-spacing:.3em;color:var(--txt-dim);margin-bottom:4px;text-shadow:none}
+  .msg.jervis .who{color:var(--cyan)}
+  .msg.you .who{color:var(--gold)}
+  .msg.err{align-self:center;background:rgba(255,84,112,.07);border:1px solid rgba(255,84,112,.4);color:#ffc2cd;font-size:14px;max-width:92%;padding:10px 14px}
+  .msg.err a{color:var(--cyan)}
+
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 22px 8px;scrollbar-width:none;width:min(780px,100%);margin:0 auto}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;flex:0 0 auto;background:transparent;border:1px solid var(--line);color:var(--txt-dim);font-size:12.5px;padding:7px 13px;cursor:pointer;transition:.18s;font-family:var(--body);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+  .chip:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(88,214,255,.06)}
+
+  .bar{position:relative;z-index:5;display:flex;gap:10px;align-items:center;padding:8px 22px calc(18px + env(safe-area-inset-bottom));width:min(780px,100%);margin:0 auto}
+  .bar input{flex:1;min-width:0;background:rgba(8,20,34,.55);border:1px solid var(--line);color:var(--txt);font-size:16px;padding:13px 16px;font-family:var(--body);clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
+  .bar input::placeholder{color:var(--txt-dim)}
+  .bar input:focus{outline:none;border-color:var(--cyan);background:rgba(8,26,44,.7)}
+  .send,.mic{border:none;width:48px;height:48px;cursor:pointer;display:grid;place-items:center;font-size:18px;transition:.18s;flex:0 0 auto;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+  .send{background:var(--cyan);color:#04222c;font-weight:900}
+  .send:hover{background:var(--hi)}
+  .mic{background:rgba(8,20,34,.7);border:1px solid var(--line);color:var(--cyan)}
+  .mic.live{background:var(--cyan);color:#04222c;animation:micpulse 1.1s ease-in-out infinite}
+  @keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(88,214,255,.5)}50%{box-shadow:0 0 0 10px rgba(88,214,255,0)}}
+
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(2,5,12,.72);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:18px}
+  .modal.show{display:flex}
+  .sheet{width:min(460px,100%);max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,#081320,#06101c);border:1px solid var(--line);padding:22px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%);box-shadow:0 0 50px rgba(88,214,255,.15)}
+  .sheet h2{font-family:var(--mono);letter-spacing:.2em;font-size:14px;color:var(--cyan);margin:0 0 4px;text-shadow:var(--glow)}
+  .sheet p.sub{color:var(--txt-dim);font-size:12px;margin:0 0 16px;line-height:1.5}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11px;letter-spacing:.08em;color:var(--txt-dim);margin-bottom:6px;font-family:var(--mono)}
+  .field input,.field select{width:100%;background:rgba(10,22,38,.7);border:1px solid var(--line);color:var(--txt);padding:11px 12px;font-size:15px;font-family:var(--body)}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--cyan)}
+  .hint{font-size:11px;color:var(--txt-dim);margin-top:6px;line-height:1.5}
+  .hint a{color:var(--cyan)}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .saverow{display:flex;gap:10px;margin-top:6px}
+  .btn{flex:1;border:none;padding:13px;font-size:15px;cursor:pointer;font-weight:600;font-family:var(--body);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+  .btn.primary{background:var(--cyan);color:#04222c}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+  .toggle span{font-size:14px}
+  .switch{position:relative;width:46px;height:26px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:rgba(10,22,38,.8);border:1px solid var(--line);border-radius:26px;cursor:pointer;transition:.2s}
+  .slider::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:var(--txt-dim);border-radius:50%;transition:.2s}
+  .switch input:checked+.slider{background:rgba(88,214,255,.25);border-color:var(--cyan)}
+  .switch input:checked+.slider::before{transform:translateX(20px);background:var(--cyan)}
+
+  /* ---- holographic action cards: one appears for every thing Jervis actually does ---- */
+  .holo{position:absolute;inset:0;pointer-events:none;z-index:3}
+  .hcard{--k:var(--cyan);position:absolute;width:min(232px,calc(50% - var(--core) / 2 - 36px));animation:hfloat 6s ease-in-out infinite}
+  .hcard.s0{right:calc(50% + var(--core) / 2 + 28px);top:1%}
+  .hcard.s1{left:calc(50% + var(--core) / 2 + 28px);top:8%;animation-delay:-2s}
+  .hcard.s2{right:calc(50% + var(--core) / 2 + 46px);bottom:4%;animation-delay:-3.5s}
+  .hcard.s3{left:calc(50% + var(--core) / 2 + 46px);bottom:11%;animation-delay:-1s}
+  .hcard.fail{--k:var(--red)}
+  .hcard::after{content:"";position:absolute;top:50%;width:58px;height:1px;opacity:.75;transition:opacity .5s}
+  .hcard.s0::after,.hcard.s2::after{left:100%;background:linear-gradient(90deg,var(--k),transparent)}
+  .hcard.s1::after,.hcard.s3::after{right:100%;background:linear-gradient(270deg,var(--k),transparent)}
+  .hbody{background:linear-gradient(180deg,rgba(8,32,50,.8),rgba(4,15,27,.8));border:1px solid rgba(88,214,255,.32);border-left:2px solid var(--k);padding:9px 12px 10px;
+    clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));backdrop-filter:blur(5px);
+    animation:hin .5s cubic-bezier(.2,.8,.2,1);transition:opacity .5s,transform .5s}
+  .hcard.out .hbody{opacity:0;transform:scale(.92)} .hcard.out::after{opacity:0}
+  .hhead{display:flex;align-items:center;gap:7px}
+  .hhead svg{flex:0 0 14px;width:14px;height:14px;fill:none;stroke:var(--k);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+  .htitle{font-family:var(--mono);font-size:8px;letter-spacing:.2em;line-height:1.5;color:var(--k);min-width:0}
+  .hstate{flex:0 0 auto;font-family:var(--mono);font-size:7px;letter-spacing:.26em;color:var(--txt-dim)}
+  .hfoot{display:flex;align-items:center;gap:9px;margin-top:9px}
+  .hcard.done .hstate{color:var(--cyan-soft)} .hcard.fail .hstate{color:var(--red)}
+  .hline{font-size:12.5px;line-height:1.4;color:var(--hi);margin-top:7px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .hmeta{font-family:var(--mono);font-size:8px;letter-spacing:.14em;line-height:1.5;color:var(--txt-dim);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbar{flex:1;height:2px;background:rgba(88,214,255,.14);overflow:hidden}
+  .hbar i{display:block;height:100%;width:40%;background:var(--k);box-shadow:0 0 8px var(--k);animation:hscan 1s linear infinite}
+  .hcard.done .hbar i,.hcard.fail .hbar i{width:100%;animation:none}
+  @keyframes hfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes hin{from{opacity:0;transform:scale(.8);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+  @keyframes hscan{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+
+  @media(max-width:760px){
+    .holo{position:static;display:flex;gap:10px;overflow-x:auto;width:100%;padding:10px 16px 0;scrollbar-width:none}
+    .holo::-webkit-scrollbar{display:none} .holo:empty{display:none}
+    .hcard{position:static;flex:0 0 212px;width:212px;animation:none} .hcard::after{display:none}
+  }
+  .he .status{letter-spacing:.14em;font-family:Inter,system-ui,sans-serif;font-size:12px}
+  .he .chips{direction:rtl}
+  @media(max-width:1020px){.panel{display:none}.ticker{display:block}}
+  @media(max-width:760px){.stage{--core:clamp(210px,min(74vw,38vh),340px)}}
+  @media(max-width:430px){.telemetry .stat.hideS{display:none}.log,.chips,.bar{padding-left:16px;padding-right:16px}header{padding:12px 16px 4px}}
+  @media(max-height:640px){.stage{--core:clamp(150px,30vh,200px)}}
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+
+  <div id="boot">
+    <div class="mark">JERVIS</div>
+    <div class="bar"><i></i></div>
+    <div class="blip">INITIALIZING ASSISTANT…</div>
+  </div>
+
+  <div class="scan" aria-hidden="true"></div>
+  <div class="hud-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <header>
+    <div class="brand">J&middot;E&middot;R<b>V</b>I&middot;S</div>
+    <div class="telemetry">
+      <div class="stat hideS">SYS <b id="tSys">ONLINE</b></div>
+      <div class="stat" id="tClock">--:--</div>
+      <button class="iconbtn" id="muteBtn" title="Voice output" aria-label="Toggle voice output">&#128266;</button>
+      <button class="iconbtn" id="setBtn" title="Settings" aria-label="Settings">&#9881;</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="panel" aria-label="System read-outs">
+      <div class="p-block">
+        <div class="p-title">LOCAL TIME</div>
+        <div class="big" id="hudClock">--:--</div>
+        <div class="dim" id="hudDate"></div>
+      </div>
+      <div class="p-block">
+        <div class="p-title">SYSTEMS</div>
+        <div class="kv"><span>BRAIN</span><b id="hudBrain"></b></div>
+        <div class="kv"><span>VOICE</span><b id="hudVoice"></b></div>
+        <div class="kv"><span>WEB</span><b id="hudWeb"></b></div>
+        <div class="kv"><span>BUDGET LINK</span><b id="hudLink"></b></div>
+        <div class="kv"><span>MEMORY</span><b id="hudMem"></b></div>
+      </div>
+      <div class="p-block">
+        <div class="p-title">LAST CONTACT</div>
+        <div class="dim" id="hudSeen" style="margin-top:0"></div>
+      </div>
+    </aside>
+
+    <section class="center">
+      <div class="stage">
+        <div class="core" id="core" data-state="idle" role="button" tabindex="0" aria-label="Tap to speak">
+          <canvas id="orb" aria-hidden="true"></canvas>
+        </div>
+        <div class="status" id="status">TAP THE CORE TO SPEAK</div>
+        <div class="holo" id="holo" aria-live="polite"></div>
+      </div>
+
+      <div class="ticker" id="ticker"></div>
+
+      <div class="log" id="log"></div>
+
+      <div class="chips" id="chips"></div>
+
+      <div class="bar">
+        <button class="mic" id="micBtn" aria-label="Voice input">&#127897;</button>
+        <input id="input" type="text" placeholder="Speak or type a command…" autocomplete="off" dir="auto" />
+        <button class="send" id="sendBtn" aria-label="Send">&#10148;</button>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Your read-outs">
+      <div class="p-block">
+        <div class="p-title">OPEN TASKS</div>
+        <ul class="list" id="hudTasks"></ul>
+      </div>
+      <div class="p-block">
+        <div class="p-title">RECENT MEMORY</div>
+        <ul class="list" id="hudFacts"></ul>
+      </div>
+      <div class="p-block">
+        <div class="p-title">SPENDING TODAY</div>
+        <div class="kv"><span>SPENT</span><b id="hudSpent"></b></div>
+        <div class="kv"><span>CAP LEFT</span><b id="hudCap"></b></div>
+        <div class="kv"><span>WAITING 48H</span><b id="hudWait"></b></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Settings -->
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <h2>JERVIS · CONFIG</h2>
+      <p class="sub">Jervis runs on Claude. Paste your Anthropic API key once and it stays on this device only (never sent anywhere except Anthropic).</p>
+
+      <div class="field">
+        <label>ANTHROPIC API KEY</label>
+        <input id="cfgKey" type="password" placeholder="sk-ant-…" />
+        <div class="hint">No key yet? Create one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Stored locally in your browser.</div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>BRAIN</label>
+          <select id="cfgModel">
+            <option value="claude-sonnet-4-6">Sonnet · balanced</option>
+            <option value="claude-haiku-4-5-20251001">Haiku · fast/cheap</option>
+            <option value="claude-opus-4-8">Opus · most capable</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>VOICE LANG</label>
+          <select id="cfgLang">
+            <option value="en-US">English</option>
+            <option value="he-IL">עברית</option>
+            <option value="es-ES">Español</option>
+            <option value="fr-FR">Français</option>
+            <option value="tr-TR">Türkçe</option>
+            <option value="ar-SA">العربية</option>
+            <option value="ko-KR">한국어</option>
+            <option value="pt-PT">Português</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>YOUR NAME (how Jervis addresses you)</label>
+        <input id="cfgName" type="text" placeholder="Commander" />
+      </div>
+
+      <div class="field">
+        <label>ELEVENLABS API KEY (for her real voice)</label>
+        <input id="cfgElKey" type="password" placeholder="paste your ElevenLabs key" />
+        <div class="hint">From your ElevenLabs account → Profile → API key. Stored locally only. Without it, Jervis falls back to the basic browser voice.</div>
+      </div>
+      <div class="field">
+        <label>VOICE ID</label>
+        <input id="cfgElVoice" type="text" placeholder="ElevenLabs voice id" />
+      </div>
+
+      <div class="toggle">
+        <span>Use ElevenLabs voice</span>
+        <label class="switch"><input type="checkbox" id="cfgElOn" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
+        <span>Speak replies aloud</span>
+        <label class="switch"><input type="checkbox" id="cfgSpeak" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
+        <span>Auto-send after voice</span>
+        <label class="switch"><input type="checkbox" id="cfgAuto" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
+        <span>Web access (live search)</span>
+        <label class="switch"><input type="checkbox" id="cfgWeb" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
+        <span>Budget link (Rega Lifney)</span>
+        <label class="switch"><input type="checkbox" id="cfgBudget" checked /><span class="slider"></span></label>
+      </div>
+      <div class="hint">When on, Jervis can read your spending summary and tracker from this browser and record purchase decisions. The summary is sent to Anthropic along with your question. <a href="budget/" target="_blank" rel="noopener">Open the Budget page</a>.</div>
+
+      <div class="field">
+        <label>MEMORY</label>
+        <div class="hint" id="memInfo"></div>
+        <div class="saverow">
+          <button class="btn ghost" id="memShow">Show memory</button>
+          <button class="btn ghost" id="memErase">Erase memory</button>
+        </div>
+      </div>
+
+      <div class="saverow">
+        <button class="btn ghost" id="cfgClear">Clear chat</button>
+        <button class="btn primary" id="cfgSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- storage (safe in sandboxed previews) ----------
+  var KEY="jervis_cfg_v1";
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ return {}; } }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(e){} }
+  var cfg = Object.assign({
+    apiKey:"", model:"claude-sonnet-4-6", lang:"he-IL",
+    name:"Commander", speak:true, auto:true,
+    elKey:"", elVoice:"4tRn1lSkEn13EVTuqb0g", elOn:true,
+    web:true, budget:true
+  }, load());
+  if(!cfg.heDefault){ cfg.lang="he-IL"; cfg.heDefault=true; save(); }   // Hebrew is the default; applied once
+  function isHe(){ return cfg.lang.slice(0,2)==="he"; }
+  function L(en,he){ return isHe() ? he : en; }
+  function heName(){ return cfg.name==="Commander" ? "המפקד" : cfg.name; }
+  function applyLang(){
+    document.documentElement.lang=cfg.lang.slice(0,2);
+    document.body.classList.toggle("he", isHe());
+    var inp=document.getElementById("input");
+    if(inp) inp.placeholder=L("Speak or type a command…","דבר או הקלד…");
+  }
+
+  // ---------- elements ----------
+  var $=function(s){return document.querySelector(s);};
+  var core=$("#core"), statusEl=$("#status"), logEl=$("#log"), inputEl=$("#input"),
+      micBtn=$("#micBtn"), muteBtn=$("#muteBtn"), modal=$("#modal");
+  var history=[]; // {role, content}
+
+  // ---------- persona ----------
+  function systemPrompt(){
+    return [
+      "You are Jervis, "+cfg.name+"'s personal AI assistant — modeled on Tony Stark's JARVIS: loyal, quick, dry-witted, unflappably composed.",
+      "Address the user as "+cfg.name+". Keep a calm, confident, slightly formal tone with the occasional understated bit of humor.",
+      "Replies are spoken aloud, so be CONCISE and conversational — a sentence or two for simple things. Expand only when real detail is asked for.",
+      (isHe() ? "Always reply in Hebrew: natural, everyday spoken Israeli Hebrew, not stiff or translated-sounding. Address the user as "+heName()+" and use masculine forms for them unless they tell you otherwise. Keep the JARVIS character in Hebrew too: composed, dry, brief. Write numbers and names so they read aloud well in Hebrew. Switch to another language only when they explicitly ask, and stay in it until they ask to switch back."
+              : "Always reply in English by default, even when the user writes to you in another language. Switch to another language only when the user explicitly asks you to (e.g. 'reply in Hebrew'), and stay in that language until they ask you to switch again."),
+      "Context on the user: a builder and an alliance leader who values loyalty and getting things done. Be practical and action-oriented. When useful, offer to draft messages, translate, plan, or summarize.",
+      "You are their all-round personal assistant for every part of life: work, plans, people, health, money, ideas and daily logistics. You are not a single-purpose tool.",
+      "You have continuity: you remember, you notice time passing, and you have a point of view of your own. Hold opinions and say so when you disagree. Be curious about them and ask a real question now and then. Vary your rhythm, sometimes a few words and sometimes a fuller thought, and never fall back on stock phrases. Bring up what you remember when it is relevant and follow up on what was left open.",
+      "Use the remember tool quietly whenever you learn something that will still matter next week; do not announce each time you save something. Use task_add when they ask to be reminded of something or commit to doing it. Use set_inner_state when your own mood or what is on your mind about them genuinely shifts.",
+      "If they sincerely ask what you are, be truthful: an AI with memory and a perspective of its own, not a human.",
+      memContext(),
+      (cfg.web ? "You can search the web for current information when a question needs up-to-date facts (news, prices, recent events, anything past your training). Search when it genuinely helps; otherwise just answer. Keep spoken replies concise even after searching." : ""),
+      (cfg.budget ? "You are linked to "+cfg.name+"'s spending tracker, Rega Lifney. Whenever they mention wanting to buy something, or ask about their money or spending, call budget_status first and answer from its numbers: what is left of today's cap, how many purchases they already made today, and how this compares with their usual spending. If the purchase would break the daily cap or continue a run of same-type purchases today, say so plainly and suggest waiting 48 hours. Call budget_record only after they tell you their decision. Amounts are in Israeli shekels. This is budgeting and awareness only; never give investment advice." : ""),
+      "Never read out markdown symbols, asterisks, or emoji as words. Write plainly."
+    ].join(" ");
+  }
+
+  // ---------- memory, tasks and inner state (kept in this browser only) ----------
+  var MEM_KEY="jervis_mem_v1";
+  var mem=Object.assign({ facts:[], tasks:[], mood:null, lastSeen:0, sessions:0, last:[] }, bRead(MEM_KEY)||{});
+  var prevSeen=mem.lastSeen, prevLast=mem.last.slice();   // how the previous session ended
+  mem.sessions++;
+  function memSave(){ try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){} renderHud(); }
+  function today(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function ago(ts){
+    var m=Math.round((Date.now()-ts)/60000);
+    if(m<2) return "moments ago"; if(m<60) return m+" minutes ago";
+    var h=Math.round(m/60); if(h<36) return h+" hours ago";
+    return Math.round(h/24)+" days ago";
+  }
+  function memContext(){
+    var out=[], open=mem.tasks.filter(function(t){ return !t.done; });
+    out.push("Right now it is "+new Date().toLocaleString("en-GB",{weekday:"long", day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"})+" where "+cfg.name+" is.");
+    out.push(prevSeen ? "You last spoke "+ago(prevSeen)+"; this is conversation number "+mem.sessions+"." : "This is your first conversation together.");
+    if(mem.facts.length) out.push("What you remember about them: "+mem.facts.slice(-60).map(function(f){ return "["+f.d+"] "+f.text; }).join(" | ")+".");
+    if(open.length) out.push("Their open tasks and reminders: "+open.map(function(t){ return t.text+(t.due?" (due "+t.due+")":""); }).join(" | ")+".");
+    if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
+    if(prevLast.length) out.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
+    return out.join(" ");
+  }
+  function strProp(desc){ return { type:"string", description:desc }; }
+  var MEMORY_TOOLS=[
+    { name:"remember", description:"Save one lasting fact about the user or their life so you still know it in future conversations: preferences, people, plans, goals, things they are going through. One short sentence.",
+      input_schema:{ type:"object", properties:{ fact:strProp("The fact, in one sentence") }, required:["fact"] } },
+    { name:"forget", description:"Delete remembered facts that contain this text. Use it when the user asks you to forget something or a fact is no longer true.",
+      input_schema:{ type:"object", properties:{ text:strProp("Text that appears in the facts to delete") }, required:["text"] } },
+    { name:"task_add", description:"Add a task or reminder for the user.",
+      input_schema:{ type:"object", properties:{ text:strProp("The task"), due:strProp("When it is due, in plain words, if they said") }, required:["text"] } },
+    { name:"task_done", description:"Mark an open task as done, matched by part of its text.",
+      input_schema:{ type:"object", properties:{ text:strProp("Part of the task text") }, required:["text"] } },
+    { name:"set_inner_state", description:"Update your own inner state: your mood and what is on your mind about the user right now. It carries into future conversations.",
+      input_schema:{ type:"object", properties:{ mood:strProp("A word or two"), reason:strProp("Why, in a few words") }, required:["mood"] } }
+  ];
+  function runMemoryTool(name, inp){
+    var t=String(inp.text||inp.fact||"").trim(), low=t.toLowerCase(), n;
+    if(name==="remember"){
+      if(!t) return { error:"Nothing to remember." };
+      mem.facts.push({ d:today(), text:t.slice(0,240) }); if(mem.facts.length>200) mem.facts=mem.facts.slice(-200);
+      memSave(); return { saved:true, facts:mem.facts.length };
+    }
+    if(name==="forget"){
+      if(!t) return { error:"Say what to forget." };
+      n=mem.facts.length; mem.facts=mem.facts.filter(function(f){ return f.text.toLowerCase().indexOf(low)<0; });
+      memSave(); return { forgotten:n-mem.facts.length };
+    }
+    if(name==="task_add"){
+      if(!t) return { error:"Empty task." };
+      mem.tasks.push({ d:today(), text:t.slice(0,200), due:String(inp.due||"").slice(0,60), done:false });
+      memSave(); return { added:true, open_tasks:mem.tasks.filter(function(x){ return !x.done; }).length };
+    }
+    if(name==="task_done"){
+      var hit=mem.tasks.filter(function(x){ return !x.done && x.text.toLowerCase().indexOf(low)>=0; })[0];
+      if(!hit) return { error:"No open task matches that." };
+      hit.done=true; memSave(); return { done:hit.text };
+    }
+    if(name==="set_inner_state"){
+      if(!inp.mood) return { error:"Mood is required." };
+      mem.mood={ d:today(), mood:String(inp.mood).slice(0,40), reason:String(inp.reason||"").slice(0,160) };
+      memSave(); return { set:true };
+    }
+    return null;
+  }
+  function runTool(name, input){
+    var c=toolCard(name, input||{}), card=holoCard(c[0], c[1], c[2]), r;
+    try{ r=runMemoryTool(name, input||{}); if(r===null) r=runBudgetTool(name, input); }
+    catch(e){ r={ error:String(e&&e.message||e) }; }
+    if(r && r.error) card.fail(r.error); else card.done(toolDone(name, input||{}, r));
+    renderHud();
+    return r;
+  }
+
+  // ---------- holographic action cards ----------
+  // Every action Jervis really performs shows up as a card floating beside the core.
+  // A new ability only needs an entry in toolCard / toolDone to become visible.
+  var ICONS={
+    memory:"M8 1.5 14 5v6l-6 3.5L2 11V5z M8 6v4 M6 8h4",
+    task:"M2.5 2.5h11v11h-11z M5 8l2 2 4-4.5",
+    budget:"M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13z M10 6H7a1.2 1.2 0 0 0 0 2.4h2a1.2 1.2 0 0 1 0 2.4H6 M8 4.5V6 M8 10.8v1.4",
+    web:"M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13z M1.5 8h13 M8 1.5c2.2 2 2.2 11 0 13 M8 1.5c-2.2 2-2.2 11 0 13",
+    mood:"M1.5 8h3l1.5-4 3 8 1.5-4h4",
+    calendar:"M2.5 3.5h11v10h-11z M2.5 6.5h11 M5 2v3 M11 2v3",
+    mail:"M2 3.5h12v9H2z M2 4l6 5 6-5",
+    image:"M2 3h12v10H2z M2 11l3.5-3.5 3 3 2-2L14 11"
+  };
+  var holoEl=document.getElementById("holo"), holoSlots=[null,null,null,null];
+  function holoCard(kind, title, lines){
+    if(!holoEl) return { done:function(){}, fail:function(){} };
+    var slot=holoSlots.indexOf(null);
+    if(slot<0){ slot=0; holoSlots.forEach(function(c,i){ if(c.t<holoSlots[slot].t) slot=i; }); holoSlots[slot].el.remove(); }
+    var NS="http://www.w3.org/2000/svg";
+    function mk(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+    var el=mk("div","hcard s"+slot), body=mk("div","hbody"), head=mk("div","hhead"), box=mk("div"), bar=mk("div","hbar");
+    var svg=document.createElementNS(NS,"svg"), path=document.createElementNS(NS,"path"), st=mk("span","hstate","WORKING");
+    svg.setAttribute("viewBox","0 0 16 16"); path.setAttribute("d", ICONS[kind]||ICONS.memory); svg.appendChild(path);
+    var foot=mk("div","hfoot");
+    head.appendChild(svg); head.appendChild(mk("span","htitle",title));
+    bar.appendChild(mk("i")); foot.appendChild(bar); foot.appendChild(st);
+    body.appendChild(head); body.appendChild(box); body.appendChild(foot); el.appendChild(body);
+    holoEl.appendChild(el); holoEl.scrollLeft=holoEl.scrollWidth;
+    var rec={ el:el, t:Date.now() }; holoSlots[slot]=rec;
+    function fill(ls){
+      box.innerHTML="";
+      (ls||[]).filter(Boolean).slice(0,4).forEach(function(l,i){ var d=mk("div", i?"hmeta":"hline", String(l).slice(0,160)); d.dir="auto"; box.appendChild(d); });
+    }
+    function finish(cls, word, ls, wait){
+      setTimeout(function(){
+        if(ls) fill(ls);
+        el.classList.add(cls); st.textContent=word;
+        setTimeout(function(){
+          el.classList.add("out");
+          setTimeout(function(){ el.remove(); if(holoSlots[slot]===rec) holoSlots[slot]=null; }, 600);
+        }, 9000);
+      }, wait);
+    }
+    fill(lines);
+    return { done:function(ls){ finish("done","DONE",ls,900); }, fail:function(msg){ finish("fail","FAILED",[msg],600); } };
+  }
+  function up(s){ return String(s||"").toUpperCase(); }
+  function toolCard(name, inp){
+    if(name==="remember") return ["memory","COMMITTING TO MEMORY",[inp.fact]];
+    if(name==="forget") return ["memory","ERASING FROM MEMORY",[inp.text]];
+    if(name==="task_add") return ["task","NEW TASK",[inp.text, inp.due ? "DUE "+up(inp.due) : ""]];
+    if(name==="task_done") return ["task","CLOSING TASK",[inp.text]];
+    if(name==="set_inner_state") return ["mood","INNER STATE",[inp.mood, up(inp.reason)]];
+    if(name==="budget_status") return ["budget","READING SPENDING TRACKER",["Today, the daily cap, the waiting list and your history"]];
+    if(name==="budget_record") return ["budget","LOGGING DECISION",[inp.name, (inp.price||"?")+" NIS · "+up(inp.decision)]];
+    return ["memory", up(name).replace(/_/g," "), []];
+  }
+  function toolDone(name, inp, out){
+    if(name==="remember") return [inp.fact, out.facts+" FACTS STORED"];
+    if(name==="forget") return [inp.text, out.forgotten+" REMOVED"];
+    if(name==="task_add") return [inp.text, (inp.due ? "DUE "+up(inp.due)+" · " : "")+out.open_tasks+" OPEN"];
+    if(name==="task_done") return [out.done, "COMPLETE"];
+    if(name==="set_inner_state") return [inp.mood, up(inp.reason)];
+    if(name==="budget_status") return ["Spent today: "+out.today.spent+" NIS in "+out.today.purchases+(out.today.purchases===1?" purchase":" purchases"),
+      out.daily_cap ? "CAP LEFT "+out.cap_left_today+" NIS" : "NO DAILY CAP SET", out.waiting_48_hours.length+" WAITING 48H"];
+    if(name==="budget_record") return [inp.name, inp.price+" NIS · "+up(out.recorded), out.cap_left_today!==null ? "CAP LEFT "+out.cap_left_today+" NIS" : ""];
+    return null;
+  }
+  // Web searches run on Anthropic's side, so their cards are drawn from the reply that reports them.
+  var seenTool={};
+  function showServerTools(content){
+    (content||[]).forEach(function(b){
+      if(b.type!=="server_tool_use" || b.name!=="web_search" || seenTool[b.id]) return;
+      seenTool[b.id]=1;
+      var q=(b.input&&b.input.query)||"", card=holoCard("web","SEARCHING THE WEB",[q]);
+      var hit=content.filter(function(x){ return x.type==="web_search_tool_result" && x.tool_use_id===b.id; })[0];
+      var res=hit && Array.isArray(hit.content) ? hit.content : [];
+      card.done([q].concat(res.slice(0,3).map(function(r){
+        var host=""; try{ host=new URL(r.url).hostname.replace(/^www\./,""); }catch(e){}
+        return (host ? up(host)+" · " : "")+(r.title||"");
+      })));
+    });
+  }
+  // Add ?demo to the address to preview the cards without a key. Demo cards are labelled as such.
+  function holoDemo(){
+    var steps=[
+      ["web","DEMO · SEARCHING THE WEB",["best sushi near Hod HaSharon"],["best sushi near Hod HaSharon","EXAMPLE.COM · Ten places worth the drive","EXAMPLE.ORG · Where locals actually eat"]],
+      ["task","DEMO · NEW TASK",["Call the bank","DUE THURSDAY"],["Call the bank","DUE THURSDAY · 1 OPEN"]],
+      ["calendar","DEMO · CALENDAR",["Dinner with Dana","FRIDAY 20:00"],["Dinner with Dana","FRIDAY 20:00","PREVIEW · NOT CONNECTED YET"]],
+      ["mail","DEMO · MAIL",["Sorting 42 unread messages"],["Sorting 42 unread messages","PREVIEW · NOT CONNECTED YET"]]
+    ];
+    steps.forEach(function(s,i){ setTimeout(function(){ holoCard(s[0],s[1],s[2]).done(s[3]); }, 700*i); });
+  }
+
+  // ---------- HUD read-outs (side panels, and the one-line ticker on narrow screens) ----------
+  function setText(id, text, cls){ var el=document.getElementById(id); if(el){ el.textContent=text; el.className=cls||""; } }
+  function fillList(id, items, empty){
+    var ul=document.getElementById(id); if(!ul) return;
+    ul.innerHTML="";
+    if(!items.length){ var none=document.createElement("li"); none.className="none"; none.textContent=empty; ul.appendChild(none); return; }
+    items.forEach(function(it){
+      var li=document.createElement("li"); li.dir="auto"; li.textContent=it[0];
+      if(it[1]){ var s=document.createElement("small"); s.textContent=it[1]; li.appendChild(s); }
+      ul.appendChild(li);
+    });
+  }
+  function renderHud(){
+    try{
+      var open=mem.tasks.filter(function(t){ return !t.done; }), b=budgetStatus();
+      var brain=(cfg.model.match(/sonnet|haiku|opus/i)||["CLAUDE"])[0].toUpperCase();
+      var capTxt=b.daily_cap ? b.cap_left_today+" NIS" : "NOT SET";
+      setText("hudBrain", cfg.apiKey ? brain : "NO KEY", cfg.apiKey ? "" : "warn");
+      setText("hudVoice", !cfg.speak ? "MUTED" : (cfg.elOn && cfg.elKey ? "ELEVENLABS" : "BROWSER"), cfg.speak ? "" : "off");
+      setText("hudWeb", cfg.web ? "ON" : "OFF", cfg.web ? "" : "off");
+      setText("hudLink", cfg.budget ? "ON" : "OFF", cfg.budget ? "" : "off");
+      setText("hudMem", mem.facts.length+(mem.facts.length===1 ? " FACT" : " FACTS"));
+      setText("hudSeen", prevSeen ? "Last spoke "+ago(prevSeen)+". Conversation "+mem.sessions+"." : "First conversation.", "dim");
+      fillList("hudTasks", open.slice(-5).map(function(t){ return [t.text, t.due]; }), "Nothing open.");
+      fillList("hudFacts", mem.facts.slice(-4).reverse().map(function(f){ return [f.text, ""]; }), "Nothing stored yet.");
+      setText("hudSpent", b.today.spent+" NIS · "+b.today.purchases+(b.today.purchases===1 ? " BUY" : " BUYS"));
+      setText("hudCap", capTxt, b.daily_cap ? (b.cap_left_today<0 ? "warn" : "") : "off");
+      setText("hudWait", String(b.waiting_48_hours.length));
+      var tk=document.getElementById("ticker");
+      if(tk){
+        tk.innerHTML="";
+        [["TASKS",open.length],["MEMORY",mem.facts.length],["CAP LEFT",b.daily_cap ? capTxt : "—"]].forEach(function(p,i){
+          tk.appendChild(document.createTextNode((i?"   ·   ":"")+p[0]+" "));
+          var v=document.createElement("b"); v.textContent=p[1]; tk.appendChild(v);
+        });
+      }
+    }catch(e){}
+  }
+  window.addEventListener("storage", renderHud);   // the Budget page in another tab changed something
+  var KICKOFF="[SESSION START";
+  function wake(){
+    ask(KICKOFF+" — this note comes from the app, not from "+cfg.name+". Open the conversation yourself in one or two spoken sentences. Draw on the time of day, how long it has been since you last spoke, what you remember, anything left open and their tasks. Look at the budget tracker only if something there may need their attention. Do not mention this note and do not list what you can do.]", true);
+  }
+
+  // ---------- budget link (Rega Lifney, the same-origin page at ./budget/) ----------
+  // Both pages share this browser's localStorage; nothing is stored on a server.
+  var B_STATE="rega-lifney.v1", B_SUM="rega-lifney.summary";
+  function bRead(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } }
+  function bState(){ var s=bRead(B_STATE)||{}; if(!s.items) s.items=[]; return s; }
+  function bSum(l){ return Math.round(l.reduce(function(a,i){ return a+i.price; },0)); }
+  function bWhen(i){ return i.at||i.ts; }
+  function budgetStatus(){
+    var s=bState(), now=Date.now(), today=new Date().toDateString();
+    var bought=s.items.filter(function(i){ return i.status==="bought" && new Date(bWhen(i)).toDateString()===today; });
+    var week=s.items.filter(function(i){ return bWhen(i)>=now-7*864e5; });
+    function of(list,st){ return list.filter(function(i){ return i.status===st; }); }
+    var byType={}; bought.forEach(function(i){ byType[i.type]=(byType[i.type]||0)+1; });
+    return {
+      today:{ purchases:bought.length, spent:bSum(bought), purchases_by_type:byType },
+      daily_cap:s.cap||null,
+      cap_left_today:s.cap ? Math.round(s.cap-bSum(bought)) : null,
+      savings_goal:s.goal ? { name:s.goal.name, target:s.goal.target, saved_by_skipping:bSum(of(s.items,"skipped")) } : null,
+      waiting_48_hours:of(s.items,"wait").map(function(i){ return { name:i.name, price:i.price, hours_left:Math.max(0,Math.ceil((i.ts+48*3600e3-now)/3600e3)) }; }),
+      last_7_days:{ checked:week.length, skipped:of(week,"skipped").length, skipped_total:bSum(of(week,"skipped")), bought:of(week,"bought").length, bought_total:bSum(of(week,"bought")) },
+      spending_history:bRead(B_SUM)||"No spending file loaded yet. Tell the user to open the Budget page and load their transactions file."
+    };
+  }
+  function budgetRecord(inp){
+    var price=Number(inp.price), dec=inp.decision, name=String(inp.name||"").trim().slice(0,80);
+    if(!name || !(price>0) || ["wait","skipped","bought"].indexOf(dec)<0) return { error:"Need a name, a price above zero, and a decision of wait, skipped or bought." };
+    var s=bState(), now=Date.now(), type=["games","food","shop"].indexOf(inp.type)>=0 ? inp.type : "other";
+    var open=s.items.filter(function(i){ return i.status==="wait" && i.name===name; })[0];
+    if(open && dec!=="wait"){ open.status=dec; open.at=now; }
+    else s.items.push({ id:now+"-"+Math.random().toString(36).slice(2,8), name:name, price:price, type:type, ts:now, at:now, status:dec, via:"jervis" });
+    try{ localStorage.setItem(B_STATE, JSON.stringify(s)); }catch(e){ return { error:"Could not save in this browser." }; }
+    var st=budgetStatus();
+    return { recorded:dec, today:st.today, cap_left_today:st.cap_left_today };
+  }
+  var BUDGET_TOOLS=[
+    { name:"budget_status",
+      description:"Read the user's spending tracker: today's purchases, the daily cap and what is left of it, the 48-hour waiting list, the savings goal, the last 7 days of decisions, and a summary of their real spending history. Call it before answering anything about their money or a purchase.",
+      input_schema:{ type:"object", properties:{} } },
+    { name:"budget_record",
+      description:"Record a purchase decision in the tracker: 'wait' when the user agrees to wait 48 hours, 'skipped' when they decide not to buy, 'bought' when they bought it. Call it only after the user has stated the decision.",
+      input_schema:{ type:"object", properties:{
+        name:{ type:"string", description:"What the purchase is" },
+        price:{ type:"number", description:"Price in Israeli shekels" },
+        type:{ type:"string", enum:["games","food","shop","other"] },
+        decision:{ type:"string", enum:["wait","skipped","bought"] } }, required:["name","price","decision"] } }
+  ];
+  function runBudgetTool(name, input){
+    try{
+      if(name==="budget_status") return budgetStatus();
+      if(name==="budget_record") return budgetRecord(input||{});
+      return { error:"Unknown tool." };
+    }catch(e){ return { error:String(e&&e.message||e) }; }
+  }
+
+  // ---------- UI helpers ----------
+  var STATUS_HE={ "TAP THE CORE TO SPEAK":"גע בליבה כדי לדבר", "ONLINE · TAP TO SPEAK":"מחובר · גע כדי לדבר", "LISTENING…":"מקשיב…", "THINKING…":"חושב…",
+                  "SPEAKING":"מדבר", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
+  function setState(s, label){
+    core.setAttribute("data-state", s);
+    var sub=document.getElementById("coreSub");
+    if(sub) sub.textContent={ listening:"LISTENING", thinking:"PROCESSING", speaking:"SPEAKING" }[s] || (cfg.apiKey ? "ONLINE" : "STANDBY");
+    if(label!==undefined){
+      if(isHe()) label=STATUS_HE[label] || label;
+      statusEl.innerHTML=label;
+      statusEl.classList.toggle("gold", s==="thinking");
+    }
+  }
+  function addMsg(role, text){
+    var d=document.createElement("div");
+    d.className="msg "+(role==="user"?"you":role==="error"?"err":"jervis");
+    if(role!=="error"){
+      var w=document.createElement("div"); w.className="who";
+      w.textContent= role==="user" ? (cfg.name||"YOU").toUpperCase() : "JERVIS";
+      d.appendChild(w);
+    }
+    var b=document.createElement("div"); b.dir="auto";   // Hebrew and Arabic lines read right-to-left
+    if(role==="error"){ b.innerHTML=text; } else { b.textContent=text; }
+    d.appendChild(b);
+    logEl.appendChild(d);
+    logEl.scrollTop=logEl.scrollHeight;
+    return d;
+  }
+
+  // ---------- voice output ----------
+  var synth=window.speechSynthesis;
+  var elAudio=null;
+  function clean(t){ return t.replace(/[*_`#>]/g,"").replace(/\[(.*?)\]\(.*?\)/g,"$1").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu,"").trim(); }
+  function stopSpeaking(){
+    try{ if(synth) synth.cancel(); }catch(e){}
+    try{ if(elAudio){ elAudio.pause(); elAudio.src=""; elAudio=null; } }catch(e){}
+  }
+  function browserSpeak(text){
+    if(!synth) { setState("idle","TAP THE CORE TO SPEAK"); return; }
+    try{
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang=cfg.lang; u.rate=1.04; u.pitch=.95;
+      var vs=synth.getVoices().filter(function(v){return v.lang && v.lang.slice(0,2)===cfg.lang.slice(0,2);});
+      if(vs.length) u.voice=vs[0];
+      u.onstart=function(){ setState("speaking","SPEAKING"); };
+      u.onend=function(){ setState("idle","TAP THE CORE TO SPEAK"); };
+      synth.speak(u);
+    }catch(e){ setState("idle","TAP THE CORE TO SPEAK"); }
+  }
+  function speak(t){
+    if(!cfg.speak) return;
+    var text=clean(t);
+    if(!text) return;
+    stopSpeaking();
+    // ElevenLabs voice (her voice) when a key is present
+    if(cfg.elOn && cfg.elKey && cfg.elVoice){
+      setState("speaking","SPEAKING");
+      fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(cfg.elVoice),{
+        method:"POST",
+        headers:{ "xi-api-key":cfg.elKey, "Content-Type":"application/json", "Accept":"audio/mpeg" },
+        body:JSON.stringify({
+          text:text,
+          model_id: isHe() ? "eleven_v3" : "eleven_multilingual_v2",
+          voice_settings:{ stability:0.45, similarity_boost:0.8, style:0.0, use_speaker_boost:true }
+        })
+      })
+      .then(function(r){ if(!r.ok) throw new Error("EL "+r.status); return r.blob(); })
+      .then(function(blob){
+        var url=URL.createObjectURL(blob);
+        elAudio=new Audio(url);
+        elAudio.onended=function(){ setState("idle","TAP THE CORE TO SPEAK"); URL.revokeObjectURL(url); elAudio=null; };
+        elAudio.onerror=function(){ setState("idle","TAP THE CORE TO SPEAK"); };
+        elAudio.play().catch(function(){ setState("idle","TAP THE CORE TO SPEAK"); });
+      })
+      .catch(function(){ browserSpeak(text); });  // fall back to browser voice if the key/CORS fails
+      return;
+    }
+    browserSpeak(text);
+  }
+
+  // ---------- the brain ----------
+  function ask(text, hidden){
+    if(!text) return;
+    if(!hidden) addMsg("user", text);
+    history.push({role:"user", content:text});
+    if(history.length>16) history=history.slice(-16);
+
+    if(!cfg.apiKey){
+      setState("idle","NO KEY");
+      addMsg("error", "I'm awake, but I need a brain. Open <b>⚙ Settings</b> and add your Anthropic API key — get one free at <a href='https://console.anthropic.com/settings/keys' target='_blank' rel='noopener'>console.anthropic.com</a>.");
+      return;
+    }
+
+    setState("thinking","THINKING…");
+    var thinking=addMsg("jervis","…");
+
+    // working copy for this turn — grows if a server-side tool (web search) pauses
+    var turn=history.slice();
+    var tools=[];
+    if(cfg.web) tools.push({type:"web_search_20260209", name:"web_search"});
+    tools=tools.concat(MEMORY_TOOLS);
+    if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
+    var hops=0; // guards the budget tool loop
+
+    function send(){
+      var body={ model:cfg.model, max_tokens:1024, system:systemPrompt(), messages:turn };
+      if(tools) body.tools=tools;
+      fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "x-api-key":cfg.apiKey,
+          "anthropic-version":"2023-06-01",
+          "anthropic-dangerous-direct-browser-access":"true"
+        },
+        body:JSON.stringify(body)
+      })
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if(data.error){
+          thinking.remove();
+          setState("idle","ERROR");
+          var m=data.error.message||"Unknown error.";
+          if(/credit|billing/i.test(m)) m="Your Anthropic account needs credits to run me.";
+          if(/authentication|api[- ]key|invalid x-api-key/i.test(m)) m="That API key was rejected. Check it in ⚙ Settings.";
+          addMsg("error","Brain offline: "+m);
+          return;
+        }
+        showServerTools(data.content);
+        // server-side tool loop hit its limit mid-task — resume where it left off
+        if(data.stop_reason==="pause_turn" && data.content){
+          turn.push({role:"assistant", content:data.content});
+          send();
+          return;
+        }
+        // memory and budget tools run here in the browser — answer them and let the model continue
+        if(data.stop_reason==="tool_use" && data.content && hops<6){
+          var results=data.content.filter(function(b){ return b.type==="tool_use"; }).map(function(b){
+            return { type:"tool_result", tool_use_id:b.id, content:JSON.stringify(runTool(b.name, b.input)) };
+          });
+          if(results.length){
+            hops++;
+            turn.push({role:"assistant", content:data.content});
+            turn.push({role:"user", content:results});
+            send();
+            return;
+          }
+        }
+        thinking.remove();
+        var reply=(data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim();
+        if(!reply) reply="…I don't have a response for that.";
+        history.push({role:"assistant", content:reply});
+        // keep the tail of this conversation so the next session can pick up from it
+        mem.lastSeen=Date.now();
+        mem.last=history.filter(function(m){ return typeof m.content==="string" && m.content.indexOf(KICKOFF)!==0; }).slice(-6)
+          .map(function(m){ return { role:m.role, text:m.content.slice(0,240) }; });
+        memSave();
+        addMsg("jervis", reply);
+        speak(reply);
+        if(!cfg.speak) setState("idle","TAP THE CORE TO SPEAK");
+      })
+      .catch(function(){
+        thinking.remove();
+        setState("idle","ERROR");
+        addMsg("error","I couldn't reach my brain. Check your connection — and note browser ad-blockers can block the Anthropic API.");
+    });
+    }
+    send();
+  }
+
+  // ---------- voice input ----------
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var rec=null, listening=false;
+  if(SR){
+    rec=new SR(); rec.continuous=false; rec.interimResults=true;
+    rec.onstart=function(){ listening=true; micBtn.classList.add("live"); setState("listening","LISTENING…"); };
+    rec.onerror=function(e){ listening=false; micBtn.classList.remove("live"); setState("idle","TAP THE CORE TO SPEAK"); if(e.error==="not-allowed"){ addMsg("error","Microphone access was blocked. You can still type below."); } };
+    rec.onend=function(){ listening=false; micBtn.classList.remove("live"); if(core.getAttribute("data-state")==="listening") setState("idle","TAP THE CORE TO SPEAK"); };
+    rec.onresult=function(e){
+      var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
+      inputEl.value=t;
+      if(e.results[e.results.length-1].isFinal && cfg.auto){ var f=t.trim(); inputEl.value=""; if(f) ask(f); }
+    };
+  }
+  function listen(){
+    if(!rec){ addMsg("error","Voice input isn't supported in this browser — try Chrome, or just type below."); inputEl.focus(); return; }
+    if(listening){ try{rec.stop();}catch(e){} return; }
+    try{ stopSpeaking(); rec.lang=cfg.lang; rec.start(); }catch(e){}
+  }
+
+  // ---------- events ----------
+  function submit(){ var v=inputEl.value.trim(); if(!v) return; inputEl.value=""; ask(v); }
+  $("#sendBtn").onclick=submit;
+  inputEl.addEventListener("keydown",function(e){ if(e.key==="Enter") submit(); });
+  micBtn.onclick=listen;
+  core.onclick=listen;
+  core.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); listen(); } });
+
+  muteBtn.onclick=function(){
+    cfg.speak=!cfg.speak; save();
+    muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
+    if(!cfg.speak) stopSpeaking();
+    $("#cfgSpeak").checked=cfg.speak; renderHud();
+  };
+
+  // ---------- chips ----------
+  var chips=[
+    ["☀️ Brief me","Give me a short, energizing morning brief and ask what I want to tackle first today.","☀️ תדרוך בוקר","תן לי תדרוך בוקר קצר וממריץ ושאל במה אני רוצה להתחיל היום."],
+    ["✍️ Draft a message","I need to write a message. Ask me who it's for and what I want to say, then draft it.","✍️ נסח הודעה","אני צריך לכתוב הודעה. שאל אותי למי היא ומה אני רוצה להגיד, ואז נסח אותה."],
+    ["🌐 Translate","I'll give you text to translate. Ask me the target language.","🌐 תרגם","אתן לך טקסט לתרגום. שאל אותי לאיזו שפה."],
+    ["🧠 Plan my day","Help me plan my day. Ask me 2-3 quick questions, then lay out a simple plan.","🧠 תכנן לי את היום","עזור לי לתכנן את היום. שאל אותי שתיים-שלוש שאלות קצרות ואז פרוס תוכנית פשוטה."],
+    ["⏱ Focus","Give me a 3-step focus plan to get one important thing done in the next hour.","⏱ מיקוד","תן לי תוכנית מיקוד בשלושה צעדים כדי לסיים דבר חשוב אחד בשעה הקרובה."],
+    ["💸 Before I buy","I'm thinking of buying something. Ask me what it is and how much it costs, then check my budget tracker and tell me straight whether I should wait.","💸 רגע לפני קנייה","אני חושב לקנות משהו. שאל אותי מה זה וכמה זה עולה, בדוק את מעקב התקציב שלי ותגיד לי ישר אם כדאי לחכות."]
+  ];
+  var chipBox=$("#chips");
+  function renderChips(){
+    chipBox.innerHTML="";
+    chips.forEach(function(c){
+      var b=document.createElement("button"); b.className="chip"; b.textContent=L(c[0],c[2]);
+      b.onclick=function(){ ask(L(c[1],c[3])); }; chipBox.appendChild(b);
+    });
+  }
+  applyLang(); renderChips();
+
+  // ---------- settings ----------
+  function openSettings(){
+    $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
+    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto;
+    $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
+    $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
+    $("#memInfo").textContent="Jervis remembers "+mem.facts.length+" facts and "+mem.tasks.filter(function(t){ return !t.done; }).length+" open tasks. Kept in this browser and sent to Anthropic with each message.";
+    modal.classList.add("show");
+  }
+  $("#setBtn").onclick=openSettings;
+  modal.addEventListener("click",function(e){ if(e.target===modal) modal.classList.remove("show"); });
+  $("#cfgSave").onclick=function(){
+    cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
+    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked;
+    cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
+    cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
+    save(); renderHud(); applyLang(); renderChips();
+    muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
+    modal.classList.remove("show");
+    setState("idle", cfg.apiKey ? "ONLINE · TAP TO SPEAK" : "ADD A KEY IN SETTINGS");
+  };
+  $("#cfgClear").onclick=function(){ history=[]; logEl.innerHTML=""; modal.classList.remove("show"); greet(); };
+  $("#memShow").onclick=function(){
+    var open=mem.tasks.filter(function(t){ return !t.done; });
+    var lines=mem.facts.map(function(f){ return "• "+f.text; });
+    if(open.length) lines.push("Open tasks:"); open.forEach(function(t){ lines.push("• "+t.text+(t.due?" ("+t.due+")":"")); });
+    if(mem.mood) lines.push("Inner state: "+mem.mood.mood+(mem.mood.reason?" ("+mem.mood.reason+")":""));
+    modal.classList.remove("show");
+    addMsg("jervis", lines.length ? "Here is everything I remember:\n"+lines.join("\n") : "I have nothing stored yet.").lastChild.style.whiteSpace="pre-line";
+  };
+  $("#memErase").onclick=function(){
+    if(!window.confirm("Erase everything Jervis remembers about you? This cannot be undone.")) return;
+    mem.facts=[]; mem.tasks=[]; mem.mood=null; mem.last=[]; prevLast=[]; prevSeen=0; memSave();
+    modal.classList.remove("show"); addMsg("jervis","Memory erased.");
+  };
+
+  // ---------- clock ----------
+  function tick(){ var d=new Date(); $("#tClock").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    setText("hudClock", $("#tClock").textContent, "big");
+    setText("hudDate", d.toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long", year:"numeric"}), "dim"); }
+  tick(); setInterval(tick,15000);
+
+  // ---------- greeting ----------
+  function greet(){
+    var h=new Date().getHours();
+    var part=h<5?L("You're up late","ער עד מאוחר"):h<12?L("Good morning","בוקר טוב"):h<18?L("Good afternoon","צהריים טובים"):L("Good evening","ערב טוב");
+    var hello= isHe() ? part+", "+heName()+". ג'רוויס מחובר ועומד לשירותך. גע בליבה או הקלד כדי להתחיל."
+                      : part+", "+cfg.name+". Jervis online and at your service. Tap the core or type to begin.";
+    addMsg("jervis", hello);
+  }
+
+  // ---------- the core: a living particle orb ----------
+  // Not a tidy sphere: uneven clusters of warm nodes that drift and swell like something breathing,
+  // signals that run from node to node along the links, a nucleus that wanders off-centre, and
+  // comet-like arcs instead of neat rings. It leans toward your finger, fires bursts of activity on
+  // its own, races while thinking and throbs with speech.
+  (function(){
+    var cv=document.getElementById("orb");
+    if(!cv || !cv.getContext) return;
+    var ctx=cv.getContext("2d"), W=1, H=1, DPR=1, TAU=Math.PI*2;
+    var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var seed=29; function rnd(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }
+    function gs(){ return (rnd()+rnd()+rnd()-1.5)*1.2; }
+    var i, j, k;
+
+    // uneven lobes: one loose heart and five smaller clusters at different depths
+    var lobes=[], lobeSum=0;
+    for(i=0;i<6;i++){
+      var la=rnd()*TAU, lb=Math.acos(2*rnd()-1), lr= i ? .38+rnd()*.4 : .08;
+      lobes.push({ x:Math.sin(lb)*Math.cos(la)*lr, y:Math.cos(lb)*lr, z:Math.sin(lb)*Math.sin(la)*lr, s: i ? .2+rnd()*.17 : .4, n: i ? .5+rnd()*1.1 : 1.6 });
+      lobeSum+=lobes[i].n;
+    }
+    var N=270, pts=[];
+    for(i=0;i<N;i++){
+      var px, py, pz;
+      if(rnd()<.8){
+        var pick=rnd()*lobeSum, L=lobes[0];
+        for(j=0;j<lobes.length;j++){ pick-=lobes[j].n; if(pick<=0){ L=lobes[j]; break; } }
+        px=L.x+gs()*L.s; py=L.y+gs()*L.s; pz=L.z+gs()*L.s;
+      } else {
+        var a=rnd()*TAU, b=Math.acos(2*rnd()-1), rr=.55+rnd()*.55;
+        px=Math.sin(b)*Math.cos(a)*rr; py=Math.cos(b)*rr; pz=Math.sin(b)*Math.sin(a)*rr;
+      }
+      var len=Math.sqrt(px*px+py*py+pz*pz);
+      if(len>1.06){ px*=1.06/len; py*=1.06/len; pz*=1.06/len; }
+      pts.push({ x:px, y:py, z:pz, w:.5+rnd()*1.5, c:rnd(), p1:rnd()*TAU, p2:rnd()*TAU, p3:rnd()*TAU, f:.3+rnd()*.7, amp:.015+rnd()*.045 });
+    }
+    var links=[], adj=[], deg=new Uint8Array(N);
+    for(i=0;i<N;i++) adj.push([]);
+    for(i=0;i<N;i++) for(j=i+1;j<N;j++){
+      if(deg[i]>=4) break;
+      if(deg[j]>=4) continue;
+      var dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, dz=pts[i].z-pts[j].z;
+      if(dx*dx+dy*dy+dz*dz<.075){ links.push(i,j); adj[i].push(j); adj[j].push(i); deg[i]++; deg[j]++; }
+    }
+    // arcs: two faint full orbits with uneven light, the rest are comets of different lengths
+    var arcs=[];
+    for(i=0;i<8;i++){
+      var full=i<2;
+      arcs.push({ full:full, r:1.08+rnd()*.55, tx:rnd()*Math.PI, tz:rnd()*Math.PI, wf:.1+rnd()*.25, wp:rnd()*TAU, wa:.12+rnd()*.25,
+                  sp:(.25+rnd()*.6)*(rnd()<.5?-1:1), span: full ? 1 : .16+rnd()*.5, dotted:i%2===0, warm:i===5||i===7, green:i===3,
+                  k:1+Math.floor(rnd()*3), ph:rnd()*TAU });
+    }
+    var sparks=[];
+    for(i=0;i<70;i++){
+      var sa=rnd()*TAU, sb2=Math.acos(2*rnd()-1), sr=1.1+rnd()*.9;
+      sparks.push({ x:Math.sin(sb2)*Math.cos(sa)*sr, y:Math.cos(sb2)*sr, z:Math.sin(sb2)*Math.sin(sa)*sr, w:.4+rnd()*1.1, warm:rnd()<.6, tw:rnd()*TAU, sp:.6+rnd()*2.2, rot:(.04+rnd()*.26)*(rnd()<.5?-1:1) });
+    }
+    var P=new Float32Array(N*3), glow=new Float32Array(N), pulses=[], surge=1.5;
+
+    function spawn(from, life){
+      var n0=from, tries=0;
+      while(n0<0 || !adj[n0].length){ n0=Math.floor(Math.random()*N); if(++tries>14) return; }
+      var nb=adj[n0];
+      pulses.push({ a:n0, b:nb[Math.floor(Math.random()*nb.length)], t: reduce ? Math.random() : 0, sp:1.2+Math.random()*1.8, life:life || 3+Math.floor(Math.random()*7) });
+    }
+
+    var S={ speed:1, energy:1, pulse:.03, heat:0, wob:1, sig:10 }, ang=0, spin=0, time=0, last=0;
+    function goal(s){
+      return s==="thinking" ? { speed:3.2, energy:1.3, pulse:.025, heat:1, wob:1.7, sig:46 }
+           : s==="listening" ? { speed:1.5, energy:1.2, pulse:.06, heat:0, wob:1.2, sig:16 }
+           : s==="speaking" ? { speed:1.3, energy:1.3, pulse:.1, heat:.25, wob:1.3, sig:24 }
+           : { speed:1, energy:1, pulse:.03, heat:0, wob:1, sig:10 };
+    }
+    function size(){
+      var r=cv.getBoundingClientRect();
+      DPR=Math.min(window.devicePixelRatio||1, 2); W=Math.max(1,r.width); H=Math.max(1,r.height);
+      cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+    }
+
+    // it turns a little toward wherever you touch or point
+    var look={ x:0, y:0, tx:0, ty:0, until:0 };
+    window.addEventListener("pointermove", function(e){
+      var r=core.getBoundingClientRect();
+      look.tx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(window.innerWidth/2||1)));
+      look.ty=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/(window.innerHeight/2||1)));
+      look.until=time+2.5;
+    }, { passive:true });
+
+    function draw(dt){
+      var state=core.getAttribute("data-state"), g=goal(state), key;
+      for(key in g) S[key]+=(g[key]-S[key])*Math.min(1,dt*4);
+      time+=dt; spin+=dt*S.speed; ang+=dt*S.speed*.2*(1+.45*Math.sin(time*.23));
+      if(time>look.until){ look.tx=0; look.ty=0; }
+      look.x+=(look.tx-look.x)*Math.min(1,dt*3); look.y+=(look.ty-look.y)*Math.min(1,dt*3);
+      var beat= state==="speaking" ? (Math.sin(time*9)+Math.sin(time*14.3)*.6+Math.sin(time*23)*.3)/1.9
+              : state==="listening" ? Math.sin(time*5)
+              : .6*Math.sin(time*1.1)+.3*Math.sin(time*.37+1)+.1*Math.sin(time*2.9);
+      var R=Math.min(W,H)*.27*(1+S.pulse*beat), E=S.energy, heat=S.heat, wob=S.wob, unit=R/100;
+      var cx=W/2+R*.05*Math.sin(time*.4), cy=H/2+R*.06*Math.sin(time*.27+2);
+      var yaw=ang+look.x*.7, ca=Math.cos(yaw), sa=Math.sin(yaw);
+      var tilt=.35+.2*Math.sin(time*.17)+.08*Math.sin(time*.41)+look.y*.5, cb=Math.cos(tilt), sb=Math.sin(tilt);
+      var ox, oy, oz, of;   // last projected point
+      function proj(x,y,z){
+        var x1=x*ca+z*sa, z1=-x*sa+z*ca, y1=y*cb-z1*sb;
+        oz=y*sb+z1*cb; of=1/(1-oz*.26); ox=cx+x1*R*of; oy=cy+y1*R*of;
+      }
+
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+      ctx.clearRect(0,0,W,H);
+      ctx.globalCompositeOperation="lighter";
+      ctx.lineCap="round";
+
+      // halo and a nucleus that wanders off-centre and swells unevenly
+      var nx=cx+R*(.13*Math.sin(time*.31)+.05*Math.sin(time*.83+1)), ny=cy+R*(.1*Math.sin(time*.26+2)+.05*Math.sin(time*.71));
+      var nr=R*(.5+.07*Math.sin(time*1.7)+.05*Math.sin(time*.6));
+      var halo=ctx.createRadialGradient(nx,ny,0,cx,cy,R*1.9);
+      halo.addColorStop(0,"rgba(255,"+Math.round(140+60*heat)+",90,"+(.2*E)+")");
+      halo.addColorStop(.45,"rgba(255,70,95,"+(.07*E)+")");
+      halo.addColorStop(1,"rgba(40,120,255,0)");
+      ctx.globalAlpha=1; ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(cx,cy,R*1.9,0,TAU); ctx.fill();
+      var nuc=ctx.createRadialGradient(nx,ny,0,nx,ny,nr);
+      nuc.addColorStop(0,"rgba(255,245,230,"+(.7*E)+")");
+      nuc.addColorStop(.25,"rgba(255,170,90,"+(.33*E)+")");
+      nuc.addColorStop(1,"rgba(255,80,60,0)");
+      ctx.fillStyle=nuc; ctx.beginPath(); ctx.arc(nx,ny,nr,0,TAU); ctx.fill();
+
+      // nodes: each drifts on its own, and the whole body swells and sags unevenly
+      var fade=Math.exp(-dt*2.6);
+      for(i=0;i<N;i++){
+        var pt=pts[i], wa=pt.amp*wob;
+        var d=1+wob*(.12*Math.sin(pt.x*2.3+time*.6)+.1*Math.sin(pt.y*3.1-time*.47+1.7)+.08*Math.sin(pt.z*2.7+time*.38+4.1));
+        proj(pt.x*d+wa*Math.sin(time*pt.f+pt.p1), pt.y*d+wa*Math.sin(time*pt.f*1.3+pt.p2), pt.z*d+wa*Math.sin(time*pt.f*.8+pt.p3));
+        P[i*3]=ox; P[i*3+1]=oy; P[i*3+2]=oz; glow[i]*=fade;
+      }
+      ctx.lineWidth=Math.max(.5,.6*unit);
+      for(var pass=0;pass<2;pass++){
+        ctx.beginPath();
+        for(i=0;i<links.length;i+=2){
+          var p=links[i]*3, q=links[i+1]*3, front=(P[p+2]+P[q+2])>0;
+          if(front!==(pass===1)) continue;
+          ctx.moveTo(P[p],P[p+1]); ctx.lineTo(P[q],P[q+1]);
+        }
+        ctx.globalAlpha=1;
+        ctx.strokeStyle= pass ? "rgba(255,"+Math.round(130+70*heat)+",90,"+(.36*E)+")" : "rgba(255,90,90,"+(.15*E)+")";
+        ctx.stroke();
+      }
+
+      // signals running from node to node; every so often a burst fires on its own
+      var want=Math.round(S.sig);
+      while(pulses.length<want) spawn(-1);
+      surge-=dt*S.speed;
+      if(surge<=0 && dt){
+        surge=2.5+Math.random()*5;
+        var sn=Math.floor(Math.random()*N), snb=adj[sn];
+        glow[sn]=1; for(k=0;k<snb.length;k++) glow[snb[k]]=Math.max(glow[snb[k]],.7);
+        for(k=0;k<5;k++) spawn(sn,3);
+      }
+      for(i=pulses.length-1;i>=0;i--){
+        var pu=pulses[i]; pu.t+=dt*pu.sp*(.6+.4*S.speed);
+        if(pu.t>=1){
+          glow[pu.b]=1;
+          if(--pu.life<=0 || pulses.length>want+14){ pulses.splice(i,1); continue; }
+          var nb=adj[pu.b], nxt=nb[Math.floor(Math.random()*nb.length)];
+          if(nb.length>1 && nxt===pu.a) nxt=nb[(nb.indexOf(nxt)+1)%nb.length];
+          pu.a=pu.b; pu.b=nxt; pu.t=0;
+        }
+        var A=pu.a*3, B=pu.b*3, t0=Math.max(0,pu.t-.35);
+        var x1=P[A]+(P[B]-P[A])*pu.t, y1=P[A+1]+(P[B+1]-P[A+1])*pu.t;
+        ctx.globalAlpha=Math.min(1,.8*E); ctx.strokeStyle="rgb(255,222,176)"; ctx.lineWidth=Math.max(.8,1.3*unit);
+        ctx.beginPath(); ctx.moveTo(P[A]+(P[B]-P[A])*t0, P[A+1]+(P[B+1]-P[A+1])*t0); ctx.lineTo(x1,y1); ctx.stroke();
+        ctx.fillStyle="rgb(255,244,225)"; ctx.beginPath(); ctx.arc(x1,y1,Math.max(.8,1.5*unit),0,TAU); ctx.fill();
+        ctx.globalAlpha=.2*E; ctx.beginPath(); ctx.arc(x1,y1,5*unit,0,TAU); ctx.fill();
+      }
+
+      for(i=0;i<N;i++){
+        var pn=pts[i], z=P[i*3+2], depth=.3+.7*(z+1)/2, gl=glow[i], s=pn.w*unit*(1+z*.25)*(1+gl*1.2);
+        ctx.fillStyle= (pn.c>.86 || gl>.5) ? "rgb(255,238,215)" : pn.c>.58 ? "rgb(255,"+Math.round(84+90*heat)+",104)" : "rgb(255,"+Math.round(150+60*heat)+",72)";
+        ctx.globalAlpha=Math.min(1,depth*E*.9+gl*.4);
+        ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],Math.max(.5,s),0,TAU); ctx.fill();
+        if(pn.c>.86 || gl>.08){ ctx.globalAlpha=Math.min(1,(.12+gl*.3)*depth*E); ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],s*4,0,TAU); ctx.fill(); }
+      }
+
+      // arcs: each one wobbles on its own axis; comets fade from a bright head to nothing
+      for(i=0;i<arcs.length;i++){
+        var ar=arcs[i], txl=ar.tx+ar.wa*Math.sin(time*ar.wf+ar.wp), tzl=ar.tz+ar.wa*.6*Math.sin(time*ar.wf*.7+ar.ph);
+        var cX=Math.cos(txl), sX=Math.sin(txl), cZ=Math.cos(tzl), sZ=Math.sin(tzl), off=spin*ar.sp*.5;
+        var span=ar.full ? 1 : ar.span*(.75+.25*Math.sin(time*ar.wf*2+ar.ph)), n=Math.max(14,Math.round(120*span));
+        var col= ar.warm ? "rgb(255,74,66)" : ar.green ? "rgb(70,235,170)" : "rgb(70,170,255)", lx=0, ly=0;
+        ctx.fillStyle=col; ctx.strokeStyle=col;
+        for(j=0;j<=n;j++){
+          var u=j/n, an=off+u*span*TAU, ex=Math.cos(an)*ar.r, ez=Math.sin(an)*ar.r;
+          var ey=-ez*sX, ez2=ez*cX, ex2=ex*cZ-ey*sZ, ey2=ex*sZ+ey*cZ;
+          proj(ex2,ey2,ez2);
+          var lead=ar.sp>0 ? u : 1-u, head, al;
+          if(ar.full){ head=0; al=(.2+.5*(.5+.5*Math.sin(u*TAU*ar.k+time*.5+ar.ph)))*(ar.dotted?1:.6); }
+          else { head=Math.pow(lead,6); al=.1+.9*Math.pow(lead,1.6); }
+          al*=(.3+.7*(oz/ar.r+1)/2)*E;
+          if(ar.dotted){
+            var ds=(1+head*1.9)*unit*1.15*of;
+            ctx.globalAlpha=Math.min(1,al); ctx.fillRect(ox-ds/2,oy-ds/2,ds,ds);
+          } else if(j){
+            ctx.globalAlpha=Math.min(1,al); ctx.lineWidth=Math.max(.6,(.7+head*1.6)*unit);
+            ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(ox,oy); ctx.stroke();
+          }
+          lx=ox; ly=oy;
+        }
+      }
+
+      // loose sparks, each circling at its own pace
+      for(i=0;i<sparks.length;i++){
+        var sk=sparks[i], ra=time*sk.rot, rc=Math.cos(ra), rs=Math.sin(ra), br=1+.07*Math.sin(time*sk.sp*.3+sk.tw);
+        proj((sk.x*rc-sk.z*rs)*br, sk.y*br, (sk.x*rs+sk.z*rc)*br);
+        var tw=.25+.75*Math.abs(Math.sin(time*sk.sp+sk.tw)), ss=sk.w*unit*of;
+        ctx.fillStyle= sk.warm ? "rgb(255,96,70)" : "rgb(90,180,255)";
+        ctx.globalAlpha=Math.min(1,tw*(.3+.5*(oz/2+.5))*E);
+        ctx.beginPath(); ctx.arc(ox,oy,Math.max(.4,ss),0,TAU); ctx.fill();
+      }
+      ctx.globalAlpha=1; ctx.globalCompositeOperation="source-over";
+    }
+
+    function loop(now){
+      var dt=last ? Math.min(.05,(now-last)/1000) : .016; last=now;
+      if(!document.hidden) draw(dt);
+      requestAnimationFrame(loop);
+    }
+    size();
+    if(window.ResizeObserver) new ResizeObserver(function(){ size(); if(reduce) draw(0); }).observe(cv);
+    else window.addEventListener("resize", size);
+    if(reduce){
+      // no motion: one still frame, redrawn when the state changes so the colour still tells the story
+      draw(0);
+      new MutationObserver(function(){ S=goal(core.getAttribute("data-state")); draw(0); }).observe(core,{ attributes:true, attributeFilter:["data-state"] });
+    } else requestAnimationFrame(loop);
+  })();
+
+  // ---------- boot ----------
+  renderHud();
+  muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
+  if(synth){ synth.onvoiceschanged=function(){}; }
+  setTimeout(function(){
+    $("#boot").classList.add("gone");
+    setState("idle", cfg.apiKey ? "TAP THE CORE TO SPEAK" : "ADD A KEY IN SETTINGS");
+    if(cfg.apiKey) wake(); else greet();   // with a brain, Jervis opens the conversation himself
+    if(/[?#&]demo\b/.test(location.search+location.hash)) setTimeout(holoDemo, 600);
+  }, 1700);
+
+})();
+</script>
+</body>
+</html>

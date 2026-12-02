@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רגע לפני</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1d1b18; --muted: #6b665e; --line: #e4dfd5;
+    --accent: #0f766e; --accent-ink: #ffffff; --warn: #b45309; --bad: #b91c1c; --good: #15803d;
+    --soft: #eef6f5; --bar: #d9d3c7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151412; --card: #1f1e1b; --ink: #f1eee8; --muted: #a39d92; --line: #33302b;
+      --accent: #2dd4bf; --accent-ink: #06201d; --warn: #fbbf24; --bad: #f87171; --good: #4ade80;
+      --soft: #1b2a28; --bar: #3a372f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Segoe UI", system-ui, Arial, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { font-size: 30px; margin: 0; letter-spacing: -0.5px; }
+  h1 span { color: var(--accent); }
+  .tag { color: var(--muted); font-size: 15px; }
+  h2 { font-size: 19px; margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 16px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .tile .k { color: var(--muted); font-size: 13px; }
+  .tile .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tile .s { color: var(--muted); font-size: 13px; }
+  .bad { color: var(--bad); } .good { color: var(--good); } .warn { color: var(--warn); }
+  button, .btn { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 9px 14px; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button:hover { filter: brightness(0.96); }
+  input, select { font: inherit; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-width: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > input[type=text] { flex: 2 1 180px; } .row > input[type=number] { flex: 1 1 100px; } .row > select { flex: 1 1 140px; }
+  .pause { border: 2px solid var(--accent); background: var(--soft); }
+  .verdict { margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+  .verdict ul { margin: 8px 0 12px; padding-inline-start: 20px; }
+  .item { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .item:first-child { border-top: 0; }
+  .item small { color: var(--muted); display: block; }
+  .progress { height: 14px; background: var(--bar); border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+  .progress > i { display: block; height: 100%; background: var(--good); border-radius: 99px; }
+  .months { display: flex; gap: 10px; align-items: flex-end; height: 190px; padding-top: 8px; }
+  .m { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; min-width: 0; }
+  .m .bars { display: flex; gap: 3px; align-items: flex-end; height: 100%; width: 100%; justify-content: center; }
+  .m .bars i { display: block; width: 42%; max-width: 26px; border-radius: 5px 5px 0 0; }
+  .m .lbl { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .m .num { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 5px; }
+  .c-exp { background: var(--bad); } .c-inc { background: var(--good); }
+  .hbar { display: grid; grid-template-columns: minmax(90px, 190px) 1fr auto; gap: 10px; align-items: center; padding: 5px 0; font-size: 15px; }
+  .hbar .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hbar .track { height: 10px; background: var(--bar); border-radius: 99px; overflow: hidden; }
+  .hbar .track i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+  .hbar .amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hbar .amt small { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: start; color: var(--muted); font-weight: 500; font-size: 13px; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  td { padding: 7px 4px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  .scroll { overflow-x: auto; }
+  .insights { margin: 0; padding-inline-start: 20px; } .insights li { margin-bottom: 6px; }
+  .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 36px 16px; text-align: center; color: var(--muted); }
+  .two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .two > .card { margin-bottom: 0; } .two { margin-bottom: 16px; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 24px; }
+  .hidden { display: none !important; }
+  .alert { padding: 10px 12px; border-radius: 10px; margin: 0 0 12px; background: var(--card); border: 1px solid var(--line); border-inline-start: 5px solid var(--warn); font-weight: 600; }
+  .alert.r { border-inline-start-color: var(--bad); }
+  .today { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>רגע <span>לפני</span></h1><div class="tag">עוצרים רגע לפני שהכסף יוצא</div></div>
+    <div class="row">
+      <a id="back" class="btn hidden" href="../" style="text-decoration:none">חזרה לג'רוויס</a>
+      <label class="btn">טעינת קובץ אחר<input id="file" type="file" accept=".csv" class="hidden"></label>
+    </div>
+  </header>
+
+  <section class="card pause">
+    <h2>רגע לפני שקונים</h2>
+    <div id="today"></div>
+    <form id="pauseForm" class="row">
+      <input id="pName" type="text" placeholder="מה בא לך לקנות?" required>
+      <input id="pPrice" type="number" min="1" step="any" placeholder="מחיר ב-₪" required>
+      <select id="pType">
+        <option value="other">סוג: אחר</option>
+        <option value="games">משחקים ואפליקציות</option>
+        <option value="food">אוכל בחוץ ומשלוחים</option>
+        <option value="shop">בגדים וקניות</option>
+      </select>
+      <button class="primary" type="submit">רגע, בוא נבדוק</button>
+    </form>
+    <div id="verdict"></div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>תקרה יומית</h2>
+      <form id="capForm" class="row">
+        <input id="capAmt" type="number" min="0" step="any" placeholder="כמה מותר לי ביום, ב-₪">
+        <button type="submit">שמירה</button>
+      </form>
+      <div id="capView"></div>
+    </section>
+    <section class="card">
+      <h2>המטרה שלי</h2>
+      <form id="goalForm" class="row">
+        <input id="gName" type="text" placeholder="למשל: חופשה ביוון">
+        <input id="gTarget" type="number" min="1" step="any" placeholder="סכום יעד ב-₪">
+        <button type="submit">שמירה</button>
+      </form>
+      <div id="goalView"></div>
+    </section>
+    <section class="card">
+      <h2>בהמתנה של 48 שעות</h2>
+      <div id="waitList"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>סיכום שבועי</h2>
+    <div id="weekly"></div>
+  </section>
+
+  <div id="empty" class="drop hidden">
+    <p><strong>עוד אין נתונים.</strong></p>
+    <p>לחצו על "טעינת קובץ אחר" למעלה ובחרו קובץ CSV של תנועות, או גררו אותו לכאן.</p>
+  </div>
+
+  <div id="report" class="hidden">
+    <div id="tiles" class="grid"></div>
+    <section class="card"><h2>מה בולט</h2><ul id="insights" class="insights"></ul></section>
+    <section class="card">
+      <h2>הוצאות מול הכנסות לפי חודש</h2>
+      <div id="months" class="months"></div>
+      <div class="legend"><span><i class="c-exp"></i>הוצאות</span><span><i class="c-inc"></i>הכנסות</span></div>
+    </section>
+    <div class="two">
+      <section class="card"><h2>לאן הכסף הולך</h2><div id="cats"></div></section>
+      <section class="card"><h2>איפה הכי הרבה כסף יוצא</h2><div id="merch"></div></section>
+    </div>
+    <section class="card">
+      <h2>ימים של קניות ברצף</h2>
+      <p class="tag">ימים שבהם קנית 4 פעמים או יותר באותו מקום.</p>
+      <div class="scroll"><table id="bursts"></table></div>
+    </section>
+    <section class="card">
+      <h2>מנויים וחיובים קבועים</h2>
+      <p class="tag">חיובים שחוזרים כמעט כל חודש בסכום דומה, וכמה הם עולים בשנה.</p>
+      <div class="scroll"><table id="subs"></table></div>
+    </section>
+  </div>
+
+  <footer>הנתונים נשארים במחשב שלך ולא נשלחים לשום מקום. זה כלי למעקב ולמודעות, לא ייעוץ פיננסי.</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nis = n => Math.round(n).toLocaleString('he-IL') + ' ₪';
+const MONTHS = ['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
+const TRANSFERS = 'העברות';
+const GAME_RE = /KINGSHOT|CENTURY GAMES|TOP FORCE|ROBLOX|PLAYSTATION/;
+const TYPE_LABEL = { games: 'משחקים ואפליקציות', food: 'אוכל בחוץ ומשלוחים', shop: 'בגדים וקניות' };
+
+let DATA = null;   // analysis result, used by the pause flow
+
+/* ---------- data ---------- */
+function parseCsv(text) {
+  const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter(Boolean);
+  lines.shift();
+  return lines.map(l => {
+    const p = l.split(',');
+    return { date: p[0], biz: (p[1] || '').trim(), amt: +p[2] || 0, inc: p[3] === 'הכנסה', cat: p[4] || 'כללי', inst: p[5] || '' };
+  }).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.amt > 0);
+}
+
+function normBiz(b) {
+  const u = b.toUpperCase();
+  if (/KINGSHOT|CENTURY GAMES/.test(u)) return 'Kingshot (משחק)';
+  if (/TOP FORCE/.test(u)) return 'Top Force (משחק)';
+  if (/WOLT/.test(u)) return 'Wolt';
+  if (/PAYBOX/.test(u)) return 'PayBox';
+  if (/DISCORD/.test(u)) return 'Discord';
+  if (/CLAUDE|ANTHROPIC/.test(u)) return 'Claude';
+  if (/OPENAI/.test(u)) return 'ChatGPT';
+  if (/SPOTIFY/.test(u)) return 'Spotify';
+  if (/YOUTUBE/.test(u)) return 'YouTube';
+  if (/ROBLOX/.test(u)) return 'Roblox';
+  return b.replace(/^GOOGLE\s*\*?\s*/i, '').trim() || b;
+}
+
+function typeOf(r) {
+  if (GAME_RE.test(r.biz.toUpperCase())) return 'games';
+  if (r.cat === 'אוכל בחוץ') return 'food';
+  if (r.cat === 'ביגוד והנעלה' || r.cat === 'קניות') return 'shop';
+  return 'other';
+}
+
+function analyze(rows) {
+  const exp = rows.filter(r => !r.inc && r.cat !== TRANSFERS);
+  const inc = rows.filter(r => r.inc && r.cat !== TRANSFERS && r.cat !== 'עמלות');
+  const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+
+  const cnt = {}; rows.forEach(r => add(cnt, r.date.slice(0, 7), 1));
+  const months = Object.keys(cnt).filter(m => cnt[m] >= 15).sort();
+  const full = new Set(months);
+  const nM = Math.max(months.length, 1);
+
+  const expM = {}, incM = {};
+  exp.forEach(r => add(expM, r.date.slice(0, 7), r.amt));
+  inc.forEach(r => add(incM, r.date.slice(0, 7), r.amt));
+
+  const expF = exp.filter(r => full.has(r.date.slice(0, 7)));
+  const totalExp = expF.reduce((s, r) => s + r.amt, 0);
+  const totalInc = inc.filter(r => full.has(r.date.slice(0, 7))).reduce((s, r) => s + r.amt, 0);
+
+  const cats = {}, merch = {}, byType = {};
+  expF.forEach(r => {
+    add(cats, r.cat, r.amt);
+    const n = normBiz(r.biz);
+    (merch[n] = merch[n] || { sum: 0, cnt: 0 }); merch[n].sum += r.amt; merch[n].cnt++;
+    add(byType, typeOf(r), r.amt);
+  });
+
+  const day = {};
+  exp.forEach(r => { const k = r.date + '|' + normBiz(r.biz); (day[k] = day[k] || { sum: 0, cnt: 0 }); day[k].sum += r.amt; day[k].cnt++; });
+  const bursts = Object.entries(day).filter(([, v]) => v.cnt >= 4)
+    .map(([k, v]) => ({ date: k.split('|')[0], biz: k.split('|')[1], ...v })).sort((a, b) => b.cnt - a.cnt || b.sum - a.sum);
+
+  const skipCats = new Set(['כלכלה', 'אוכל בחוץ', 'רכב', 'מזומן', 'פארמה', 'הלוואה', 'עמלות']);
+  const sub = {};
+  exp.filter(r => !skipCats.has(r.cat) && !r.inst && !GAME_RE.test(r.biz.toUpperCase()) || /ROBLOX/i.test(r.biz)).forEach(r => {
+    const n = normBiz(r.biz), m = r.date.slice(0, 7);
+    (sub[n] = sub[n] || {}); add(sub[n], m, r.amt);
+  });
+  const subs = Object.entries(sub).map(([name, ms]) => {
+    const v = Object.values(ms), avg = v.reduce((a, b) => a + b, 0) / v.length;
+    return { name, n: v.length, avg, min: Math.min(...v), max: Math.max(...v) };
+  }).filter(s => s.n >= 3 && s.max <= s.min * 1.6 && s.avg < 700).sort((a, b) => b.avg - a.avg);
+
+  const last = rows.reduce((m, r) => r.date > m ? r.date : m, '');
+  const since = new Date(new Date(last).getTime() - 30 * 864e5).toISOString().slice(0, 10);
+  const last30 = {};
+  exp.filter(r => r.date > since).forEach(r => add(last30, typeOf(r), r.amt));
+
+  // Installments carry their future billing date, so anchor the week on the last ordinary charge.
+  const wTo = rows.filter(r => !r.inst).reduce((m, r) => r.date > m ? r.date : m, '') || last;
+  const wFrom = new Date(new Date(wTo).getTime() - 6 * 864e5).toISOString().slice(0, 10);
+  const wRows = exp.filter(r => r.date >= wFrom && r.date <= wTo), wMerch = {};
+  wRows.forEach(r => add(wMerch, normBiz(r.biz), r.amt));
+  const week = { from: wFrom, to: wTo, cnt: wRows.length, sum: wRows.reduce((s, r) => s + r.amt, 0),
+    avg: totalExp / nM / (30.44 / 7), games: wRows.filter(r => typeOf(r) === 'games').reduce((s, r) => s + r.amt, 0),
+    top: Object.entries(wMerch).sort((a, b) => b[1] - a[1]).slice(0, 3) };
+
+  const games = expF.filter(r => typeOf(r) === 'games');
+  const interest = expF.filter(r => /ריבית חובה/.test(r.biz)).reduce((s, r) => s + r.amt, 0);
+
+  const gameBursts = bursts.filter(b => /משחק/.test(b.biz)), bb = gameBursts.length ? gameBursts : bursts;
+  const burstAvg = bb.length ? { sum: bb.reduce((s, b) => s + b.sum, 0) / bb.length, cnt: Math.round(bb.reduce((s, b) => s + b.cnt, 0) / bb.length) } : null;
+
+  return { rows, months, nM, expM, incM, totalExp, totalInc, cats, merch, byType, bursts, burstAvg, subs, last30, week,
+           gamesSum: games.reduce((s, r) => s + r.amt, 0), gamesCnt: games.length, interest,
+           dailyImpulse: ((byType.games || 0) + (byType.food || 0) + (byType.shop || 0)) / (nM * 30),
+           avgExp: totalExp / nM, avgInc: totalInc / nM };
+}
+
+/* ---------- report ---------- */
+function render(d) {
+  DATA = d;
+  $('empty').classList.add('hidden'); $('report').classList.remove('hidden');
+  const gap = d.avgInc - d.avgExp;
+  $('tiles').innerHTML = [
+    ['הוצאה חודשית ממוצעת', nis(d.avgExp), `לפי ${d.nM} חודשים`, ''],
+    ['הכנסה חודשית ממוצעת', nis(d.avgInc), 'ללא העברות בין חשבונות', ''],
+    [gap >= 0 ? 'נשאר בממוצע בחודש' : 'חסר בממוצע בחודש', nis(Math.abs(gap)), gap >= 0 ? 'ההכנסות גבוהות מההוצאות' : 'ההוצאות גבוהות מההכנסות', gap >= 0 ? 'good' : 'bad'],
+    ['משחקים ואפליקציות', nis(d.gamesSum), `${d.gamesCnt.toLocaleString('he-IL')} רכישות`, d.gamesSum > 0 ? 'warn' : ''],
+  ].map(([k, v, s, c]) => `<div class="tile"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  const ins = [];
+  if (d.gamesSum > 0) ins.push(`<strong>${nis(d.gamesSum)}</strong> יצאו על משחקים ואפליקציות ב-${d.gamesCnt.toLocaleString('he-IL')} רכישות. זה ${Math.round(d.gamesSum / d.totalExp * 100)}% מכל ההוצאות.`);
+  if (d.bursts[0]) { const b = d.bursts[0]; ins.push(`היום עם הכי הרבה רכישות ברצף: <strong>${fmtDate(b.date)}</strong>, עם ${b.cnt} רכישות ב-${esc(b.biz)} בסך ${nis(b.sum)}.`); }
+  if (d.bursts.length) ins.push(`היו <strong>${d.bursts.length} ימים</strong> עם 4 רכישות או יותר באותו מקום.`);
+  const food = d.byType.food || 0;
+  if (food > 0) ins.push(`אוכל בחוץ ומשלוחים: בערך <strong>${nis(food / d.nM)}</strong> בחודש, שהם ${nis(food / d.nM * 12)} בשנה.`);
+  if (d.interest > 0) ins.push(`<strong>${nis(d.interest)}</strong> שולמו על ריבית חובה (מינוס בבנק).`);
+  const subYear = d.subs.reduce((s, x) => s + x.avg * 12, 0);
+  if (subYear > 0) ins.push(`מנויים וחיובים קבועים: בערך <strong>${nis(subYear)}</strong> בשנה, ${d.subs.length === 1 ? 'בחיוב אחד' : `ב-${d.subs.length} חיובים שונים`}.`);
+  $('insights').innerHTML = ins.map(x => `<li>${x}</li>`).join('');
+
+  const mx = Math.max(...d.months.map(m => Math.max(d.expM[m] || 0, d.incM[m] || 0)), 1);
+  $('months').innerHTML = d.months.map(m => {
+    const e = d.expM[m] || 0, i = d.incM[m] || 0;
+    return `<div class="m"><div class="num">${Math.round(e / 1000)}K / ${Math.round(i / 1000)}K</div>
+      <div class="bars"><i class="c-exp" style="height:${e / mx * 100}%" title="הוצאות ${nis(e)}"></i><i class="c-inc" style="height:${i / mx * 100}%" title="הכנסות ${nis(i)}"></i></div>
+      <div class="lbl">${MONTHS[+m.slice(5) - 1]}</div></div>`;
+  }).join('');
+
+  const bars = (entries, sub) => { const top = entries[0] ? entries[0][1] : 1;
+    return entries.map(([n, v, c]) => `<div class="hbar"><div class="name" title="${esc(n)}">${esc(n)}</div><div class="track"><i style="width:${v / top * 100}%"></i></div><div class="amt">${nis(v)}${sub ? ` <small>${sub(v, c)}</small>` : ''}</div></div>`).join(''); };
+  $('cats').innerHTML = bars(Object.entries(d.cats).sort((a, b) => b[1] - a[1]).slice(0, 10), v => Math.round(v / d.totalExp * 100) + '%');
+  $('merch').innerHTML = bars(Object.entries(d.merch).map(([n, v]) => [n, v.sum, v.cnt]).sort((a, b) => b[1] - a[1]).slice(0, 10), (v, c) => '×' + c);
+
+  $('bursts').innerHTML = d.bursts.length
+    ? '<tr><th>תאריך</th><th>מקום</th><th>רכישות</th><th>סה"כ</th></tr>' + d.bursts.slice(0, 10).map(b => `<tr><td>${fmtDate(b.date)}</td><td>${esc(b.biz)}</td><td>${b.cnt}</td><td>${nis(b.sum)}</td></tr>`).join('')
+    : '<tr><td>לא נמצאו ימים כאלה.</td></tr>';
+  $('subs').innerHTML = d.subs.length
+    ? '<tr><th>חיוב</th><th>בחודש</th><th>בשנה</th><th>חודשים שנמצאו</th></tr>' + d.subs.map(s => `<tr><td>${esc(s.name)}</td><td>${nis(s.avg)}</td><td>${nis(s.avg * 12)}</td><td>${s.n}</td></tr>`).join('')
+    : '<tr><td>לא נמצאו חיובים קבועים.</td></tr>';
+  renderCap(); renderWeekly();
+}
+const fmtDate = s => { const [y, m, d] = s.split('-'); return `${+d}.${+m}.${y}`; };
+
+function load(text) {
+  const rows = parseCsv(text);
+  if (!rows.length) { $('report').classList.add('hidden'); $('empty').classList.remove('hidden'); return; }
+  const d = analyze(rows);
+  render(d);
+  // Remember the file and a compact summary in this browser (the summary is what Jervis reads).
+  try { localStorage.setItem(CSV_KEY, text); localStorage.setItem(SUM_KEY, JSON.stringify(summaryOf(d))); } catch (e) {}
+}
+
+const CSV_KEY = 'rega-lifney.csv', SUM_KEY = 'rega-lifney.summary';
+function summaryOf(d) {
+  const r = Math.round, per = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, r(v)]));
+  const monthly = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, r(v / d.nM)]));
+  return {
+    currency: 'ILS', months_of_data: d.nM, updated: new Date().toISOString().slice(0, 10),
+    avg_monthly_expenses: r(d.avgExp), avg_monthly_income: r(d.avgInc),
+    avg_monthly_by_type: monthly(d.byType), last_30_days_by_type: per(d.last30),
+    avg_daily_on_games_food_shopping: r(d.dailyImpulse),
+    games_total: r(d.gamesSum), games_purchases: d.gamesCnt,
+    streak_days: d.bursts.length, avg_streak_day: d.burstAvg ? { spent: r(d.burstAvg.sum), purchases: d.burstAvg.cnt } : null,
+    top_merchants: Object.entries(d.merch).map(([n, v]) => [n, r(v.sum), v.cnt]).sort((a, b) => b[1] - a[1]).slice(0, 8),
+    top_categories: Object.entries(d.cats).map(([n, v]) => [n, r(v)]).sort((a, b) => b[1] - a[1]).slice(0, 8),
+    subscriptions_monthly: d.subs.map(s => [s.name, r(s.avg)]),
+    last_week_in_file: { from: d.week.from, to: d.week.to, spent: r(d.week.sum), avg_week: r(d.week.avg), games: r(d.week.games) },
+  };
+}
+
+/* ---------- saved state (this browser only) ---------- */
+const KEY = 'rega-lifney.v1';
+let state = { goal: null, items: [] };
+try { state = Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const savedSum = () => state.items.filter(i => i.status === 'skipped').reduce((s, i) => s + i.price, 0);
+const WAIT_MS = 48 * 3600e3;
+
+function renderGoal() {
+  const saved = savedSum(), g = state.goal;
+  if (!g) { $('goalView').innerHTML = `<p class="tag">עוד לא נבחרה מטרה. עד עכשיו ויתרת על קניות בסך <strong>${nis(saved)}</strong>.</p>`; return; }
+  const pct = Math.min(100, saved / g.target * 100);
+  $('goalView').innerHTML = `<p style="margin:12px 0 0"><strong>${esc(g.name)}</strong></p>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <div class="tag">${nis(saved)} מתוך ${nis(g.target)} (${Math.round(pct)}%), מקניות שוויתרת עליהן</div>`;
+}
+
+function renderWait() {
+  const now = Date.now(), list = state.items.filter(i => i.status === 'wait');
+  if (!list.length) { $('waitList').innerHTML = '<p class="tag">אין כרגע קניות בהמתנה.</p>'; return; }
+  $('waitList').innerHTML = list.map(i => {
+    const left = i.ts + WAIT_MS - now;
+    const when = left > 0 ? `נשארו עוד ${Math.ceil(left / 3600e3)} שעות` : 'עברו 48 שעות. עדיין רוצה את זה?';
+    return `<div class="item"><div><strong>${esc(i.name)}</strong> · ${nis(i.price)}<small>${when}</small></div>
+      <div class="row"><button data-act="skipped" data-id="${i.id}">ויתרתי</button><button data-act="bought" data-id="${i.id}">קניתי</button></div></div>`;
+  }).join('');
+}
+
+function setStatus(id, status) {
+  const it = state.items.find(i => String(i.id) === String(id));
+  if (it) { it.status = status; it.at = Date.now(); save(); renderWait(); renderGoal(); renderToday(); }
+}
+
+/* ---------- purchase-streak alerts ---------- */
+const sameDay = ts => new Date(ts).toDateString() === new Date().toDateString();
+const boughtToday = () => state.items.filter(i => i.status === 'bought' && sameDay(i.at || i.ts));
+const sumOf = list => list.reduce((s, i) => s + i.price, 0);
+
+// Before a purchase: warns when this would continue a streak today.
+function streakAlert(type, price) {
+  const all = boughtToday(), same = TYPE_LABEL[type] ? all.filter(i => i.type === type) : [];
+  const useSame = same.length >= 1, list = useSame ? same : all;
+  if (list.length < (useSame ? 1 : 2)) return '';
+  const red = list.length >= (useSame ? 2 : 3);
+  let txt = `רצף קניות: זו תהיה הרכישה ה-${list.length + 1} שלך היום${useSame ? ' על ' + TYPE_LABEL[type] : ''}. כבר הוצאת היום ${nis(sumOf(list))}, ועם זו ${nis(sumOf(list) + price)}.`;
+  if (DATA && DATA.burstAvg) txt += ` ביום רצף ממוצע בנתונים שלך יצאו ${nis(DATA.burstAvg.sum)} ב-${DATA.burstAvg.cnt} רכישות.`;
+  return `<div class="alert ${red ? 'r' : ''}">${txt}</div>`;
+}
+
+/* ---------- weekly summary ---------- */
+const DAY_MS = 864e5;
+function weekLog(from, to) {
+  const it = state.items.filter(i => { const t = i.at || i.ts; return t >= from && t < to; });
+  const by = s => it.filter(i => i.status === s), bought = by('bought');
+  const days = {}; bought.forEach(i => { const k = new Date(i.at || i.ts).toDateString(); (days[k] = days[k] || []).push(i); });
+  const overCap = state.cap ? Object.values(days).filter(l => sumOf(l) > state.cap).length : null;
+  const streakDays = Object.values(days).filter(l => { const c = {}; l.forEach(i => { if (TYPE_LABEL[i.type]) c[i.type] = (c[i.type] || 0) + 1; }); return Object.values(c).some(n => n >= 2); }).length;
+  return { n: it.length, bought, skipped: by('skipped'), waiting: by('wait').length, overCap, streakDays };
+}
+
+function renderWeekly() {
+  const now = Date.now(), w = weekLog(now - 7 * DAY_MS, now + 1), p = weekLog(now - 14 * DAY_MS, now - 7 * DAY_MS);
+  let h = '<h3 style="font-size:15px;margin:0 0 6px">מה עשית כאן ב-7 הימים האחרונים</h3>';
+  if (!w.n) {
+    h += '<p class="tag">עוד אין פעילות. כל קנייה שתבדוק כאן תיכנס לסיכום.</p>';
+  } else {
+    const decided = w.bought.length + w.skipped.length;
+    if (decided) h += `<p style="margin:0 0 8px"><strong>עצרת ${w.skipped.length} מתוך ${decided} קניות, ו-${nis(sumOf(w.skipped))} נשארו אצלך.</strong></p>`;
+    const rows = [
+      ['קניות שבדקת', w.n, ''],
+      ['ויתרת', w.skipped.length, nis(sumOf(w.skipped))],
+      ['קנית בכל זאת', w.bought.length, nis(sumOf(w.bought))],
+      ['עדיין בהמתנה', w.waiting, ''],
+      ['ימים עם רצף קניות', w.streakDays, ''],
+    ];
+    if (w.overCap !== null) rows.push(['ימים מעל התקרה היומית', w.overCap, '']);
+    h += `<div class="scroll"><table>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`;
+    if (p.n) h += `<p class="tag" style="margin:8px 0 0">בשבוע שלפני: ויתרת על ${p.skipped.length} (${nis(sumOf(p.skipped))}) וקנית ${p.bought.length} (${nis(sumOf(p.bought))}).</p>`;
+  }
+  if (DATA && DATA.week && DATA.week.cnt) {
+    const k = DATA.week, diff = k.sum - k.avg;
+    h += `<h3 style="font-size:15px;margin:16px 0 6px">השבוע האחרון בקובץ (${fmtDate(k.from)} עד ${fmtDate(k.to)})</h3>
+      <p style="margin:0 0 6px">יצאו <strong>${nis(k.sum)}</strong> ב-${k.cnt} חיובים. זה ${Math.abs(diff) < k.avg * 0.05 ? 'קרוב לשבוע ממוצע' : `<span class="${diff > 0 ? 'bad' : 'good'}">${nis(Math.abs(diff))} ${diff > 0 ? 'יותר' : 'פחות'}</span> משבוע ממוצע`} (${nis(k.avg)}).</p>
+      <p style="margin:0 0 6px">הכי הרבה כסף יצא על: ${k.top.map(([n, v]) => `${esc(n)} (${nis(v)})`).join(', ')}.</p>
+      <p style="margin:0">משחקים ואפליקציות: <strong>${nis(k.games)}</strong>.</p>
+      <p class="tag" style="margin:6px 0 0">ייתכן שחלק מהחיובים של הימים האחרונים עוד לא נכנסו לקובץ.</p>`;
+  }
+  $('weekly').innerHTML = h;
+}
+
+/* ---------- daily cap ---------- */
+function renderCap() {
+  const spent = sumOf(boughtToday()), cap = state.cap;
+  const hint = DATA && DATA.dailyImpulse > 0 ? `<div class="tag">לשם השוואה: על משחקים, אוכל בחוץ וקניות יצאו אצלך בממוצע ${nis(DATA.dailyImpulse)} ביום.</div>` : '';
+  if (!cap) { $('capView').innerHTML = `<p class="tag">עוד לא נקבעה תקרה. היא חלה על קניות שנרשמות כאן.</p>${hint}`; return; }
+  const over = spent > cap, pct = Math.min(100, spent / cap * 100);
+  $('capView').innerHTML = `<div class="progress"><i style="width:${pct}%;${over ? 'background:var(--bad)' : ''}"></i></div>
+    <div class="tag ${over ? 'bad' : ''}">${over ? `עברת את התקרה ב-${nis(spent - cap)}. ` : ''}היום: ${nis(spent)} מתוך ${nis(cap)}${over ? '' : `, נשארו ${nis(cap - spent)}`}.</div>${hint}`;
+}
+
+// Before a purchase: warns when it would break (or has already broken) today's cap.
+function capAlert(price) {
+  const cap = state.cap; if (!cap) return '';
+  const spent = sumOf(boughtToday());
+  if (spent > cap) return `<div class="alert r">כבר עברת את התקרה היומית (${nis(spent)} מתוך ${nis(cap)}). הקנייה הזו תגדיל את החריגה ל-${nis(spent + price - cap)}.</div>`;
+  if (spent + price > cap) return `<div class="alert r">הקנייה הזו תעבור את התקרה היומית שלך ב-${nis(spent + price - cap)}. היום נשארו לך ${nis(cap - spent)} מתוך ${nis(cap)}.</div>`;
+  if (spent + price >= cap * 0.8) return `<div class="alert">אחרי הקנייה הזו יישארו לך היום רק ${nis(cap - spent - price)} מתוך ${nis(cap)}.</div>`;
+  return '';
+}
+
+// Always-visible line for today, turning into an alert once a streak forms.
+function renderToday() {
+  renderCap(); renderWeekly();
+  const all = boughtToday();
+  if (!all.length) { $('today').innerHTML = ''; return; }
+  const byType = {}; all.forEach(i => { (byType[i.type] = byType[i.type] || []).push(i); });
+  const worst = Object.entries(byType).filter(([t]) => TYPE_LABEL[t]).sort((a, b) => b[1].length - a[1].length)[0];
+  if (worst && worst[1].length >= 2) {
+    $('today').innerHTML = `<div class="alert ${worst[1].length >= 3 ? 'r' : ''}">רצף קניות היום: ${worst[1].length} רכישות על ${TYPE_LABEL[worst[0]]}, בסך ${nis(sumOf(worst[1]))}. שווה לעצור כאן להיום.</div>`;
+  } else if (all.length >= 3) {
+    $('today').innerHTML = `<div class="alert">כבר ${all.length} רכישות היום, בסך ${nis(sumOf(all))}.</div>`;
+  } else {
+    $('today').innerHTML = `<div class="today">היום: ${all.length === 1 ? 'רכישה אחת' : all.length + ' רכישות'}, ${nis(sumOf(all))}.</div>`;
+  }
+}
+
+/* ---------- the pause flow ---------- */
+function showVerdict(name, price, type) {
+  const facts = [];
+  if (DATA) {
+    facts.push(`זה <strong>${(price / DATA.avgExp * 100).toFixed(price / DATA.avgExp < 0.1 ? 1 : 0)}%</strong> מההוצאה החודשית הממוצעת שלך.`);
+    if (TYPE_LABEL[type]) {
+      const l30 = DATA.last30[type] || 0, avg = (DATA.byType[type] || 0) / DATA.nM;
+      facts.push(`על ${TYPE_LABEL[type]} הוצאת <strong>${nis(l30)}</strong> ב-30 הימים האחרונים שבנתונים, ובממוצע ${nis(avg)} בחודש.`);
+    }
+    const gap = DATA.avgInc - DATA.avgExp;
+    if (gap < 0) facts.push(`בממוצע כבר חסרים לך <strong>${nis(-gap)}</strong> בכל חודש.`);
+  }
+  if (state.goal) facts.push(`זה <strong>${Math.round(price / state.goal.target * 100)}%</strong> מהמטרה "${esc(state.goal.name)}".`);
+  facts.push('רוב הדחפים לקנות עוברים תוך יום או יומיים. אם זה עדיין חשוב אחרי 48 שעות, זה כנראה שווה את זה.');
+
+  $('verdict').innerHTML = `<div class="verdict">${capAlert(price)}${streakAlert(type, price)}<strong>${esc(name)} · ${nis(price)}</strong>
+    <ul>${facts.map(f => `<li>${f}</li>`).join('')}</ul>
+    <div class="row"><button class="primary" data-v="wait">אחכה 48 שעות</button><button data-v="skipped">ויתרתי</button><button data-v="bought">קניתי בכל זאת</button></div></div>`;
+  $('verdict').onclick = e => {
+    const v = e.target.dataset.v; if (!v) return;
+    state.items.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 8), name, price, type, ts: Date.now(), status: v }); save();
+    const msg = { wait: 'נרשם. נחזור לזה בעוד 48 שעות.', skipped: `כל הכבוד. ${nis(price)} נשארו אצלך.`, bought: boughtToday().length >= 2 ? `נרשם. זו הרכישה ה-${boughtToday().length} שלך היום, בסך ${nis(sumOf(boughtToday()))}.` : 'נרשם. בפעם הבאה ננסה שוב.' }[v];
+    $('verdict').innerHTML = `<div class="verdict">${msg}</div>`;
+    $('pauseForm').reset(); renderWait(); renderGoal(); renderToday();
+  };
+}
+
+/* ---------- wiring ---------- */
+$('pauseForm').onsubmit = e => { e.preventDefault(); const p = +$('pPrice').value; if (p > 0) showVerdict($('pName').value.trim(), p, $('pType').value); };
+$('goalForm').onsubmit = e => { e.preventDefault(); const t = +$('gTarget').value, n = $('gName').value.trim(); if (n && t > 0) { state.goal = { name: n, target: t }; save(); renderGoal(); } };
+$('capForm').onsubmit = e => { e.preventDefault(); const c = +$('capAmt').value; state.cap = c > 0 ? c : null; save(); renderCap(); };
+$('waitList').onclick =e => { const b = e.target.closest('button[data-act]'); if (b) setStatus(b.dataset.id, b.dataset.act); };
+const readFile = f => f && f.text().then(load);
+$('file').onchange = e => readFile(e.target.files[0]);
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); readFile(e.dataTransfer.files[0]); });
+
+if (state.goal) { $('gName').value = state.goal.name; $('gTarget').value = state.goal.target; }
+if (state.cap) $('capAmt').value = state.cap;
+renderGoal(); renderWait(); renderToday();
+fetch('data.csv').then(r => r.ok ? r.text() : Promise.reject()).then(load).catch(() => {
+  let saved = null; try { saved = localStorage.getItem(CSV_KEY); } catch (e) {}
+  if (saved) load(saved); else $('empty').classList.remove('hidden');
+});
+if (/\/budget\/(index\.html)?$/.test(location.pathname)) $('back').classList.remove('hidden');
+</script>
+</body>
+</html>
