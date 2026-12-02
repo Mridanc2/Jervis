@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v18" />
+<meta name="jervis-build" content="v19" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -925,6 +925,111 @@
     });
   }
 
+  // ---------- talking while still thinking ----------
+  // The reply arrives as a stream. Each finished sentence goes straight to the voice, so she starts
+  // speaking after the first sentence instead of after the whole answer.
+  function sayBrowser(text, cb){
+    if(!synth){ cb(); return; }
+    try{
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang=cfg.lang; u.rate=1.04; u.pitch=.95;
+      var vs=synth.getVoices().filter(function(v){return v.lang && v.lang.slice(0,2)===cfg.lang.slice(0,2);});
+      if(vs.length) u.voice=vs[0];
+      u.onend=cb; u.onerror=cb;
+      synth.speak(u);
+    }catch(e){ cb(); }
+  }
+  function Speaker(){
+    stopSpeaking();
+    var run=speakRun, buf="", chunks=[], jobs=[], i=0, busy=false, ended=false, useEL=!!(cfg.elOn && cfg.elKey && cfg.elVoice);
+    function job(k){ if(useEL && k<chunks.length && !jobs[k]){ jobs[k]=elFetch(chunks[k]); jobs[k].catch(function(){}); } return jobs[k]; }
+    function done(){ busy=false; i++; pump(); }
+    function pump(){
+      if(run!==speakRun || busy) return;
+      if(i>=chunks.length){ if(ended) afterSpeak(); return; }
+      busy=true; setState("speaking","SPEAKING");
+      if(!useEL){ sayBrowser(chunks[i], function(){ if(run===speakRun) done(); }); return; }
+      job(i+1);
+      job(i).then(function(blob){
+        if(run!==speakRun) return;
+        var url=URL.createObjectURL(blob), next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; done(); };
+        elAudio=new Audio(url); elAudio.onended=next; elAudio.onerror=next; elAudio.play().catch(next);
+      }).catch(function(err){
+        if(run!==speakRun) return;
+        if(!elWarned){ elWarned=true; addMsg("error", L("ElevenLabs voice failed, using the basic voice. Reason: ","הקול של ElevenLabs נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
+        useEL=false; busy=false; pump();
+      });
+    }
+    function add(t){ t=clean(t); if(!t) return; chunks.push(t); if(chunks.length<=i+2) job(chunks.length-1); pump(); }
+    function cut(all){
+      for(;;){
+        // a short opener so sound starts quickly, then fuller pieces so the voice stays natural
+        var need=(!busy && i>=chunks.length) ? 30 : 140, re=/[.!?…\n]["”')\]]*\s/g, m, at=-1;
+        while((m=re.exec(buf))){ if(m.index+m[0].length>=need){ at=m.index+m[0].length; break; } }
+        if(at<0) break;
+        add(buf.slice(0,at)); buf=buf.slice(at);
+      }
+      if(all){ add(buf); buf=""; }
+    }
+    return {
+      push:function(t){ if(run!==speakRun) return; buf+=t; cut(false); },
+      end:function(){ if(run!==speakRun) return; cut(true); ended=true; pump(); }
+    };
+  }
+  // One request to Claude, read as a stream. Resolves with the same shape as a normal reply
+  // ({content, stop_reason} or {error}); onText gets every piece of text as it is written.
+  function claudeStream(body, onText){
+    body.stream=true;
+    return fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "x-api-key":cfg.apiKey,
+        "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true"
+      },
+      body:JSON.stringify(body)
+    }).then(function(r){
+      if(!r.ok || !r.body || !r.body.getReader) return r.json();
+      var reader=r.body.getReader(), dec=new TextDecoder(), buf="", data={ content:[], stop_reason:null }, parts={};
+      function handle(ev){
+        var b;
+        if(ev.type==="content_block_start"){
+          data.content[ev.index]=ev.content_block; parts[ev.index]="";
+          if(ev.content_block.type==="text" && ev.content_block.text) onText(ev.content_block.text);
+        } else if(ev.type==="content_block_delta"){
+          b=data.content[ev.index]; var dl=ev.delta; if(!b || !dl) return;
+          if(dl.type==="text_delta"){ b.text=(b.text||"")+dl.text; onText(dl.text); }
+          else if(dl.type==="input_json_delta") parts[ev.index]+=dl.partial_json;
+          else if(dl.type==="citations_delta"){ if(!b.citations) b.citations=[]; b.citations.push(dl.citation); }
+        } else if(ev.type==="content_block_stop"){
+          b=data.content[ev.index];
+          if(b && (b.type==="tool_use" || b.type==="server_tool_use")){ try{ b.input=parts[ev.index] ? JSON.parse(parts[ev.index]) : (b.input||{}); }catch(e){ b.input={}; } }
+        } else if(ev.type==="message_delta"){
+          if(ev.delta && ev.delta.stop_reason) data.stop_reason=ev.delta.stop_reason;
+        } else if(ev.type==="error"){
+          data.error=ev.error || { message:"The reply was cut off." };
+        }
+      }
+      function read(){
+        return reader.read().then(function(x){
+          buf+=dec.decode(x.value || new Uint8Array(), { stream:!x.done });
+          buf=buf.replace(/\r/g,"");
+          var at;
+          while((at=buf.indexOf("\n\n"))>=0){
+            var raw=buf.slice(0,at); buf=buf.slice(at+2);
+            raw.split("\n").forEach(function(line){ if(line.indexOf("data:")===0){ var ev=null; try{ ev=JSON.parse(line.slice(5)); }catch(e){} if(ev) handle(ev); } });
+          }
+          if(!x.done) return read();
+          // an empty text block is not allowed when the reply is sent back during a tool round
+          data.content=data.content.filter(function(c){ return c && !(c.type==="text" && !c.text); });
+          return data;
+        });
+      }
+      return read();
+    });
+  }
+
   // ---------- the brain ----------
   function ask(text, hidden){
     if(!text) return;
@@ -954,24 +1059,20 @@
     tools=tools.concat(MEMORY_TOOLS, ACTION_TOOLS);
     if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
     var hops=0; // guards the budget tool loop
+    var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
 
     function send(){
       var body={ model:cfg.model, max_tokens:1024, system:systemPrompt(), messages:turn };
       if(tools) body.tools=tools;
-      fetch("https://api.anthropic.com/v1/messages",{
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json",
-          "x-api-key":cfg.apiKey,
-          "anthropic-version":"2023-06-01",
-          "anthropic-dangerous-direct-browser-access":"true"
-        },
-        body:JSON.stringify(body)
+      claudeStream(body, function(t){
+        streamed=true; live+=t;
+        if(voice) voice.push(t);
+        if(thinking.lastChild) thinking.lastChild.textContent=clean(live) || "…";
+        logEl.scrollTop=logEl.scrollHeight;
       })
-      .then(function(r){ return r.json(); })
       .then(function(data){
         if(data.error){
-          thinking.remove();
+          thinking.remove(); stopSpeaking();
           setState("idle","ERROR");
           var m=data.error.message||"Unknown error.";
           if(/credit|billing/i.test(m)) m="Your Anthropic account needs credits to run me.";
@@ -995,6 +1096,7 @@
             hops++;
             turn.push({role:"assistant", content:data.content});
             turn.push({role:"user", content:results});
+            if(live) live+=" ";
             send();
             return;
           }
@@ -1009,11 +1111,11 @@
           .map(function(m){ return { role:m.role, text:m.content.slice(0,240) }; });
         memSave();
         addMsg("jervis", reply);
-        speak(reply);
-        if(!cfg.speak) setState("idle","TAP THE CORE TO SPEAK");
+        if(voice){ if(!streamed) voice.push(reply); voice.end(); }
+        else { speak(reply); setState("idle","TAP THE CORE TO SPEAK"); }
       })
       .catch(function(){
-        thinking.remove();
+        thinking.remove(); stopSpeaking();
         setState("idle","ERROR");
         addMsg("error","I couldn't reach my brain. Check your connection — and note browser ad-blockers can block the Anthropic API.");
     });
