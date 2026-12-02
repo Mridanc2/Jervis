@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v21" />
+<meta name="jervis-build" content="v22" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -365,6 +365,10 @@
         <label class="switch"><input type="checkbox" id="cfgReadMsgs" checked /><span class="slider"></span></label>
       </div>
       <div class="toggle">
+        <span>… also on the phone speaker (off = only with headphones or in the car)</span>
+        <label class="switch"><input type="checkbox" id="cfgSpeakerRead" /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
         <span>… including group chats</span>
         <label class="switch"><input type="checkbox" id="cfgReadGroups" /><span class="slider"></span></label>
       </div>
@@ -411,7 +415,7 @@
     apiKey:"", model:"claude-sonnet-4-6", lang:"he-IL",
     name:"Commander", speak:true, auto:true,
     elKey:"", elVoice:"4tRn1lSkEn13EVTuqb0g", elOn:true,
-    web:true, budget:true, always:true, readMsgs:true, readGroups:false
+    web:true, budget:true, always:true, readMsgs:true, readGroups:false, speakerRead:false
   }, load());
   if(!cfg.heDefault){ cfg.lang="he-IL"; cfg.heDefault=true; save(); }   // Hebrew is the default; applied once
   function isHe(){ return cfg.lang.slice(0,2)==="he"; }
@@ -447,7 +451,7 @@
       (cfg.web ? "You can search the web for current information when a question needs up-to-date facts (news, prices, recent events, anything past your training). Search when it genuinely helps; otherwise just answer. Keep spoken replies concise even after searching." : ""),
       (cfg.budget ? "You are linked to "+cfg.name+"'s spending tracker, Rega Lifney. Whenever they mention wanting to buy something, or ask about their money or spending, call budget_status first and answer from its numbers: what is left of today's cap, how many purchases they already made today, and how this compares with their usual spending. If the purchase would break the daily cap or continue a run of same-type purchases today, say so plainly and suggest waiting 48 hours. Call budget_record only after they tell you their decision. Amounts are in Israeli shekels. This is budgeting and awareness only; never give investment advice." : ""),
       "You can see: when they attach a photo, a screenshot or a PDF, look at it and answer about it directly. You cannot send messages, place calls or open apps yourself. When they want to navigate somewhere, call someone, send a WhatsApp, SMS or email, or open a site, call offer_action: it puts a button on screen and the action happens only when they tap it, so say it is ready, never that it was sent. When they share a message they received and want help answering, give two or three short reply options in their own voice and call offer_action (kind whatsapp, text = the reply) once per option. Use list_edit for shopping lists and any other list.",
-      "When recent incoming messages are listed and they want to answer one, work out the wording with them, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If they change the wording, read the new version back and ask again. If they say no or go quiet, send nothing.",
+      "If they ask what messages came in, read out the recent incoming messages listed for you. When recent incoming messages are listed and they want to answer one, work out the wording with them, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If they change the wording, read the new version back and ask again. If they say no or go quiet, send nothing.",
       "Never read out markdown symbols, asterisks, or emoji as words. Write plainly."
     ].join(" ");
   }
@@ -1209,7 +1213,7 @@
     if(!f) return;
     if(passive){
       var m=WAKE.exec(f);
-      if(!m) return;                            // not for him: nothing is sent, nothing is shown
+      if(!m || m.index>12) return;              // not for her, or her name only came up mid-sentence: nothing is sent
       var rest=f.slice(m.index+m[0].length).replace(/^[\s,.:;!?]+/,"").trim();
       convo=true; silent=0;
       if(rest.length>1){ ask(rest); return; }
@@ -1277,12 +1281,15 @@
     var d=document.createElement("div"); d.className="msg act";
     var p=document.createElement("div"); p.className="actprev"; p.dir="auto"; p.textContent="💬 "+m.app+" · "+m.from+"\n"+m.text; d.appendChild(p);
     logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
-    if(!cfg.speak) return;
+    // Out loud only when it is private: headphones or the car. On the phone's own speaker she stays
+    // silent and just shows the message, unless you switched speaker reading on yourself.
+    if(!cfg.speak || !(cfg.speakerRead || privateAudio())) return;
     closeMic(); convo=true; silent=1;            // after reading it out she listens once for your answer
     var v=Speaker();
     v.push(L("Message from "+m.from+": "+m.text.slice(0,400)+". "+(m.canReply ? "Want to answer?" : ""), "הודעה מ"+m.from+": "+m.text.slice(0,400)+". "+(m.canReply ? "לענות?" : "")));
     v.end();
   }
+  function privateAudio(){ try{ return !!(window.NovaNative.privateAudio && window.NovaNative.privateAudio()); }catch(e){ return false; } }
   function pumpMessages(){
     if(!msgQueue.length || listening && !passive) return;
     if(core.getAttribute("data-state")!=="idle" || convo) return;     // never talk over a conversation
@@ -1349,7 +1356,7 @@
   // ---------- settings ----------
   function openSettings(){
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
-    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups;
+    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead;
     $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
     $("#memInfo").textContent="Nova remembers "+mem.facts.length+" facts and "+mem.tasks.filter(function(t){ return !t.done; }).length+" open tasks. Kept in this browser and sent to Anthropic with each message.";
@@ -1359,7 +1366,7 @@
   modal.addEventListener("click",function(e){ if(e.target===modal) modal.classList.remove("show"); });
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
-    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; if(!cfg.always && passive) closeMic();
+    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; if(!cfg.always && passive) closeMic();
     cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
     cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
