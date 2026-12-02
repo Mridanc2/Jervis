@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v43" />
+<meta name="jervis-build" content="v45" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -388,6 +388,10 @@
         <label class="switch"><input type="checkbox" id="cfgSpeakerRead" /><span class="slider"></span></label>
       </div>
       <div class="toggle">
+        <span>… and open tasks from them on her own</span>
+        <label class="switch"><input type="checkbox" id="cfgAutoTasks" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
         <span>… including group chats</span>
         <label class="switch"><input type="checkbox" id="cfgReadGroups" /><span class="slider"></span></label>
       </div>
@@ -434,7 +438,7 @@
     apiKey:"", model:"claude-sonnet-5-5", lang:"he-IL",
     name:"Commander", speak:true, auto:true,
     elKey:"", elVoice:"4tRn1lSkEn13EVTuqb0g", elOn:true,
-    web:true, budget:true, always:true, readMsgs:true, readGroups:false, speakerRead:false, brainUrl:"https://zero-brain.mr-idanc.workers.dev", brainToken:""
+    web:true, budget:true, always:true, readMsgs:true, readGroups:false, speakerRead:false, autoTasks:true, brainUrl:"https://zero-brain.mr-idanc.workers.dev", brainToken:""
   }, load());
   if(!cfg.heDefault){ cfg.lang="he-IL"; cfg.heDefault=true; save(); }   // Hebrew is the default; applied once
   // Move once to the current generation of models. The old choice is remembered, and if the new
@@ -1427,7 +1431,7 @@
       if(e.results[e.results.length-1].isFinal){ sendHeard(); return; }
       if(passive && t.length>220 && !WAKE.test(t)){ closeMic(); return; }   // long background chatter without his name: drop it
       // With music or noise around, the phone never decides you have finished. So: no new words for a moment = send.
-      quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, 1200);
+      quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, inApp ? 3200 : 1700);
     };
   }
   function closeMic(){
@@ -1436,12 +1440,12 @@
   }
   // Her own voice, coming back through the microphone: most of the words just heard are words she just said.
   function isEcho(text){
-    if(!lastSpoken || Date.now()-spokeAt>25000) return false;
+    if(!lastSpoken || Date.now()-spokeAt>5000) return false;
     var norm=function(t){ return String(t).toLowerCase().replace(/[^֐-׿a-z0-9\s]/g," ").split(/\s+/).filter(function(w){ return w.length>1; }); };
     var words=norm(text), said=norm(lastSpoken), hit=0;
-    if(words.length<3) return false;
+    if(words.length<4) return false;
     words.forEach(function(w){ if(said.indexOf(w)>=0) hit++; });
-    return hit/words.length>=0.6;
+    return hit/words.length>=0.8;
   }
   var STOP_WORDS=/^(נובה[\s,]*)?(שקט|די|עצרי|תעצרי|תפסיקי|מספיק|סטופ|stop|quiet)[\s.!]*$/i;
   var blipCtx=null;
@@ -1555,6 +1559,58 @@
     v.end();
   }
   function privateAudio(){ try{ return !!(window.NovaNative.privateAudio && window.NovaNative.privateAudio()); }catch(e){ return false; } }
+  // ---------- tasks she opens herself, from incoming messages ----------
+  // A message that asks him to do something, or fixes a time he has to act on, becomes a task without
+  // being asked. A quick, cheap model reads the new messages a few seconds after they land; small talk,
+  // greetings, codes and adverts are left alone. Every task she opens shows a card with an undo button.
+  var triageQ=[], triageT=0, triageDay="", triageCount=0;
+  function triageLater(m){
+    if(!cfg.autoTasks || !cfg.apiKey) return;
+    triageQ.push(m); if(triageQ.length>12) triageQ.shift();
+    clearTimeout(triageT); triageT=setTimeout(triageRun, 12000);
+  }
+  function triageRun(){
+    if(!triageQ.length) return;
+    if(triageDay!==today()){ triageDay=today(); triageCount=0; }
+    if(++triageCount>60){ triageQ=[]; return; }                      // a ceiling on how many of these run in one day
+    var batch=triageQ.splice(0, triageQ.length);
+    var open=mem.tasks.filter(function(t){ return !t.done; }).map(function(t){ return t.text; });
+    var system="You screen incoming phone messages for "+cfg.name+" and decide whether any of them creates something he personally has to do. "+
+      "Open a task only when a message asks him to do something, sets a time or place he must act on (a pickup, a meeting, a call back, a payment, a document to send), or holds a commitment he would be sorry to forget. "+
+      "Do not open a task for small talk, greetings, thanks, jokes, news, adverts, verification codes, delivery tracking noise, or anything that needs no action from him. When in doubt, open nothing. "+
+      "Do not repeat a task that is already open. Write each task in Hebrew, short, starting with a verb, including the person and the time if given. "+
+      "Answer with JSON only, no other text: {\"tasks\":[{\"text\":\"...\",\"due\":\"...\",\"id\":\"<message id>\"}]}. Use an empty list when nothing needs doing. 'due' is the time in his words (for example 'היום 16:15'), or an empty string.";
+    var user="Now: "+new Date().toLocaleString("en-GB",{ weekday:"long", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" })+
+      "\nAlready open tasks: "+(open.length ? open.join(" | ") : "none")+
+      "\nNew messages:\n"+batch.map(function(m){ return "["+m.id+"] "+m.app+" from "+m.from+": "+m.text.slice(0,400); }).join("\n");
+    var call=function(model){
+      var body={ model:model, max_tokens:1024, system:system, messages:[{ role:"user", content:user }] };
+      if(/-5-5$/.test(model)) body.output_config={ effort:"low" };
+      return fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
+        headers:{ "Content-Type":"application/json", "x-api-key":cfg.apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
+        body:JSON.stringify(body) }).then(function(r){ return r.json(); });
+    };
+    call("claude-haiku-5-5").then(function(d){ return d.error ? call(cfg.model) : d; }).then(function(d){
+      var text=(d.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join("");
+      var j=null; try{ j=JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}")+1)); }catch(e){}
+      if(!j || !Array.isArray(j.tasks)) return;
+      j.tasks.slice(0,4).forEach(function(t){
+        var txt=String(t.text||"").trim().slice(0,200); if(!txt) return;
+        var low=txt.toLowerCase();
+        if(mem.tasks.some(function(x){ return !x.done && (x.text.toLowerCase()===low || x.text.toLowerCase().indexOf(low)>=0 || low.indexOf(x.text.toLowerCase())>=0); })) return;
+        var src=batch.filter(function(m){ return m.id===t.id; })[0];
+        var task={ d:today(), text:txt, due:String(t.due||"").slice(0,60), done:false, src: src ? src.app+" · "+src.from : "" };
+        mem.tasks.push(task); memSave();
+        var card=document.createElement("div"); card.className="msg act";
+        var p=document.createElement("div"); p.className="actprev"; p.dir="auto";
+        p.textContent="➕ "+L("New task","משימה חדשה")+": "+txt+(task.due ? " · "+task.due : "")+(task.src ? "\n"+L("from a message by ","מתוך הודעה של ")+src.from : "");
+        var undo=document.createElement("button"); undo.className="actbtn"; undo.textContent=L("Not a task","לא משימה");
+        undo.onclick=function(){ mem.tasks=mem.tasks.filter(function(x){ return x!==task; }); memSave(); card.remove(); };
+        card.appendChild(p); card.appendChild(undo); logEl.appendChild(card); logEl.scrollTop=logEl.scrollHeight;
+      });
+    }).catch(function(){});
+  }
+
   function pumpMessages(){
     if(!msgQueue.length || listening && !passive) return;
     if(core.getAttribute("data-state")!=="idle" || convo) return;     // never talk over a conversation
@@ -1565,6 +1621,7 @@
       if(!cfg.readMsgs || !m || !m.text) return;
       if(m.group && !cfg.readGroups) return;       // group chats stay quiet unless switched on
       msgQueue.push(m); if(msgQueue.length>8) msgQueue.shift();
+      triageLater(m);
       pumpMessages();
     };
     setInterval(pumpMessages, 2500);
@@ -1690,7 +1747,7 @@
   // ---------- settings ----------
   function openSettings(){
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
-    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead;
+    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead; $("#cfgAutoTasks").checked=cfg.autoTasks;
     $("#cfgBrainKey").value=cfg.brainToken; $("#brainInfo").textContent= cloudOn() ? "Connected to "+cfg.brainUrl.replace(/^https:\/\//,"")+"." : "Not connected."; $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? "Paired"+(vaultUp ? " and reachable." : ", but the computer is not answering right now.")+" Paste a new code to change it, or type OFF to unpair." : "Not paired."; $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
     $("#memInfo").textContent="Nova remembers "+mem.facts.length+" facts and "+mem.tasks.filter(function(t){ return !t.done; }).length+" open tasks. Kept in this browser and sent to Anthropic with each message.";
@@ -1700,7 +1757,7 @@
   modal.addEventListener("click",function(e){ if(e.target===modal) modal.classList.remove("show"); });
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
-    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; if(!cfg.always && passive) closeMic();
+    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; cfg.autoTasks=$("#cfgAutoTasks").checked; if(!cfg.always && passive) closeMic();
     cfg.brainToken=$("#cfgBrainKey").value.trim(); var pc=$("#cfgPair").value.trim(); if(/^off$/i.test(pc)){ cfg.stationUrl=""; cfg.stationToken=""; } else if(pc) pairStation(pc).then(function(ok){
       if(!ok){ addMsg("error",L("That pairing code is wrong, used or expired.","קוד הצימוד שגוי, כבר נוצל או שפג תוקפו.")); return; }
       vaultRefresh().then(function(){ addMsg("jervis", vaultUp ? L("Paired. My long memory is connected.","צומדתי. הזיכרון הארוך שלי מחובר.") : L("Paired, but the home computer is not answering right now.","צומדתי, אבל המחשב בבית לא עונה כרגע.")); });
