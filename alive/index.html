@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v27" />
+<meta name="jervis-build" content="v28" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -353,6 +353,11 @@
         <div class="hint">From your ElevenLabs account → Profile → API key. Stored locally only. Without it, Nova falls back to the basic browser voice.</div>
       </div>
       <div class="field">
+        <label>HOME STATION PAIRING CODE (long memory on your computer)</label>
+        <input id="cfgPair" type="password" placeholder="paste the pairing code" autocomplete="off" />
+        <div class="hint" id="pairInfo"></div>
+      </div>
+      <div class="field">
         <label>VOICE ID</label>
         <input id="cfgElVoice" type="text" placeholder="ElevenLabs voice id" />
       </div>
@@ -467,6 +472,7 @@
       (cfg.web ? "THE WEB. You can search the web when a question needs current facts (news, prices, opening hours, recent events, anything past your training). Search when it genuinely helps; otherwise just answer. Keep the spoken reply short even after searching, and say it as your own knowledge, without reading out sources unless he asks." : ""),
       (cfg.budget ? "HIS MONEY. You are linked to his spending tracker, Rega Lifney. Whenever he mentions wanting to buy something, or asks about his money or spending, call budget_status first and answer from its numbers: what is left of today's cap, how many purchases he already made today, and how this compares with his usual spending. If the purchase would break the daily cap or continue a run of same-type purchases today, say so plainly and suggest waiting 48 hours. Call budget_record only after he tells you his decision. Amounts are in Israeli shekels. This is budgeting and awareness only; never give investment advice." : ""),
       "YOUR HANDS. You can see: when he attaches a photo, a screenshot or a PDF, look at it and answer about it directly. You cannot send messages, place calls or open apps yourself. When he wants to navigate somewhere, call someone, send a WhatsApp, SMS or email, or open a site, call offer_action: it puts a button on screen and the action happens only when he taps it, so say it is ready, never that it was sent. When he shares a message he received and wants help answering, give two or three short reply options in his own voice and call offer_action (kind whatsapp, text = the reply) once per option. Use list_edit for shopping lists and any other list.",
+      (stationOn() ? "YOUR LONG MEMORY. Besides the short memory you carry, you keep a notebook on his home computer: a folder of notes he can open and edit himself. Its heart is the note אני.md, which you are given every turn, plus a note per person (אנשים/), per project (פרויקטים/), lists (רשימות/) and a daily note with your conversations (יומן/). Treat it as your own memory. When someone or something comes up that you may have notes on, look it up with vault_search or vault_read before answering; never say you do not remember without looking. When you learn something that should still be known in a month (about him, a person in his life, a plan, a decision, a preference), write it down with vault_write in the right note, in a short factual line, without announcing it. Keep אני.md tidy: add under the right heading rather than piling lines at the end. If the notebook cannot be reached, say so plainly when it matters and carry on." : ""),
       (hasCal ? "HIS CALENDAR. You see his calendar for the next day and a half every turn; use calendar_list for anything further. Use it without being asked: mention what is coming up when it is relevant, warn about clashes, and work out free time yourself. When he asks to schedule something, call calendar_add straight away with sensible defaults (one hour unless he said otherwise), then say in one sentence what you added. Work out dates from the current date and time you are given; never guess a weekday. Delete an event only after he confirmed exactly which one." : ""),
       "HIS MESSAGES. If he asks what messages came in, read out the recent incoming messages listed for you. When he wants to answer one, work out the wording with him, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If he changes the wording, read the new version back and ask again. If he says no or goes quiet, send nothing."
     ].filter(Boolean).join("\n\n");
@@ -498,6 +504,7 @@
     var ln=Object.keys(mem.lists||{}); if(ln.length) out.push("Their lists: "+ln.map(function(k){ return k+": "+mem.lists[k].join(", "); }).join(" | ")+".");
     var mc=msgContext(); if(mc) out.push(mc);
     var cc=calContext(); if(cc) out.push(cc);
+    var vc=vaultContext(); if(vc) out.push(vc);
     if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
     if(prevLast.length) out.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
     return out.join(" ");
@@ -632,13 +639,73 @@
   document.getElementById("camBtn").onclick=function(){ fileIn.value=""; fileIn.click(); };
   fileIn.onchange=function(){ takeFile(fileIn.files && fileIn.files[0]); };
 
+  // ---------- long memory: the home station ----------
+  // A small server on his own computer keeps a folder of notes (an Obsidian vault). When it is paired,
+  // she reads who he is at the start of every conversation, looks things up, and writes what she learns.
+  function stationOn(){ return !!(cfg.stationUrl && cfg.stationToken); }
+  function station(route, body){
+    var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 8000);     // never hang on a computer that is off
+    return fetch(cfg.stationUrl.replace(/\/+$/,"")+route, {
+      method: body ? "POST" : "GET",
+      headers:{ "content-type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" },
+      body: body ? JSON.stringify(body) : undefined, signal:ctl.signal
+    }).then(function(r){ return r.json(); }).then(function(d){ clearTimeout(timer); return d; }, function(e){ clearTimeout(timer); throw e; });
+  }
+  var vaultCtx="", vaultUp=false;
+  function vaultRefresh(){
+    if(!stationOn()){ vaultCtx=""; vaultUp=false; return Promise.resolve(); }
+    return station("/context").then(function(d){ vaultCtx=String(d.context||""); vaultUp=!d.error; }, function(){ vaultUp=false; });
+  }
+  function vaultContext(){
+    if(!stationOn()) return "";
+    if(!vaultUp) return "Your long memory (the notes on his home computer) cannot be reached right now, probably because that computer is off. Work from what you have, and do not pretend to remember more.";
+    return "YOUR LONG MEMORY, read from the notes on his home computer:\n"+vaultCtx;
+  }
+  function vaultLog(who, text){ if(stationOn() && vaultUp && text) station("/log", { who:who, text:text }).catch(function(){}); }
+  var VAULT_TOOLS=[
+    { name:"vault_search", description:"Search your long memory (the notes on his home computer) for anything about a person, a project, a past conversation or a fact. Use it before saying you do not know or do not remember.",
+      input_schema:{ type:"object", properties:{ query:strProp("A few key words, in the language the notes are written in") }, required:["query"] } },
+    { name:"vault_read", description:"Read one whole note from your long memory, by its path as listed or as a search returned it.",
+      input_schema:{ type:"object", properties:{ path:strProp("Note path, e.g. אנשים/דני.md") }, required:["path"] } },
+    { name:"vault_write", description:"Write to your long memory. Append a few lines to a note, or create a new note. Use it for anything that should still be known in a month.",
+      input_schema:{ type:"object", properties:{ path:strProp("Note path: אני.md for facts about him, אנשים/<name>.md for a person, פרויקטים/<name>.md for a project, רשימות/<name>.md for a list"), content:strProp("Markdown to add, in his language, short and factual"), mode:{ type:"string", enum:["append","replace"], description:"append (default) adds to the end; replace rewrites the whole note and needs the full new text" } }, required:["path","content"] } }
+  ];
+  function runVaultTool(name, inp){
+    if(name!=="vault_search" && name!=="vault_read" && name!=="vault_write") return null;
+    if(!stationOn()) return { error:"The home station is not paired on this device." };
+    var call= name==="vault_search" ? station("/search", { query:inp.query })
+            : name==="vault_read" ? station("/read", { path:inp.path })
+            : station("/write", { path:inp.path, content:inp.content, mode:inp.mode==="replace" ? "replace" : "append" });
+    return call.then(function(d){ if(name==="vault_write" && !d.error) vaultRefresh(); return d; },
+                     function(){ vaultUp=false; return { error:"The home computer did not answer. It may be off." }; });
+  }
+  setInterval(function(){ if(stationOn()) vaultRefresh(); }, 10*60000);
+  // pairing: one pasted code holds the station's address and its key
+  function pairStation(code){
+    try{
+      var o=JSON.parse(decodeURIComponent(escape(atob(String(code).replace(/\s+/g,"")))));
+      if(!/^https:\/\//.test(o.u) || !o.t) return false;
+      cfg.stationUrl=o.u; cfg.stationToken=o.t; save(); return true;
+    }catch(e){ return false; }
+  }
+
   function runTool(name, input){
     var c=toolCard(name, input||{}), card=holoCard(c[0], c[1], c[2]), r;
-    try{ r=runMemoryTool(name, input||{}); if(r===null) r=runActionTool(name, input||{}); if(r===null) r=runMessageTool(name, input||{}); if(r===null) r=runCalendarTool(name, input||{}); if(r===null) r=runBudgetTool(name, input); }
-    catch(e){ r={ error:String(e&&e.message||e) }; }
-    if(r && r.error) card.fail(r.error); else card.done(toolDone(name, input||{}, r));
-    renderHud();
-    return r;
+    var finish=function(out){
+      if(out && out.error) card.fail(out.error); else card.done(toolDone(name, input||{}, out||{}));
+      renderHud();
+      return out;
+    };
+    try{
+      r=runMemoryTool(name, input||{});
+      if(r===null) r=runActionTool(name, input||{});
+      if(r===null) r=runMessageTool(name, input||{});
+      if(r===null) r=runCalendarTool(name, input||{});
+      if(r===null) r=runVaultTool(name, input||{});
+      if(r===null) r=runBudgetTool(name, input);
+    }catch(e){ r={ error:String(e&&e.message||e) }; }
+    if(r && typeof r.then==="function") return r.then(finish, function(e){ return finish({ error:String(e&&e.message||e) }); });
+    return finish(r);
   }
 
   // ---------- holographic action cards ----------
@@ -696,6 +763,9 @@
     if(name==="set_inner_state") return ["mood","INNER STATE",[inp.mood, up(inp.reason)]];
     if(name==="budget_status") return ["budget","READING SPENDING TRACKER",["Today, the daily cap, the waiting list and your history"]];
     if(name==="budget_record") return ["budget","LOGGING DECISION",[inp.name, (inp.price||"?")+" NIS · "+up(inp.decision)]];
+    if(name==="vault_search") return ["memory","SEARCHING LONG MEMORY",[inp.query]];
+    if(name==="vault_read") return ["memory","READING NOTE",[inp.path]];
+    if(name==="vault_write") return ["memory","WRITING TO LONG MEMORY",[inp.path]];
     if(name==="calendar_list") return ["calendar","READING CALENDAR",[up(inp.from||"")+" → "+up(inp.to||"")]];
     if(name==="calendar_add") return ["calendar","ADDING TO CALENDAR",[inp.title, up(inp.start||"")]];
     if(name==="calendar_remove") return ["calendar","REMOVING FROM CALENDAR",[]];
@@ -713,6 +783,9 @@
     if(name==="budget_status") return ["Spent today: "+out.today.spent+" NIS in "+out.today.purchases+(out.today.purchases===1?" purchase":" purchases"),
       out.daily_cap ? "CAP LEFT "+out.cap_left_today+" NIS" : "NO DAILY CAP SET", out.waiting_48_hours.length+" WAITING 48H"];
     if(name==="budget_record") return [inp.name, inp.price+" NIS · "+up(out.recorded), out.cap_left_today!==null ? "CAP LEFT "+out.cap_left_today+" NIS" : ""];
+    if(name==="vault_search") return [inp.query, (out.results||[]).length+" PASSAGES"];
+    if(name==="vault_read") return [out.note||inp.path];
+    if(name==="vault_write") return [out.saved||inp.path, "SAVED"];
     if(name==="calendar_list") return [out.events.length+" EVENTS"];
     if(name==="calendar_add") return [inp.title, up(out.when)];
     if(name==="calendar_remove") return ["REMOVED"];
@@ -1086,6 +1159,7 @@
     if(att){ pending=null; showAttach(); }
     if(!hidden) addMsg("user", (att ? "📎 " : "")+text);
     history.push({role:"user", content: att ? [att.block, { type:"text", text:text }] : text });
+    if(!hidden) vaultLog("me", text);
     if(history.length>16) history=history.slice(-16);
 
     if(!cfg.apiKey){
@@ -1105,6 +1179,7 @@
     tools=tools.concat(MEMORY_TOOLS, ACTION_TOOLS);
     if(inApp && cfg.readMsgs) tools=tools.concat(MESSAGE_TOOLS);
     if(hasCal) tools=tools.concat(CALENDAR_TOOLS);
+    if(stationOn()) tools=tools.concat(VAULT_TOOLS);
     if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
     var hops=0; // guards the budget tool loop
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
@@ -1143,15 +1218,19 @@
         }
         // memory and budget tools run here in the browser — answer them and let the model continue
         if(data.stop_reason==="tool_use" && data.content && hops<6){
-          var results=data.content.filter(function(b){ return b.type==="tool_use"; }).map(function(b){
-            return { type:"tool_result", tool_use_id:b.id, content:JSON.stringify(runTool(b.name, b.input)) };
-          });
-          if(results.length){
+          var uses=data.content.filter(function(b){ return b.type==="tool_use"; });
+          if(uses.length){
             hops++;
-            turn.push({role:"assistant", content:data.content});
-            turn.push({role:"user", content:results});
-            if(live) live+=" ";
-            send();
+            Promise.all(uses.map(function(b){
+              return Promise.resolve(runTool(b.name, b.input)).then(function(out){
+                return { type:"tool_result", tool_use_id:b.id, content:JSON.stringify(out) };
+              });
+            })).then(function(results){
+              turn.push({role:"assistant", content:data.content});
+              turn.push({role:"user", content:results});
+              if(live) live+=" ";
+              send();
+            });
             return;
           }
         }
@@ -1166,6 +1245,7 @@
           .map(function(m){ return { role:m.role, text:m.content.slice(0,240) }; });
         memSave();
         addMsg("jervis", reply);
+        vaultLog("nova", reply);
         if(voice){ if(!streamed) voice.push(reply); voice.end(); }
         else { speak(reply); setState("idle","TAP THE CORE TO SPEAK"); }
       })
@@ -1465,7 +1545,7 @@
   function openSettings(){
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
     $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead;
-    $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
+    $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? "Paired"+(vaultUp ? " and reachable." : ", but the computer is not answering right now.")+" Paste a new code to change it, or type OFF to unpair." : "Not paired."; $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
     $("#memInfo").textContent="Nova remembers "+mem.facts.length+" facts and "+mem.tasks.filter(function(t){ return !t.done; }).length+" open tasks. Kept in this browser and sent to Anthropic with each message.";
     modal.classList.add("show");
@@ -1475,7 +1555,7 @@
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
     cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; if(!cfg.always && passive) closeMic();
-    cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
+    var pc=$("#cfgPair").value.trim(); if(/^off$/i.test(pc)){ cfg.stationUrl=""; cfg.stationToken=""; } else if(pc && !pairStation(pc)) addMsg("error",L("That pairing code is not valid.","קוד הצימוד לא תקין.")); vaultRefresh(); cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
     cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
     muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
@@ -1802,7 +1882,7 @@
         try{ JSON.parse(window.NovaNative.pendingMessages()).forEach(function(m){ window.NovaBridge.onMessage(m); }); }catch(e){}
       }
     }
-    if(cfg.apiKey) wake(); else greet();   // with a brain, Jervis opens the conversation himself
+    if(cfg.apiKey) vaultRefresh().then(wake, wake); else greet();   // with a brain, Jervis opens the conversation himself
     if(/[?#&]demo\b/.test(location.search+location.hash)) setTimeout(holoDemo, 600);
   }, 1700);
 
