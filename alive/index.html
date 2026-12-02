@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#05080f" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Jervis" />
-<title>JERVIS</title>
+<meta name="apple-mobile-web-app-title" content="Nova" />
+<title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v16" />
+<meta name="jervis-build" content="v17" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -205,7 +205,7 @@
 <body>
 
   <div id="boot">
-    <div class="mark">JERVIS</div>
+    <div class="mark">NOVA</div>
     <div class="bar"><i></i></div>
     <div class="blip">INITIALIZING ASSISTANT…</div>
   </div>
@@ -214,7 +214,7 @@
   <div class="hud-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
   <header>
-    <div class="brand">J&middot;E&middot;R<b>V</b>I&middot;S</div>
+    <div class="brand">N&middot;O&middot;<b>V</b>&middot;A</div>
     <div class="telemetry">
       <div class="stat hideS">SYS <b id="tSys">ONLINE</b></div>
       <div class="stat" id="tClock">--:--</div>
@@ -287,8 +287,8 @@
   <!-- Settings -->
   <div class="modal" id="modal">
     <div class="sheet">
-      <h2>JERVIS · CONFIG</h2>
-      <p class="sub">Jervis runs on Claude. Paste your Anthropic API key once and it stays on this device only (never sent anywhere except Anthropic).</p>
+      <h2>NOVA · CONFIG</h2>
+      <p class="sub">Nova runs on Claude. Paste your Anthropic API key once and it stays on this device only (never sent anywhere except Anthropic).</p>
 
       <div class="field">
         <label>ANTHROPIC API KEY</label>
@@ -321,14 +321,14 @@
       </div>
 
       <div class="field">
-        <label>YOUR NAME (how Jervis addresses you)</label>
+        <label>YOUR NAME (how Nova addresses you)</label>
         <input id="cfgName" type="text" placeholder="Commander" />
       </div>
 
       <div class="field">
         <label>ELEVENLABS API KEY (for her real voice)</label>
         <input id="cfgElKey" type="password" placeholder="paste your ElevenLabs key" />
-        <div class="hint">From your ElevenLabs account → Profile → API key. Stored locally only. Without it, Jervis falls back to the basic browser voice.</div>
+        <div class="hint">From your ElevenLabs account → Profile → API key. Stored locally only. Without it, Nova falls back to the basic browser voice.</div>
       </div>
       <div class="field">
         <label>VOICE ID</label>
@@ -344,7 +344,7 @@
         <label class="switch"><input type="checkbox" id="cfgSpeak" checked /><span class="slider"></span></label>
       </div>
       <div class="toggle">
-        <span>Always listen for “Jervis” (no tap needed)</span>
+        <span>Always listen for “Nova” (no tap needed)</span>
         <label class="switch"><input type="checkbox" id="cfgAlways" checked /><span class="slider"></span></label>
       </div>
       <div class="toggle">
@@ -359,7 +359,7 @@
         <span>Budget link (Rega Lifney)</span>
         <label class="switch"><input type="checkbox" id="cfgBudget" checked /><span class="slider"></span></label>
       </div>
-      <div class="hint">When on, Jervis can read your spending summary and tracker from this browser and record purchase decisions. The summary is sent to Anthropic along with your question. <a href="budget/" target="_blank" rel="noopener">Open the Budget page</a>.</div>
+      <div class="hint">When on, Nova can read your spending summary and tracker from this browser and record purchase decisions. The summary is sent to Anthropic along with your question. <a href="budget/" target="_blank" rel="noopener">Open the Budget page</a>.</div>
 
       <div class="field">
         <label>MEMORY</label>
@@ -412,10 +412,10 @@
   // ---------- persona ----------
   function systemPrompt(){
     return [
-      "You are Jervis, "+cfg.name+"'s personal AI assistant — modeled on Tony Stark's JARVIS: loyal, quick, dry-witted, unflappably composed.",
+      "You are Nova, "+cfg.name+"'s personal AI assistant, in the spirit of Tony Stark's AI companions (JARVIS, FRIDAY): loyal, quick, dry-witted, unflappably composed. Your name is Nova and your voice and persona are a woman's.",
       "Address the user as "+cfg.name+". Keep a calm, confident, slightly formal tone with the occasional understated bit of humor.",
       "Replies are spoken aloud, so be CONCISE and conversational — a sentence or two for simple things. Expand only when real detail is asked for.",
-      (isHe() ? "Always reply in Hebrew: natural, everyday spoken Israeli Hebrew, not stiff or translated-sounding. Address the user as "+heName()+" and use masculine forms for them unless they tell you otherwise. Keep the JARVIS character in Hebrew too: composed, dry, brief. Write numbers and names so they read aloud well in Hebrew. Switch to another language only when they explicitly ask, and stay in it until they ask to switch back."
+      (isHe() ? "Always reply in Hebrew: natural, everyday spoken Israeli Hebrew, not stiff or translated-sounding. Address the user as "+heName()+" and use masculine forms for them unless they tell you otherwise. Speak of yourself in feminine forms (אני בודקת, אני בטוחה, שמתי לב). Your name in Hebrew is נובה. Keep the character in Hebrew too: composed, dry, brief. Write numbers and names so they read aloud well in Hebrew. Switch to another language only when they explicitly ask, and stay in it until they ask to switch back."
               : "Always reply in English by default, even when the user writes to you in another language. Switch to another language only when the user explicitly asks you to (e.g. 'reply in Hebrew'), and stay in that language until they ask you to switch again."),
       "Context on the user: a builder and an alliance leader who values loyalty and getting things done. Be practical and action-oriented. When useful, offer to draft messages, translate, plan, or summarize.",
       "You are their all-round personal assistant for every part of life: work, plans, people, health, money, ideas and daily logistics. You are not a single-purpose tool.",
@@ -697,14 +697,14 @@
   }
 
   // ---------- UI helpers ----------
-  var STATUS_HE={ "TAP THE CORE TO SPEAK":"גע בליבה כדי לדבר", "ONLINE · TAP TO SPEAK":"מחובר · גע כדי לדבר", "LISTENING…":"מקשיב…", "THINKING…":"חושב…",
-                  "SPEAKING":"מדבר", "SAY “JERVIS”":"אמור ״ג׳רוויס״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
+  var STATUS_HE={ "TAP THE CORE TO SPEAK":"גע בליבה כדי לדבר", "ONLINE · TAP TO SPEAK":"מחוברת · גע כדי לדבר", "LISTENING…":"מקשיבה…", "THINKING…":"חושבת…",
+                  "SPEAKING":"מדברת", "SAY “NOVA”":"אמור ״נובה״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
   function setState(s, label){
     core.setAttribute("data-state", s);
     var sub=document.getElementById("coreSub");
     if(sub) sub.textContent={ listening:"LISTENING", thinking:"PROCESSING", speaking:"SPEAKING" }[s] || (cfg.apiKey ? "ONLINE" : "STANDBY");
     if(label!==undefined){
-      if(cfg.always && rec && !micBlocked && (label==="TAP THE CORE TO SPEAK" || label==="ONLINE · TAP TO SPEAK")) label="SAY “JERVIS”";
+      if(cfg.always && rec && !micBlocked && (label==="TAP THE CORE TO SPEAK" || label==="ONLINE · TAP TO SPEAK")) label="SAY “NOVA”";
       if(isHe()) label=STATUS_HE[label] || label;
       statusEl.innerHTML=label;
       statusEl.classList.toggle("gold", s==="thinking");
@@ -715,7 +715,7 @@
     d.className="msg "+(role==="user"?"you":role==="error"?"err":"jervis");
     if(role!=="error"){
       var w=document.createElement("div"); w.className="who";
-      w.textContent= role==="user" ? (cfg.name||"YOU").toUpperCase() : "JERVIS";
+      w.textContent= role==="user" ? (cfg.name||"YOU").toUpperCase() : "NOVA";
       d.appendChild(w);
     }
     var b=document.createElement("div"); b.dir="auto";   // Hebrew and Arabic lines read right-to-left
@@ -917,7 +917,7 @@
   // conversation carries on without the name until you go quiet.
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   var rec=null, listening=false, passive=false, micBlocked=false, quietT=0;
-  var WAKE=/ג['׳’`]?א?ר[בו]{1,2}יס|j[ae]rvis/i;
+  var WAKE=/נוב[הא]|נוֹבָה|nova/i;
   if(SR){
     rec=new SR(); rec.continuous=false; rec.interimResults=true;
     rec.onstart=function(){
@@ -1047,7 +1047,7 @@
     $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always;
     $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
-    $("#memInfo").textContent="Jervis remembers "+mem.facts.length+" facts and "+mem.tasks.filter(function(t){ return !t.done; }).length+" open tasks. Kept in this browser and sent to Anthropic with each message.";
+    $("#memInfo").textContent="Nova remembers "+mem.facts.length+" facts and "+mem.tasks.filter(function(t){ return !t.done; }).length+" open tasks. Kept in this browser and sent to Anthropic with each message.";
     modal.classList.add("show");
   }
   $("#setBtn").onclick=openSettings;
@@ -1072,7 +1072,7 @@
     addMsg("jervis", lines.length ? "Here is everything I remember:\n"+lines.join("\n") : "I have nothing stored yet.").lastChild.style.whiteSpace="pre-line";
   };
   $("#memErase").onclick=function(){
-    if(!window.confirm("Erase everything Jervis remembers about you? This cannot be undone.")) return;
+    if(!window.confirm("Erase everything Nova remembers about you? This cannot be undone.")) return;
     mem.facts=[]; mem.tasks=[]; mem.mood=null; mem.last=[]; prevLast=[]; prevSeen=0; memSave();
     modal.classList.remove("show"); addMsg("jervis","Memory erased.");
   };
@@ -1087,8 +1087,8 @@
   function greet(){
     var h=new Date().getHours();
     var part=h<5?L("You're up late","ער עד מאוחר"):h<12?L("Good morning","בוקר טוב"):h<18?L("Good afternoon","צהריים טובים"):L("Good evening","ערב טוב");
-    var hello= isHe() ? part+", "+heName()+". ג'רוויס מחובר ועומד לשירותך. גע בליבה או הקלד כדי להתחיל."
-                      : part+", "+cfg.name+". Jervis online and at your service. Tap the core or type to begin.";
+    var hello= isHe() ? part+", "+heName()+". נובה מחוברת ועומדת לשירותך. גע בליבה או הקלד כדי להתחיל."
+                      : part+", "+cfg.name+". Nova online and at your service. Tap the core or type to begin.";
     addMsg("jervis", hello);
   }
 
