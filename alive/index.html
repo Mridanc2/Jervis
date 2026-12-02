@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v30" />
+<meta name="jervis-build" content="v31" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -354,7 +354,7 @@
       </div>
       <div class="field">
         <label>HOME STATION PAIRING CODE (long memory on your computer)</label>
-        <input id="cfgPair" type="password" placeholder="paste the pairing code" autocomplete="off" />
+        <input id="cfgPair" type="text" placeholder="station name and code" autocomplete="off" autocapitalize="off" dir="ltr" />
         <div class="hint" id="pairInfo"></div>
       </div>
       <div class="field">
@@ -691,11 +691,20 @@
   setInterval(function(){ if(stationOn()) vaultRefresh(); }, 10*60000);
   // pairing: one pasted code holds the station's address and its key
   function pairStation(code){
+    code=String(code||"").trim();
+    // the short form: "<station name> <digits>", a one-time code the station swaps for its key
+    var m=/^([a-z0-9.-]+)[\s,:;]+(\d{6,12})$/i.exec(code);
+    if(m){
+      var host=m[1].toLowerCase(), url="https://"+(host.indexOf(".")<0 ? host+".ngrok-free.dev" : host);
+      return fetch(url+"/pair", { method:"POST", headers:{ "content-type":"application/json", "ngrok-skip-browser-warning":"1" }, body:JSON.stringify({ code:m[2] }) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){ if(!d.token) return false; cfg.stationUrl=url; cfg.stationToken=d.token; cfg.vaultSeeded=false; save(); return true; }, function(){ return false; });
+    }
     try{
-      var o=JSON.parse(decodeURIComponent(escape(atob(String(code).replace(/\s+/g,"")))));
-      if(!/^https:\/\//.test(o.u) || !o.t) return false;
-      cfg.stationUrl=o.u; cfg.stationToken=o.t; save(); return true;
-    }catch(e){ return false; }
+      var o=JSON.parse(decodeURIComponent(escape(atob(code.replace(/\s+/g,"")))));
+      if(!/^https:\/\//.test(o.u) || !o.t) return Promise.resolve(false);
+      cfg.stationUrl=o.u; cfg.stationToken=o.t; cfg.vaultSeeded=false; save(); return Promise.resolve(true);
+    }catch(e){ return Promise.resolve(false); }
   }
 
   function runTool(name, input){
@@ -1564,7 +1573,10 @@
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
     cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; if(!cfg.always && passive) closeMic();
-    var pc=$("#cfgPair").value.trim(); if(/^off$/i.test(pc)){ cfg.stationUrl=""; cfg.stationToken=""; } else if(pc && !pairStation(pc)) addMsg("error",L("That pairing code is not valid.","קוד הצימוד לא תקין.")); vaultRefresh(); cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
+    var pc=$("#cfgPair").value.trim(); if(/^off$/i.test(pc)){ cfg.stationUrl=""; cfg.stationToken=""; } else if(pc) pairStation(pc).then(function(ok){
+      if(!ok){ addMsg("error",L("That pairing code is wrong, used or expired.","קוד הצימוד שגוי, כבר נוצל או שפג תוקפו.")); return; }
+      vaultRefresh().then(function(){ addMsg("jervis", vaultUp ? L("Paired. My long memory is connected.","צומדתי. הזיכרון הארוך שלי מחובר.") : L("Paired, but the home computer is not answering right now.","צומדתי, אבל המחשב בבית לא עונה כרגע.")); });
+    }); else vaultRefresh(); cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
     cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
     muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
