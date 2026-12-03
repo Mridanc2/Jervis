@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v80" />
+<meta name="jervis-build" content="v81" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -523,7 +523,7 @@
       "REMINDERS. A task is something to do; a reminder is a moment. When he gives a time ('at five', 'in an hour', 'tomorrow morning'), set a reminder with reminder_set, and add a task as well only if it is a real piece of work. Say back the time you set, in a few words. When a task of his gets a clear time, offer a reminder for it once.",
       "CALLS. You are told when someone rings him and when a call was missed; missed calls appear among the recent messages. A missed call from his children, his partner or his parents matters: if he talks to you after one and has not dealt with it, mention it once, first. To call someone back, give him the way in at once (offer_action call with now, or the chat). You do not answer or place calls yourself.",
       "REACHING PEOPLE. People are often saved on his phone under a nickname, not their formal name (your notes on a person say so when you know it). Before telling him a contact was not found, try the name as it appears in the recent messages and in your notes, and search contacts by the nickname. When he wants to write to someone whose message is among the recent ones and can be answered, send_reply on their latest message is the way a new message reaches that chat: read him the exact text, and send after his yes. Only when neither works, open the chat with the text ready for him.",
-      "HIS MESSAGES. A message is waiting for an answer only if it is marked new or he asks about it. One marked as dealt with by him, or already answered, is finished business: you never ask whether to answer it. Before offering to answer anyone, look at how that message is marked. If he asks what messages came in, read out the recent incoming messages listed for you. When he wants to answer one, work out the wording with him, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If he changes the wording, read the new version back and ask again. If he says no or goes quiet, send nothing."
+      "HIS MESSAGES. When he answers someone himself inside WhatsApp, you are shown the end of that chat a little later and you file what follows from it on your own (a task, a reminder, the client's row and note); what you filed is in your notes and in the list of things you did. So if he asks whether you saw what he wrote to someone, look there before answering. A message is waiting for an answer only if it is marked new or he asks about it. One marked as dealt with by him, or already answered, is finished business: you never ask whether to answer it. Before offering to answer anyone, look at how that message is marked. If he asks what messages came in, read out the recent incoming messages listed for you. When he wants to answer one, work out the wording with him, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If he changes the wording, read the new version back and ask again. If he says no or goes quiet, send nothing."
     ].filter(Boolean).join("\n\n");
     var out=[ { type:"text", text:fixed, cache_control:{ type:"ephemeral", ttl:"1h" } } ];
     var steady=vaultParts().steady;
@@ -2845,6 +2845,79 @@
       inbox.forEach(function(m){ if(hit(m) && !m.answered){ m.self=how; m.told=true; n++; } });
       dbg("msg-self", how+" "+ids.length+"/"+n);
     };
+    // ---- chats he answered himself ----
+    var sentJobs=[], sentBusy=false, sentDay="", sentCount=0, sentSeen={};
+    var chatText=function(c){
+      if(c.lines && c.lines.length) return c.lines.map(function(x){ return "["+x.side+"] "+x.t; }).join("\n");
+      return (c.loose||[]).join("\n");
+    };
+    window.NovaBridge.onSent=function(c){
+      if(!cfg.readMsgs || cfg.followSent===false || !c) return;
+      var who=String(c.chat||"").trim(), body=chatText(c);
+      if(!body) return;
+      // the messages from this person are answered: he answered them himself
+      inbox.forEach(function(m){ if(!m.answered && who && String(m.from||"").trim()===who){ m.self="opened"; m.told=true; } });
+      msgQueue=msgQueue.filter(function(m){ return !(who && String(m.from||"").trim()===who); });
+      var key=who+"|"+body.slice(-200); if(sentSeen[key]) return; sentSeen[key]=1;
+      if(sentDay!==today()){ sentDay=today(); sentCount=0; }
+      if(++sentCount>40){ dbg("sent-chat", "over the day's count"); return; }
+      sentJobs.push({ who:who, body:body.slice(-4000), marked:!!(c.lines && c.lines.length) });
+      dbg("sent-chat", "got "+(c.lines ? c.lines.length+" lines" : (c.loose||[]).length+" loose")+(who ? "" : " no-name"));
+      sentPump();
+    };
+    function sentPump(){
+      if(sentBusy || !sentJobs.length || !cfg.apiKey) return;
+      if(core.getAttribute("data-state")!=="idle" || convo) return;            // never while he is talking with Atlas
+      sentBusy=true;
+      var job=sentJobs.shift(), their=inbox.filter(function(m){ return job.who && String(m.from||"").trim()===job.who; }).slice(-5).map(function(m){ return m.text.slice(0,200); });
+      var tools=MEMORY_TOOLS.filter(function(t){ return t.name==="task_add"; }).concat(REMINDER_TOOLS.filter(function(t){ return t.name==="reminder_set"; }), stationOn() ? VAULT_TOOLS : []);
+      var system="You are Atlas, "+cfg.name+"'s personal assistant. This is not a conversation and nobody is listening: you are quietly doing your filing. He has just written to someone himself in WhatsApp, and you are shown the end of that chat as it stood on his screen so that nothing he promised gets lost and so that this person's file stays current. "+
+        "Work out who said what. "+(job.marked ? "Each line is marked with the side of the screen it sat on, [L] or [R]; one side is him and the other is the other person. " : "The lines are not marked by speaker; go by their content. ")+"Lines that match the messages you know came in from this person are theirs; the last thing written is most likely his. "+
+        "Then do only what follows from the chat, with your tools, and do it now: "+
+        "ONE, a future task. If he promised, offered or agreed to do something later (send a quote, call back, check something, meet, bring a document), add it with task_add, with the person's name and the time in his words; when there is a clear day and hour, also set a reminder with reminder_set shortly before. Do not add a task that is already open. "+
+        "TWO, a client or a lead. If this person is in his leads note, or the chat is plainly insurance business (a policy, a quote, a claim, a renewal, a meeting about cover), keep the file current: update that person's row in the leads note (vault_write with mode replace and the whole note, never a second row for the same person; a new prospect gets a new row), and add one dated line to the person's own note under אנשים/ saying what was asked, what he answered and what is agreed next. Read the person's note first if you are not sure it exists. "+
+        "THREE, anything else. Family, friends, small talk, thanks, a joke: do nothing at all. When in doubt, do nothing. "+
+        "You never send or answer anything and you never write to the other person. Write notes and tasks in Hebrew, short and factual, with today's date where a date belongs. "+
+        "When you are done, answer with JSON only: {\"did\":\"one short Hebrew line saying what you wrote down, addressed to him, or an empty string if you did nothing\"}.";
+      var open=mem.tasks.filter(function(t){ return !t.done; }).map(function(t){ return t.text; });
+      var user="Now: "+new Date().toLocaleString("en-GB",{ weekday:"long", day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit" })+
+        "\nThe chat is with: "+(job.who || "(the name could not be read)")+
+        "\nMessages you know came in from this person lately: "+(their.length ? their.join(" | ") : "none on record")+
+        "\nHis open tasks: "+(open.length ? open.join(" | ") : "none")+
+        "\n\nThe end of the chat, oldest line first:\n"+job.body;
+      var sys=[{ type:"text", text:system }], steady=vaultParts().steady;
+      if(steady) sys.push({ type:"text", text:steady, cache_control:{ type:"ephemeral" } });
+      var turn=[{ role:"user", content:user }], hops=0, model=modelNow();
+      var end=function(text){
+        sentBusy=false;
+        var j=null; try{ j=JSON.parse((/\{[\s\S]*\}/.exec(text||"")||[""])[0]); }catch(e){}
+        var did=j && String(j.did||"").trim();
+        dbg("sent-chat", did ? "filed" : "nothing");
+        if(did){ var el=addMsg("jervis", "📌 "+did); try{ if(el) el.style.opacity=".8"; }catch(e){} }
+        setTimeout(sentPump, 1500);
+      };
+      var step=function(){
+        var body={ model:model, max_tokens:1500, system:sys, messages:turn, tools:tools };
+        if(/-5-5$/.test(model)) body.output_config={ effort:"low" };
+        fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
+          headers:{ "Content-Type":"application/json", "x-api-key":cfg.apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
+          body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(d){
+            spendAdd(model, d.usage);
+            if(d.error){ dbg("sent-chat", "error "+String(d.error.message||"").slice(0,80)); sentBusy=false; return; }
+            var uses=(d.content||[]).filter(function(b){ return b.type==="tool_use"; });
+            if(d.stop_reason==="tool_use" && uses.length && hops<6){
+              hops++; turn.push({ role:"assistant", content:d.content });
+              uses.reduce(function(pr, b){ return pr.then(function(acc){ return Promise.resolve(runTool(b.name, b.input)).then(function(out){ acc.push({ type:"tool_result", tool_use_id:b.id, content:JSON.stringify(out).slice(0,6000) }); return acc; }); }); }, Promise.resolve([]))
+                .then(function(results){ turn.push({ role:"user", content:results }); step(); }, function(){ sentBusy=false; });
+              return;
+            }
+            end((d.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join(""));
+          }).catch(function(){ sentBusy=false; });
+      };
+      step();
+    }
+    setInterval(sentPump, 4000);
+    try{ if(window.NovaNative.takeSent) JSON.parse(window.NovaNative.takeSent()||"[]").forEach(function(c){ window.NovaBridge.onSent(c); }); }catch(e){}
     setInterval(pumpMessages, 2500);
   }
 
