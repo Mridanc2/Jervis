@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v74" />
+<meta name="jervis-build" content="v75" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -563,6 +563,7 @@
     var dc=didContext(); if(dc) out.push(dc);
     var cc=calContext(); if(cc) out.push(cc);
     var vc=vaultParts().moving; if(vc) out.push(vc);
+    var sc=spendContext(); if(sc) out.push(sc);
     if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
     if(prevLast.length) out.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
     return out.join(" ");
@@ -851,10 +852,36 @@
       input_schema:{ type:"object", properties:{ moments:{ type:"array", items:{ type:"object", properties:{ at:strProp("HH:MM today"), text:strProp("The line he will read at that hour, in Hebrew, short, addressed to him") }, required:["at","text"] } } }, required:["moments"] } }
   ];
 
+  // ---- what he costs: every call to the model counted in money, against the daily limit he set ----
+  // Dollars per million tokens. The lighter model's price is taken on the high side, so the meter errs upward, never downward.
+  var PRICE={ sonnet:{ full:2, out:10, read:.2, w5:2.5, w1:4 }, haiku:{ full:1, out:5, read:.1, w5:1.25, w1:2 }, opus:{ full:5, out:25, read:.5, w5:6.25, w1:10 } };
+  var NIS_PER_USD=3.7, LIGHT_MODEL="claude-haiku-5-5";
+  function spendToday(){ var sp=mem.spend; if(!sp || sp.day!==today()){ sp=mem.spend={ day:today(), nis:0, calls:0, told:0 }; } return sp; }
+  function spendAdd(model, u){
+    if(!u) return 0;
+    var pr=PRICE[(String(model).match(/sonnet|haiku|opus/)||["sonnet"])[0]];
+    var cc=u.cache_creation||{}, w1=cc.ephemeral_1h_input_tokens||0, w5=cc.ephemeral_5m_input_tokens||0, wAll=u.cache_creation_input_tokens||0;
+    if(w1+w5<wAll) w1+=wAll-w1-w5;                          // an unlabelled write is counted at the dearer rate
+    var usd=((u.input_tokens||0)*pr.full+(u.output_tokens||0)*pr.out+(u.cache_read_input_tokens||0)*pr.read+w5*pr.w5+w1*pr.w1)/1e6;
+    var sp=spendToday(); sp.nis=Math.round((sp.nis+usd*NIS_PER_USD)*10000)/10000; sp.calls++;
+    try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){}
+    return usd*NIS_PER_USD;
+  }
+  function dayCap(){ var c=Number(cfg.dayCap); return c>0 ? c : 3; }                 // shekels a day
+  function spendLevel(){ var n=spendToday().nis, c=dayCap(); return n>=2*c ? 2 : (n>=c ? 1 : 0); }
+  function modelNow(){ return spendLevel()>=1 ? LIGHT_MODEL : cfg.model; }
+  function spendContext(){
+    var sp=spendToday(), lv=spendLevel(); if(!lv) return "";
+    var t="WHAT YOU COST TODAY: about "+sp.nis.toFixed(1)+" shekels, over the daily limit of "+dayCap()+" that he set for you. Because of that you are running on your lighter model until tomorrow and you do not speak up on your own today.";
+    if(lv>=2) t+=" You are past twice the limit: keep answers short and do not start long multi-step jobs (planning drives in Waze, working through his mail, browsing to book something) unless he says to go on anyway; if he asks for one, tell him in a few words that it would go over today's budget and ask whether to do it anyway.";
+    if(sp.told<lv) t+=" He does not know this yet: tell him now, once, in one light sentence, then get on with what he asked.";
+    return t;
+  }
+
   // ---- the pulse: a few times a day she looks up on her own and decides whether to say one thing ----
   var lastAskAt=Date.now(), pulseBusy=false;
   function pulseDue(){
-    if(cfg.pulse===false || !cfg.apiKey || nightOn() || pulseBusy) return false;
+    if(cfg.pulse===false || !cfg.apiKey || nightOn() || pulseBusy || spendLevel()>=1) return false;
     var h=new Date().getHours(); if(h<7 || h>=22) return false;
     if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return false;
     var pz=mem.pulse||{};
@@ -878,7 +905,7 @@
     fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
       headers:{ "Content-Type":"application/json", "x-api-key":cfg.apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
       body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(d){
-        pulseBusy=false;
+        pulseBusy=false; spendAdd(body.model, d.usage);
         var text=(d.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join("");
         var j=null; try{ j=JSON.parse((/\{[\s\S]*\}/.exec(text)||[""])[0]); }catch(e){}
         if(!j || !j.speak || !String(j.text||"").trim()){ dbg("pulse", d.error ? "error" : "quiet"); return; }
@@ -1413,6 +1440,7 @@
     if(!turnT0) return;
     lastTurn={ how:how, ms:Math.round(performance.now()-turnT0), use:turnUse, chars:chars||0, tools:turnTrace.slice(0,40) };
     dbg("turn", JSON.stringify(lastTurn).slice(0,560));
+    try{ renderHud(); }catch(e){}
     turnT0=0;
   }
   function runTool(name, input){
@@ -1715,11 +1743,14 @@
       if(tk){
         tk.innerHTML="";
         tk.appendChild(document.createTextNode(BUILD.toUpperCase()+(window.NovaNative ? " · "+shellVer : "")+"   ·   "));   // which version this screen is running, first so it is never cut off
-        [["TASKS",open.length],["MEMORY",mem.facts.length],["CAP LEFT",b.daily_cap ? capTxt : "—"]].forEach(function(p,i){
+        var spNow=spendToday(), items=[["TASKS",open.length],["MEMORY",mem.facts.length],["TODAY","₪"+spNow.nis.toFixed(2)+" / "+dayCap()]];
+        if(b.daily_cap) items.push(["CAP LEFT",capTxt]);
+        items.forEach(function(p,i){
           tk.appendChild(document.createTextNode(i?"   ·   ":""));
           var kind= p[0]==="TASKS" ? "tasks" : (p[0]==="MEMORY" ? "facts" : "");
           var w=document.createElement("span"); w.appendChild(document.createTextNode(p[0]+" "));
           var v=document.createElement("b"); v.textContent=p[1]; w.appendChild(v);
+          if(p[0]==="TODAY" && spendLevel()) v.style.color="#ffb347";
           if(kind){ w.className="tap"; w.setAttribute("role","button"); w.onclick=function(){ openDetail(kind); }; }
           tk.appendChild(w);
         });
@@ -2040,9 +2071,11 @@
           if(b && (b.type==="tool_use" || b.type==="server_tool_use")){ try{ b.input=parts[ev.index] ? JSON.parse(parts[ev.index]) : (b.input||{}); }catch(e){ b.input={}; } }
         } else if(ev.type==="message_start"){
           var u=ev.message && ev.message.usage;
-          if(u){ turnUse.n++; turnUse.full+=u.input_tokens||0; turnUse.read+=u.cache_read_input_tokens||0; turnUse.write+=u.cache_creation_input_tokens||0; }
+          if(u){ turnUse.n++; turnUse.full+=u.input_tokens||0; turnUse.read+=u.cache_read_input_tokens||0; turnUse.write+=u.cache_creation_input_tokens||0;
+            turnUse.nis=Math.round(((turnUse.nis||0)+spendAdd(body.model, u))*1000)/1000; }
         } else if(ev.type==="message_delta"){
           if(ev.delta && ev.delta.stop_reason) data.stop_reason=ev.delta.stop_reason;
+          if(ev.usage && ev.usage.output_tokens) turnUse.nis=Math.round(((turnUse.nis||0)+spendAdd(body.model, { output_tokens:ev.usage.output_tokens }))*1000)/1000;
         } else if(ev.type==="error"){
           data.error=ev.error || { message:"The reply was cut off." };
         }
@@ -2093,7 +2126,7 @@
     var turn=history.slice();
     var tools=[];
     // Haiku cannot run the newer search tool (it relies on programmatic tool calling), so it gets the basic one
-    if(cfg.web) tools.push(/haiku/.test(cfg.model) ? {type:"web_search_20250305", name:"web_search", max_uses:3} : {type:"web_search_20260209", name:"web_search"});
+    if(cfg.web) tools.push(/haiku/.test(modelNow()) ? {type:"web_search_20250305", name:"web_search", max_uses:3} : {type:"web_search_20260209", name:"web_search"});
     tools=tools.concat(MEMORY_TOOLS, ACTION_TOOLS);
     if(inApp && cfg.readMsgs) tools=tools.concat(MESSAGE_TOOLS);
     if(hasCal) tools=tools.concat(CALENDAR_TOOLS);
@@ -2107,7 +2140,10 @@
     turnTrace=[]; turnT0=performance.now(); turnUse={ n:0, full:0, read:0, write:0 };
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
 
+    var useModel=modelNow(), lvNow=spendLevel(), goOn=/בכל זאת|תמשיך|go on anyway/i.test(String(text||""));
+    var maxHops= (lvNow>=2 && !goOn) ? 6 : 40;
     var sysNow=systemPrompt(), plainCache=false;
+    if(!hidden && lvNow){ var spT=spendToday(); if(spT.told<lvNow){ spT.told=lvNow; memSave(); } }
     function marked(list){
       var out=list.slice(), i=out.length-1, m=out[i];
       if(!m || m.role!=="user") return out;
@@ -2118,9 +2154,9 @@
       return out;
     }
     function send(){
-      var body={ model:cfg.model, max_tokens:4096, system:sysNow, messages: plainCache ? turn : marked(turn) };
+      var body={ model:useModel, max_tokens:4096, system:sysNow, messages: plainCache ? turn : marked(turn) };
       if(plainCache) body.system=sysNow.map(function(b){ return b.cache_control ? Object.assign({}, b, { cache_control:{ type:"ephemeral" } }) : b; });
-      if(/-5-5$/.test(cfg.model)) body.output_config={ effort:"low" };
+      if(/-5-5$/.test(useModel)) body.output_config={ effort:"low" };
       if(tools && tools.length){ body.tools=tools.slice(); var lt=body.tools.length-1; body.tools[lt]=Object.assign({}, body.tools[lt], { cache_control: plainCache ? { type:"ephemeral" } : { type:"ephemeral", ttl:"1h" } }); }
       claudeStream(body, function(t){
         streamed=true; live+=t; markText();
@@ -2129,7 +2165,7 @@
         logEl.scrollTop=logEl.scrollHeight;
       })
       .then(function(data){
-        if(data.error && cfg.prevModel){
+        if(data.error && cfg.prevModel && useModel===cfg.model){
           cfg.model=cfg.prevModel; cfg.prevModel=""; save();      // the newer model did not work here: back to the one that did
           send(); return;
         }
@@ -2156,7 +2192,7 @@
           return;
         }
         // memory and budget tools run here in the browser — answer them and let the model continue
-        if(data.stop_reason==="tool_use" && data.content && hops<40){
+        if(data.stop_reason==="tool_use" && data.content && hops<maxHops){
           var uses=data.content.filter(function(b){ return b.type==="tool_use"; });
           if(uses.length){
             hops++;
@@ -2713,7 +2749,7 @@
       if(/-5-5$/.test(model)) body.output_config={ effort:"low" };
       return fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
         headers:{ "Content-Type":"application/json", "x-api-key":cfg.apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
-        body:JSON.stringify(body) }).then(function(r){ return r.json(); });
+        body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(d){ spendAdd(model, d.usage); return d; });
     };
     call("claude-haiku-5-5").then(function(d){ return d.error ? call(cfg.model) : d; }).then(function(d){
       var text=(d.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join("");
