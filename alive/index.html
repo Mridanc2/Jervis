@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v86" />
+<meta name="jervis-build" content="v87" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -372,6 +372,21 @@
         <div class="hint">From your ElevenLabs account → Profile → API key. Stored locally only. Without it, Atlas falls back to the basic browser voice.</div>
       </div>
       <div class="field">
+        <label>GOOGLE VOICE KEY (free Hebrew voice, up to a million characters a month)</label>
+        <input id="cfgGKey" type="password" placeholder="paste your Google Cloud API key" autocomplete="off" />
+        <div class="hint" id="gInfo">From Google Cloud → APIs &amp; Services → Credentials, with the Text-to-Speech API switched on. Stored on this phone only. When it is set, this is the voice Atlas speaks in.</div>
+      </div>
+      <div class="field">
+        <label>GOOGLE VOICE (a man's voice)</label>
+        <select id="cfgGVoice">
+          <option value="Charon">Charon</option><option value="Orus">Orus</option><option value="Fenrir">Fenrir</option><option value="Puck">Puck</option>
+          <option value="Algenib">Algenib</option><option value="Algieba">Algieba</option><option value="Alnilam">Alnilam</option><option value="Enceladus">Enceladus</option>
+          <option value="Iapetus">Iapetus</option><option value="Rasalgethi">Rasalgethi</option><option value="Sadaltager">Sadaltager</option><option value="Schedar">Schedar</option>
+          <option value="Umbriel">Umbriel</option><option value="Achird">Achird</option><option value="Sadachbia">Sadachbia</option><option value="Zubenelgenubi">Zubenelgenubi</option>
+        </select>
+        <div class="hint"><button type="button" id="gTry" style="padding:6px 12px">▶ Hear this voice</button> <span id="gTryInfo"></span></div>
+      </div>
+      <div class="field">
         <label>GOOGLE HELPER KEY (Gmail and Drive, through your cloud helper)</label>
         <input id="cfgBrainKey" type="password" placeholder="the key you set in Cloudflare" autocomplete="off" />
         <div class="hint" id="brainInfo"></div>
@@ -456,7 +471,7 @@
   var cfg = Object.assign({
     apiKey:"", model:"claude-sonnet-5-5", lang:"he-IL",
     name:"Commander", speak:true, auto:true,
-    elKey:"", elVoice:"4tRn1lSkEn13EVTuqb0g", elOn:true,
+    elKey:"", elVoice:"4tRn1lSkEn13EVTuqb0g", elOn:true, gKey:"", gVoice:"Charon",
     web:true, budget:true, always:true, briefAt:"07:00", eveAt:"20:30", meetAfter:true, readMsgs:true, readGroups:false, speakerRead:false, autoTasks:true, brainUrl:"https://zero-brain.mr-idanc.workers.dev", brainToken:""
   }, load());
   if(!cfg.heDefault){ cfg.lang="he-IL"; cfg.heDefault=true; save(); }   // Hebrew is the default; applied once
@@ -586,7 +601,8 @@
     var cc=calContext(); if(cc) out.push(cc);
     var vc=vaultParts().moving; if(vc) out.push(vc);
     out.push("What you have cost him: about "+spendToday().nis.toFixed(1)+" shekels today (his daily limit for you is "+dayCap()+") and about "+spendMonth().nis.toFixed(0)+" shekels so far this month. These are your own estimates; say so if he asks, and do not bring it up yourself.");
-    if(cfg.elOn && cfg.elKey){ var vt=voiceToday(); out.push("Your good voice has a daily allowance of "+voiceCap()+" characters; today you have used "+vt.chars+"."+(vt.chars>=voiceCap() ? (otherVoice() ? " It is used up, so until tomorrow you sound like the phone's plain voice. Say so only if he asks why you sound different." : " It is used up, but this phone has no other voice installed for you yet, so you go on in your good voice.") : "")+" Long answers eat the allowance: one more reason to keep what you say short, and to put long material (a summary of documents, a list of findings) into a note or on the screen and say only its bottom line aloud."); }
+    if(gUse()) out.push("Your voice now is the Google one, which has no daily allowance (used this month: "+gMonth().chars+" of a free million characters).");
+    else if(cfg.elOn && cfg.elKey){ var vt=voiceToday(); out.push("Your good voice has a daily allowance of "+voiceCap()+" characters; today you have used "+vt.chars+"."+(vt.chars>=voiceCap() ? (otherVoice() ? " It is used up, so until tomorrow you sound like the phone's plain voice. Say so only if he asks why you sound different." : " It is used up, but this phone has no other voice installed for you yet, so you go on in your good voice.") : "")+" Long answers eat the allowance: one more reason to keep what you say short, and to put long material (a summary of documents, a list of findings) into a note or on the screen and say only its bottom line aloud."); }
     var sc=spendContext(); if(sc) out.push(sc);
     if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
     if(prevLast.length) out.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
@@ -1778,7 +1794,7 @@
       var brain=(cfg.model.match(/sonnet|haiku|opus/i)||["CLAUDE"])[0].toUpperCase();
       var capTxt=b.daily_cap ? b.cap_left_today+" NIS" : "NOT SET";
       setText("hudBrain", cfg.apiKey ? brain : "NO KEY", cfg.apiKey ? "" : "warn");
-      setText("hudVoice", !cfg.speak ? "MUTED" : (cfg.elOn && cfg.elKey ? (elUse() ? "ELEVENLABS" : "BASIC TODAY") : "BROWSER"), cfg.speak ? "" : "off");
+      setText("hudVoice", !cfg.speak ? "MUTED" : (gUse() ? "GOOGLE" : (cfg.elOn && cfg.elKey ? (elUse() ? "ELEVENLABS" : "BASIC TODAY") : "BROWSER")), cfg.speak ? "" : "off");
       setText("hudWeb", cfg.web ? "ON" : "OFF", cfg.web ? "" : "off");
       setText("hudLink", cfg.budget ? "ON" : "OFF", cfg.budget ? "" : "off");
       setText("hudMem", mem.facts.length+(mem.facts.length===1 ? " FACT" : " FACTS"));
@@ -1994,7 +2010,7 @@
           elAudio.play().catch(next);
         }).catch(function(err){
           if(run!==speakRun) return;
-          if(!elWarned){ elWarned=true; addMsg("error", L("ElevenLabs voice failed, using the basic voice. Reason: ","הקול של ElevenLabs נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
+          if(!elWarned){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
           browserSpeak(chunks.slice(i).join(" "));
         });
       };
@@ -2017,11 +2033,45 @@
   // The voice model: the quick conversational one first, and the slower full-quality one if this account
   // or this voice cannot use it. Whatever worked is remembered until the page is reopened.
   var elModels=null;
+  var G_FREE=1000000, G_STOP=940000, gDown=0;
+  function gMonth(){ var k=today().slice(0,7), g=mem.gVoice; if(!g || g.month!==k){ g=mem.gVoice={ month:k, chars:0 }; } return g; }
+  // the Google voice is used while there is a key, the month's free characters are not nearly gone, and it has not just failed
+  function gUse(){ return !!(cfg.speak && cfg.gKey) && gMonth().chars<G_STOP && Date.now()>gDown; }
+  function gSynth(key, voice, text){
+    var lang=isHe() ? "he-IL" : (cfg.lang||"en-US");
+    return fetch("https://texttospeech.googleapis.com/v1/text:synthesize",{
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "X-Goog-Api-Key":key },
+      body:JSON.stringify({ input:{ text:String(text||"") }, voice:{ languageCode:lang, name:lang+"-Chirp3-HD-"+(voice||"Charon") }, audioConfig:{ audioEncoding:"MP3" } })
+    }).then(function(r){
+      return r.json().then(function(j){
+        if(!r.ok || !j.audioContent) throw new Error(r.status+" — "+String((j.error && j.error.message) || "no audio").slice(0,200));
+        var bin=atob(j.audioContent), n=bin.length, u=new Uint8Array(n); for(var i=0;i<n;i++) u[i]=bin.charCodeAt(i);
+        return new Blob([u], { type:"audio/mpeg" });
+      });
+    });
+  }
+  function gFetch(text){
+    return gSynth(cfg.gKey, cfg.gVoice, text).then(function(blob){
+      var g=gMonth(); g.chars+=String(text||"").length; try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){}
+      elModelName="google";
+      return blob;
+    }, function(err){
+      gDown=Date.now()+10*60000;                        // it failed: leave it alone for ten minutes and use the other voices
+      dbg("voice-google", "failed "+String((err && err.message) || err).slice(0,120));
+      throw err;
+    });
+  }
   function voiceToday(){ var v=mem.voice; if(!v || v.day!==today()){ v=mem.voice={ day:today(), chars:0 }; } return v; }
   function voiceCap(){ var c=Number(cfg.voiceCap); return c>0 ? c : 4000; }           // characters a day in the paid voice
   function otherVoice(){ try{ return !!(window.NovaNative && window.NovaNative.ttsCan && window.NovaNative.ttsCan(cfg.lang)) || (!window.NovaNative && !!window.speechSynthesis); }catch(e){ return false; } }
-  function elUse(){ return !!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice()); }
+  function elUse(){ return gUse() || (!!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice())); }
+  function elAllowed(){ return !!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice()); }
   function elFetch(text){
+    if(gUse()) return gFetch(text).catch(function(err){ if(elAllowed()) return elOnly(text); throw err; });
+    return elOnly(text);
+  }
+  function elOnly(text){
     var list= elModels || (isHe() ? ["eleven_v3_conversational","eleven_v3"] : ["eleven_flash_v2_5","eleven_multilingual_v2"]);
     var attempt=function(k){
       return fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(cfg.elVoice),{
@@ -2104,7 +2154,7 @@
         elAudio=new Audio(url); elAudio.onended=next; elAudio.onerror=next; elAudio.onplaying=markAudio; elAudio.play().catch(next);
       }).catch(function(err){
         if(run!==speakRun) return;
-        if(!elWarned){ elWarned=true; addMsg("error", L("ElevenLabs voice failed, using the basic voice. Reason: ","הקול של ElevenLabs נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
+        if(!elWarned){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
         useEL=false; busy=false; pump();
       });
     }
@@ -3160,6 +3210,16 @@
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
     $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead; $("#cfgAutoTasks").checked=cfg.autoTasks;
     $("#cfgBrainKey").value=cfg.brainToken; $("#brainInfo").textContent= cloudOn() ? "Connected to "+cfg.brainUrl.replace(/^https:\/\//,"")+"." : "Not connected."; $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? "Paired"+(vaultUp ? " and reachable." : ", but the computer is not answering right now.")+" Paste a new code to change it, or type OFF to unpair." : "Not paired."; $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
+    $("#cfgGKey").value=cfg.gKey||""; $("#cfgGVoice").value=cfg.gVoice||"Charon";
+    try{ var gm=gMonth(); $("#gTryInfo").textContent= cfg.gKey ? L("Used this month: ","נוצלו החודש: ")+gm.chars.toLocaleString()+" / 1,000,000" : ""; }catch(e){}
+    $("#gTry").onclick=function(){
+      var k=$("#cfgGKey").value.trim(), v=$("#cfgGVoice").value, info=$("#gTryInfo");
+      if(!k){ info.textContent=L("Paste the key first.","קודם הדבק את המפתח."); return; }
+      info.textContent="…";
+      gSynth(k, v, L("Hi, I'm Atlas. This is how I sound in this voice.","היי עידן, זה אטלס. ככה אני נשמע בקול הזה. מה אתה אומר?")).then(function(blob){
+        info.textContent=L("Playing.","מנגן."); var a=new Audio(URL.createObjectURL(blob)); a.play().catch(function(){ info.textContent=L("Could not play here.","לא הצלחתי לנגן כאן."); });
+      }, function(err){ info.textContent=L("Failed: ","נכשל: ")+String((err && err.message) || err).slice(0,160); });
+    };
     $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
     $("#memInfo").textContent="Atlas remembers "+mem.facts.length+" facts and "+mem.tasks.filter(function(t){ return !t.done; }).length+" open tasks. Kept in this browser and sent to Anthropic with each message.";
     modal.classList.add("show");
@@ -3173,6 +3233,7 @@
       if(!ok){ addMsg("error",L("That pairing code is wrong, used or expired.","קוד הצימוד שגוי, כבר נוצל או שפג תוקפו.")); return; }
       vaultRefresh().then(function(){ addMsg("jervis", vaultUp ? L("Paired. My long memory is connected.","צומדתי. הזיכרון הארוך שלי מחובר.") : L("Paired, but the home computer is not answering right now.","צומדתי, אבל המחשב בבית לא עונה כרגע.")); });
     }); else vaultRefresh(); cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
+    cfg.gKey=$("#cfgGKey").value.trim(); cfg.gVoice=$("#cfgGVoice").value||"Charon"; gDown=0;
     cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
     muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
