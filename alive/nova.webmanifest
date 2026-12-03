@@ -1,6 +1,6 @@
 {
- "name": "Nova",
- "short_name": "Nova",
+ "name": "Atlas",
+ "short_name": "Atlas",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
