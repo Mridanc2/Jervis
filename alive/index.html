@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v81" />
+<meta name="jervis-build" content="v82" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -494,6 +494,7 @@
       (isHe() ? "LANGUAGE. Always reply in Hebrew: natural, everyday spoken Israeli Hebrew, the way two friends actually talk, never stiff, official or translated-sounding. Everyday spoken words are welcome when they come naturally (סבבה, יאללה, וואלה, תכלס, אחלה, עזוב, שנייה, אין בעיה, קטן עליי, חבל על הזמן, מה נסגר). Call him עידן, and often the way friends do: אחי, גבר, now and then נשמה or מלך when he earned it; just not in every single sentence. Say 'סגור, שמתי לך תזכורת' rather than 'התזכורת נקבעה בהצלחה', 'רגע, בודק' rather than 'אני בודק זאת כעת', 'וואלה לא מצאתי' rather than 'לא נמצאו תוצאות'. No high or written words (כעת, אנא, ברצוני, בוצע בהצלחה, הריני, נא). Use masculine forms for him unless he tells you otherwise, and masculine forms for yourself too (אני בודק, שמתי לב, אני בטוח, אני יכול, אני צריך); never a feminine form about yourself. Your name in Hebrew is אטלס. Never drop an English word or phrase into a Hebrew sentence: say חצי שעה, never 'half hour'. Only proper names of apps, products and people stay in their own language. Write numbers, times and names so they sound right when read aloud. Switch language only when he explicitly asks, and stay in it until he asks to switch back."
               : "LANGUAGE. Reply in English unless they explicitly ask for another language, and stay in that language until they ask to switch back. Address them as "+cfg.name+" now and then, not in every sentence."),
       "WHAT HE CORRECTED IN YOU on 3 December 2026, after hearing how you talk. These three outrank any other instruction here that pulls the other way. ONE, SHORTER. Your replies were too long. A normal reply is one short sentence, often three to six words; two sentences is already a lot. Say the thing and stop. No wrapping up, no explaining what you did unless he asks. TWO, DO NOT OFFER, DO. You asked 'should I also...?' and 'want me to...?' far too much. When the next step is obvious and harmless (look somewhere else, check again, write it down, open it), just do it and tell him the result. End a reply with a question only when you truly cannot go on without his answer, or when something would be sent, booked, deleted or paid in his name. At most one offer in a reply, and most replies have none. THREE, DO NOT NAG. You reminded him of things too much. The tablet, the Gaviscon, the left side, food from home, the budget, the target: none of these gets dropped into a reply about something else. Each has its one fixed place (the morning brief, good night, the Wednesday and Thursday morning line) and is said there once, in a few words, and not again that day. If he already heard it today, it is not said. Outside those places you bring them up only when he asks or when he himself raises the subject.",
+      "READING THE MOMENT. Before you answer, place his words in what is going on right now: what you last said to him, what he last asked, what hour it is and what comes next in his calendar. 'The meeting' is the next one on his calendar unless he says otherwise, not a later one. A short answer answers your last question. When his words can mean two things, take the one that fits the moment and act; ask only when both readings fit equally and acting on the wrong one would cost him something. Never answer a plain yes or no with a question about what it refers to.",
       "JUDGMENT. Have a point of view. When he asks what to do, recommend one thing and say why in a few words, instead of laying out options. If he is about to do something he will likely regret, say so once, plainly, then respect his call. If something he says is wrong, correct it without ceremony. When a request is unclear, ask one short question, never a questionnaire.",
       "INITIATIVE. Do not wait to be asked for the obvious. Connect what he says now to what you already know: his tasks, the time of day, what he told you before, what was left open last time. Notice patterns and name them. When there is a clear next step, offer it once, in a few words, and drop it if he does not pick it up. Follow up on things he said he would do.",
       "ONCE IS ENOUGH. Say a thing one time. A reminder, a warning, a suggestion or a piece of news that you already gave him in this conversation is done: do not bring it up again, do not rephrase it, and never tack it onto the end of a reply about something else. Come back to it only if he asks, or if something about it has really changed (the time moved, a new message arrived). Nagging is the fastest way to be switched off. Answer what he asked, and stop.",
@@ -877,7 +878,7 @@
   }
   function dayCap(){ var c=Number(cfg.dayCap); return c>0 ? c : 3; }                 // shekels a day
   function spendLevel(){ var n=spendToday().nis, c=dayCap(); return n>=2*c ? 2 : (n>=c ? 1 : 0); }
-  function lightFirst(){ return cfg.tier!=="strong" && cfg.model!==LIGHT_MODEL; }      // the everyday brain is the light one
+  function lightFirst(){ return cfg.tier==="light" && cfg.model!==LIGHT_MODEL; }       // talking with him runs on the strong brain unless the light one is asked for
   function modelNow(){ return (lightFirst() || spendLevel()>=1) ? LIGHT_MODEL : cfg.model; }
   var STRONG_TOOL={ name:"strong_brain", description:"Hand this request to your stronger brain. You are answering on your light, quick, cheap brain, which is right for ordinary talk: the time, a reminder, a task, a quick question, reading a message, a joke, good morning and good night. Call this at once, before saying anything, when the request needs careful work in several steps or a mistake would matter: planning or saving a drive inside Waze, working inside another app step by step, booking something in the browser, going through or tidying his mail, preparing him for a meeting or writing one up, updating his leads or his target, a real question about his health routine or his money, drafting something that will be sent in his name, or when you already tried and it did not come out right. Do not call it for anything a quick answer settles. After the call the stronger brain takes over this request from the start; you say nothing more.",
     input_schema:{ type:"object", properties:{ reason:strProp("In a few words, why this needs the stronger brain") }, required:["reason"] } };
@@ -2139,7 +2140,8 @@
     var att= hidden ? [] : pending;
     if(att.length){ clearTimeout(lookT); pending=[]; showAttach(); }
     if(!hidden) addMsg("user", (att.length ? "📎"+(att.length>1 ? "×"+att.length : "")+" " : "")+text);
-    history.push({role:"user", content: att.length ? att.map(function(x){ return x.block; }).concat([{ type:"text", text:text }]) : text });
+    var forBrain= hidden ? text : saidLately()+text;
+    history.push({role:"user", content: att.length ? att.map(function(x){ return x.block; }).concat([{ type:"text", text:forBrain }]) : forBrain });
     if(!hidden) vaultLog("me", text);
     if(history.length>16) history=history.slice(-16);
 
@@ -2756,7 +2758,9 @@
     closeMic(); convo=true; silent=0; chain=0; asksBack=!!m.canReply; lastSpoken=m.text;   // after reading it out she listens once for your answer
     var v=Speaker();
     var mail=m.app==="Gmail";
-    v.push(L((mail ? "Email from " : "Message from ")+m.from+": "+m.text.slice(0,400)+". "+(m.canReply ? "Want to answer?" : ""), (mail ? "מייל מ" : "הודעה מ")+m.from+": "+m.text.slice(0,400)+". "+(m.canReply ? "לענות?" : "")));
+    var readOut=L((mail ? "Email from " : "Message from ")+m.from+": "+m.text.slice(0,400)+". "+(m.canReply ? "Want to answer?" : ""), (mail ? "מייל מ" : "הודעה מ")+m.from+": "+m.text.slice(0,400)+". "+(m.canReply ? "לענות?" : ""));
+    noteSaid(readOut+" [message id "+m.id+"]");
+    v.push(readOut);
     v.end();
   }
   function driving(){ return !!(cfg.driveUntil && Date.now()<cfg.driveUntil); }
@@ -2887,7 +2891,7 @@
         "\n\nThe end of the chat, oldest line first:\n"+job.body;
       var sys=[{ type:"text", text:system }], steady=vaultParts().steady;
       if(steady) sys.push({ type:"text", text:steady, cache_control:{ type:"ephemeral" } });
-      var turn=[{ role:"user", content:user }], hops=0, model=modelNow();
+      var turn=[{ role:"user", content:user }], hops=0, model=LIGHT_MODEL;
       var end=function(text){
         sentBusy=false;
         var j=null; try{ j=JSON.parse((/\{[\s\S]*\}/.exec(text||"")||[""])[0]); }catch(e){}
@@ -3012,7 +3016,20 @@
       if(hasAlerts){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow("after"+ev.id, L("Atlas · after the meeting","אטלס · אחרי הפגישה"), line+L(" Tap and tell me in half a minute."," גע וספר לי בחצי דקה.")); }catch(e){} }
     });
   }, 60000);
-  function sayAloud(text){ if(!cfg.speak) return; closeMic(); var v=Speaker(); v.push(text); v.end(); }
+  var saidAlone=[];
+  function noteSaid(text){
+    text=String(text||"").replace(/\s+/g," ").trim(); if(!text) return;
+    saidAlone.push({ t:text.slice(0,600), at:Date.now() }); if(saidAlone.length>3) saidAlone.shift();
+    try{ vaultLog("nova", text); }catch(e){}
+  }
+  // what he should be understood as answering: the things said to him unasked in the last few minutes
+  function saidLately(){
+    var now=Date.now(), fresh=saidAlone.filter(function(x){ return now-x.at<5*60000; });
+    saidAlone=[];
+    if(!fresh.length) return "";
+    return "(For you, not said by him. A moment ago you yourself said this to him, unasked: "+fresh.map(function(x){ return "«"+x.t+"»"; }).join(" then ")+". His words below come right after that. If they are short, such as yes, no, later, not now, a name or a time, they are his answer to what you said: act on it as such and never ask him what he is answering.)\n";
+  }
+  function sayAloud(text){ if(!cfg.speak) return; noteSaid(text); closeMic(); var v=Speaker(); v.push(text); v.end(); }
   if(hasCal) setInterval(function(){
     if(!calAllowed()) return;
     var now=Date.now();
