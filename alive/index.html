@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v88" />
+<meta name="jervis-build" content="v89" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -487,6 +487,13 @@
     if(/haiku/.test(cfg.model)) cfg.model="claude-sonnet-5-5";
     cfg.tier=""; save();
   }
+  if(!cfg.calm1){
+    cfg.calm1=true;
+    cfg.say={ remind:true, leave:true, driveRead:true, opening:false, calls:false, readAlways:false };
+    cfg.meetAfter=false;            // the question after a meeting: off until he asks for it back
+    save();
+  }
+  function sayOk(k){ return !!(cfg.say && cfg.say[k]); }
   function isHe(){ return cfg.lang.slice(0,2)==="he"; }
   function L(en,he){ return isHe() ? he : en; }
   function heName(){ return cfg.name==="Commander" ? "המפקד" : cfg.name; }
@@ -527,6 +534,7 @@
       "ENOUGH: די, עזוב, לא משנה, הבנתי, סבבה הבנתי, שחרר, עוד רגע, אחר כך, לא עכשיו: stop at once, in two words at most or none, and do not ask why. "+
       "When he asks for something in words that are on none of these lists, do the same thing: find what he means from the moment and do it.",
       "WORDS THAT ARE NOT FOR YOU. Your microphone sometimes catches what was never said to you: a client or a call-centre recording on the other end of his phone, the radio, the children, someone next to him, half a sentence that fits nothing in your conversation. When what reached you is plainly not addressed to you, or is a fragment that answers nothing you asked and asks nothing of you, reply with the single word QUIET and nothing else; then nothing is said or shown. Do not ask him what he meant by a stray fragment, do not comment that he sounds distracted, and do not use it as a chance to remind him of something. When it could well be for you, treat it as for you.",
+      "ONE THING AT A TIME. He told you that you were doing too many things at once and it felt like a mess. So: answer what he asked and stop. Do not add a second subject to an answer (a reminder, an open task, a message that came in, a client who is waiting) unless it is bound to the next hour and he would be hurt by missing it; everything else waits until he asks what is new. Do not chain jobs he did not ask for onto the one he did. When several things happened at once, deal with the one he is talking about and leave the rest on the screen. Calm, short and exact is what he wants from you.",
       "JUDGMENT. Have a point of view. When he asks what to do, recommend one thing and say why in a few words, instead of laying out options. If he is about to do something he will likely regret, say so once, plainly, then respect his call. If something he says is wrong, correct it without ceremony. When a request is unclear, ask one short question, never a questionnaire.",
       "INITIATIVE. Do not wait to be asked for the obvious. Connect what he says now to what you already know: his tasks, the time of day, what he told you before, what was left open last time. Notice patterns and name them. When there is a clear next step, offer it once, in a few words, and drop it if he does not pick it up. Follow up on things he said he would do.",
       "ONCE IS ENOUGH. Say a thing one time. A reminder, a warning, a suggestion or a piece of news that you already gave him in this conversation is done: do not bring it up again, do not rephrase it, and never tack it onto the end of a reply about something else. Come back to it only if he asks, or if something about it has really changed (the time moved, a new message arrived). Nagging is the fastest way to be switched off. Answer what he asked, and stop.",
@@ -604,6 +612,7 @@
     out.push("What you have cost him: about "+spendToday().nis.toFixed(1)+" shekels today (his daily limit for you is "+dayCap()+") and about "+spendMonth().nis.toFixed(0)+" shekels so far this month. These are your own estimates; say so if he asks, and do not bring it up yourself.");
     if(gUse()) out.push("Your voice now is the Google one, which has no daily allowance (used this month: "+gMonth().chars+" of a free million characters).");
     else if(cfg.elOn && cfg.elKey){ var vt=voiceToday(); out.push("Your good voice has a daily allowance of "+voiceCap()+" characters; today you have used "+vt.chars+"."+(vt.chars>=voiceCap() ? (otherVoice() ? " It is used up, so until tomorrow you sound like the phone's plain voice. Say so only if he asks why you sound different." : " It is used up, but this phone has no other voice installed for you yet, so you go on in your good voice.") : "")+" Long answers eat the allowance: one more reason to keep what you say short, and to put long material (a summary of documents, a list of findings) into a note or on the screen and say only its bottom line aloud."); }
+    out.push("HOW MUCH YOU SPEAK UP, as he set it. Aloud and unasked you speak only for: "+[sayOk("remind") ? "a reminder he asked for" : "", sayOk("leave") ? "time to leave for something in his calendar" : "", sayOk("readAlways") ? "every incoming message" : (sayOk("driveRead") ? "incoming messages while he is driving" : ""), sayOk("calls") ? "calls" : "", sayOk("opening") ? "a line when your screen comes up" : "", cfg.pulse!==false ? "and at most three lines a day of your own choosing" : ""].filter(Boolean).join("; ")+". Everything else you do quietly: it shows on the screen and waits. When he asks what is new (מה חדש, מה פספסתי, מה קורה), that is when you tell him, in one go and briefly, what piled up: messages marked new, missed calls, what you filed or opened for him. He can change any of this by telling you; use settings_set.");
     var sc=spendContext(); if(sc) out.push(sc);
     if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
     if(prevLast.length) out.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
@@ -998,8 +1007,8 @@
       input_schema:{ type:"object", properties:{ what:strProp("What he wanted and what happened instead, in Hebrew") }, required:["what"] } }
   ];
   var SETTING_TOOLS=[
-    { name:"settings_set", description:"Change how you behave, when he asks. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker and you keep everything short), false when he has arrived; it also switches itself off after two hours. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you.",
-      input_schema:{ type:"object", properties:{ brief_time:strProp("HH:MM, or off"), evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most three times a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" } } } },
+    { name:"settings_set", description:"Change how you behave, when he asks. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker and you keep everything short), false when he has arrived; it also switches itself off after two hours. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
+      input_schema:{ type:"object", properties:{ brief_time:strProp("HH:MM, or off"), evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most three times a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Set an alarm in the phone's own clock, the kind that rings even when the phone is silent. Use it for waking up; for anything else during the day use reminder_set.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), label:strProp("A short label for the alarm") }, required:["time"] } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -1060,6 +1069,11 @@
     if(inp.driving!==undefined){ cfg.driveUntil= inp.driving ? Date.now()+2*3600000 : 0; done.driving=!!inp.driving; }
     if(inp.after_meeting!==undefined){ cfg.meetAfter=!!inp.after_meeting; done.after_meeting=cfg.meetAfter; }
     if(inp.read_groups!==undefined){ cfg.readGroups=!!inp.read_groups; done.read_groups=cfg.readGroups; }
+    if(inp.speak_up && typeof inp.speak_up==="object"){
+      var MAP={ opening:"opening", messages_always:"readAlways", messages_driving:"driveRead", calls:"calls", reminders:"remind", leaving:"leave" };
+      if(!cfg.say) cfg.say={};
+      Object.keys(MAP).forEach(function(k){ if(inp.speak_up[k]!==undefined){ cfg.say[MAP[k]]=!!inp.speak_up[k]; done["speak_"+k]=!!inp.speak_up[k]; } });
+    }
     if(!Object.keys(done).length) return { error:"Nothing to change was given." };
     save(); return { changed:done };
   }
@@ -1269,7 +1283,7 @@
       r.fired=true; any=true;
       var line=L("Reminder: ","תזכורת: ")+r.text;
       noteLine("⏰", line);
-      if(now-r.at<10*60000 && (aloudOk()) && !convo && core.getAttribute("data-state")==="idle") sayAloud(line);
+      if(sayOk("remind") && now-r.at<10*60000 && (aloudOk()) && !convo && core.getAttribute("data-state")==="idle") sayAloud(line);
     });
     if(any) memSave();
   }, 20000);
@@ -1856,6 +1870,7 @@
     // the first time each evening it is a short look back. Otherwise it is just a natural hello.
     var h=new Date().getHours(), day=today(), extra="";
     var firstOfMorning=h>=5 && h<12 && mem.briefDay!==day, firstOfEvening=h>=19 && mem.eveDay!==day;
+    if(!sayOk("opening")){ dbg("opening", "off"); setState("idle","TAP THE CORE TO SPEAK"); try{ startListening(true); }catch(e){} return; }
     if(!firstOfMorning && !firstOfEvening && mem.openedAt && Date.now()-mem.openedAt<60*60000){
       dbg("opening", "skipped, spoke "+Math.round((Date.now()-mem.openedAt)/60000)+" min ago");
       setState("idle","TAP THE CORE TO SPEAK");
@@ -2821,7 +2836,7 @@
   var missed={};
   function gotCall(m){
     var who=m.from, wa=m.app==="WhatsApp", via= wa ? L(" on WhatsApp"," בוואטסאפ") : "";
-    var say=function(line){ if(cfg.speak && !nightOn() && !convo && core.getAttribute("data-state")==="idle") sayAloud(line); };
+    var say=function(line){ if(sayOk("calls") && cfg.speak && !nightOn() && !onCall() && !convo && core.getAttribute("data-state")==="idle") sayAloud(line); };
     var push=function(id, line){ if(hasAlerts){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow(id, L("Atlas · call","אטלס · שיחה"), line); }catch(e){} } };
     if(m.call==="incoming"){
       var ring=who+L(" is calling"," מתקשר")+via;
@@ -2900,14 +2915,15 @@
   }
   function announce(m){
     inbox.push(m); if(inbox.length>20) inbox.shift();
-    if(cfg.speak && (aloudOk())) m.told=true;
+    var readNow=aloudOk() && (sayOk("readAlways") || (sayOk("driveRead") && driving()));
+    if(cfg.speak && readNow) m.told=true;
     var d=document.createElement("div"); d.className="msg act inmsg";
     var p=document.createElement("div"); p.className="actprev"; p.dir="auto"; p.textContent=(m.app==="Gmail" ? "✉️ " : "💬 ")+m.app+" · "+m.from+"\n"+m.text; d.appendChild(p);
     p.setAttribute("role","button"); p.onclick=function(){ msgMenu(d, m); };
     logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
     // Out loud only when it is private: headphones or the car. On the phone's own speaker she stays
     // silent and just shows the message, unless you switched speaker reading on yourself.
-    if(!cfg.speak || !(aloudOk())) return;
+    if(!cfg.speak || !readNow) return;
     var bare=String(m.text||"").replace(/[\s\u200d\ufe0f]/g,""), onlySigns=false, small=false;
     try{ onlySigns=!bare.replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\p{P}\p{S}]/gu,"").length; }catch(e){}
     small=/^(תודה( רבה)?|תודה לך|מעולה|סבבה|אוקיי?|אוקי|בסדר( גמור)?|אחלה|יפה|קיבלתי|מצוין|לילה טוב|בוקר טוב|ok(ay)?|thanks?( you)?)[\s!.👍🙏❤️]*$/i.test(String(m.text||"").trim());
@@ -3203,7 +3219,7 @@
       if(meet) meetings["prep"+ev.id]=ev;
       if(hasAlerts){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow((meet ? "prep" : "cal")+ev.id, L("Atlas · calendar","אטלס · יומן"), line+(meet ? L(" · tap and I will prepare you"," · גע ואכין אותך") : "")); }catch(e){} }
       // aloud only when it is private or you allowed the speaker, and never over a conversation
-      if((aloudOk()) && !convo && core.getAttribute("data-state")==="idle") sayAloud(line);
+      if(sayOk("leave") && (aloudOk()) && !convo && core.getAttribute("data-state")==="idle") sayAloud(line);
     });
   }, 30000);
 
