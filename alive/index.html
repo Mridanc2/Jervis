@@ -876,7 +876,7 @@
     try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){}
     return usd*NIS_PER_USD;
   }
-  function dayCap(){ var c=Number(cfg.dayCap); return c>0 ? c : 3; }                 // shekels a day
+  function dayCap(){ var c=Number(cfg.dayCap); return c>0 ? c : 8; }                 // shekels a day
   function spendLevel(){ var n=spendToday().nis, c=dayCap(); return n>=2*c ? 2 : (n>=c ? 1 : 0); }
   function lightFirst(){ return cfg.tier==="light" && cfg.model!==LIGHT_MODEL; }       // talking with him runs on the strong brain unless the light one is asked for
   function modelNow(){ return (lightFirst() || spendLevel()>=1) ? LIGHT_MODEL : cfg.model; }
