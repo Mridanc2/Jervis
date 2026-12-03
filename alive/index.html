@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v79" />
+<meta name="jervis-build" content="v80" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -523,7 +523,7 @@
       "REMINDERS. A task is something to do; a reminder is a moment. When he gives a time ('at five', 'in an hour', 'tomorrow morning'), set a reminder with reminder_set, and add a task as well only if it is a real piece of work. Say back the time you set, in a few words. When a task of his gets a clear time, offer a reminder for it once.",
       "CALLS. You are told when someone rings him and when a call was missed; missed calls appear among the recent messages. A missed call from his children, his partner or his parents matters: if he talks to you after one and has not dealt with it, mention it once, first. To call someone back, give him the way in at once (offer_action call with now, or the chat). You do not answer or place calls yourself.",
       "REACHING PEOPLE. People are often saved on his phone under a nickname, not their formal name (your notes on a person say so when you know it). Before telling him a contact was not found, try the name as it appears in the recent messages and in your notes, and search contacts by the nickname. When he wants to write to someone whose message is among the recent ones and can be answered, send_reply on their latest message is the way a new message reaches that chat: read him the exact text, and send after his yes. Only when neither works, open the chat with the text ready for him.",
-      "HIS MESSAGES. If he asks what messages came in, read out the recent incoming messages listed for you. When he wants to answer one, work out the wording with him, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If he changes the wording, read the new version back and ask again. If he says no or goes quiet, send nothing."
+      "HIS MESSAGES. A message is waiting for an answer only if it is marked new or he asks about it. One marked as dealt with by him, or already answered, is finished business: you never ask whether to answer it. Before offering to answer anyone, look at how that message is marked. If he asks what messages came in, read out the recent incoming messages listed for you. When he wants to answer one, work out the wording with him, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If he changes the wording, read the new version back and ask again. If he says no or goes quiet, send nothing."
     ].filter(Boolean).join("\n\n");
     var out=[ { type:"text", text:fixed, cache_control:{ type:"ephemeral", ttl:"1h" } } ];
     var steady=vaultParts().steady;
@@ -2642,7 +2642,7 @@
   var inbox=[], msgQueue=[];
   function msgContext(){
     if(!inbox.length) return "";
-    return "Recent incoming messages on their phone, newest last (id, sender, text): "+inbox.slice(-6).map(function(m){ return "["+m.id+"] "+m.app+" from "+m.from+": "+m.text.slice(0,300)+(m.answered ? " (ALREADY ANSWERED: you sent his reply \""+String(m.answered).slice(0,200)+"\". It is done; never offer to answer it or draft it again)" : (m.canReply ? "" : " (cannot be answered from here)"))+(m.told || m.answered ? " (he already knows about this one; do not mention it again unless he asks)" : " (new)"); }).join(" | ")+".";
+    return "Recent incoming messages on their phone, newest last (id, sender, text): "+inbox.slice(-6).map(function(m){ return "["+m.id+"] "+m.app+" from "+m.from+": "+m.text.slice(0,300)+(m.answered ? " (ALREADY ANSWERED: you sent his reply \""+String(m.answered).slice(0,200)+"\". It is done; never offer to answer it or draft it again)" : (m.self==="opened" ? " (HE DEALT WITH THIS ONE HIMSELF: he opened this chat in "+m.app+" on his own after it arrived, and most likely answered there. It is not waiting for anything. Never offer to answer it, never ask whether to answer it, do not count it among messages that need a reply, and do not read it out; speak of it only if he asks about it)" : (m.self==="dismissed" ? " (he saw this one and cleared it himself; do not bring it up or offer to answer it unless he asks)" : (m.canReply ? "" : " (cannot be answered from here)"))))+(m.told || m.answered ? " (he already knows about this one; do not mention it again unless he asks)" : " (new)"); }).join(" | ")+".";
   }
   var MESSAGE_TOOLS=[
     { name:"send_reply", description:"Send a reply to one of the recent incoming messages, through the phone, as the user. Never call this on your own initiative. First say the exact reply aloud and ask whether to send it; call this only after they clearly said yes to that exact wording.",
@@ -2836,6 +2836,14 @@
       msgQueue.push(m); if(msgQueue.length>8) msgQueue.shift();
       triageLater(m);
       pumpMessages();
+    };
+    window.NovaBridge.onHandled=function(h){
+      var ids=(h && h.ids) || [], how=String((h && h.how) || "");
+      if(!ids.length) return;
+      var hit=function(m){ return ids.indexOf(m.id)>=0; }, n=0;
+      msgQueue=msgQueue.filter(function(m){ if(hit(m)){ n++; return false; } return true; });      // not yet read out: never will be
+      inbox.forEach(function(m){ if(hit(m) && !m.answered){ m.self=how; m.told=true; n++; } });
+      dbg("msg-self", how+" "+ids.length+"/"+n);
     };
     setInterval(pumpMessages, 2500);
   }
