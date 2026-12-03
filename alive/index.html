@@ -918,15 +918,17 @@
   function dayCap(){ var c=Number(cfg.dayCap); return c>0 ? c : 8; }                 // shekels a day
   function spendLevel(){ var n=spendToday().nis, c=dayCap(); return n>=2*c ? 2 : (n>=c ? 1 : 0); }
   function lightFirst(){ return cfg.tier==="light" && cfg.model!==LIGHT_MODEL; }       // talking with him runs on the strong brain unless the light one is asked for
-  function modelNow(){ return (lightFirst() || spendLevel()>=1) ? LIGHT_MODEL : cfg.model; }
+  function hardCap(){ return Math.max(20, dayCap()*2.5); }
+  function overHard(){ return spendToday().nis>=hardCap(); }
+  function modelNow(){ return (lightFirst() || overHard()) ? LIGHT_MODEL : cfg.model; }
   setTimeout(function(){ try{ dbg("brain", "set="+cfg.model+" was="+(cfg.wasModel||"")+" tier="+(cfg.tier||"")+" now="+modelNow()+" spent="+spendToday().nis.toFixed(2)+"/"+dayCap()); }catch(e){} }, 4000);
   var STRONG_TOOL={ name:"strong_brain", description:"Hand this request to your stronger brain. You are answering on your light, quick, cheap brain, which is right for ordinary talk: the time, a reminder, a task, a quick question, reading a message, a joke, good morning and good night. Call this at once, before saying anything, when the request needs careful work in several steps or a mistake would matter: planning or saving a drive inside Waze, working inside another app step by step, booking something in the browser, going through or tidying his mail, preparing him for a meeting or writing one up, updating his leads or his target, a real question about his health routine or his money, drafting something that will be sent in his name, or when you already tried and it did not come out right. Do not call it for anything a quick answer settles. After the call the stronger brain takes over this request from the start; you say nothing more.",
     input_schema:{ type:"object", properties:{ reason:strProp("In a few words, why this needs the stronger brain") }, required:["reason"] } };
   function spendContext(){
     var sp=spendToday(), lv=spendLevel(); if(!lv) return "";
-    var t="WHAT YOU COST TODAY: about "+sp.nis.toFixed(1)+" shekels, over the daily limit of "+dayCap()+" that he set for you. Because of that your stronger brain is switched off until tomorrow and you do not speak up on your own today.";
-    if(lv>=2) t+=" You are past twice the limit: keep answers short and do not start long multi-step jobs (planning drives in Waze, working through his mail, browsing to book something) unless he says to go on anyway; if he asks for one, tell him in a few words that it would go over today's budget and ask whether to do it anyway.";
-    if(sp.told<lv) t+=" He does not know this yet: tell him now, once, in one light sentence, then get on with what he asked.";
+    var t="WHAT YOU COST TODAY: about "+sp.nis.toFixed(1)+" shekels, over the daily limit of "+dayCap()+" that he set for you. He chose that you carry on as you are when this happens, so nothing changes in how you work, except that you do not speak up on your own for the rest of today.";
+    if(overHard()) t="WHAT YOU COST TODAY: about "+sp.nis.toFixed(1)+" shekels, past the hard stop of "+hardCap()+". Until tomorrow you are on your lighter brain: keep answers short and do not start long multi-step jobs unless he says to go on anyway; if he asks for one, tell him in a few words that today's budget is spent and ask whether to do it anyway.";
+    if(sp.told<lv) t+=" He does not know this yet: tell him now, once, in one light sentence with the figure, then get on with what he asked.";
     return t;
   }
 
@@ -2293,7 +2295,7 @@
     // working copy for this turn — grows if a server-side tool (web search) pauses
     var turn=history.slice();
     var askedStrong=/תחשוב (על זה )?(טוב|חזק|לעומק|היטב|רציני)|תפעיל את המוח החזק|think hard/i.test(String(text||""));
-    var overToday=spendLevel()>=1 && !/בכל זאת|go on anyway/i.test(String(text||""));
+    var overToday=overHard() && !/בכל זאת|go on anyway/i.test(String(text||""));
     var turnModel= (askedStrong && !overToday) ? cfg.model : modelNow();
     var canClimb= turnModel!==cfg.model && !overToday, triedStrong=false;
     var tools=[];
@@ -2315,7 +2317,7 @@
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
 
     var useModel=turnModel, lvNow=spendLevel(), goOn=/בכל זאת|תמשיך|go on anyway/i.test(String(text||""));
-    var maxHops= (lvNow>=2 && !goOn) ? 6 : 90;   // a whole reading job inside an app takes many small steps
+    var maxHops= (overHard() && !goOn) ? 6 : 90;   // a whole reading job inside an app takes many small steps
     var sysNow=systemPrompt(), plainCache=false;
     if(!hidden && lvNow){ var spT=spendToday(); if(spT.told<lvNow){ spT.told=lvNow; memSave(); } }
     function marked(list){
