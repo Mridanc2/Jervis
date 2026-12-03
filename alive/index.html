@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v75" />
+<meta name="jervis-build" content="v76" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -527,7 +527,7 @@
     ].filter(Boolean).join("\n\n");
     var out=[ { type:"text", text:fixed, cache_control:{ type:"ephemeral", ttl:"1h" } } ];
     var steady=vaultParts().steady;
-    if(steady) out.push({ type:"text", text:steady, cache_control:{ type:"ephemeral" } });
+    if(steady) out.push({ type:"text", text:steady, cache_control:{ type:"ephemeral", ttl:"1h" } });
     out.push({ type:"text", text:memContext() });
     return out;
   }
@@ -2078,7 +2078,7 @@
           if(b && (b.type==="tool_use" || b.type==="server_tool_use")){ try{ b.input=parts[ev.index] ? JSON.parse(parts[ev.index]) : (b.input||{}); }catch(e){ b.input={}; } }
         } else if(ev.type==="message_start"){
           var u=ev.message && ev.message.usage;
-          if(u){ turnUse.n++; turnUse.full+=u.input_tokens||0; turnUse.read+=u.cache_read_input_tokens||0; turnUse.write+=u.cache_creation_input_tokens||0;
+          if(u){ turnUse.n++; turnUse.full+=u.input_tokens||0; turnUse.read+=u.cache_read_input_tokens||0; turnUse.write+=u.cache_creation_input_tokens||0; turnUse.hour=(turnUse.hour||0)+((u.cache_creation||{}).ephemeral_1h_input_tokens||0);
             turnUse.nis=Math.round(((turnUse.nis||0)+spendAdd(body.model, u))*1000)/1000; }
         } else if(ev.type==="message_delta"){
           if(ev.delta && ev.delta.stop_reason) data.stop_reason=ev.delta.stop_reason;
