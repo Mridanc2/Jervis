@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v73" />
+<meta name="jervis-build" content="v74" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -525,10 +525,11 @@
       "REACHING PEOPLE. People are often saved on his phone under a nickname, not their formal name (your notes on a person say so when you know it). Before telling him a contact was not found, try the name as it appears in the recent messages and in your notes, and search contacts by the nickname. When he wants to write to someone whose message is among the recent ones and can be answered, send_reply on their latest message is the way a new message reaches that chat: read him the exact text, and send after his yes. Only when neither works, open the chat with the text ready for him.",
       "HIS MESSAGES. If he asks what messages came in, read out the recent incoming messages listed for you. When he wants to answer one, work out the wording with him, say the exact reply aloud, ask whether to send it, and call send_reply only after a clear yes. If he changes the wording, read the new version back and ask again. If he says no or goes quiet, send nothing."
     ].filter(Boolean).join("\n\n");
-    return [
-      { type:"text", text:fixed, cache_control:{ type:"ephemeral" } },
-      { type:"text", text:memContext() }
-    ];
+    var out=[ { type:"text", text:fixed, cache_control:{ type:"ephemeral", ttl:"1h" } } ];
+    var steady=vaultParts().steady;
+    if(steady) out.push({ type:"text", text:steady, cache_control:{ type:"ephemeral" } });
+    out.push({ type:"text", text:memContext() });
+    return out;
   }
 
   // ---------- memory, tasks and inner state (kept in this browser only) ----------
@@ -561,7 +562,7 @@
     var mc=msgContext(); if(mc) out.push(mc);
     var dc=didContext(); if(dc) out.push(dc);
     var cc=calContext(); if(cc) out.push(cc);
-    var vc=vaultContext(); if(vc) out.push(vc);
+    var vc=vaultParts().moving; if(vc) out.push(vc);
     if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
     if(prevLast.length) out.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
     return out.join(" ");
@@ -871,7 +872,7 @@
       "Speak only if a person who knows him well and cares about him would actually interrupt him for it at this moment: something bound to the clock that he looks about to miss (time to leave for a meeting in another town, the next step of his health routine on a day whose hours have shifted, a promise made for today that is still open as the day closes); someone close to him who has been waiting for an answer for hours; a real chance toward his work target that runs out today.\n"+
       "Never speak for something his phone already rings for (his six daily health alarms; every calendar event gets its own alert ten minutes before), for anything you already said or did (it is listed below), for general encouragement, for a summary, or for more than one thing. If you spoke earlier today and nothing new has happened since, stay silent. Most of the time the right answer is silence, and silence is a good answer.\n"+
       "Answer with JSON only: {\"speak\":false} or {\"speak\":true,\"text\":\"one or two short spoken sentences in Hebrew, addressed to him the way a good friend would say it, light and not official, masculine when you speak of yourself, no greeting\"}.";
-    var user="What you know right now:\n"+memContext()+"\n\nUnprompted lines you already gave him today: "+(pz.said||0)+" of 3.";
+    var user="What you know right now:\n"+vaultParts().steady+"\n\n"+memContext()+"\n\nUnprompted lines you already gave him today: "+(pz.said||0)+" of 3.";
     var body={ model:cfg.model, max_tokens:300, system:system, messages:[{ role:"user", content:user }] };
     if(/-5-5$/.test(cfg.model)) body.output_config={ effort:"low" };
     fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
@@ -1273,6 +1274,11 @@
       }
     }, function(){ vaultUp=false; });
   }
+  function vaultParts(){
+    var all=vaultContext(), cut=all.indexOf("\n\nDAILY NOTE ");
+    if(!vaultUp || !all || cut<0) return { steady:"", moving:all };
+    return { steady:all.slice(0, cut), moving:"The latest pages of your daily notes:"+all.slice(cut) };
+  }
   function vaultContext(){
     if(!stationOn()) return "";
     if(!vaultUp) return "Your long memory (the notes on his home computer) cannot be reached right now, probably because that computer is off. Work from what you have, and do not pretend to remember more.";
@@ -1402,10 +1408,10 @@
     return "WHAT YOU HAVE ALREADY DONE for him in the last hours, oldest first (these are finished; do not do them again, do not ask him about them as if they were open, and if he refers to one of them you know exactly what he means): "+
       recent.map(function(x){ var m=Math.round((now-x.t)/60000); return "["+(m<1 ? "just now" : (m<60 ? m+" min ago" : Math.round(m/60)+" h ago"))+"] "+x.s; }).join(" | ")+".";
   }
-  var turnTrace=[], turnT0=0, lastTurn=null;
+  var turnTrace=[], turnT0=0, lastTurn=null, turnUse={ n:0, full:0, read:0, write:0 };
   function turnEnd(how, chars){
     if(!turnT0) return;
-    lastTurn={ how:how, ms:Math.round(performance.now()-turnT0), tools:turnTrace.slice(0,40), chars:chars||0 };
+    lastTurn={ how:how, ms:Math.round(performance.now()-turnT0), use:turnUse, chars:chars||0, tools:turnTrace.slice(0,40) };
     dbg("turn", JSON.stringify(lastTurn).slice(0,560));
     turnT0=0;
   }
@@ -2032,6 +2038,9 @@
         } else if(ev.type==="content_block_stop"){
           b=data.content[ev.index];
           if(b && (b.type==="tool_use" || b.type==="server_tool_use")){ try{ b.input=parts[ev.index] ? JSON.parse(parts[ev.index]) : (b.input||{}); }catch(e){ b.input={}; } }
+        } else if(ev.type==="message_start"){
+          var u=ev.message && ev.message.usage;
+          if(u){ turnUse.n++; turnUse.full+=u.input_tokens||0; turnUse.read+=u.cache_read_input_tokens||0; turnUse.write+=u.cache_creation_input_tokens||0; }
         } else if(ev.type==="message_delta"){
           if(ev.delta && ev.delta.stop_reason) data.stop_reason=ev.delta.stop_reason;
         } else if(ev.type==="error"){
@@ -2095,13 +2104,24 @@
     if(hasHands) tools=tools.concat(PHONE_TOOLS);
     if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
     var hops=0; // guards the budget tool loop
-    turnTrace=[]; turnT0=performance.now();
+    turnTrace=[]; turnT0=performance.now(); turnUse={ n:0, full:0, read:0, write:0 };
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
 
+    var sysNow=systemPrompt(), plainCache=false;
+    function marked(list){
+      var out=list.slice(), i=out.length-1, m=out[i];
+      if(!m || m.role!=="user") return out;
+      var c= typeof m.content==="string" ? [{ type:"text", text:m.content }] : m.content.slice();
+      if(!c.length) return out;
+      c[c.length-1]=Object.assign({}, c[c.length-1], { cache_control:{ type:"ephemeral" } });
+      out[i]={ role:m.role, content:c };
+      return out;
+    }
     function send(){
-      var body={ model:cfg.model, max_tokens:4096, system:systemPrompt(), messages:turn };
+      var body={ model:cfg.model, max_tokens:4096, system:sysNow, messages: plainCache ? turn : marked(turn) };
+      if(plainCache) body.system=sysNow.map(function(b){ return b.cache_control ? Object.assign({}, b, { cache_control:{ type:"ephemeral" } }) : b; });
       if(/-5-5$/.test(cfg.model)) body.output_config={ effort:"low" };
-      if(tools && tools.length){ body.tools=tools.slice(); var lt=body.tools.length-1; body.tools[lt]=Object.assign({}, body.tools[lt], { cache_control:{ type:"ephemeral" } }); }
+      if(tools && tools.length){ body.tools=tools.slice(); var lt=body.tools.length-1; body.tools[lt]=Object.assign({}, body.tools[lt], { cache_control: plainCache ? { type:"ephemeral" } : { type:"ephemeral", ttl:"1h" } }); }
       claudeStream(body, function(t){
         streamed=true; live+=t; markText();
         if(voice) voice.push(t);
@@ -2114,6 +2134,10 @@
           send(); return;
         }
         if(cfg.prevModel){ cfg.prevModel=""; save(); }
+        if(data.error && !plainCache && /cache|ttl/i.test(String(data.error.message||""))){
+          plainCache=true; dbg("cache-refused", String(data.error.message||"").slice(0,120));
+          send(); return;
+        }
         if(data.error){
           thinking.remove(); stopSpeaking();
           setState("idle","ERROR");
