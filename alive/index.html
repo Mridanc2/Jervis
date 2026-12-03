@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v72" />
+<meta name="jervis-build" content="v73" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1799,8 +1799,20 @@
   function setState(s, label){
     core.setAttribute("data-state", s);
     if(s==="speaking"){
-      if(nativeWake && cfg.always && !waking){ try{ if(window.NovaNative.wakeStart()) waking=true; }catch(e){} }
-    } else if(s!=="idle") wakeOff();
+      if(nativeWake && cfg.always){
+        try{
+          if(window.NovaNative.wakeStartCut){ if(window.NovaNative.wakeStartCut(cfg.cutEcho!==false)){ waking=true; wakeCut=true; } }
+          else if(!waking && window.NovaNative.wakeStart()) waking=true;
+        }catch(e){}
+      }
+    } else {
+      if(wakeCut){                              // he finished speaking and was not cut off: note what the listener heard, and go back to ordinary listening
+        wakeCut=false;
+        try{ dbg("cut-none", String(window.NovaNative.wakeHeard()||"").slice(0,160)); }catch(e){}
+        if(s==="idle"){ try{ waking=!!window.NovaNative.wakeStart(); }catch(e){ waking=false; } }
+      }
+      if(s!=="idle") wakeOff();
+    }
     var sub=document.getElementById("coreSub");
     if(sub) sub.textContent={ listening:"LISTENING", thinking:"PROCESSING", speaking:"SPEAKING" }[s] || (cfg.apiKey ? "ONLINE" : "STANDBY");
     if(label!==undefined){
@@ -2318,16 +2330,18 @@
     }
   }
 
-  var nativeWake=false, waking=false;
+  var nativeWake=false, waking=false, wakeCut=false;
   try{ nativeWake=!!(window.NovaNative && window.NovaNative.wakeStart); }catch(e){}
   function wakeOff(){
     if(!waking) return;
-    waking=false; try{ window.NovaNative.wakeStop(); }catch(e){}
+    waking=false; wakeCut=false; try{ window.NovaNative.wakeStop(); }catch(e){}
   }
   function heardName(){
     waking=false;
+    var wasCut=wakeCut; wakeCut=false;
     if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
-      dbg("barge-in");
+      var heardWhat=""; try{ if(wasCut) heardWhat=String(window.NovaNative.wakeHeard()||"").slice(0,160); }catch(e){}
+      dbg("barge-in", heardWhat);
       stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK");
       convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true;
       setTimeout(function(){ startListening(false); }, 150);
