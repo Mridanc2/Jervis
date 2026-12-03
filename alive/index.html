@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v85" />
+<meta name="jervis-build" content="v86" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -586,7 +586,7 @@
     var cc=calContext(); if(cc) out.push(cc);
     var vc=vaultParts().moving; if(vc) out.push(vc);
     out.push("What you have cost him: about "+spendToday().nis.toFixed(1)+" shekels today (his daily limit for you is "+dayCap()+") and about "+spendMonth().nis.toFixed(0)+" shekels so far this month. These are your own estimates; say so if he asks, and do not bring it up yourself.");
-    if(cfg.elOn && cfg.elKey){ var vt=voiceToday(); out.push("Your good voice has a daily allowance of "+voiceCap()+" characters; today you have used "+vt.chars+"."+(vt.chars>=voiceCap() ? " It is used up, so until tomorrow you sound like the phone's plain voice. Say so only if he asks why you sound different." : "")); }
+    if(cfg.elOn && cfg.elKey){ var vt=voiceToday(); out.push("Your good voice has a daily allowance of "+voiceCap()+" characters; today you have used "+vt.chars+"."+(vt.chars>=voiceCap() ? (otherVoice() ? " It is used up, so until tomorrow you sound like the phone's plain voice. Say so only if he asks why you sound different." : " It is used up, but this phone has no other voice installed for you yet, so you go on in your good voice.") : "")+" Long answers eat the allowance: one more reason to keep what you say short, and to put long material (a summary of documents, a list of findings) into a note or on the screen and say only its bottom line aloud."); }
     var sc=spendContext(); if(sc) out.push(sc);
     if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
     if(prevLast.length) out.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
@@ -1943,9 +1943,12 @@
   function stopSpeaking(){
     speakRun++;      // anything still being fetched or queued for the old reply is dropped
     try{ if(synth) synth.cancel(); }catch(e){}
+    try{ if(phoneVoice()) window.NovaNative.ttsStop(); }catch(e){}
+    ttsWait={};
     try{ if(elAudio){ elAudio.pause(); elAudio.src=""; elAudio=null; } }catch(e){}
   }
   function browserSpeak(text){
+    if(sayPhone(text, function(){ afterSpeak(); })){ setState("speaking","SPEAKING"); return; }
     if(!synth) { afterSpeak(); return; }
     try{
       var u=new SpeechSynthesisUtterance(text);
@@ -2016,7 +2019,8 @@
   var elModels=null;
   function voiceToday(){ var v=mem.voice; if(!v || v.day!==today()){ v=mem.voice={ day:today(), chars:0 }; } return v; }
   function voiceCap(){ var c=Number(cfg.voiceCap); return c>0 ? c : 4000; }           // characters a day in the paid voice
-  function elUse(){ return !!(cfg.elOn && cfg.elKey && cfg.elVoice) && voiceToday().chars<voiceCap(); }
+  function otherVoice(){ try{ return !!(window.NovaNative && window.NovaNative.ttsCan && window.NovaNative.ttsCan(cfg.lang)) || (!window.NovaNative && !!window.speechSynthesis); }catch(e){ return false; } }
+  function elUse(){ return !!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice()); }
   function elFetch(text){
     var list= elModels || (isHe() ? ["eleven_v3_conversational","eleven_v3"] : ["eleven_flash_v2_5","eleven_multilingual_v2"]);
     var attempt=function(k){
@@ -2058,7 +2062,21 @@
   // ---------- talking while still thinking ----------
   // The reply arrives as a stream. Each finished sentence goes straight to the voice, so she starts
   // speaking after the first sentence instead of after the whole answer.
+  var ttsWait={}, ttsN=0;
+  function phoneVoice(){ try{ return !!(window.NovaNative && window.NovaNative.ttsSpeak); }catch(e){ return false; } }
+  function ttsDone(id){ var f=ttsWait[id]; if(f){ delete ttsWait[id]; f(); } }
+  // the phone's own voice; false when it could not start, so the caller can try something else
+  function sayPhone(text, cb){
+    if(!phoneVoice()) return false;
+    var id="t"+(++ttsN), ok=false, fired=false, once=function(){ if(fired) return; fired=true; delete ttsWait[id]; cb(); };
+    try{ if(window.NovaBridge) window.NovaBridge.onTtsDone=ttsDone; ok=!!window.NovaNative.ttsSpeak(id, String(text||""), cfg.lang); }catch(e){}
+    if(!ok) return false;
+    ttsWait[id]=once;
+    setTimeout(once, 4000+String(text||"").length*140);     // never left waiting if the phone forgets to say it finished
+    return true;
+  }
   function sayBrowser(text, cb){
+    if(sayPhone(text, cb)) return;
     if(!synth){ cb(); return; }
     try{
       var u=new SpeechSynthesisUtterance(text);
