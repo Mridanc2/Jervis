@@ -3038,6 +3038,10 @@
       var fromName=String(m.from||"").trim();
       if(fromName.toLowerCase()===String(m.app||"").toLowerCase() || /^(את\/ה|אתה|you)$/i.test(fromName)) return;   // the app talking about itself, or his own line
       if(/מחפשת שיחות חדשות|חיפוש הודעות חדשות|checking for new messages/i.test(m.text)) return;
+      // the app reporting on its own housekeeping: a backup, a restore, a transfer, anything counting up in per cent
+      var BUSY=/גיבוי|מגבה|מגבים|שחזור|משחזר|backup|backing up|restor(e|ing)|uploading|downloading/i, COUNTING=/\d+\s*%|\d+\s*(MB|GB|KB)|\d+\s*(of|מתוך)\s*\d+/i;
+      if(BUSY.test(fromName) || (BUSY.test(m.text) && COUNTING.test(m.text))) return;      // the sender is the backup itself, or the text counts its progress
+      if(/^\s*\d{1,3}\s*%\s*$/.test(m.text)) return;
       if(m.call){ gotCall(m); return; }           // someone rang: handled on its own, at once
       if(m.group && !cfg.readGroups) return;       // group chats stay quiet unless switched on
       msgQueue.push(m); if(msgQueue.length>8) msgQueue.shift();
