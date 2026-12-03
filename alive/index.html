@@ -122,6 +122,12 @@
   .detail .row.done .t{opacity:.5;text-decoration:line-through}
   .detail .row button{flex:none;background:none;border:1px solid var(--line);color:var(--cyan-soft);font:inherit;font-size:12px;padding:7px 9px;cursor:pointer;white-space:nowrap}
   .detail .row button.sure{color:#ff8a7a;border-color:#ff8a7a}
+  .detail .row .m.note{display:block;color:var(--txt);opacity:.85;margin-top:3px}
+  .detail .row.edit .t{flex:1}
+  .detail .ed{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;background:rgba(127,219,255,.06);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:15px;border-radius:2px;resize:vertical}
+  .detail .edbar{display:flex;gap:8px}
+  .detail .edbar button{flex:1;padding:9px 0;background:none;border:1px solid var(--line);color:var(--txt-dim);font:inherit;font-size:14px;cursor:pointer}
+  .detail .edbar button.on{color:var(--cyan);border-color:var(--cyan)}
   .detail .empty{padding:22px 0;color:var(--txt-dim);font-size:14px;text-align:center}
   .detail h3{font-size:12px;color:var(--txt-dim);font-weight:400;margin:16px 0 0}
 
@@ -597,7 +603,7 @@
     out.push("Right now it is "+new Date().toLocaleString("en-GB",{weekday:"long", day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"})+" where "+cfg.name+" is.");
     out.push(prevSeen ? "You last spoke "+ago(prevSeen)+"; this is conversation number "+mem.sessions+"." : "This is your first conversation together.");
     if(mem.facts.length) out.push("What you remember about them: "+mem.facts.slice(-60).map(function(f){ return "["+f.d+"] "+f.text; }).join(" | ")+".");
-    if(open.length) out.push("Their open tasks and reminders, each with its number: "+open.map(function(t){ return "#"+t.id+" "+t.text+(t.due?" (due "+t.due+")":""); }).join(" | ")+". Act on a task by its number, and when you report what you did, go by the count the tool returned, never by a guess.");
+    if(open.length) out.push("Their open tasks and reminders, each with its number: "+open.map(function(t){ return "#"+t.id+" "+t.text+(t.due?" (due "+t.due+")":"")+(t.note?" [where it stands: "+t.note+"]":""); }).join(" | ")+". Act on a task by its number, and when you report what you did, go by the count the tool returned, never by a guess.");
     var dm=dayMoments(); if(dm.length) out.push("Today's moments that you set (each reaches him at its hour; set the whole list again with day_moments when the day changes): "+dm.map(function(x){ return x.at+" "+x.text; }).join(" | ")+".");
     var rw=reminders().filter(function(r){ return !r.fired; });
     if(rw.length) out.push("Reminders waiting to go off: "+rw.map(function(r){ return "#"+r.id+" "+r.text+" ("+whenText(r.at)+")"; }).join(" | ")+".");
@@ -1780,7 +1786,8 @@
     }
     drawDetail(); detailEl.classList.add("show");
   }
-  function closeDetail(){ if(detailEl) detailEl.classList.remove("show"); }
+  function closeDetail(){ editing=0; if(detailEl) detailEl.classList.remove("show"); }
+  var editing=0;
   function drawDetail(){
     taskIds();
     var mk=function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; };
@@ -1801,9 +1808,31 @@
       var r=mk("div","row"+(t.done ? " done" : "")), txt=mk("div","t",t.text);
       txt.appendChild(mk("span","m","#"+t.id+(t.due ? " · עד "+t.due : "")+(t.d ? " · נוספה "+t.d : "")));
       r.appendChild(txt);
+      if(t.note) txt.appendChild(mk("span","m note","↳ "+t.note));
+      if(editing===t.id){
+        // the row becomes a small form: the wording, when it is due, and where it stands
+        r.innerHTML=""; r.className="row edit";
+        var box=mk("div","t"), ta=mk("textarea","ed"), du=mk("input","ed"), no=mk("textarea","ed"), bar=mk("div","edbar");
+        ta.value=t.text; ta.rows=2; ta.dir="auto"; ta.placeholder="המשימה";
+        du.type="text"; du.value=t.due||""; du.dir="auto"; du.placeholder="עד מתי (למשל: יום ראשון 10:00)";
+        no.value=t.note||""; no.rows=2; no.dir="auto"; no.placeholder="התקדמות או הערה (איפה זה עומד)";
+        var sv=mk("button","on","שמור"), ca=mk("button","","בטל"); sv.type="button"; ca.type="button";
+        sv.onclick=function(){
+          var nt=ta.value.replace(/\s+/g," ").trim(); if(!nt){ ta.focus(); return; }
+          t.text=nt.slice(0,300); t.due=du.value.trim().slice(0,60); t.note=no.value.replace(/\s+/g," ").trim().slice(0,300); t.edited=today();
+          if(!t.due) delete t.due; if(!t.note) delete t.note;
+          editing=0; memSave(); renderHud(); drawDetail(); dbg("task-edit", "#"+t.id);
+        };
+        ca.onclick=function(){ editing=0; drawDetail(); };
+        bar.appendChild(sv); bar.appendChild(ca);
+        box.appendChild(ta); box.appendChild(du); box.appendChild(no); box.appendChild(bar); r.appendChild(box);
+        setTimeout(function(){ try{ ta.focus(); }catch(e){} }, 60);
+        return r;
+      }
       var ok=mk("button","", t.done ? "החזר" : "בוצע"); ok.type="button";
       ok.onclick=function(){ t.done=!t.done; memSave(); renderHud(); drawDetail(); };
       r.appendChild(ok);
+      if(!t.done){ var ed=mk("button","","ערוך"); ed.type="button"; ed.onclick=function(){ editing=t.id; drawDetail(); }; r.appendChild(ed); }
       r.appendChild(delBtn(function(){ mem.tasks=mem.tasks.filter(function(q){ return q!==t; }); }));
       return r;
     };
