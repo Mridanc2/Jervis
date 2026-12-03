@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v76" />
+<meta name="jervis-build" content="v77" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -103,7 +103,7 @@
   .status.gold::before,.status.gold::after{background:var(--gold)}
 
   /* one-line read-out for narrow screens, where the side panels are hidden */
-  .ticker{display:none;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--txt-dim);text-align:center;padding:8px 14px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ticker{display:none;font-family:var(--mono);font-size:9px;letter-spacing:.11em;color:var(--txt-dim);text-align:center;padding:8px 14px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ticker b{color:var(--cyan-soft);font-weight:500}
   .inmsg .actprev{cursor:pointer}
   .msgmenu{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
@@ -564,6 +564,7 @@
     var cc=calContext(); if(cc) out.push(cc);
     var vc=vaultParts().moving; if(vc) out.push(vc);
     out.push("What you have cost him: about "+spendToday().nis.toFixed(1)+" shekels today (his daily limit for you is "+dayCap()+") and about "+spendMonth().nis.toFixed(0)+" shekels so far this month. These are your own estimates; say so if he asks, and do not bring it up yourself.");
+    if(cfg.elOn && cfg.elKey){ var vt=voiceToday(); out.push("Your good voice has a daily allowance of "+voiceCap()+" characters; today you have used "+vt.chars+"."+(vt.chars>=voiceCap() ? " It is used up, so until tomorrow you sound like the phone's plain voice. Say so only if he asks why you sound different." : "")); }
     var sc=spendContext(); if(sc) out.push(sc);
     if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
     if(prevLast.length) out.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
@@ -1736,7 +1737,7 @@
       var brain=(cfg.model.match(/sonnet|haiku|opus/i)||["CLAUDE"])[0].toUpperCase();
       var capTxt=b.daily_cap ? b.cap_left_today+" NIS" : "NOT SET";
       setText("hudBrain", cfg.apiKey ? brain : "NO KEY", cfg.apiKey ? "" : "warn");
-      setText("hudVoice", !cfg.speak ? "MUTED" : (cfg.elOn && cfg.elKey ? "ELEVENLABS" : "BROWSER"), cfg.speak ? "" : "off");
+      setText("hudVoice", !cfg.speak ? "MUTED" : (cfg.elOn && cfg.elKey ? (elUse() ? "ELEVENLABS" : "BASIC TODAY") : "BROWSER"), cfg.speak ? "" : "off");
       setText("hudWeb", cfg.web ? "ON" : "OFF", cfg.web ? "" : "off");
       setText("hudLink", cfg.budget ? "ON" : "OFF", cfg.budget ? "" : "off");
       setText("hudMem", mem.facts.length+(mem.facts.length===1 ? " FACT" : " FACTS"));
@@ -1749,15 +1750,15 @@
       var tk=document.getElementById("ticker");
       if(tk){
         tk.innerHTML="";
-        tk.appendChild(document.createTextNode(BUILD.toUpperCase()+(window.NovaNative ? " · "+shellVer : "")+"   ·   "));   // which version this screen is running, first so it is never cut off
-        var spNow=spendToday(), items=[["TASKS",open.length],["MEMORY",mem.facts.length],["MONTH","₪"+spendMonth().nis.toFixed(1)],["TODAY","₪"+spNow.nis.toFixed(2)+"/"+dayCap()]];
+        tk.appendChild(document.createTextNode(BUILD.toUpperCase()+(window.NovaNative ? "·"+shellVer : "")+" · "));   // which version this screen is running, first so it is never cut off
+        var spNow=spendToday(), items=[["TASKS",open.length],["MEM",mem.facts.length],["MONTH","₪"+spendMonth().nis.toFixed(0)],["DAY","₪"+spNow.nis.toFixed(1)]];
         if(b.daily_cap) items.push(["CAP LEFT",capTxt]);
         items.forEach(function(p,i){
-          tk.appendChild(document.createTextNode(i?"   ·   ":""));
-          var kind= p[0]==="TASKS" ? "tasks" : (p[0]==="MEMORY" ? "facts" : "");
+          tk.appendChild(document.createTextNode(i?" · ":""));
+          var kind= p[0]==="TASKS" ? "tasks" : (p[0]==="MEM" ? "facts" : "");
           var w=document.createElement("span"); w.appendChild(document.createTextNode(p[0]+" "));
           var v=document.createElement("b"); v.textContent=p[1]; w.appendChild(v);
-          if(p[0]==="TODAY" && spendLevel()) v.style.color="#ffb347";
+          if(p[0]==="DAY" && spendLevel()) v.style.color="#ffb347";
           if(kind){ w.className="tap"; w.setAttribute("role","button"); w.onclick=function(){ openDetail(kind); }; }
           tk.appendChild(w);
         });
@@ -1918,7 +1919,7 @@
     stopSpeaking();
     // ElevenLabs voice when a key is present. The reply is voiced sentence by sentence: a short opener is
     // requested first so sound starts quickly, and each next piece is fetched while the current one plays.
-    if(cfg.elOn && cfg.elKey && cfg.elVoice){
+    if(elUse()){
       setState("speaking","SPEAKING");
       var run=++speakRun, chunks=splitSpeech(text), jobs=[];
       var job=function(i){
@@ -1961,6 +1962,9 @@
   // The voice model: the quick conversational one first, and the slower full-quality one if this account
   // or this voice cannot use it. Whatever worked is remembered until the page is reopened.
   var elModels=null;
+  function voiceToday(){ var v=mem.voice; if(!v || v.day!==today()){ v=mem.voice={ day:today(), chars:0 }; } return v; }
+  function voiceCap(){ var c=Number(cfg.voiceCap); return c>0 ? c : 4000; }           // characters a day in the paid voice
+  function elUse(){ return !!(cfg.elOn && cfg.elKey && cfg.elVoice) && voiceToday().chars<voiceCap(); }
   function elFetch(text){
     var list= elModels || (isHe() ? ["eleven_v3_conversational","eleven_v3"] : ["eleven_flash_v2_5","eleven_multilingual_v2"]);
     var attempt=function(k){
@@ -1973,7 +1977,12 @@
           voice_settings:{ stability:0.45, similarity_boost:0.8, style:0.0, use_speaker_boost:true }
         })
       }).then(function(r){
-        if(r.ok){ elModels=list.slice(k); elModelName=list[k]; return r.blob(); }
+        if(r.ok){
+          elModels=list.slice(k); elModelName=list[k];
+          var v=voiceToday(); v.chars+=String(text||"").length; try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){}
+          if(v.chars>=voiceCap() && !v.said){ v.said=1; dbg("voice-cap", String(v.chars)); }
+          return r.blob();
+        }
         if(k+1<list.length && r.status!==401 && r.status!==429) return attempt(k+1);     // not a key or quota problem: try the next model
         return r.text().then(function(body){
           var why=""; try{ var j=JSON.parse(body), d=j.detail||j; why=(d && (d.message||d.status)) || (typeof d==="string" ? d : ""); }catch(e){}
@@ -2010,7 +2019,7 @@
   }
   function Speaker(){
     stopSpeaking();
-    var run=speakRun, buf="", chunks=[], jobs=[], i=0, busy=false, ended=false, useEL=!!(cfg.elOn && cfg.elKey && cfg.elVoice);
+    var run=speakRun, buf="", chunks=[], jobs=[], i=0, busy=false, ended=false, useEL=elUse();
     function job(k){ if(useEL && k<chunks.length && !jobs[k]){ jobs[k]=elFetch(chunks[k]); jobs[k].catch(function(){}); } return jobs[k]; }
     function done(){ busy=false; i++; pump(); }
     function pump(){
