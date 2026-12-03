@@ -563,6 +563,7 @@
     var dc=didContext(); if(dc) out.push(dc);
     var cc=calContext(); if(cc) out.push(cc);
     var vc=vaultParts().moving; if(vc) out.push(vc);
+    out.push("What you have cost him: about "+spendToday().nis.toFixed(1)+" shekels today (his daily limit for you is "+dayCap()+") and about "+spendMonth().nis.toFixed(0)+" shekels so far this month. These are your own estimates; say so if he asks, and do not bring it up yourself.");
     var sc=spendContext(); if(sc) out.push(sc);
     if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
     if(prevLast.length) out.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
@@ -856,6 +857,11 @@
   // Dollars per million tokens. The lighter model's price is taken on the high side, so the meter errs upward, never downward.
   var PRICE={ sonnet:{ full:2, out:10, read:.2, w5:2.5, w1:4 }, haiku:{ full:1, out:5, read:.1, w5:1.25, w1:2 }, opus:{ full:5, out:25, read:.5, w5:6.25, w1:10 } };
   var NIS_PER_USD=3.7, LIGHT_MODEL="claude-haiku-5-5";
+  function spendMonth(){
+    var k=today().slice(0,7), m=mem.spendMonth;
+    if(!m || m.month!==k) m=mem.spendMonth={ month:k, nis: k==="2026-12" ? Math.round(13.44*NIS_PER_USD*100)/100 : 0 };
+    return m;
+  }
   function spendToday(){ var sp=mem.spend; if(!sp || sp.day!==today()){ sp=mem.spend={ day:today(), nis:0, calls:0, told:0 }; } return sp; }
   function spendAdd(model, u){
     if(!u) return 0;
@@ -864,6 +870,7 @@
     if(w1+w5<wAll) w1+=wAll-w1-w5;                          // an unlabelled write is counted at the dearer rate
     var usd=((u.input_tokens||0)*pr.full+(u.output_tokens||0)*pr.out+(u.cache_read_input_tokens||0)*pr.read+w5*pr.w5+w1*pr.w1)/1e6;
     var sp=spendToday(); sp.nis=Math.round((sp.nis+usd*NIS_PER_USD)*10000)/10000; sp.calls++;
+    var sm=spendMonth(); sm.nis=Math.round((sm.nis+usd*NIS_PER_USD)*10000)/10000;
     try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){}
     return usd*NIS_PER_USD;
   }
@@ -1743,7 +1750,7 @@
       if(tk){
         tk.innerHTML="";
         tk.appendChild(document.createTextNode(BUILD.toUpperCase()+(window.NovaNative ? " · "+shellVer : "")+"   ·   "));   // which version this screen is running, first so it is never cut off
-        var spNow=spendToday(), items=[["TASKS",open.length],["MEMORY",mem.facts.length],["TODAY","₪"+spNow.nis.toFixed(2)+" / "+dayCap()]];
+        var spNow=spendToday(), items=[["TASKS",open.length],["MEMORY",mem.facts.length],["MONTH","₪"+spendMonth().nis.toFixed(1)],["TODAY","₪"+spNow.nis.toFixed(2)+"/"+dayCap()]];
         if(b.daily_cap) items.push(["CAP LEFT",capTxt]);
         items.forEach(function(p,i){
           tk.appendChild(document.createTextNode(i?"   ·   ":""));
