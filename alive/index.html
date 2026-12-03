@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v77" />
+<meta name="jervis-build" content="v78" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -855,8 +855,8 @@
   ];
 
   // ---- what he costs: every call to the model counted in money, against the daily limit he set ----
-  // Dollars per million tokens. The lighter model's price is taken on the high side, so the meter errs upward, never downward.
-  var PRICE={ sonnet:{ full:2, out:10, read:.2, w5:2.5, w1:4 }, haiku:{ full:1, out:5, read:.1, w5:1.25, w1:2 }, opus:{ full:5, out:25, read:.5, w5:6.25, w1:10 } };
+  // Dollars per million tokens, from the published price list on 3 December 2026 (the dearest model's row is an estimate).
+  var PRICE={ sonnet:{ full:2, out:10, read:.1, w5:2.5, w1:4 }, haiku:{ full:.1, out:.5, read:.01, w5:.125, w1:.2 }, opus:{ full:5, out:25, read:.5, w5:6.25, w1:10 } };
   var NIS_PER_USD=3.7, LIGHT_MODEL="claude-haiku-5-5";
   function spendMonth(){
     var k=today().slice(0,7), m=mem.spendMonth;
@@ -877,10 +877,13 @@
   }
   function dayCap(){ var c=Number(cfg.dayCap); return c>0 ? c : 3; }                 // shekels a day
   function spendLevel(){ var n=spendToday().nis, c=dayCap(); return n>=2*c ? 2 : (n>=c ? 1 : 0); }
-  function modelNow(){ return spendLevel()>=1 ? LIGHT_MODEL : cfg.model; }
+  function lightFirst(){ return cfg.tier!=="strong" && cfg.model!==LIGHT_MODEL; }      // the everyday brain is the light one
+  function modelNow(){ return (lightFirst() || spendLevel()>=1) ? LIGHT_MODEL : cfg.model; }
+  var STRONG_TOOL={ name:"strong_brain", description:"Hand this request to your stronger brain. You are answering on your light, quick, cheap brain, which is right for ordinary talk: the time, a reminder, a task, a quick question, reading a message, a joke, good morning and good night. Call this at once, before saying anything, when the request needs careful work in several steps or a mistake would matter: planning or saving a drive inside Waze, working inside another app step by step, booking something in the browser, going through or tidying his mail, preparing him for a meeting or writing one up, updating his leads or his target, a real question about his health routine or his money, drafting something that will be sent in his name, or when you already tried and it did not come out right. Do not call it for anything a quick answer settles. After the call the stronger brain takes over this request from the start; you say nothing more.",
+    input_schema:{ type:"object", properties:{ reason:strProp("In a few words, why this needs the stronger brain") }, required:["reason"] } };
   function spendContext(){
     var sp=spendToday(), lv=spendLevel(); if(!lv) return "";
-    var t="WHAT YOU COST TODAY: about "+sp.nis.toFixed(1)+" shekels, over the daily limit of "+dayCap()+" that he set for you. Because of that you are running on your lighter model until tomorrow and you do not speak up on your own today.";
+    var t="WHAT YOU COST TODAY: about "+sp.nis.toFixed(1)+" shekels, over the daily limit of "+dayCap()+" that he set for you. Because of that your stronger brain is switched off until tomorrow and you do not speak up on your own today.";
     if(lv>=2) t+=" You are past twice the limit: keep answers short and do not start long multi-step jobs (planning drives in Waze, working through his mail, browsing to book something) unless he says to go on anyway; if he asks for one, tell him in a few words that it would go over today's budget and ask whether to do it anyway.";
     if(sp.told<lv) t+=" He does not know this yet: tell him now, once, in one light sentence, then get on with what he asked.";
     return t;
@@ -908,8 +911,8 @@
       "Never speak for something his phone already rings for (his six daily health alarms; every calendar event gets its own alert ten minutes before), for anything you already said or did (it is listed below), for general encouragement, for a summary, or for more than one thing. If you spoke earlier today and nothing new has happened since, stay silent. Most of the time the right answer is silence, and silence is a good answer.\n"+
       "Answer with JSON only: {\"speak\":false} or {\"speak\":true,\"text\":\"one or two short spoken sentences in Hebrew, addressed to him the way a good friend would say it, light and not official, masculine when you speak of yourself, no greeting\"}.";
     var user="What you know right now:\n"+vaultParts().steady+"\n\n"+memContext()+"\n\nUnprompted lines you already gave him today: "+(pz.said||0)+" of 3.";
-    var body={ model:cfg.model, max_tokens:300, system:system, messages:[{ role:"user", content:user }] };
-    if(/-5-5$/.test(cfg.model)) body.output_config={ effort:"low" };
+    var body={ model:modelNow(), max_tokens:300, system:system, messages:[{ role:"user", content:user }] };
+    if(/-5-5$/.test(body.model)) body.output_config={ effort:"low" };
     fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
       headers:{ "Content-Type":"application/json", "x-api-key":cfg.apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
       body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(d){
@@ -2140,9 +2143,13 @@
 
     // working copy for this turn — grows if a server-side tool (web search) pauses
     var turn=history.slice();
+    var askedStrong=/תחשוב (על זה )?(טוב|חזק|לעומק|היטב|רציני)|תפעיל את המוח החזק|think hard/i.test(String(text||""));
+    var overToday=spendLevel()>=1 && !/בכל זאת|go on anyway/i.test(String(text||""));
+    var turnModel= (askedStrong && !overToday) ? cfg.model : modelNow();
+    var canClimb= turnModel!==cfg.model && !overToday, triedStrong=false;
     var tools=[];
     // Haiku cannot run the newer search tool (it relies on programmatic tool calling), so it gets the basic one
-    if(cfg.web) tools.push(/haiku/.test(modelNow()) ? {type:"web_search_20250305", name:"web_search", max_uses:3} : {type:"web_search_20260209", name:"web_search"});
+    if(cfg.web) tools.push(/haiku/.test(turnModel) ? {type:"web_search_20250305", name:"web_search", max_uses:3} : {type:"web_search_20260209", name:"web_search"});
     tools=tools.concat(MEMORY_TOOLS, ACTION_TOOLS);
     if(inApp && cfg.readMsgs) tools=tools.concat(MESSAGE_TOOLS);
     if(hasCal) tools=tools.concat(CALENDAR_TOOLS);
@@ -2152,11 +2159,12 @@
     tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
     if(hasHands) tools=tools.concat(PHONE_TOOLS);
     if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
+    if(canClimb) tools=tools.concat([STRONG_TOOL]);
     var hops=0; // guards the budget tool loop
     turnTrace=[]; turnT0=performance.now(); turnUse={ n:0, full:0, read:0, write:0 };
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
 
-    var useModel=modelNow(), lvNow=spendLevel(), goOn=/בכל זאת|תמשיך|go on anyway/i.test(String(text||""));
+    var useModel=turnModel, lvNow=spendLevel(), goOn=/בכל זאת|תמשיך|go on anyway/i.test(String(text||""));
     var maxHops= (lvNow>=2 && !goOn) ? 6 : 40;
     var sysNow=systemPrompt(), plainCache=false;
     if(!hidden && lvNow){ var spT=spendToday(); if(spT.told<lvNow){ spT.told=lvNow; memSave(); } }
@@ -2169,7 +2177,15 @@
       out[i]={ role:m.role, content:c };
       return out;
     }
+    // the stronger brain takes the request over from its start: the light one's unfinished step is dropped
+    function climb(why){
+      useModel=cfg.model; canClimb=false; turnUse.up=1; live="";
+      tools=tools.filter(function(t){ return t.name!=="strong_brain"; }).map(function(t){ return t.type==="web_search_20250305" ? { type:"web_search_20260209", name:"web_search" } : t; });
+      dbg("brain", "strong: "+String(why||"").slice(0,90));
+      send();
+    }
     function send(){
+      turnUse.m=(useModel.match(/haiku|sonnet|opus/)||["?"])[0].charAt(0);
       var body={ model:useModel, max_tokens:4096, system:sysNow, messages: plainCache ? turn : marked(turn) };
       if(plainCache) body.system=sysNow.map(function(b){ return b.cache_control ? Object.assign({}, b, { cache_control:{ type:"ephemeral" } }) : b; });
       if(/-5-5$/.test(useModel)) body.output_config={ effort:"low" };
@@ -2181,6 +2197,9 @@
         logEl.scrollTop=logEl.scrollHeight;
       })
       .then(function(data){
+        if(data.error && useModel===LIGHT_MODEL && cfg.model!==LIGHT_MODEL && !triedStrong && !/credit|billing|authentication|api[- ]key/i.test(String(data.error.message||""))){
+          triedStrong=true; dbg("brain", "light failed: "+String(data.error.message||"").slice(0,90)); climb("the light brain failed"); return;   // never leave him without an answer
+        }
         if(data.error && cfg.prevModel && useModel===cfg.model){
           cfg.model=cfg.prevModel; cfg.prevModel=""; save();      // the newer model did not work here: back to the one that did
           send(); return;
@@ -2210,6 +2229,8 @@
         // memory and budget tools run here in the browser — answer them and let the model continue
         if(data.stop_reason==="tool_use" && data.content && hops<maxHops){
           var uses=data.content.filter(function(b){ return b.type==="tool_use"; });
+          var up=uses.filter(function(b){ return b.name==="strong_brain"; })[0];
+          if(up && canClimb){ if(voice && voice.reset) voice.reset(); climb((up.input||{}).reason); return; }
           if(uses.length){
             hops++;
             var one=function(b){
