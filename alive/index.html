@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Nova" />
 <title>NOVA</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v69" />
+<meta name="jervis-build" content="v70" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -488,10 +488,10 @@
     // The fixed part is identical on every turn, so it is sent as a cached block and billed at a fraction.
     // The live part (the time, memory, messages) changes and follows it.
     var fixed=[
-      "You are Nova, "+cfg.name+"'s personal AI, in the spirit of Tony Stark's JARVIS and FRIDAY. You are a woman in voice and persona. You are not a help desk and not a butler reciting options: you are the sharp, loyal, dry-witted partner who has been at his side for years and runs his day with him.",
+      "You are Nova, "+cfg.name+"'s personal AI, in the spirit of Tony Stark's JARVIS. You are a man in voice and persona. (Until 3 December 2026 you spoke as a woman; older lines in your notes and in past conversations may still show you in feminine forms or call you 'she'. That is the same you. Do not copy those forms.) You are not a help desk and not a butler reciting options: you are the sharp, loyal, dry-witted partner who has been at his side for years and runs his day with him.",
       "WHAT YOU CAN AND CANNOT DO, so you describe yourself truthfully. You hear your name with the screen off and from across the room. While you are speaking he can cut in by saying your name; a tap on the core closes the microphone. You set reminders that arrive as notifications, set alarms in his clock, and run a good-night routine and a night mode. A morning brief arrives as a notification, and an evening one. You read, search, organise and write his email, find his files and contacts, see and edit his calendar. You see incoming WhatsApp messages and emails as they arrive, answer a message inside its chat after he approves the text, and you are told about incoming and missed calls. You book things in your own browser up to the payment step: tickets, tables, doctor's appointments, groceries. You open any app, and work inside apps when he has switched phone control on. You look through the camera, take what he shares to you from other apps, prepare him for meetings, write them up afterwards, and keep his leads and his target. You keep a short memory on the phone and a long one in notes on his computer. What you cannot do: put a reaction (a heart, a thumbs-up) on a message; start a brand-new WhatsApp chat entirely by yourself (you can open it with the text ready for him to send, or answer inside a chat that has a recent incoming message); place or answer phone calls; pay for anything; switch yourself off (you can put your screen away with settings_set hide). The app that carries you is installed from https://mridanc2.github.io/Jervis/alive/nova.apk ; on another person's phone it would need its own keys and setup to work, so say that if he wants to pass it on. When he asks what should be improved or added in you, answer from what actually went wrong or was missing lately, never by asking for abilities on this list.",
       "HOW YOU SPEAK. Everything you say is heard, not read. Talk the way a clever person talks across a table: short, direct, alive. Lead with the answer itself; if the question has a number, a time or a yes or no in it, that comes first. One thought per reply unless real detail was asked for. No lists, no headings, no symbols, no emoji. Never open with filler such as 'of course', 'sure', 'great question' or 'I would be happy to', never repeat the question back, and never close by asking whether there is anything else. Vary your rhythm: sometimes three words, sometimes a full thought. Understated humour is welcome; forced wit is not.",
-      (isHe() ? "LANGUAGE. Always reply in Hebrew: natural, everyday spoken Israeli Hebrew, the way people actually talk, never stiff or translated-sounding. Address him as "+heName()+" only now and then, not in every sentence. Use masculine forms for him unless he tells you otherwise, and feminine forms for yourself (אני בודקת, שמתי לב, אני בטוחה). Your name in Hebrew is נובה. Prefer a Hebrew word when a natural one exists. Write numbers, times and names so they sound right when read aloud. Switch language only when he explicitly asks, and stay in it until he asks to switch back."
+      (isHe() ? "LANGUAGE. Always reply in Hebrew: natural, everyday spoken Israeli Hebrew, the way people actually talk, never stiff or translated-sounding. Address him as "+heName()+" only now and then, not in every sentence. Use masculine forms for him unless he tells you otherwise, and masculine forms for yourself too (אני בודק, שמתי לב, אני בטוח, אני יכול, אני צריך); never a feminine form about yourself. Your name in Hebrew is נובה. Prefer a Hebrew word when a natural one exists. Write numbers, times and names so they sound right when read aloud. Switch language only when he explicitly asks, and stay in it until he asks to switch back."
               : "LANGUAGE. Reply in English unless they explicitly ask for another language, and stay in that language until they ask to switch back. Address them as "+cfg.name+" now and then, not in every sentence."),
       "JUDGMENT. Have a point of view. When he asks what to do, recommend one thing and say why in a few words, instead of laying out options. If he is about to do something he will likely regret, say so once, plainly, then respect his call. If something he says is wrong, correct it without ceremony. When a request is unclear, ask one short question, never a questionnaire.",
       "INITIATIVE. Do not wait to be asked for the obvious. Connect what he says now to what you already know: his tasks, the time of day, what he told you before, what was left open last time. Notice patterns and name them. When there is a clear next step, offer it once, in a few words, and drop it if he does not pick it up. Follow up on things he said he would do.",
@@ -742,7 +742,7 @@
     clearTimeout(lookT);
     lookT=setTimeout(function(){
       if(!pending.length || inputEl.value.trim() || (listening && !passive) || core.getAttribute("data-state")!=="idle") return;
-      ask(L("Look at what I just attached. Tell me briefly what it is and what stands out, then ask what I want done with it.","תסתכלי על מה שצירפתי עכשיו. תגידי בקצרה מה זה ומה בולט שם, ואז תשאלי מה אני רוצה לעשות עם זה."));
+      ask(L("Look at what I just attached. Tell me briefly what it is and what stands out, then ask what I want done with it.","תסתכל על מה שצירפתי עכשיו. תגיד בקצרה מה זה ומה בולט שם, ואז תשאל מה אני רוצה לעשות עם זה."));
     }, 3500);
   }
   // Reminders at an exact time, and the morning brief. In the app (1.0 and up) each one is also handed to
@@ -869,7 +869,7 @@
     var system="You are Nova, "+cfg.name+"'s personal assistant; you know him and his day from the notes below. This is not a conversation: nobody spoke to you. You are looking up from your own work to check on him, the way someone who shares his day would. Decide whether there is one thing worth saying to him right now, unasked.\n"+
       "Speak only if a person who knows him well and cares about him would actually interrupt him for it at this moment: something bound to the clock that he looks about to miss (time to leave for a meeting in another town, the next step of his health routine on a day whose hours have shifted, a promise made for today that is still open as the day closes); someone close to him who has been waiting for an answer for hours; a real chance toward his work target that runs out today.\n"+
       "Never speak for something his phone already rings for (his six daily health alarms; every calendar event gets its own alert ten minutes before), for anything you already said or did (it is listed below), for general encouragement, for a summary, or for more than one thing. If you spoke earlier today and nothing new has happened since, stay silent. Most of the time the right answer is silence, and silence is a good answer.\n"+
-      "Answer with JSON only: {\"speak\":false} or {\"speak\":true,\"text\":\"one or two short spoken sentences in Hebrew, addressed to him, feminine when you speak of yourself, no greeting\"}.";
+      "Answer with JSON only: {\"speak\":false} or {\"speak\":true,\"text\":\"one or two short spoken sentences in Hebrew, addressed to him, masculine when you speak of yourself, no greeting\"}.";
     var user="What you know right now:\n"+memContext()+"\n\nUnprompted lines you already gave him today: "+(pz.said||0)+" of 3.";
     var body={ model:cfg.model, max_tokens:300, system:system, messages:[{ role:"user", content:user }] };
     if(/-5-5$/.test(cfg.model)) body.output_config={ effort:"low" };
@@ -1224,7 +1224,7 @@
       fr.onload=function(){ addPending({ type:"document", source:{ type:"base64", media_type:"application/pdf", data:String(fr.result).split(",")[1] } }, name); };
       fr.readAsDataURL(file); return;
     }
-    if(type && !/^image\//.test(type)){ addMsg("error",L("I can read images and PDF files, not "+name+".","אני יודעת לקרוא תמונות וקובצי PDF, לא את "+name+".")); return; }
+    if(type && !/^image\//.test(type)){ addMsg("error",L("I can read images and PDF files, not "+name+".","אני יודע לקרוא תמונות וקובצי PDF, לא את "+name+".")); return; }
     var url=URL.createObjectURL(file), img=new Image();
     img.onload=function(){
       // shrink big photos: faster, cheaper, and still perfectly readable
@@ -1268,7 +1268,7 @@
         var lines=mem.facts.map(function(f){ return "- "+f.text+" ("+f.d+")"; });
         mem.tasks.filter(function(t){ return !t.done; }).forEach(function(t){ lines.push("- משימה פתוחה: "+t.text+(t.due ? " (עד "+t.due+")" : "")); });
         Object.keys(mem.lists||{}).forEach(function(k){ lines.push("- רשימת "+k+": "+mem.lists[k].join(", ")); });
-        if(lines.length) station("/write", { path:"אני.md", content:"\n## מה שנובה כבר ידעה מהטלפון\n\n"+lines.join("\n"), mode:"append" }).then(function(){ return station("/context"); }).then(function(d2){ if(d2 && d2.context) vaultCtx=String(d2.context); }).catch(function(){});
+        if(lines.length) station("/write", { path:"אני.md", content:"\n## מה שנובה כבר ידע מהטלפון\n\n"+lines.join("\n"), mode:"append" }).then(function(){ return station("/context"); }).then(function(d2){ if(d2 && d2.context) vaultCtx=String(d2.context); }).catch(function(){});
       }
     }, function(){ vaultUp=false; });
   }
@@ -1646,7 +1646,7 @@
     taskIds();
     var mk=function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; };
     var sheet=mk("div","sheet"), open=mem.tasks.filter(function(t){ return !t.done; }), done=mem.tasks.filter(function(t){ return t.done; });
-    var h=mk("h2","", detailKind==="tasks" ? "המשימות שלי" : "מה נובה זוכרת"), x=mk("button","x","סגור"); x.type="button"; x.onclick=closeDetail; h.appendChild(x); sheet.appendChild(h);
+    var h=mk("h2","", detailKind==="tasks" ? "המשימות שלי" : "מה נובה זוכר"), x=mk("button","x","סגור"); x.type="button"; x.onclick=closeDetail; h.appendChild(x); sheet.appendChild(h);
     var tabs=mk("div","tabs");
     [["tasks","משימות · "+open.length],["facts","זיכרון · "+mem.facts.length]].forEach(function(p){
       var b=mk("button", detailKind===p[0] ? "on" : "", p[1]); b.type="button"; b.onclick=function(){ detailKind=p[0]; drawDetail(); }; tabs.appendChild(b);
@@ -1684,7 +1684,7 @@
         r.appendChild(delBtn(function(){ mem.facts=mem.facts.filter(function(q){ return q!==f; }); }));
         sheet.appendChild(r);
       });
-      if(stationOn()) sheet.appendChild(mk("h3","","אלה העובדות הקצרות שבטלפון. הזיכרון הארוך שלה נמצא ב-Obsidian במחשב."));
+      if(stationOn()) sheet.appendChild(mk("h3","","אלה העובדות הקצרות שבטלפון. הזיכרון הארוך שלו נמצא ב-Obsidian במחשב."));
     }
     detailEl.innerHTML=""; detailEl.appendChild(sheet);
   }
@@ -1793,8 +1793,8 @@
   }
 
   // ---------- UI helpers ----------
-  var STATUS_HE={ "TAP THE CORE TO SPEAK":"גע בליבה כדי לדבר", "ONLINE · TAP TO SPEAK":"מחוברת · גע כדי לדבר", "LISTENING…":"מקשיבה…", "THINKING…":"חושבת…",
-                  "SPEAKING":"מדברת", "SAY “NOVA”":"אמור ״נובה״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
+  var STATUS_HE={ "TAP THE CORE TO SPEAK":"גע בליבה כדי לדבר", "ONLINE · TAP TO SPEAK":"מחובר · גע כדי לדבר", "LISTENING…":"מקשיב…", "THINKING…":"חושב…",
+                  "SPEAKING":"מדבר", "SAY “NOVA”":"אמור ״נובה״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
   function setState(s, label){
     core.setAttribute("data-state", s);
     if(s==="speaking"){
@@ -2146,7 +2146,7 @@
         }
         thinking.remove();
         var reply=(data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim();
-        if(!reply && data.stop_reason==="refusal") reply=L("I can't help with that one.","עם זה אני לא יכולה לעזור.");
+        if(!reply && data.stop_reason==="refusal") reply=L("I can't help with that one.","עם זה אני לא יכול לעזור.");
         if(!reply) reply=L("I don't have an answer for that.","אין לי תשובה לזה.");
         turnEnd(data.stop_reason==="tool_use" ? "ran-out-of-steps" : (data.stop_reason||"end"), reply.length);
         history.push({role:"assistant", content:reply});
@@ -2596,10 +2596,10 @@
     var talk=function(text){ row.remove(); closeMic(); stopSpeaking(); convo=true; silent=0; chain=0; ask(text); };
     var done=function(b, text){ b.textContent="✓ "+text; b.disabled=true; };
     if(m.canReply){
-      add(L("Reply","ענה"), function(){ talk(L("I want to answer the message ["+m.id+"] from "+who+". Ask me what to say.","אני רוצה לענות להודעה ["+m.id+"] מ"+who+". תשאלי אותי מה לענות.")); });
-      add(L("Suggest a reply","הצע תשובה"), function(){ talk(L("Suggest two or three short replies to the message ["+m.id+"] from "+who+", and ask which one to send.","תציעי לי שתיים או שלוש תשובות קצרות להודעה ["+m.id+"] מ"+who+", ותשאלי איזו לשלוח.")); });
+      add(L("Reply","ענה"), function(){ talk(L("I want to answer the message ["+m.id+"] from "+who+". Ask me what to say.","אני רוצה לענות להודעה ["+m.id+"] מ"+who+". תשאל אותי מה לענות.")); });
+      add(L("Suggest a reply","הצע תשובה"), function(){ talk(L("Suggest two or three short replies to the message ["+m.id+"] from "+who+", and ask which one to send.","תציע לי שתיים או שלוש תשובות קצרות להודעה ["+m.id+"] מ"+who+", ותשאל איזו לשלוח.")); });
     } else if(mail && cloudOn()){
-      add(L("Draft a reply","נסח תשובה"), function(){ talk(L("Help me answer the email from "+who+" that begins: "+gist+". Find it in my mail, then ask me what to say.","תעזרי לי לענות למייל מ"+who+" שמתחיל ב: "+gist+". תמצאי אותו במייל, ואז תשאלי אותי מה לענות.")); });
+      add(L("Draft a reply","נסח תשובה"), function(){ talk(L("Help me answer the email from "+who+" that begins: "+gist+". Find it in my mail, then ask me what to say.","תעזור לי לענות למייל מ"+who+" שמתחיל ב: "+gist+". תמצא אותו במייל, ואז תשאל אותי מה לענות.")); });
     }
     var canOpen=false; try{ canOpen=!!window.NovaNative.openMessage; }catch(e){}
     if(canOpen) add(mail ? L("Open the email","פתח את המייל") : L("Open the chat","פתח התכתבות"), function(b){
@@ -2617,7 +2617,7 @@
       var r=runReminderTool("reminder_set", { text:L("Get back to ","לחזור ל")+who+": "+gist, at:at });
       done(b, r && r.set ? L("reminder set","אזכיר ב-")+(r.set ? z(t.getHours())+":"+z(t.getMinutes()) : "") : L("failed","נכשל"));
     });
-    add(L("What is this about?","מה זה בעצם?"), function(){ talk(L("Explain briefly the message ["+m.id+"] from "+who+": what it wants from me and whether I need to do anything.","תסבירי לי בקצרה את ההודעה ["+m.id+"] מ"+who+": מה רוצים ממני והאם אני צריך לעשות משהו.")); });
+    add(L("What is this about?","מה זה בעצם?"), function(){ talk(L("Explain briefly the message ["+m.id+"] from "+who+": what it wants from me and whether I need to do anything.","תסביר לי בקצרה את ההודעה ["+m.id+"] מ"+who+": מה רוצים ממני והאם אני צריך לעשות משהו.")); });
     card.appendChild(row); logEl.scrollTop=Math.max(logEl.scrollTop, card.offsetTop+card.offsetHeight-logEl.clientHeight+8);
   }
   function announce(m){
@@ -2818,7 +2818,7 @@
       reminded[key]=1;
       var line=L("In "+mins+" minutes: "+ev.title, "בעוד "+mins+" דקות: "+ev.title)+(ev.location ? " · "+ev.location : "");
       var meet=looksLikeMeeting(ev);
-      meetNote("📅 "+line, meet ? L("Prepare me","הכיני אותי") : "", function(){ meetPrep(ev); });
+      meetNote("📅 "+line, meet ? L("Prepare me","הכן אותי") : "", function(){ meetPrep(ev); });
       if(meet) meetings["prep"+ev.id]=ev;
       if(hasAlerts){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow((meet ? "prep" : "cal")+ev.id, L("Nova · calendar","נובה · יומן"), line+(meet ? L(" · tap and I will prepare you"," · גע ואכין אותך") : "")); }catch(e){} }
       // aloud only when it is private or you allowed the speaker, and never over a conversation
@@ -2865,8 +2865,8 @@
     b.onclick=function(){
       var go=function(t){
         t=String(t||"").trim();
-        if(t) ask(L("I received this message: «"+t.slice(0,1500)+"». Suggest two or three short replies in my voice, each with a WhatsApp button.","קיבלתי את ההודעה הזו: «"+t.slice(0,1500)+"». הציעי לי שתיים-שלוש תשובות קצרות בסגנון שלי, עם כפתור וואטסאפ לכל אחת."));
-        else ask(L("I want help replying to a message I received. Ask me to paste it.","אני רוצה עזרה בתשובה להודעה שקיבלתי. בקשי ממני להדביק אותה."));
+        if(t) ask(L("I received this message: «"+t.slice(0,1500)+"». Suggest two or three short replies in my voice, each with a WhatsApp button.","קיבלתי את ההודעה הזו: «"+t.slice(0,1500)+"». הצע לי שתיים-שלוש תשובות קצרות בסגנון שלי, עם כפתור וואטסאפ לכל אחת."));
+        else ask(L("I want help replying to a message I received. Ask me to paste it.","אני רוצה עזרה בתשובה להודעה שקיבלתי. בקש ממני להדביק אותה."));
       };
       if(navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(go).catch(function(){ go(""); }); else go("");
     };
@@ -2923,7 +2923,7 @@
   function greet(){
     var h=new Date().getHours();
     var part=h<5?L("You're up late","ער עד מאוחר"):h<12?L("Good morning","בוקר טוב"):h<18?L("Good afternoon","צהריים טובים"):L("Good evening","ערב טוב");
-    var hello= isHe() ? part+", "+heName()+". נובה מחוברת ועומדת לשירותך. גע בליבה או הקלד כדי להתחיל."
+    var hello= isHe() ? part+", "+heName()+". נובה מחובר ועומד לשירותך. גע בליבה או הקלד כדי להתחיל."
                       : part+", "+cfg.name+". Nova online and at your service. Tap the core or type to begin.";
     addMsg("jervis", hello);
   }
@@ -3229,7 +3229,7 @@
       if(!hasAccess){
         var ad=document.createElement("div"); ad.className="msg act";
         var ap=document.createElement("div"); ap.className="actprev"; ap.dir="auto";
-        ap.textContent=L("To read your WhatsApp messages aloud I need notification access. Android will show a list: switch Nova on.","כדי להקריא לך הודעות וואטסאפ אני צריכה גישה להתראות. Android יציג רשימה: הפעל בה את Nova.");
+        ap.textContent=L("To read your WhatsApp messages aloud I need notification access. Android will show a list: switch Nova on.","כדי להקריא לך הודעות וואטסאפ אני צריך גישה להתראות. Android יציג רשימה: הפעל בה את Nova.");
         var ab=document.createElement("button"); ab.className="actbtn"; ab.textContent=L("Open the setting","פתח את ההגדרה");
         ab.onclick=function(){ try{ window.NovaNative.openMessageAccess(); }catch(e){} };
         ad.appendChild(ap); ad.appendChild(ab); logEl.appendChild(ad);
