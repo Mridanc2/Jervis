@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v100" />
+<meta name="jervis-build" content="v101" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -435,6 +435,11 @@
           <option value="Umbriel">Umbriel</option><option value="Achird">Achird</option><option value="Sadachbia">Sadachbia</option><option value="Zubenelgenubi">Zubenelgenubi</option>
         </select>
         <div class="hint"><button type="button" id="gTry" style="padding:6px 12px">▶ Hear this voice</button> <span id="gTryInfo"></span></div>
+      </div>
+      <div class="field" id="pVoiceField">
+        <label>PHONE VOICE (free, used when the good voice runs out)</label>
+        <select id="cfgPVoice"><option value="">ברירת המחדל של הטלפון</option></select>
+        <div class="hint"><button type="button" id="pTry" style="padding:6px 12px">▶ Hear this voice</button> <span id="pInfo" dir="auto"></span></div>
       </div>
       <div class="field">
         <label>GOOGLE HELPER KEY (Gmail and Drive, through your cloud helper)</label>
@@ -2392,6 +2397,22 @@
   // speaking after the first sentence instead of after the whole answer.
   var ttsWait={}, ttsN=0;
   function phoneVoice(){ try{ return !!(window.NovaNative && window.NovaNative.ttsSpeak); }catch(e){ return false; } }
+  // which of the phone's own voices he chose; the app forgets it when it restarts, so it is told again on every load and before every line
+  function pVoiceSet(name){ try{ if(window.NovaNative && window.NovaNative.ttsVoice) window.NovaNative.ttsVoice(String(name||"")); }catch(e){} }
+  function pVoiceFill(){
+    var sel=document.getElementById("cfgPVoice"), info=document.getElementById("pInfo"), field=document.getElementById("pVoiceField"); if(!sel) return;
+    var can=false; try{ can=!!(window.NovaNative && window.NovaNative.ttsVoices); }catch(e){}
+    if(!can){ if(field) field.style.display= window.NovaNative ? "" : "none"; if(info) info.textContent="צריך את גרסה 3.2 של האפליקציה כדי לבחור קול."; return; }
+    var list=[]; try{ window.NovaNative.ttsCan(cfg.lang); list=JSON.parse(window.NovaNative.ttsVoices(cfg.lang)||"[]"); }catch(e){}
+    sel.innerHTML="";
+    var o=document.createElement("option"); o.value=""; o.textContent="ברירת המחדל של הטלפון"; sel.appendChild(o);
+    list.forEach(function(v, i){ var x=document.createElement("option"); x.value=v.n; x.textContent="קול "+(i+1)+(v.net ? " (דורש רשת)" : ""); sel.appendChild(x); });
+    sel.value=cfg.pVoice||""; if(sel.value!==(cfg.pVoice||"")) sel.value="";
+    if(info) info.textContent= list.length ? "יש "+list.length+" קולות בעברית בטלפון. נסה כל אחד ותשאיר את קול הגבר שאתה אוהב." : "הטלפון עוד לא מסר את רשימת הקולות. סגור את ההגדרות ופתח שוב בעוד רגע.";
+    var play=function(){ pVoiceSet(sel.value); try{ stopSpeaking(); }catch(e){} sayPhone("היי "+cfg.name+", ככה אני נשמע בקול הזה.", function(){ pVoiceSet(cfg.pVoice); }); };
+    sel.onchange=play; document.getElementById("pTry").onclick=play;
+  }
+  pVoiceSet(cfg.pVoice);
   function ttsDone(id){ var f=ttsWait[id]; if(f){ delete ttsWait[id]; f(); } }
   // the phone's own voice; false when it could not start, so the caller can try something else
   function sayPhone(text, cb){
@@ -3688,6 +3709,7 @@
     $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead; $("#cfgAutoTasks").checked=cfg.autoTasks;
     $("#cfgBrainKey").value=cfg.brainToken; $("#brainInfo").textContent= cloudOn() ? "Connected to "+cfg.brainUrl.replace(/^https:\/\//,"")+"." : "Not connected."; $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? "Paired"+(vaultUp ? " and reachable." : ", but the computer is not answering right now.")+" Paste a new code to change it, or type OFF to unpair." : "Not paired."; $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     $("#cfgGKey").value=cfg.gKey||""; $("#cfgGVoice").value=cfg.gVoice||"Charon";
+    try{ pVoiceFill(); }catch(e){}
     try{ var gm=gMonth(); $("#gTryInfo").textContent= cfg.gKey ? L("Used this month: ","נוצלו החודש: ")+gm.chars.toLocaleString()+" / 1,000,000" : ""; }catch(e){}
     $("#gTry").onclick=function(){
       var k=$("#cfgGKey").value.trim(), v=$("#cfgGVoice").value, info=$("#gTryInfo");
@@ -3711,6 +3733,7 @@
       vaultRefresh().then(function(){ addMsg("jervis", vaultUp ? L("Paired. My long memory is connected.","צומדתי. הזיכרון הארוך שלי מחובר.") : L("Paired, but the home computer is not answering right now.","צומדתי, אבל המחשב בבית לא עונה כרגע.")); });
     }); else vaultRefresh(); cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
     cfg.gKey=$("#cfgGKey").value.trim(); cfg.gVoice=$("#cfgGVoice").value||"Charon"; gDown=0;
+    try{ cfg.pVoice=$("#cfgPVoice").value||""; pVoiceSet(cfg.pVoice); }catch(e){}
     cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
     muteBtn.innerHTML=cfg.speak ? MUTE_ON : MUTE_OFF; muteBtn.classList.toggle("on",cfg.speak);
