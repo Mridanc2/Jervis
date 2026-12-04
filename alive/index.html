@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v95" />
+<meta name="jervis-build" content="v96" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -129,6 +129,19 @@
   .detail .edbar button{flex:1;padding:9px 0;background:none;border:1px solid var(--line);color:var(--txt-dim);font:inherit;font-size:14px;cursor:pointer}
   .detail .edbar button.on{color:var(--cyan);border-color:var(--cyan)}
   #chips{display:none !important}
+  header #tClock{display:none}
+  .bar svg,.iconbtn svg{display:block}
+  .send{display:grid;place-items:center}
+  .ticker{display:none;gap:6px;justify-content:center;align-items:stretch;white-space:nowrap;overflow:hidden;padding:10px 12px 2px}
+  .ticker .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:50px;padding:6px 8px 5px;border:1px solid rgba(127,219,255,.13);background:rgba(8,20,34,.35);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+  .ticker .tile b{font-size:13px;letter-spacing:.04em;color:var(--hi);font-weight:500;line-height:1.1}
+  .ticker .tile i{font-style:normal;font-size:7.5px;letter-spacing:.2em;color:var(--txt-dim);line-height:1.1}
+  .ticker .tile.tap{cursor:pointer;border-color:rgba(127,219,255,.32);margin:0;padding:6px 8px 5px;border-bottom:1px solid rgba(127,219,255,.32)}
+  .ticker .tile.hot{border-color:rgba(255,179,71,.6)}
+  .ticker .tile.hot b{color:#ffb347}
+  #log .msg{transition:opacity .5s ease}
+  #log:not(.drawer):not(.bright) .msg.old1{opacity:.6}
+  #log:not(.drawer):not(.bright) .msg.old2{opacity:.34}
   #log .sidebar{display:none}
   #log:not(.drawer) .msg.side{display:none !important}
   #log.drawer .msg:not(.side){display:none !important}
@@ -238,7 +251,7 @@
   }
   .he .status{letter-spacing:.14em;font-family:Inter,system-ui,sans-serif;font-size:12px}
   .he .chips{direction:rtl}
-  @media(max-width:1020px){.panel{display:none}.ticker{display:block}}
+  @media(max-width:1020px){.panel{display:none}.ticker{display:flex}}
   .core{transition:width .6s ease}
   @media(max-width:760px){
     .stage{--core:clamp(160px,min(52vw,25vh),250px)}
@@ -266,8 +279,8 @@
     <div class="telemetry">
       <div class="stat hideS">SYS <b id="tSys">ONLINE</b></div>
       <div class="stat" id="tClock">--:--</div>
-      <button class="iconbtn" id="muteBtn" title="Voice output" aria-label="Toggle voice output">&#128266;</button>
-      <button class="iconbtn" id="setBtn" title="Settings" aria-label="Settings">&#9881;</button>
+      <button class="iconbtn" id="muteBtn" title="Voice output" aria-label="Toggle voice output"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+      <button class="iconbtn" id="setBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button>
     </div>
   </header>
 
@@ -310,10 +323,10 @@
       <div class="attach" id="attach" hidden></div>
       <input type="file" id="fileIn" accept="image/*,application/pdf" multiple hidden />
       <div class="bar">
-        <button class="mic" id="micBtn" aria-label="Voice input">&#127897;</button>
-        <button class="mic" id="camBtn" aria-label="Attach a photo or file">&#128247;</button>
+        <button class="mic" id="micBtn" aria-label="Voice input"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg></button>
+        <button class="mic" id="camBtn" aria-label="Attach a photo or file"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></button>
         <input id="input" type="text" placeholder="Speak or type a command…" autocomplete="off" dir="auto" />
-        <button class="send" id="sendBtn" aria-label="Send">&#10148;</button>
+        <button class="send" id="sendBtn" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
       </div>
     </section>
 
@@ -2021,14 +2034,14 @@
         var spNow=spendToday(), items=[["TASKS",open.length],["MEM",mem.facts.length],["MONTH","₪"+spendMonth().nis.toFixed(0)],["DAY","₪"+spNow.nis.toFixed(1)]];
         if(b.daily_cap) items.push(["CAP LEFT",capTxt]);
         items.splice(2, 0, ["INBOX", sideNew]);
-        items.forEach(function(p,i){
-          tk.appendChild(document.createTextNode(i?" · ":""));
+        items.forEach(function(p){
           var kind= p[0]==="TASKS" ? "tasks" : (p[0]==="MEM" ? "facts" : "");
-          var w=document.createElement("span"); w.appendChild(document.createTextNode(p[0]+" "));
+          var w=document.createElement("span"); w.className="tile";
           var v=document.createElement("b"); v.textContent=p[1]; w.appendChild(v);
-          if(p[0]==="DAY" && spendLevel()) v.style.color="#ffb347";
-          if(p[0]==="INBOX"){ w.className="tap"; w.setAttribute("role","button"); w.onclick=function(){ showSide(!logBox().classList.contains("drawer")); }; if(sideNew) v.style.color="#ffb347"; }
-          if(kind){ w.className="tap"; w.setAttribute("role","button"); w.onclick=function(){ openDetail(kind); }; }
+          var n=document.createElement("i"); n.textContent=p[0]; w.appendChild(n);
+          if(p[0]==="DAY" && spendLevel()) w.className+=" hot";
+          if(p[0]==="INBOX"){ w.className+=" tap"+(sideNew ? " hot" : ""); w.setAttribute("role","button"); w.onclick=function(){ showSide(!logBox().classList.contains("drawer")); }; }
+          if(kind){ w.className+=" tap"; w.setAttribute("role","button"); w.onclick=function(){ openDetail(kind); }; }
           tk.appendChild(w);
         });
         // how fast the last answer came is kept in the record, not on his screen (he asked for it to go)
@@ -2120,13 +2133,13 @@
   // ---------- UI helpers ----------
   var STATUS_HE={ "TAP THE CORE TO SPEAK":"גע בליבה כדי לדבר", "ONLINE · TAP TO SPEAK":"מחובר · גע כדי לדבר", "LISTENING…":"מקשיב…", "THINKING…":"חושב…",
                   "SPEAKING":"מדבר", "SAY “ATLAS”":"אמור ״אטלס״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
+  var MUTE_ON='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>', MUTE_OFF='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   function fitTicker(){
     var tk=document.getElementById("ticker"); if(!tk) return;
-    tk.style.letterSpacing=""; tk.style.fontSize="";
-    var sp=[".11em",".06em",".02em","0"], fs=[9,8.5,8,7.5,7,6.5,6], a=0, f=0;
-    while(tk.scrollWidth>tk.clientWidth+1 && (a<sp.length-1 || f<fs.length-1)){
-      if(a<sp.length-1) tk.style.letterSpacing=sp[++a]; else tk.style.fontSize=fs[++f]+"px";
-    }
+    var tiles=tk.querySelectorAll(".tile"), pads=[8,6,4,3], mins=[50,44,38,32], a=0;
+    var set=function(k){ for(var i=0;i<tiles.length;i++){ tiles[i].style.paddingLeft=tiles[i].style.paddingRight=pads[k]+"px"; tiles[i].style.minWidth=mins[k]+"px"; } tk.style.gap=(k>1 ? 4 : 6)+"px"; };
+    set(0);
+    while(tk.scrollWidth>tk.clientWidth+1 && a<pads.length-1) set(++a);
   }
   window.addEventListener("resize", function(){ try{ fitTicker(); }catch(e){} });
   try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitTicker(); setTimeout(fitTicker, 1500); }); }catch(e){}
@@ -2156,8 +2169,19 @@
       statusEl.classList.toggle("gold", s==="thinking");
     }
   }
+  // the last two lines of the conversation are bright, the two before them softer, the rest dim
+  function dimOld(){
+    try{
+      var all=logBox().querySelectorAll(".msg:not(.side)"), n=all.length;
+      for(var i=0;i<n;i++){ var back=n-1-i; all[i].classList.toggle("old1", back>=2 && back<4); all[i].classList.toggle("old2", back>=4); }
+    }catch(e){}
+  }
+  var brightT=0;
+  function brighten(){ try{ var b=logBox(); b.classList.add("bright"); clearTimeout(brightT); brightT=setTimeout(function(){ b.classList.remove("bright"); }, 7000); }catch(e){} }
+  setTimeout(function(){ try{ var b=logBox(); b.addEventListener("scroll", brighten, { passive:true }); b.addEventListener("touchstart", brighten, { passive:true }); }catch(e){} }, 0);
   function addMsg(role, text){
     try{ if(logBox().classList.contains("drawer")) showSide(false); }catch(e){}
+    setTimeout(dimOld, 0);
     var d=document.createElement("div");
     d.className="msg "+(role==="user"?"you":role==="error"?"err":"jervis");
     if(role!=="error"){
@@ -3457,7 +3481,7 @@
 
   muteBtn.onclick=function(){
     cfg.speak=!cfg.speak; save();
-    muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
+    muteBtn.innerHTML=cfg.speak ? MUTE_ON : MUTE_OFF; muteBtn.classList.toggle("on",cfg.speak);
     if(!cfg.speak) stopSpeaking();
     $("#cfgSpeak").checked=cfg.speak; renderHud();
   };
@@ -3526,7 +3550,7 @@
     cfg.gKey=$("#cfgGKey").value.trim(); cfg.gVoice=$("#cfgGVoice").value||"Charon"; gDown=0;
     cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
-    muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
+    muteBtn.innerHTML=cfg.speak ? MUTE_ON : MUTE_OFF; muteBtn.classList.toggle("on",cfg.speak);
     modal.classList.remove("show");
     setState("idle", cfg.apiKey ? "ONLINE · TAP TO SPEAK" : "ADD A KEY IN SETTINGS");
   };
@@ -3624,7 +3648,8 @@
     // ---- a picture made of the same points ----
     var XN=520, T=new Float32Array((N+XN)*3), TC=new Uint8Array((N+XN)*3), XH=new Uint16Array(XN), XJ=new Float32Array(XN*3);
     for(i=0;i<XN;i++){ XH[i]=Math.floor(rnd()*N); XJ[i*3]=gs()*.05; XJ[i*3+1]=gs()*.05; XJ[i*3+2]=gs()*.05; }
-    var face={ m:0, goal:0, until:0, on:false, what:"" };
+    var face={ m:0, goal:0, until:0, on:false, what:"", rgb:"" };
+    var ring={ listen:0, think:0, due:0, waves:[] };
     function shapeOf(sym){
       var S0=72, c=document.createElement("canvas"); c.width=S0; c.height=S0;
       var g=c.getContext("2d", { willReadFrequently:true });
@@ -3634,14 +3659,16 @@
       var d=g.getImageData(0,0,S0,S0).data, px=[], x, y, o, minX=S0, maxX=0, minY=S0, maxY=0;
       for(y=0;y<S0;y++) for(x=0;x<S0;x++){ o=(y*S0+x)*4; if(d[o+3]>90){ px.push(o); if(x<minX) minX=x; if(x>maxX) maxX=x; if(y<minY) minY=y; if(y>maxY) maxY=y; } }
       if(px.length<60) return false;                       // this phone cannot draw that symbol
-      var span=Math.max(maxX-minX, maxY-minY)||1, mx=(minX+maxX)/2, my=(minY+maxY)/2, total=N+XN, step=px.length/total;
+      var span=Math.max(maxX-minX, maxY-minY)||1, mx=(minX+maxX)/2, my=(minY+maxY)/2, total=N+XN, step=px.length/total, sumR=0, sumG=0, sumB=0;
       for(var k=0;k<total;k++){
         o=px[Math.min(px.length-1, Math.floor((k+Math.random())*step))];
         var qx=(o/4)%S0, qy=Math.floor((o/4)/S0), r0=d[o], g0=d[o+1], b0=d[o+2], lum=.3*r0+.59*g0+.11*b0;
         if(lum<70){ var lift=70-lum; r0+=lift; g0+=lift; b0+=lift+18; }             // dark parts would vanish on a dark screen
         T[k*3]=((qx+Math.random()-.5)-mx)/span*2.5; T[k*3+1]=((qy+Math.random()-.5)-my)/span*2.5; T[k*3+2]=(Math.random()-.5)*.08;
         TC[k*3]=Math.min(255,r0); TC[k*3+1]=Math.min(255,g0); TC[k*3+2]=Math.min(255,b0);
+        sumR+=r0; sumG+=g0; sumB+=b0;
       }
+      face.rgb=Math.round(Math.min(255,sumR/total))+","+Math.round(Math.min(255,sumG/total))+","+Math.round(Math.min(255,sumB/total));
       return true;
     }
     // show a symbol on the core for a few seconds; false when it cannot be drawn
@@ -3829,6 +3856,57 @@
       }
       ctx.globalCompositeOperation="lighter";
 
+      // what he is doing, drawn around the core: it steps back while a picture is showing
+      var show=1-FE;
+      if(show>.05 && dt){
+        ring.listen+=((state==="listening" ? 1 : 0)-ring.listen)*Math.min(1,dt*5);
+        ring.think+=((state==="thinking" ? 1 : 0)-ring.think)*Math.min(1,dt*5);
+        if(ring.listen>.02){
+          // listening: a thin ring that opens around him and breathes, with two bright runners on it
+          var lr=R*(1.36+.035*Math.sin(time*3.1)+.02*Math.sin(time*7.3));
+          ctx.globalAlpha=.5*ring.listen*show; ctx.strokeStyle="rgb(110,225,255)"; ctx.lineWidth=Math.max(.8,1.1*unit);
+          ctx.beginPath(); ctx.arc(cx,cy,lr,0,TAU); ctx.stroke();
+          ctx.globalAlpha=.16*ring.listen*show; ctx.lineWidth=Math.max(2.5,5*unit);
+          ctx.beginPath(); ctx.arc(cx,cy,lr,0,TAU); ctx.stroke();
+          for(k=0;k<2;k++){
+            var la0=time*(k ? -1.7 : 1.3)+k*2.1;
+            ctx.globalAlpha=.9*ring.listen*show; ctx.lineWidth=Math.max(1.4,2.2*unit);
+            ctx.beginPath(); ctx.arc(cx,cy,lr,la0,la0+.5); ctx.stroke();
+          }
+        }
+        if(ring.think>.02){
+          // thinking: a warm broken ring turning, and a faster one inside it going the other way
+          ctx.strokeStyle="rgb(255,176,96)"; ctx.lineWidth=Math.max(1,1.5*unit);
+          for(k=0;k<6;k++){
+            var ta=time*1.9+k*TAU/6;
+            ctx.globalAlpha=(.25+.5*((k%3)/2))*ring.think*show;
+            ctx.beginPath(); ctx.arc(cx,cy,R*1.4,ta,ta+.55); ctx.stroke();
+          }
+          ctx.strokeStyle="rgb(255,120,150)"; ctx.lineWidth=Math.max(.8,1*unit);
+          for(k=0;k<4;k++){
+            var tb=-time*2.6+k*TAU/4;
+            ctx.globalAlpha=.4*ring.think*show;
+            ctx.beginPath(); ctx.arc(cx,cy,R*1.24,tb,tb+.4); ctx.stroke();
+          }
+        }
+        // speaking: waves leave him in the rhythm of the words
+        if(state==="speaking"){ ring.due-=dt*(1.2+3.2*talk); if(ring.due<=0){ ring.due=1; ring.waves.push({ t:0, hot:talk>.55 }); } }
+        for(i=ring.waves.length-1;i>=0;i--){
+          var wv=ring.waves[i]; wv.t+=dt*.85;
+          if(wv.t>=1){ ring.waves.splice(i,1); continue; }
+          ctx.globalAlpha=(1-wv.t)*(1-wv.t)*.55*show;
+          ctx.strokeStyle= wv.hot ? "rgb(255,214,170)" : "rgb(120,205,255)";
+          ctx.lineWidth=Math.max(.8,(1.6-wv.t)*unit);
+          ctx.beginPath(); ctx.arc(cx,cy,R*(1.12+.72*wv.t),0,TAU); ctx.stroke();
+        }
+      }
+      // a picture on the core carries a soft glow of its own colour
+      if(FE>.05 && face.rgb){
+        var fg=ctx.createRadialGradient(cx,cy,0,cx,cy,R*1.75);
+        fg.addColorStop(0,"rgba("+face.rgb+","+(.2*FE)+")"); fg.addColorStop(1,"rgba("+face.rgb+",0)");
+        ctx.globalAlpha=1; ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(cx,cy,R*1.75,0,TAU); ctx.fill();
+      }
+
       // arcs: each one wobbles on its own axis; comets fade from a bright head to nothing
       for(i=0;i<arcs.length;i++){
         var ar=arcs[i], txl=ar.tx+ar.wa*Math.sin(time*ar.wf+ar.wp), tzl=ar.tz+ar.wa*.6*Math.sin(time*ar.wf*.7+ar.ph);
@@ -3899,7 +3977,7 @@
   // ---------- boot ----------
   window.addEventListener("scroll", function(){ if(window.scrollY || window.scrollX) window.scrollTo(0,0); }, { passive:true });   // if anything ever nudges the page, put it back
   renderHud();
-  muteBtn.textContent=cfg.speak?"🔊":"🔇"; muteBtn.classList.toggle("on",cfg.speak);
+  muteBtn.innerHTML=cfg.speak ? MUTE_ON : MUTE_OFF; muteBtn.classList.toggle("on",cfg.speak);
   if(synth){ synth.onvoiceschanged=function(){}; }
   setTimeout(function(){
     $("#boot").classList.add("gone");
