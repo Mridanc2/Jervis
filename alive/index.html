@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v92" />
+<meta name="jervis-build" content="v93" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -262,7 +262,7 @@
   <div class="hud-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
   <header>
-    <div class="brand">A&middot;T&middot;<b>L</b>&middot;A&middot;S</div>
+    <div class="brand">A&middot;T&middot;<b>L</b>&middot;A&middot;S<span id="brandVer" style="display:block;margin-top:4px;font-size:8px;font-weight:400;letter-spacing:.2em;color:var(--txt-dim);text-shadow:none"></span></div>
     <div class="telemetry">
       <div class="stat hideS">SYS <b id="tSys">ONLINE</b></div>
       <div class="stat" id="tClock">--:--</div>
@@ -2016,7 +2016,7 @@
       var tk=document.getElementById("ticker");
       if(tk){
         tk.innerHTML="";
-        tk.appendChild(document.createTextNode(BUILD.toUpperCase()+(window.NovaNative ? "·"+shellVer : "")+"·"+String((turnUse && turnUse.m) || (modelNow().match(/haiku|sonnet|opus/)||["?"])[0].charAt(0)).toUpperCase()+" · "));   // which version this screen is running, first so it is never cut off
+        try{ document.getElementById("brandVer").textContent=BUILD.toUpperCase()+(window.NovaNative ? " · "+shellVer : "")+" · "+String((turnUse && turnUse.m) || (modelNow().match(/haiku|sonnet|opus/)||["?"])[0].charAt(0)).toUpperCase(); }catch(e){}   // which version this screen is running, first so it is never cut off
         var spNow=spendToday(), items=[["TASKS",open.length],["MEM",mem.facts.length],["MONTH","₪"+spendMonth().nis.toFixed(0)],["DAY","₪"+spNow.nis.toFixed(1)]];
         if(b.daily_cap) items.push(["CAP LEFT",capTxt]);
         items.splice(2, 0, ["INBOX", sideNew]);
@@ -2804,7 +2804,8 @@
     waking=false; wakeCut=false; try{ window.NovaNative.wakeStop(); }catch(e){}
   }
   // wake-ups that led to nothing: two within five minutes and the ear is made stricter for a quarter of an hour
-  var wokeAt=0, falseWakes=[], strictUntil=0;
+  var wokeAt=0, falseWakes=[], strictUntil=0, flowUntil=0;      // flowUntil: his words are being handed over from the name listener until then
+  function inFlow(){ return Date.now()<flowUntil; }
   function falseWake(why){
     if(!wokeAt || Date.now()-wokeAt>40000) return;                 // only what followed a wake-up by his name
     wokeAt=0;
@@ -2834,6 +2835,7 @@
     dbg("wake-native", /^wake /.test(how) ? how : "");
     wokeAt=Date.now();
     var flowing=false; try{ flowing=!!(window.NovaNative.wakeFlowOn && window.NovaNative.wakeFlowOn()); }catch(e){}
+    flowUntil= flowing ? Date.now()+20000 : 0;
     try{ if(window.NovaBridge && !window.NovaBridge.onPipe) window.NovaBridge.onPipe=function(x){ dbg("wake-flow", String(x||"").slice(0,80)); }; }catch(e){}
     convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=!flowing;
     startListening(false);
@@ -2902,7 +2904,7 @@
       if(e.results[e.results.length-1].isFinal){ sendHeard(); return; }
       if(passive && t.length>220 && !WAKE.test(t)){ closeMic(); return; }   // long background chatter without his name: drop it
       // With music or noise around, the phone never decides you have finished. So: no new words for a moment = send.
-      quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, inApp ? 3200 : 1700);
+      quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, inFlow() ? 1400 : (inApp ? 3200 : 1700));
     };
   }
   // stop listening and go back to waiting for her name
@@ -2914,6 +2916,7 @@
     setState("idle","TAP THE CORE TO SPEAK"); rearm(700);
   }
   function closeMic(){
+    flowUntil=0;
     clearTimeout(quietT); heard="";
     if(rec && (listening || starting)){ dbg("close-mic"); starting=false; clearTimeout(startT); try{ rec.abort(); }catch(e){} }
   }
@@ -2961,6 +2964,12 @@
     }
     if(f.length<2){
       // only her name, and the phone already closed that take: open again at once, and beep when it is really open
+      if(inFlow() && listening){                 // the microphone is already open and carrying his words: just go on listening
+        dbg("name-only", "flow"); heard=""; inputEl.value=""; blip(); convo=true;
+        flowUntil=Date.now()+12000;
+        clearTimeout(waitT); waitT=setTimeout(function(){ if(listening && !heard.trim()){ dbg("nothing-said"); falseWake("silence"); endListening(); } }, 8000);
+        return;
+      }
       dbg("name-only"); quickFails=0; beepOnOpen=true; closeMic(); setState("idle","TAP THE CORE TO SPEAK");
       setTimeout(function(){ if(!listening && !starting && core.getAttribute("data-state")==="idle") startListening(false); }, 150);
       return;
