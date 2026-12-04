@@ -2327,6 +2327,7 @@
     if(!lat || lat.audio) return;
     lat.audio=performance.now();
     latText="⏱ "+(((lat.text||lat.audio)-lat.t0)/1000).toFixed(1)+" / "+((lat.audio-lat.t0)/1000).toFixed(1)+"s"+(elModelName==="eleven_v3_conversational" ? " F" : "");
+    dbg("speed", "text="+(((lat.text||lat.audio)-lat.t0)/1000).toFixed(1)+" voice="+((lat.audio-lat.t0)/1000).toFixed(1)+" by="+(elModelName||"phone"));
     renderHud();
   }
 
