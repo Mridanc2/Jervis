@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v97" />
+<meta name="jervis-build" content="v98" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -108,6 +108,8 @@
   .inmsg .actprev{cursor:pointer}
   .waiting{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid var(--line);background:rgba(8,20,34,.78);font-size:14px;flex:none}
   .waiting.has{display:block}
+  .waiting.fresh{border-color:rgba(255,179,71,.85);box-shadow:0 0 14px rgba(255,179,71,.22)}
+  .waiting.fresh .whead{color:#ffb347}
   .waiting .whead{display:flex;gap:8px;align-items:center;width:100%;background:none;border:none;color:var(--cyan);font:inherit;padding:10px 12px;cursor:pointer;text-align:start}
   .waiting .whead span{color:var(--txt-dim);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .waiting .wbody{max-height:40vh;overflow-y:auto;border-top:1px solid var(--line)}
@@ -3270,7 +3272,13 @@
   // No voice and no flood: a few seconds after messages land, one call on the talking brain looks at them by
   // sender and says who is really waiting for a reply from him, with two ready replies each. Thanks, small
   // talk, adverts and codes never get here. The people it names sit in one folded strip above the conversation.
-  var waiting=[], waitOpen=false, waitQ=[], waitT=0, waitDay="", waitCount=0;
+  var waiting=[], waitOpen=false, waitQ=[], waitT=0, waitDay="", waitCount=0, waitFresh=false, buzzAt=0;
+  function waitBuzz(){
+    if(Date.now()-buzzAt<15*60000 || nightOn() || onCall()) return;
+    buzzAt=Date.now();
+    try{ var N=window.NovaNative; if(N && N.buzz) N.buzz(); else if(navigator.vibrate) navigator.vibrate(180); }catch(e){}
+    dbg("waiting", "buzz");
+  }
   function sameWho(a,b){ return String(a||"").trim()===String(b||"").trim(); }
   function waitDrop(who){
     var n=waiting.length;
@@ -3282,13 +3290,15 @@
     var box=document.getElementById("waiting"); if(!box) return;
     box.innerHTML="";
     box.classList.toggle("has", waiting.length>0);
-    if(!waiting.length){ waitOpen=false; return; }
+    if(!waiting.length){ waitOpen=false; waitFresh=false; }
+    box.classList.toggle("fresh", waitFresh);
+    if(!waiting.length) return;
     var head=document.createElement("button"); head.type="button"; head.className="whead"; head.dir=isHe() ? "rtl" : "ltr";
     var b=document.createElement("b"); b.textContent="💬 "+L("Waiting for you · ","מחכים לך · ")+waiting.length;
     var names=document.createElement("span"); names.textContent=waiting.map(function(w){ return w.who; }).join(", ");
     var arrow=document.createElement("em"); arrow.style.fontStyle="normal"; arrow.textContent=waitOpen ? "▴" : "▾";
     head.appendChild(b); head.appendChild(names); head.appendChild(arrow);
-    head.onclick=function(){ waitOpen=!waitOpen; waitDraw(); };
+    head.onclick=function(){ waitOpen=!waitOpen; waitFresh=false; waitDraw(); };
     box.appendChild(head);
     if(!waitOpen) return;
     var body=document.createElement("div"); body.className="wbody"; body.dir=isHe() ? "rtl" : "ltr";
@@ -3361,7 +3371,7 @@
         var text=(d.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join("");
         var j=null; try{ j=JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}")+1)); }catch(e){}
         if(!j || !Array.isArray(j.waiting)){ dbg("waiting", "unreadable"); return; }
-        var named=[];
+        var named=[], before=waiting.map(function(w){ return String(w.who).trim(); });
         j.waiting.forEach(function(x){
           var f=String(x.from||"").trim(); if(who.indexOf(f)<0) return;
           var mine=pool.filter(function(m){ return sameWho(m.from, f) && m.canReply && !m.answered && !m.self; });
@@ -3375,6 +3385,7 @@
         who.forEach(function(f){ if(named.indexOf(f)<0) waiting=waiting.filter(function(w){ return !sameWho(w.who, f); }); });   // they wrote again and no longer wait
         if(waiting.length>8) waiting=waiting.slice(-8);
         dbg("waiting", who.length+" looked, "+named.length+" wait");
+        if(named.some(function(f){ return before.indexOf(f)<0; })){ if(!waitOpen) waitFresh=true; waitBuzz(); }   // somebody new is waiting
         waitDraw();
       }).catch(function(){ dbg("waiting", "failed"); });
   }
