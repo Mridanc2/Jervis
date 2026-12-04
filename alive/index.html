@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v101" />
+<meta name="jervis-build" content="v102" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -2292,7 +2292,7 @@
           elAudio.play().catch(next);
         }).catch(function(err){
           if(run!==speakRun) return;
-          if(!elWarned){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
+          if(!elWarned && !/home voice|no voice|abort/i.test(String((err && err.message) || err))){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
           browserSpeak(chunks.slice(i).join(" "));
         });
       };
@@ -2344,14 +2344,38 @@
       throw err;
     });
   }
+  // ---- his own voice, made on the computer at home ----
+  var hDown=0;
+  function hUse(){ return !!(cfg.speak && cfg.homeVoice!==false && stationOn() && vaultUp) && Date.now()>hDown; }
+  function hFetch(text){
+    var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 6000);
+    return fetch(cfg.stationUrl.replace(/\/+$/,"")+"/voice", {
+      method:"POST", signal:ctl.signal,
+      headers:{ "Content-Type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" },
+      body:JSON.stringify({ text:String(text||""), lang:isHe() ? "he" : "en" })
+    }).then(function(r){
+      if(!r.ok || String(r.headers.get("content-type")||"").indexOf("audio/")!==0) throw new Error("home voice "+r.status);
+      return r.blob();
+    }).then(function(blob){ clearTimeout(timer); elModelName="home"; return blob; }, function(err){
+      clearTimeout(timer);
+      hDown=Date.now()+3*60000;                         // the computer did not answer: leave it for three minutes and use the other voices
+      dbg("voice-home", "failed "+String((err && err.message) || err).slice(0,80));
+      throw err;
+    });
+  }
   function voiceToday(){ var v=mem.voice; if(!v || v.day!==today()){ v=mem.voice={ day:today(), chars:0 }; } return v; }
   function voiceCap(){ var c=Number(cfg.voiceCap); return c>0 ? c : 4000; }           // characters a day in the paid voice
   function otherVoice(){ try{ return !!(window.NovaNative && window.NovaNative.ttsCan && window.NovaNative.ttsCan(cfg.lang)) || (!window.NovaNative && !!window.speechSynthesis); }catch(e){ return false; } }
-  function elUse(){ return gUse() || (!!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice())); }
+  function elUse(){ return hUse() || gUse() || (!!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice())); }
   function elAllowed(){ return !!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice()); }
   function elFetch(text){
+    if(hUse()) return hFetch(text).catch(function(err){ return elFetchRest(text, err); });
+    return elFetchRest(text);
+  }
+  function elFetchRest(text, why){
     if(gUse()) return gFetch(text).catch(function(err){ if(elAllowed()) return elOnly(text); throw err; });
-    return elOnly(text);
+    if(elAllowed()) return elOnly(text);
+    return Promise.reject(why || new Error("no voice"));
   }
   function elOnly(text){
     var list= elModels || (isHe() ? ["eleven_v3_conversational","eleven_v3"] : ["eleven_flash_v2_5","eleven_multilingual_v2"]);
@@ -2453,7 +2477,7 @@
         elAudio=new Audio(url); elAudio.onended=next; elAudio.onerror=next; elAudio.onplaying=markAudio; elAudio.play().catch(next);
       }).catch(function(err){
         if(run!==speakRun) return;
-        if(!elWarned){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
+        if(!elWarned && !/home voice|no voice|abort/i.test(String((err && err.message) || err))){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
         useEL=false; busy=false; pump();
       });
     }
