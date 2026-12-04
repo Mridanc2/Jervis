@@ -2833,7 +2833,9 @@
     var how=""; try{ how=String(window.NovaNative.wakeHeard ? window.NovaNative.wakeHeard() : "").slice(0,80); }catch(e){}
     dbg("wake-native", /^wake /.test(how) ? how : "");
     wokeAt=Date.now();
-    convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true;
+    var flowing=false; try{ flowing=!!(window.NovaNative.wakeFlowOn && window.NovaNative.wakeFlowOn()); }catch(e){}
+    try{ if(window.NovaBridge && !window.NovaBridge.onPipe) window.NovaBridge.onPipe=function(x){ dbg("wake-flow", String(x||"").slice(0,80)); }; }catch(e){}
+    convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=!flowing;
     startListening(false);
   }
   var WAKE=/אטלס|אתלס|אטלאס|אתלאס|אט לס|atlas|at las/i;
