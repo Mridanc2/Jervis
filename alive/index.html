@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v99" />
+<meta name="jervis-build" content="v100" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -2174,7 +2174,10 @@
   function setState(s, label){
     core.setAttribute("data-state", s);
     if(s==="speaking"){
-      if(nativeWake && cfg.always){
+      // In the phone's own basic voice the microphone hears Atlas himself: he caught his own words as his name,
+      // cut himself off and wrote down what he had just said. So that voice is not listened over; a touch on the core stops it.
+      if(nativeWake && cfg.always && !elUse()){ if(!wakeCut) dbg("cut-skip", "phone voice"); wakeOff(); wakeCut=true; }   // wakeCut: so the ear is opened again when he falls silent
+      if(nativeWake && cfg.always && elUse()){
         try{
           if(window.NovaNative.wakeStartCut){ if(window.NovaNative.wakeStartCut(cfg.cutEcho!==false)){ waking=true; wakeCut=true; } }
           else if(!waking && window.NovaNative.wakeStart()) waking=true;
