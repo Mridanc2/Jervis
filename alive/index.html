@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v98" />
+<meta name="jervis-build" content="v99" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1603,6 +1603,9 @@
                      function(){ vaultUp=false; return { error:"The home computer did not answer. It may be off." }; });
   }
   setInterval(function(){ if(stationOn()) vaultRefresh(); }, 10*60000);
+  var vaultTriedAt=0;
+  function vaultRetry(){ if(vaultUp || !stationOn() || Date.now()-vaultTriedAt<30000) return; vaultTriedAt=Date.now(); vaultRefresh(); }
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) vaultRetry(); });
   // pairing: one pasted code holds the station's address and its key
   function pairStation(code){
     code=String(code||"").trim();
@@ -2676,6 +2679,7 @@
           try{ startListening(true); }catch(e){}
           return;
         }
+        trueWake();
         turnEnd(data.stop_reason==="tool_use" ? "ran-out-of-steps" : (data.stop_reason||"end"), reply.length);
         history.push({role:"assistant", content:reply});
         // keep the tail of this conversation so the next session can pick up from it
@@ -2864,13 +2868,18 @@
     wokeAt=0;
     var now=Date.now(); falseWakes=falseWakes.filter(function(x){ return now-x<5*60000; }); falseWakes.push(now);
     dbg("wake-false", why+" "+falseWakes.length);
-    if(falseWakes.length>=2 && now>strictUntil){
-      strictUntil=now+15*60000; falseWakes=[];
+    if(falseWakes.length>=3 && now>strictUntil){
+      strictUntil=now+5*60000; falseWakes=[];
       try{ if(window.NovaNative.wakeStrict) window.NovaNative.wakeStrict(true); }catch(e){}
       dbg("wake-strict", "on");
-      setTimeout(function(){ try{ if(window.NovaNative.wakeStrict) window.NovaNative.wakeStrict(false); }catch(e){} dbg("wake-strict", "off"); }, 15*60000);
+      clearTimeout(strictT); strictT=setTimeout(strictOff, 5*60000);
     }
   }
+  var strictT=0;
+  function strictOff(){ clearTimeout(strictT); strictUntil=0; try{ if(window.NovaNative && window.NovaNative.wakeStrict) window.NovaNative.wakeStrict(false); }catch(e){} dbg("wake-strict", "off"); }
+  function trueWake(){ wokeAt=0; falseWakes=[]; if(strictUntil) strictOff(); }
+  // the app keeps its ear between loads of this page: a strict ear left on by an earlier load would never be lifted
+  try{ if(window.NovaNative && window.NovaNative.wakeStrict) window.NovaNative.wakeStrict(false); }catch(e){}
   function heardName(){
     waking=false;
     if(onCall()){ dbg("wake-in-call"); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 20000); return; }   // he is on the phone: the name was not for Atlas
@@ -2886,7 +2895,7 @@
     if(listening || starting || core.getAttribute("data-state")!=="idle"){ dbg("wake-ignored"); return; }
     var how=""; try{ how=String(window.NovaNative.wakeHeard ? window.NovaNative.wakeHeard() : "").slice(0,80); }catch(e){}
     dbg("wake-native", /^wake /.test(how) ? how : "");
-    wokeAt=Date.now();
+    wokeAt=Date.now(); try{ vaultRetry(); }catch(e){}
     var flowing=false; try{ flowing=!!(window.NovaNative.wakeFlowOn && window.NovaNative.wakeFlowOn()); }catch(e){}
     flowUntil= flowing ? Date.now()+20000 : 0;
     try{ if(window.NovaBridge && !window.NovaBridge.onPipe) window.NovaBridge.onPipe=function(x){ dbg("wake-flow", String(x||"").slice(0,80)); }; }catch(e){}
@@ -3272,7 +3281,7 @@
   // No voice and no flood: a few seconds after messages land, one call on the talking brain looks at them by
   // sender and says who is really waiting for a reply from him, with two ready replies each. Thanks, small
   // talk, adverts and codes never get here. The people it names sit in one folded strip above the conversation.
-  var waiting=[], waitOpen=false, waitQ=[], waitT=0, waitDay="", waitCount=0, waitFresh=false, buzzAt=0;
+  var waiting=[], waitOpen=false, waitQ=[], wscanT=0, waitDay="", waitCount=0, waitFresh=false, buzzAt=0;
   function waitBuzz(){
     if(Date.now()-buzzAt<15*60000 || nightOn() || onCall()) return;
     buzzAt=Date.now();
@@ -3338,7 +3347,7 @@
   function waitLater(m){
     if(!cfg.apiKey || cfg.waitCard===false || !m.canReply || m.group || m.app==="Gmail") return;
     waitQ.push(m); if(waitQ.length>16) waitQ.shift();
-    clearTimeout(waitT); waitT=setTimeout(waitRun, 20000);       // people write in several short lines: wait for the last one
+    clearTimeout(wscanT); wscanT=setTimeout(waitRun, 20000);       // people write in several short lines: wait for the last one
   }
   function waitRun(){
     waitQ=waitQ.filter(function(m){ return m.canReply && !m.answered && !m.self; });
