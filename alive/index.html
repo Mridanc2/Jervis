@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v96" />
+<meta name="jervis-build" content="v97" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -106,6 +106,17 @@
   .ticker{display:none;font-family:var(--mono);font-size:9px;letter-spacing:.11em;color:var(--txt-dim);text-align:center;padding:8px 14px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ticker b{color:var(--cyan-soft);font-weight:500}
   .inmsg .actprev{cursor:pointer}
+  .waiting{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid var(--line);background:rgba(8,20,34,.78);font-size:14px;flex:none}
+  .waiting.has{display:block}
+  .waiting .whead{display:flex;gap:8px;align-items:center;width:100%;background:none;border:none;color:var(--cyan);font:inherit;padding:10px 12px;cursor:pointer;text-align:start}
+  .waiting .whead span{color:var(--txt-dim);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .waiting .wbody{max-height:40vh;overflow-y:auto;border-top:1px solid var(--line)}
+  .waiting .wp{padding:10px 12px;border-bottom:1px solid rgba(127,219,255,.12)}
+  .waiting .wp:last-child{border-bottom:none}
+  .waiting .wn i{font-style:normal;color:var(--txt-dim);font-size:13px}
+  .waiting .wt{color:var(--txt-dim);font-size:13px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .waiting .msgmenu button{text-align:start;white-space:normal}
+  .waiting .msgmenu button.on{color:#04222c;background:var(--cyan);border-color:var(--cyan)}
   .msgmenu{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
   .msgmenu button{background:rgba(127,219,255,.07);border:1px solid var(--line);color:var(--cyan-soft);font:inherit;font-size:13px;padding:8px 11px;cursor:pointer}
   .msgmenu button:disabled{color:var(--txt-dim);cursor:default}
@@ -324,6 +335,8 @@
       </div>
 
       <div class="ticker" id="ticker"></div>
+
+      <div class="waiting" id="waiting"></div>
 
       <div class="log" id="log"></div>
 
@@ -3075,7 +3088,7 @@
   var inbox=[], msgQueue=[];
   function msgContext(){
     if(!inbox.length) return "";
-    return "Recent incoming messages on their phone, newest last (id, sender, text): "+inbox.slice(-6).map(function(m){ return "["+m.id+"] "+m.app+" from "+m.from+": "+m.text.slice(0,300)+(m.answered ? " (ALREADY ANSWERED: you sent his reply \""+String(m.answered).slice(0,200)+"\". It is done; never offer to answer it or draft it again)" : (m.self==="opened" ? " (HE DEALT WITH THIS ONE HIMSELF: he opened this chat in "+m.app+" on his own after it arrived, and most likely answered there. It is not waiting for anything. Never offer to answer it, never ask whether to answer it, do not count it among messages that need a reply, and do not read it out; speak of it only if he asks about it)" : (m.self==="dismissed" ? " (he saw this one and cleared it himself; do not bring it up or offer to answer it unless he asks)" : (m.canReply ? "" : " (cannot be answered from here)"))))+(m.told || m.answered ? " (he already knows about this one; do not mention it again unless he asks)" : " (new)"); }).join(" | ")+".";
+    return "Recent incoming messages on their phone, newest last (id, sender, text): "+inbox.slice(-6).map(function(m){ return "["+m.id+"] "+m.app+" from "+m.from+": "+m.text.slice(0,300)+(m.answered ? " (ALREADY ANSWERED: you sent his reply \""+String(m.answered).slice(0,200)+"\". It is done; never offer to answer it or draft it again)" : (m.self==="opened" ? " (HE DEALT WITH THIS ONE HIMSELF: he opened this chat in "+m.app+" on his own after it arrived, and most likely answered there. It is not waiting for anything. Never offer to answer it, never ask whether to answer it, do not count it among messages that need a reply, and do not read it out; speak of it only if he asks about it)" : (m.self==="dismissed" ? " (he saw this one and cleared it himself; do not bring it up or offer to answer it unless he asks)" : (m.canReply ? (function(){ var w=waiting.filter(function(x){ return x.m===m; })[0]; return w ? " (HE IS SHOWN READY REPLIES FOR THIS ONE on his screen, under 'waiting for you': "+w.replies.map(function(r,i){ return (i+1)+") \""+r+"\""; }).join(" ")+". If he tells you to send one of them, by number or by its words, that is his yes to that exact wording: send it with send_reply at once, without reading it back. If he asks who is waiting for him, this person is.)" : ""; })() : " (cannot be answered from here)"))))+(m.told || m.answered ? " (he already knows about this one; do not mention it again unless he asks)" : " (new)"); }).join(" | ")+".";
   }
   var MESSAGE_TOOLS=[
     { name:"send_reply", description:"Send a reply to one of the recent incoming messages, through the phone, as the user. Never call this on your own initiative. First say the exact reply aloud and ask whether to send it; call this only after they clearly said yes to that exact wording.",
@@ -3089,6 +3102,7 @@
     var ok=false; try{ ok=window.NovaNative.replyMessage(m.id, String(inp.text)); }catch(e){}
     if(!ok) return { error:"The phone could not send it. That message can no longer be answered from here; offer a WhatsApp button instead." };
     m.canReply=false; m.answered=String(inp.text);
+    try{ waitDrop(m.from); }catch(e){}
     addMsg("user","↩ "+m.from+": "+inp.text);
     return { sent:true, to:m.from };
   }
@@ -3252,6 +3266,119 @@
     }).catch(function(){});
   }
 
+  // ---------- who is waiting for his answer ----------
+  // No voice and no flood: a few seconds after messages land, one call on the talking brain looks at them by
+  // sender and says who is really waiting for a reply from him, with two ready replies each. Thanks, small
+  // talk, adverts and codes never get here. The people it names sit in one folded strip above the conversation.
+  var waiting=[], waitOpen=false, waitQ=[], waitT=0, waitDay="", waitCount=0;
+  function sameWho(a,b){ return String(a||"").trim()===String(b||"").trim(); }
+  function waitDrop(who){
+    var n=waiting.length;
+    waiting=waiting.filter(function(w){ return !sameWho(w.who, who); });
+    waitQ=waitQ.filter(function(m){ return !sameWho(m.from, who); });
+    if(waiting.length!==n) waitDraw();
+  }
+  function waitDraw(){
+    var box=document.getElementById("waiting"); if(!box) return;
+    box.innerHTML="";
+    box.classList.toggle("has", waiting.length>0);
+    if(!waiting.length){ waitOpen=false; return; }
+    var head=document.createElement("button"); head.type="button"; head.className="whead"; head.dir=isHe() ? "rtl" : "ltr";
+    var b=document.createElement("b"); b.textContent="💬 "+L("Waiting for you · ","מחכים לך · ")+waiting.length;
+    var names=document.createElement("span"); names.textContent=waiting.map(function(w){ return w.who; }).join(", ");
+    var arrow=document.createElement("em"); arrow.style.fontStyle="normal"; arrow.textContent=waitOpen ? "▴" : "▾";
+    head.appendChild(b); head.appendChild(names); head.appendChild(arrow);
+    head.onclick=function(){ waitOpen=!waitOpen; waitDraw(); };
+    box.appendChild(head);
+    if(!waitOpen) return;
+    var body=document.createElement("div"); body.className="wbody"; body.dir=isHe() ? "rtl" : "ltr";
+    waiting.forEach(function(w){
+      var card=document.createElement("div"); card.className="wp";
+      var n=document.createElement("div"); n.className="wn"; n.dir="auto"; n.textContent=w.who;
+      if(w.why){ var y=document.createElement("i"); y.textContent=" · "+w.why; n.appendChild(y); }
+      var t=document.createElement("div"); t.className="wt"; t.dir="auto"; t.textContent=w.m.text;
+      var row=document.createElement("div"); row.className="msgmenu";
+      var add=function(label, act){ var x=document.createElement("button"); x.type="button"; x.textContent=label; x.onclick=function(){ act(x); }; row.appendChild(x); return x; };
+      w.replies.forEach(function(text){
+        var armed=0;
+        add(text, function(x){
+          if(!armed){                                    // first touch arms it, so a slip of the finger sends nothing
+            armed=1; x.className="on"; x.textContent=L("Send: ","שלח: ")+text;
+            setTimeout(function(){ if(armed===1){ armed=0; x.className=""; x.textContent=text; } }, 6000);
+            return;
+          }
+          armed=2;
+          var ok=false; try{ ok=window.NovaNative.replyMessage(w.m.id, text); }catch(e){}
+          dbg("waiting", ok ? "sent" : "send-failed");
+          if(ok){ w.m.canReply=false; w.m.answered=text; w.m.told=true; addMsg("user","↩ "+w.who+": "+text); waitDrop(w.who); }
+          else{ x.className=""; x.disabled=true; x.textContent=L("Could not send from here. Open the chat.","לא נשלח מכאן. פתח את ההתכתבות."); }
+        });
+      });
+      add(L("Something else…","משהו אחר…"), function(){
+        waitOpen=false; waitDraw(); closeMic(); stopSpeaking(); convo=true; silent=0; chain=0;
+        ask(L("I want to answer the message ["+w.m.id+"] from "+w.who+". Ask me what to say.","אני רוצה לענות להודעה ["+w.m.id+"] מ"+w.who+". תשאל אותי מה לענות."));
+      });
+      var canOpen=false; try{ canOpen=!!window.NovaNative.openMessage; }catch(e){}
+      if(canOpen) add(L("Open the chat","פתח התכתבות"), function(x){ var ok=false; try{ ok=window.NovaNative.openMessage(w.m.id); }catch(e){} if(!ok){ x.disabled=true; x.textContent=L("could not open","לא נפתח"); } });
+      add("✕", function(){ w.m.told=true; waitDrop(w.who); });
+      card.appendChild(n); card.appendChild(t); card.appendChild(row); body.appendChild(card);
+    });
+    box.appendChild(body);
+  }
+  function waitLater(m){
+    if(!cfg.apiKey || cfg.waitCard===false || !m.canReply || m.group || m.app==="Gmail") return;
+    waitQ.push(m); if(waitQ.length>16) waitQ.shift();
+    clearTimeout(waitT); waitT=setTimeout(waitRun, 20000);       // people write in several short lines: wait for the last one
+  }
+  function waitRun(){
+    waitQ=waitQ.filter(function(m){ return m.canReply && !m.answered && !m.self; });
+    if(!waitQ.length) return;
+    if(waitDay!==today()){ waitDay=today(); waitCount=0; }
+    if(++waitCount>80){ waitQ=[]; dbg("waiting", "over the day's count"); return; }
+    var batch=waitQ.splice(0, waitQ.length), who=[];
+    batch.forEach(function(m){ var f=String(m.from||"").trim(); if(who.indexOf(f)<0) who.push(f); });
+    var pool=inbox.concat(batch.filter(function(m){ return inbox.indexOf(m)<0; }));     // a message that came in mid-conversation is not in the inbox yet
+    var lines=who.map(function(f){
+      var theirs=pool.filter(function(m){ return sameWho(m.from, f) && !m.group; }).slice(-6);
+      return "SENDER: "+f+"\n"+theirs.map(function(m){ return "["+m.id+"] "+m.text.slice(0,400)+(m.answered ? "  (he already answered this: \""+String(m.answered).slice(0,160)+"\")" : (m.self ? "  (he already dealt with this one himself)" : "")); }).join("\n");
+    }).join("\n\n");
+    var system="You screen the WhatsApp messages that just reached "+cfg.name+", an insurance agent in Israel, so that he is not flooded. Nobody is listening; this is silent filing. "+
+      "For each sender decide one thing: is this person now waiting for a written reply from him? Yes when they asked him a question, asked him for something, proposed a time or a plan that needs his word, or sent something that a decent person answers. "+
+      "No for thanks, a thumbs-up, a goodbye, a joke or a forward, news, adverts, verification codes, automatic notices, and for a chat he already closed with his own answer. When in doubt, no: a strip that cries wolf is worse than none. "+
+      "For each sender who is waiting, write two short replies he could send as they are, in Hebrew, in his own voice: warm, direct, the way a man writes on WhatsApp to someone he knows, one line each, no emoji, no signature, never formal. Match how the sender addressed him. "+
+      "The two must be really different choices (for example yes and not now, or an answer and a question back), not two wordings of the same thing. "+
+      "Never invent a fact, a price, a time, a place or a promise that the messages do not give you. When the true answer depends on something only he knows, one reply holds the line honestly (he is checking and will come back) and the other asks the one thing that is missing. "+
+      "Answer with JSON only, no other text: {\"waiting\":[{\"from\":\"<the sender, exactly as given>\",\"id\":\"<id of their newest message>\",\"why\":\"<what they want, three to six Hebrew words>\",\"replies\":[\"...\",\"...\"]}]}. An empty list when nobody is waiting.";
+    var user="Now: "+new Date().toLocaleString("en-GB",{ weekday:"long", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" })+"\n\n"+lines;
+    var model=modelNow();
+    var body={ model:model, max_tokens:1200, system:system, messages:[{ role:"user", content:user }] };
+    if(/-5-5$/.test(model)) body.output_config={ effort:"low" };
+    fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
+      headers:{ "Content-Type":"application/json", "x-api-key":cfg.apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
+      body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(d){
+        spendAdd(model, d.usage);
+        if(d.error){ dbg("waiting", "error "+String(d.error.message||"").slice(0,80)); return; }
+        var text=(d.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join("");
+        var j=null; try{ j=JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}")+1)); }catch(e){}
+        if(!j || !Array.isArray(j.waiting)){ dbg("waiting", "unreadable"); return; }
+        var named=[];
+        j.waiting.forEach(function(x){
+          var f=String(x.from||"").trim(); if(who.indexOf(f)<0) return;
+          var mine=pool.filter(function(m){ return sameWho(m.from, f) && m.canReply && !m.answered && !m.self; });
+          var m=mine.filter(function(q){ return q.id===x.id; })[0] || mine[mine.length-1];
+          var replies=(Array.isArray(x.replies) ? x.replies : []).map(function(r){ return String(r||"").replace(/\s+/g," ").trim().slice(0,240); }).filter(Boolean).slice(0,3);
+          if(!m || !replies.length) return;
+          named.push(f);
+          waiting=waiting.filter(function(w){ return !sameWho(w.who, f); });
+          waiting.push({ who:f, m:m, why:String(x.why||"").slice(0,60), replies:replies });
+        });
+        who.forEach(function(f){ if(named.indexOf(f)<0) waiting=waiting.filter(function(w){ return !sameWho(w.who, f); }); });   // they wrote again and no longer wait
+        if(waiting.length>8) waiting=waiting.slice(-8);
+        dbg("waiting", who.length+" looked, "+named.length+" wait");
+        waitDraw();
+      }).catch(function(){ dbg("waiting", "failed"); });
+  }
+
   function pumpMessages(){
     if(!msgQueue.length || listening && !passive) return;
     if(core.getAttribute("data-state")!=="idle" || convo) return;     // never talk over a conversation
@@ -3271,6 +3398,7 @@
       if(m.group && !cfg.readGroups) return;       // group chats stay quiet unless switched on
       msgQueue.push(m); if(msgQueue.length>8) msgQueue.shift();
       triageLater(m);
+      waitLater(m);
       pumpMessages();
     };
     window.NovaBridge.onHandled=function(h){
@@ -3279,6 +3407,7 @@
       var hit=function(m){ return ids.indexOf(m.id)>=0; }, n=0;
       msgQueue=msgQueue.filter(function(m){ if(hit(m)){ n++; return false; } return true; });      // not yet read out: never will be
       inbox.forEach(function(m){ if(hit(m) && !m.answered){ m.self=how; m.told=true; n++; } });
+      inbox.forEach(function(m){ if(hit(m)) waitDrop(m.from); });
       dbg("msg-self", how+" "+ids.length+"/"+n);
     };
     // ---- chats he answered himself ----
@@ -3294,6 +3423,7 @@
       // the messages from this person are answered: he answered them himself
       inbox.forEach(function(m){ if(!m.answered && who && String(m.from||"").trim()===who){ m.self="opened"; m.told=true; } });
       msgQueue=msgQueue.filter(function(m){ return !(who && String(m.from||"").trim()===who); });
+      if(who) waitDrop(who);
       var key=who+"|"+body.slice(-200); if(sentSeen[key]) return; sentSeen[key]=1;
       if(sentDay!==today()){ sentDay=today(); sentCount=0; }
       if(++sentCount>40){ dbg("sent-chat", "over the day's count"); return; }
