@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v109" />
+<meta name="jervis-build" content="v110" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1888,7 +1888,7 @@
     if(name==="vault_read") return ["memory","READING NOTE",[inp.path]];
     if(name==="client_file") return ["memory","CLIENT FILE",[inp.name||""]];
     if(name==="morning_wake") return ["calendar","HIS MORNING",[inp.time||inp.action||""]];
-    if(name==="introduce_yourself") return null;
+    if(name==="introduce_yourself") return ["memory","INTRODUCING HIMSELF",[]];
     if(name==="vault_write") return ["memory","WRITING TO LONG MEMORY",[inp.path]];
     if(name==="calendar_list") return ["calendar","READING CALENDAR",[up(inp.from||"")+" → "+up(inp.to||"")]];
     if(name==="calendar_add") return ["calendar","ADDING TO CALENDAR",[inp.title, up(inp.start||"")]];
