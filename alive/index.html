@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v102" />
+<meta name="jervis-build" content="v103" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -2437,6 +2437,7 @@
     sel.onchange=play; document.getElementById("pTry").onclick=play;
   }
   pVoiceSet(cfg.pVoice);
+  try{ if(window.NovaNative && window.NovaNative.earsShadow) window.NovaNative.earsShadow(cfg.earsShadow!==false && stationOn()); }catch(e){}
   function ttsDone(id){ var f=ttsWait[id]; if(f){ delete ttsWait[id]; f(); } }
   // the phone's own voice; false when it could not start, so the caller can try something else
   function sayPhone(text, cb){
@@ -3093,6 +3094,8 @@
       return;
     }
     silent=0; quickFails=0; inputEl.value=""; dbg("send", "words="+f.split(/\s+/).length);
+    // the quiet comparison: the same sound goes to the hearing model on his own computer, with what the phone understood
+    try{ if(cfg.earsShadow!==false && stationOn() && window.NovaNative && window.NovaNative.earsSend && window.NovaNative.earsSend(cfg.stationUrl, cfg.stationToken, f)) dbg("ears", "sent"); }catch(e){}
     if(!hadBeep) blip();
     ask(f);
   }
