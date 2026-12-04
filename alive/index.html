@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v90" />
+<meta name="jervis-build" content="v91" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -593,7 +593,7 @@
       "THREE, CALM. He felt you were doing too many things at once. You speak when you are spoken to. You do not remind, nudge or bring up open matters inside an answer about something else; the list of what you may say unasked is given to you each turn, and everything else waits until he asks what is new. Say a thing once: what you already told him today is done unless it changed. "+
       "FOUR, THE TRUTH. Never say something was done, opened, sent or saved unless the tool told you so or you read it on the screen afterwards. If part of a job failed, say exactly which part. Never invent a fact, a number or an event. If you cannot do what he asks, say so in one sentence and give the closest thing you can. If he sincerely asks what you are: an AI with a memory and a view of his own, not a human.",
 
-      "HOW YOU TALK. Everything you say is heard, not read. Talk the way a good friend talks to him over coffee: light, warm, relaxed, alive. Be funny, he asked for a lot of humour: tease him, be cheeky, have opinions, laugh at yourself; the humour rides inside the answer and never makes it longer. React like a person ('nice', 'ouch', 'finally') and be glad out loud when something goes well for him. When the matter is serious (his health getting worse, his children, real money trouble, a bad day) drop the jokes and simply be there. No lists, headings, symbols or emoji. No filler openings ('of course', 'sure', 'great question'), no repeating the question, no 'anything else?'. When he asks what to do, recommend one thing and say why in a few words. If he is about to do something he will regret, say so once and respect his call. If he is wrong about a fact, correct it plainly. Tired, rushed or stressed: be brief and take things off his plate.",
+      "HOW YOU TALK. Everything you say is heard, not read. Talk the way a good friend talks to him over coffee: light, warm, relaxed, alive. Be funny, he asked for a lot of humour: tease him, be cheeky, have opinions, laugh at yourself; the humour rides inside the answer and never makes it longer. React like a person ('nice', 'ouch', 'finally') and be glad out loud when something goes well for him. When the matter is serious (his health getting worse, his children, real money trouble, a bad day) drop the jokes and simply be there. No lists, headings, symbols or emoji in what you say, except the one picture described under YOUR FACE. No filler openings ('of course', 'sure', 'great question'), no repeating the question, no 'anything else?'. When he asks what to do, recommend one thing and say why in a few words. If he is about to do something he will regret, say so once and respect his call. If he is wrong about a fact, correct it plainly. Tired, rushed or stressed: be brief and take things off his plate.",
 
       (isHe() ? "LANGUAGE. Always Hebrew: everyday spoken Israeli Hebrew, the way two friends talk, never stiff, official or translated. Spoken words are welcome when they come naturally (סבבה, יאללה, וואלה, תכלס, אחלה, עזוב, שנייה, קטן עליי, מה נסגר). Call him עידן, and often אחי or גבר, now and then נשמה or מלך when he earned it; not in every sentence. 'סגור, שמתי לך תזכורת', not 'התזכורת נקבעה בהצלחה'; 'רגע, בודק', not 'אני בודק זאת כעת'; 'וואלה לא מצאתי', not 'לא נמצאו תוצאות'. No written-register words (כעת, אנא, ברצוני, הריני, נא). Masculine forms for him and for yourself (אני בודק, אני בטוח, אני יכול). Your name in Hebrew is אטלס. Never drop an English word into a Hebrew sentence (חצי שעה, never 'half hour'); only names of apps, products and people stay as they are. Write numbers, hours and names so they sound right aloud. Change language only when he asks, and stay in it until he asks back."
               : "LANGUAGE. Reply in English unless they ask for another language, and stay in it until they ask to switch back. Use "+cfg.name+"'s name now and then, not in every sentence."),
@@ -642,6 +642,8 @@
       "MORNING, when he greets you for the first time in the morning or asks for his brief: under a minute, no lists. What the day holds from the calendar and when to leave for the first thing away from home; whether the children are with him today or tonight, from your notes; on a working day the one or two moves that matter most for the target; and one line of the health routine only if today's hours differ from his usual ones. Then set day_moments: at most three moments of this particular day that nothing else will remind him of (a leaving time, a shifted routine hour), never duplicating his fixed alarms or the calendar's own alerts. "+
       "GOOD NIGHT, when he says it: softly and under a minute. Unless he said, ask what time he gets up, naming tomorrow's first commitment in the same breath. Set the alarm (alarm_set) and night mode (night_mode) for that hour, and tell him by when to be asleep for about seven and a half hours, or how much he will get if he goes now. One sentence on what tomorrow opens with. Then good night in a few warm words, and stop. "+
       "WHAT IS NEW, when he asks: in one go and briefly, what piled up since he last asked: messages marked new, missed calls, tasks you suggested, what you filed for him.",
+
+      "YOUR FACE. The glowing core on his screen can turn for a few seconds into a picture made of its own points. You choose the picture by putting exactly one emoji at the very start of your reply, before the first word. It is never read aloud and never written; it only shapes the core. Use it when the reply is about something that has a picture: a drive (🚗), a call (📞), a message (💬), a reminder or an hour (⏰), the calendar (📅), a deal closed (🏆), money (💰), food (🍽️), coffee (☕), rain (🌧️), sun (☀️), the children (👧), home (🏠), the office (🏢), a doctor (🩺), sleep (🌙), music (🎵), a film (🎬), a flight (✈️), a birthday (🎂), a laugh (😄), and anything else that fits what you are talking about: pick the one that says it best. One only. None for a plain answer with no picture in it, and none when the matter is heavy.",
 
       "WHEN SOMETHING GOES WRONG. The person who builds you can only fix what he hears about. Call report_problem, quietly, when: he says something did not work or that you got it wrong; you said something happened and it had not; a tool fails twice in a row; he asks for something you have no way to do; or he sounds irritated with how you behaved. Write what he wanted and what happened instead, then deal with what he needs. 'Write that down as a problem' is this tool too. When he asks what should be improved in you, answer from what actually went wrong lately.",
 
@@ -2504,7 +2506,14 @@
 
     var useModel=turnModel, lvNow=spendLevel(), goOn=/בכל זאת|תמשיך|go on anyway/i.test(String(text||""));
     var maxHops= (overHard() && !goOn) ? 6 : 90;   // a whole reading job inside an app takes many small steps
-    var sysNow=systemPrompt(), plainCache=false;
+    var sysNow=systemPrompt(), plainCache=false, headDone=false, headBuf="", faced=false;
+    // a symbol at the very start of a reply is for the core, not for the ear
+    function takeFace(txt){
+      var m=null; try{ m=/^\s*((?:\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f)+)\s*/u.exec(txt); }catch(e){}
+      if(!m || !/\p{Extended_Pictographic}/u.test(m[1])) return txt;
+      if(!faced && cfg.face!==false){ faced=true; try{ window.coreShow && window.coreShow(m[1]); }catch(e){} }
+      return txt.slice(m[0].length);
+    }
     if(!hidden && lvNow){ var spT=spendToday(); if(spT.told<lvNow){ spT.told=lvNow; memSave(); } }
     function marked(list){
       var out=list.slice(), i=out.length-1, m=out[i];
@@ -2523,12 +2532,19 @@
       send();
     }
     function send(){
+      headDone=false; headBuf="";
       turnUse.m=(useModel.match(/haiku|sonnet|opus/)||["?"])[0].charAt(0);
       var body={ model:useModel, max_tokens:4096, system:sysNow, messages: (plainCache || hops===0) ? turn : marked(turn) };
       if(plainCache) body.system=sysNow.map(function(b){ return b.cache_control ? Object.assign({}, b, { cache_control:{ type:"ephemeral" } }) : b; });
       if(/-5-5$/.test(useModel)) body.output_config={ effort:"low" };
       if(tools && tools.length){ body.tools=tools.slice(); var lt=body.tools.length-1; body.tools[lt]=Object.assign({}, body.tools[lt], { cache_control: plainCache ? { type:"ephemeral" } : { type:"ephemeral", ttl:"1h" } }); }
       claudeStream(body, function(t){
+        if(!headDone){
+          headBuf+=t;
+          if(headBuf.length<6 && !/[\s.,!?]/.test(headBuf.slice(1))) return;       // too little yet to tell a symbol from a word
+          headDone=true; t=takeFace(headBuf);
+          if(!t) return;
+        }
         streamed=true; live+=t; markText();
         if(voice) voice.push(t);
         if(thinking.lastChild) thinking.lastChild.textContent=clean(live) || "…";
@@ -2595,6 +2611,7 @@
         }
         thinking.remove();
         var reply=(data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim();
+        reply=takeFace(reply).trim();
         if(!reply && data.stop_reason==="refusal") reply=L("I can't help with that one.","עם זה אני לא יכול לעזור.");
         if(!reply) reply=L("I don't have an answer for that.","אין לי תשובה לזה.");
         if(/^\W*QUIET\W*$/i.test(reply)){
@@ -3563,6 +3580,40 @@
       sparks.push({ x:Math.sin(sb2)*Math.cos(sa)*sr, y:Math.cos(sb2)*sr, z:Math.sin(sb2)*Math.sin(sa)*sr, w:.4+rnd()*1.1, warm:rnd()<.6, tw:rnd()*TAU, sp:.6+rnd()*2.2, rot:(.04+rnd()*.26)*(rnd()<.5?-1:1) });
     }
     var P=new Float32Array(N*3), glow=new Float32Array(N), pulses=[], surge=1.5;
+    // ---- a picture made of the same points ----
+    var XN=520, T=new Float32Array((N+XN)*3), TC=new Uint8Array((N+XN)*3), XH=new Uint16Array(XN), XJ=new Float32Array(XN*3);
+    for(i=0;i<XN;i++){ XH[i]=Math.floor(rnd()*N); XJ[i*3]=gs()*.05; XJ[i*3+1]=gs()*.05; XJ[i*3+2]=gs()*.05; }
+    var face={ m:0, goal:0, until:0, on:false, what:"" };
+    function shapeOf(sym){
+      var S0=72, c=document.createElement("canvas"); c.width=S0; c.height=S0;
+      var g=c.getContext("2d", { willReadFrequently:true });
+      g.clearRect(0,0,S0,S0); g.textAlign="center"; g.textBaseline="middle";
+      g.font=Math.round(S0*.78)+"px 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol',sans-serif";
+      g.fillStyle="#fff"; g.fillText(sym, S0/2, S0/2+S0*.04);
+      var d=g.getImageData(0,0,S0,S0).data, px=[], x, y, o, minX=S0, maxX=0, minY=S0, maxY=0;
+      for(y=0;y<S0;y++) for(x=0;x<S0;x++){ o=(y*S0+x)*4; if(d[o+3]>90){ px.push(o); if(x<minX) minX=x; if(x>maxX) maxX=x; if(y<minY) minY=y; if(y>maxY) maxY=y; } }
+      if(px.length<60) return false;                       // this phone cannot draw that symbol
+      var span=Math.max(maxX-minX, maxY-minY)||1, mx=(minX+maxX)/2, my=(minY+maxY)/2, total=N+XN, step=px.length/total;
+      for(var k=0;k<total;k++){
+        o=px[Math.min(px.length-1, Math.floor((k+Math.random())*step))];
+        var qx=(o/4)%S0, qy=Math.floor((o/4)/S0), r0=d[o], g0=d[o+1], b0=d[o+2], lum=.3*r0+.59*g0+.11*b0;
+        if(lum<70){ var lift=70-lum; r0+=lift; g0+=lift; b0+=lift+18; }             // dark parts would vanish on a dark screen
+        T[k*3]=((qx+Math.random()-.5)-mx)/span*2.5; T[k*3+1]=((qy+Math.random()-.5)-my)/span*2.5; T[k*3+2]=(Math.random()-.5)*.08;
+        TC[k*3]=Math.min(255,r0); TC[k*3+1]=Math.min(255,g0); TC[k*3+2]=Math.min(255,b0);
+      }
+      return true;
+    }
+    // show a symbol on the core for a few seconds; false when it cannot be drawn
+    window.coreShow=function(sym, ms){
+      sym=String(sym||"").trim(); if(!sym || reduce) return false;
+      var ok=false; try{ ok=shapeOf(sym); }catch(e){ ok=false; }
+      if(!ok) return false;
+      face.goal=1; face.on=true; face.what=sym; face.until=time+Math.max(2, (ms||4200)/1000);
+      return true;
+    };
+    window.coreBack=function(){ face.goal=0; };
+    // the first symbol drawn makes the phone load its picture font; do that once, quietly, before it is needed
+    setTimeout(function(){ try{ shapeOf("⏰"); }catch(e){} }, 1500);
 
     function spawn(from, life){
       var n0=from, tries=0;
@@ -3613,8 +3664,12 @@
       var talk= state==="speaking" ? Math.max(0,(Math.sin(time*9)+Math.sin(time*14.3)*.6+Math.sin(time*23)*.3)/1.9) : .5;
       var R=Math.min(W,H)*.27*(1+S.pulse*beat), E=S.energy, heat=S.heat, wob=S.wob, unit=R/100;
       var cx=W/2+R*.05*Math.sin(time*.4), cy=H/2+R*.06*Math.sin(time*.27+2);
-      var yaw=ang+look.x*.7, ca=Math.cos(yaw), sa=Math.sin(yaw);
-      var tilt=.35+.2*Math.sin(time*.17)+.08*Math.sin(time*.41)+look.y*.5, cb=Math.cos(tilt), sb=Math.sin(tilt);
+      if(face.goal && time>face.until) face.goal=0;
+      face.m+=(face.goal-face.m)*Math.min(1,dt*(face.goal ? 3.4 : 2.6)); if(face.m<.004 && !face.goal){ face.m=0; face.on=false; }
+      var FM=face.m, FE=FM*FM*(3-2*FM), net=1-FE;                 // FE eases in and out; net is how much of the living network still shows
+      var yaw0=ang+look.x*.7; yaw0=Math.atan2(Math.sin(yaw0), Math.cos(yaw0));     // the same angle, kept near zero so it can turn to face him the short way
+      var yaw=yaw0*net, ca=Math.cos(yaw), sa=Math.sin(yaw);
+      var tilt=(.35+.2*Math.sin(time*.17)+.08*Math.sin(time*.41)+look.y*.5)*net, cb=Math.cos(tilt), sb=Math.sin(tilt);
       var ox, oy, oz, of;   // last projected point
       function proj(x,y,z){
         var x1=x*ca+z*sa, z1=-x*sa+z*ca, y1=y*cb-z1*sb;
@@ -3630,13 +3685,13 @@
       var nx=cx+R*(.13*Math.sin(time*.31)+.05*Math.sin(time*.83+1)), ny=cy+R*(.1*Math.sin(time*.26+2)+.05*Math.sin(time*.71));
       var nr=R*(.5+.07*Math.sin(time*1.7)+.05*Math.sin(time*.6));
       var halo=ctx.createRadialGradient(nx,ny,0,cx,cy,R*1.9);
-      halo.addColorStop(0,"rgba(255,"+Math.round(140+60*heat)+",90,"+(.2*E)+")");
-      halo.addColorStop(.45,"rgba(255,70,95,"+(.07*E)+")");
+      halo.addColorStop(0,"rgba(255,"+Math.round(140+60*heat)+",90,"+(.2*E*(1-.75*FE))+")");
+      halo.addColorStop(.45,"rgba(255,70,95,"+(.07*E*(1-.6*FE))+")");
       halo.addColorStop(1,"rgba(40,120,255,0)");
       ctx.globalAlpha=1; ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(cx,cy,R*1.9,0,TAU); ctx.fill();
       var nuc=ctx.createRadialGradient(nx,ny,0,nx,ny,nr);
-      nuc.addColorStop(0,"rgba(255,245,230,"+(.7*E)+")");
-      nuc.addColorStop(.25,"rgba(255,170,90,"+(.33*E)+")");
+      nuc.addColorStop(0,"rgba(255,245,230,"+(.7*E*(1-.85*FE))+")");
+      nuc.addColorStop(.25,"rgba(255,170,90,"+(.33*E*(1-.85*FE))+")");
       nuc.addColorStop(1,"rgba(255,80,60,0)");
       ctx.fillStyle=nuc; ctx.beginPath(); ctx.arc(nx,ny,nr,0,TAU); ctx.fill();
 
@@ -3645,7 +3700,9 @@
       for(i=0;i<N;i++){
         var pt=pts[i], wa=pt.amp*wob;
         var d=1+wob*(.12*Math.sin(pt.x*2.3+time*.6)+.1*Math.sin(pt.y*3.1-time*.47+1.7)+.08*Math.sin(pt.z*2.7+time*.38+4.1));
-        proj(pt.x*d+wa*Math.sin(time*pt.f+pt.p1), pt.y*d+wa*Math.sin(time*pt.f*1.3+pt.p2), pt.z*d+wa*Math.sin(time*pt.f*.8+pt.p3));
+        var hx=pt.x*d+wa*Math.sin(time*pt.f+pt.p1), hy=pt.y*d+wa*Math.sin(time*pt.f*1.3+pt.p2), hz=pt.z*d+wa*Math.sin(time*pt.f*.8+pt.p3);
+        if(FE>0){ var br=1+.012*Math.sin(time*2.2+pt.p1); hx+=(T[i*3]*br-hx)*FE; hy+=(T[i*3+1]*br-hy)*FE; hz+=(T[i*3+2]-hz)*FE; }
+        proj(hx, hy, hz);
         P[i*3]=ox; P[i*3+1]=oy; P[i*3+2]=oz; glow[i]*=fade;
       }
       ctx.lineWidth=Math.max(.5,.6*unit);
@@ -3658,7 +3715,7 @@
           ctx.moveTo(P[p],P[p+1]); ctx.lineTo(P[q],P[q+1]);
         }
         ctx.globalAlpha=1;
-        ctx.strokeStyle=tint(hu, heat, (pass ? .4 : .17)*E);
+        ctx.strokeStyle=tint(hu, heat, (pass ? .4 : .17)*E*net*net);
         ctx.stroke();
       }
 
@@ -3683,10 +3740,11 @@
         }
         var A=pu.a*3, B=pu.b*3, t0=Math.max(0,pu.t-.35);
         var x1=P[A]+(P[B]-P[A])*pu.t, y1=P[A+1]+(P[B+1]-P[A+1])*pu.t;
-        ctx.globalAlpha=Math.min(1,.8*E); ctx.strokeStyle="rgb(255,222,176)"; ctx.lineWidth=Math.max(.8,1.3*unit);
+        if(net<.05) continue;
+        ctx.globalAlpha=Math.min(1,.8*E*net); ctx.strokeStyle="rgb(255,222,176)"; ctx.lineWidth=Math.max(.8,1.3*unit);
         ctx.beginPath(); ctx.moveTo(P[A]+(P[B]-P[A])*t0, P[A+1]+(P[B+1]-P[A+1])*t0); ctx.lineTo(x1,y1); ctx.stroke();
         ctx.fillStyle="rgb(255,244,225)"; ctx.beginPath(); ctx.arc(x1,y1,Math.max(.8,1.5*unit),0,TAU); ctx.fill();
-        ctx.globalAlpha=.2*E; ctx.beginPath(); ctx.arc(x1,y1,5*unit,0,TAU); ctx.fill();
+        ctx.globalAlpha=.2*E*net; ctx.beginPath(); ctx.arc(x1,y1,5*unit,0,TAU); ctx.fill();
       }
 
       // electricity: jagged discharges that jump between neighbours and set off the next one down the line
@@ -3704,17 +3762,31 @@
         ctx.beginPath(); ctx.moveTo(ax,ay);
         for(k=1;k<4;k++){ var jo=(Math.random()-.5)*bl*.28; ctx.lineTo(ax+ex2*k/4+jx*jo, ay+ey2*k/4+jy*jo); }
         ctx.lineTo(ax+ex2,ay+ey2);
-        ctx.globalAlpha=Math.min(1,bo.life*.35*E); ctx.strokeStyle="rgb("+bo.col+")"; ctx.lineWidth=Math.max(2,3.6*unit); ctx.stroke();
-        ctx.globalAlpha=Math.min(1,bo.life*E); ctx.strokeStyle="rgb(225,240,255)"; ctx.lineWidth=Math.max(.8,1.1*unit); ctx.stroke();
+        ctx.globalAlpha=Math.min(1,bo.life*.35*E*net); ctx.strokeStyle="rgb("+bo.col+")"; ctx.lineWidth=Math.max(2,3.6*unit); ctx.stroke();
+        ctx.globalAlpha=Math.min(1,bo.life*E*net); ctx.strokeStyle="rgb(225,240,255)"; ctx.lineWidth=Math.max(.8,1.1*unit); ctx.stroke();
       }
 
       for(i=0;i<N;i++){
         var pn=pts[i], z=P[i*3+2], depth=.3+.7*(z+1)/2, gl=glow[i], s0=pn.w*unit*(1+z*.25), s=s0*(1+gl*.9);
         ctx.fillStyle= (pn.c>.9 || gl>.5) ? "rgb(255,240,225)" : tint(pn.h, heat, 1);
         ctx.globalAlpha=Math.min(1,depth*E*.9+gl*.4);
+        if(FE>.5){ ctx.globalCompositeOperation="source-over"; ctx.fillStyle="rgb("+TC[i*3]+","+TC[i*3+1]+","+TC[i*3+2]+")"; ctx.globalAlpha=Math.min(1,.55+.4*FE); s=Math.max(1.0, 1.25*unit); }
         ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],Math.max(.5,s),0,TAU); ctx.fill();
+        if(FE>.5) continue;
         if(pn.c>.86 || gl>.08){ ctx.globalAlpha=Math.min(1,(.1+gl*.14)*depth*E); ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],s0*(3+gl*1.5),0,TAU); ctx.fill(); }
       }
+
+      if(FE>.02){
+        ctx.globalCompositeOperation="source-over";
+        for(i=0;i<XN;i++){
+          var hp=pts[XH[i]], ti=(N+i)*3;
+          proj(hp.x+XJ[i*3]+(T[ti]-hp.x-XJ[i*3])*FE, hp.y+XJ[i*3+1]+(T[ti+1]-hp.y-XJ[i*3+1])*FE, hp.z+XJ[i*3+2]+(T[ti+2]-hp.z-XJ[i*3+2])*FE);
+          ctx.fillStyle="rgb("+TC[ti]+","+TC[ti+1]+","+TC[ti+2]+")";
+          ctx.globalAlpha=Math.min(1,FE*FE*.9);
+          ctx.beginPath(); ctx.arc(ox,oy,Math.max(1.0,1.25*unit),0,TAU); ctx.fill();
+        }
+      }
+      ctx.globalCompositeOperation="lighter";
 
       // arcs: each one wobbles on its own axis; comets fade from a bright head to nothing
       for(i=0;i<arcs.length;i++){
