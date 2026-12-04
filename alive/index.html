@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v105" />
+<meta name="jervis-build" content="v106" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -2517,6 +2517,54 @@
   }
   // One request to Claude, read as a stream. Resolves with the same shape as a normal reply
   // ({content, stop_reason} or {error}); onText gets every piece of text as it is written.
+  // The tools a request carries. One place builds the list, so that the small request that keeps the standing
+  // instructions loaded carries exactly the same list as a real one.
+  function toolsFor(turnModel, canClimb){
+    var tools=[];
+    // Haiku cannot run the newer search tool (it relies on programmatic tool calling), so it gets the basic one
+    if(cfg.web) tools.push(/haiku/.test(turnModel) ? {type:"web_search_20250305", name:"web_search", max_uses:3} : {type:"web_search_20260209", name:"web_search"});
+    tools=tools.concat(MEMORY_TOOLS, ACTION_TOOLS);
+    if(inApp && cfg.readMsgs) tools=tools.concat(MESSAGE_TOOLS);
+    if(hasCal) tools=tools.concat(CALENDAR_TOOLS);
+    if(stationOn()) tools=tools.concat(VAULT_TOOLS);
+    if(hasMeet && stationOn()) tools=tools.concat(MEET_TOOLS);
+    if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
+    if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
+    tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
+    if(hasHands) tools=tools.concat(PHONE_TOOLS);
+    if(hasCalls) tools=tools.concat(CALL_TOOLS);
+    if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
+    if(canClimb) tools=tools.concat([STRONG_TOOL]);
+    return tools;
+  }
+  // Atlas's standing instructions and tools are kept loaded at the brain for an hour after each request; loading them
+  // again costs about half a shekel. Shortly before the hour is up, and only within four hours of his last word to
+  // Atlas, one tiny request (about a cent) keeps them loaded. It says nothing, does nothing and shows nothing.
+  var warmAt=0, warmBusy=false;
+  function keepWarm(){
+    var age=Date.now()-warmAt;
+    if(!warmAt || warmBusy || !cfg.apiKey || cfg.keepWarm===false || age<50*60000 || age>58*60000) return;
+    if(Date.now()-lastAskAt>4*3600000 || overHard() || core.getAttribute("data-state")!=="idle") return;
+    var model=modelNow(), tools=toolsFor(model, model!==cfg.model);
+    var sys=systemPrompt().filter(function(b){ return !!b.cache_control; });        // only the standing part, exactly as a real request sends it
+    if(!sys.length || !tools.length) return;
+    var lt=tools.length-1; tools=tools.slice(); tools[lt]=Object.assign({}, tools[lt], { cache_control:{ type:"ephemeral", ttl:"1h" } });
+    var body={ model:model, max_tokens:1, system:sys, tools:tools, messages:[{ role:"user", content:"." }] };
+    if(/-5-5$/.test(model)) body.output_config={ effort:"low" };
+    warmBusy=true;
+    fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
+      headers:{ "Content-Type":"application/json", "x-api-key":cfg.apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
+      body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(d){
+        warmBusy=false;
+        if(d.error){ dbg("warm", "error "+String(d.error.message||"").slice(0,80)); warmAt=0; return; }
+        var u=d.usage||{}, nis=spendAdd(model, u);
+        warmAt=Date.now();
+        // if it did not find the instructions loaded, it has just paid to load them: that must not happen twice, so it stops until the page is opened again
+        if((u.cache_creation_input_tokens||0)>8000){ cfg.keepWarm=false; dbg("warm", "missed, switched off"); }
+        dbg("warm", "read="+(u.cache_read_input_tokens||0)+" write="+(u.cache_creation_input_tokens||0)+" nis="+(Math.round(nis*1000)/1000));
+      }, function(){ warmBusy=false; });
+  }
+  setInterval(function(){ try{ keepWarm(); }catch(e){} }, 60000);
   function claudeStream(body, onText){
     body.stream=true;
     return fetch("https://api.anthropic.com/v1/messages",{
@@ -2607,21 +2655,7 @@
     var overToday=overHard() && !/בכל זאת|go on anyway/i.test(String(text||""));
     var turnModel= (askedStrong && !overToday) ? cfg.model : modelNow();
     var canClimb= turnModel!==cfg.model && !overToday, triedStrong=false;
-    var tools=[];
-    // Haiku cannot run the newer search tool (it relies on programmatic tool calling), so it gets the basic one
-    if(cfg.web) tools.push(/haiku/.test(turnModel) ? {type:"web_search_20250305", name:"web_search", max_uses:3} : {type:"web_search_20260209", name:"web_search"});
-    tools=tools.concat(MEMORY_TOOLS, ACTION_TOOLS);
-    if(inApp && cfg.readMsgs) tools=tools.concat(MESSAGE_TOOLS);
-    if(hasCal) tools=tools.concat(CALENDAR_TOOLS);
-    if(stationOn()) tools=tools.concat(VAULT_TOOLS);
-    if(hasMeet && stationOn()) tools=tools.concat(MEET_TOOLS);
-    if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
-    if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
-    tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
-    if(hasHands) tools=tools.concat(PHONE_TOOLS);
-    if(hasCalls) tools=tools.concat(CALL_TOOLS);
-    if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
-    if(canClimb) tools=tools.concat([STRONG_TOOL]);
+    var tools=toolsFor(turnModel, canClimb);
     var hops=0; // guards the budget tool loop
     turnTrace=[]; turnT0=performance.now(); turnUse={ n:0, full:0, read:0, write:0 };
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
@@ -2654,7 +2688,7 @@
       send();
     }
     function send(){
-      headDone=false; headBuf="";
+      headDone=false; headBuf=""; if(!plainCache) warmAt=Date.now();
       turnUse.m=(useModel.match(/haiku|sonnet|opus/)||["?"])[0].charAt(0);
       var body={ model:useModel, max_tokens:4096, system:sysNow, messages: (plainCache || hops===0) ? turn : marked(turn) };
       if(plainCache) body.system=sysNow.map(function(b){ return b.cache_control ? Object.assign({}, b, { cache_control:{ type:"ephemeral" } }) : b; });
@@ -2869,12 +2903,38 @@
     { name:"browse_close", description:"Close your browser when the job is finished or dropped. Do not close it while a page is waiting for him to check or pay.",
       input_schema:{ type:"object", properties:{} } }
   ];
+  // After a press or a choice the page is read again. When it is still the same page with the same things on it,
+  // the brain is given only what changed, not the whole page a second time: the page is most of what browsing costs.
+  var brLast=null;
+  function brLean(was, v){
+    try{
+      var p=v && v.page;
+      if(!p || !was || was.url!==p.url || p.text_from!==was.text_from) return v;
+      var a=was.elements||[], b=p.elements||[];
+      if(a.length!==b.length || (p.elements_not_listed||0)!==(was.elements_not_listed||0)) return v;
+      var changed=[];
+      for(var i=0;i<b.length;i++){
+        if(a[i].id!==b[i].id || a[i].kind!==b[i].kind || a[i].label!==b[i].label) return v;      // the numbers moved: he needs the whole list
+        if(JSON.stringify(a[i])!==JSON.stringify(b[i])){
+          var e=Object.assign({}, b[i]);
+          if(e.options && JSON.stringify(e.options)===JSON.stringify(a[i].options)) delete e.options;
+          changed.push(e);
+        }
+      }
+      var out={ url:p.url, note:"Same page as your last full reading. Only what changed since then is listed; every other element, and every id, is exactly as it was.", elements_changed:changed, scrolled:p.scrolled };
+      if(p.text!==was.text){ out.text=p.text; out.text_from=p.text_from; out.text_total=p.text_total; } else out.text_unchanged=true;
+      if(p.payment_page) out.payment_page=p.payment_page;
+      if(p.human_check) out.human_check=p.human_check;
+      return { change:out };
+    }catch(e){ return v; }
+  }
   function runBrowserTool(name, inp){
     if(name.indexOf("browse_")!==0) return null;
     if(!hasBrowser) return { error:"The browser needs the newer Atlas app on this phone." };
     inp=inp||{};
     var N=window.NovaNative;
-    var view=function(from){ return brCall("snapshot", from); };
+    // a full reading; it is remembered, so that the next step can send only what changed
+    var view=function(from){ return brCall("snapshot", from).then(function(v){ brLast= (v && v.page && !(parseInt(from,10)>0)) ? v.page : null; return v; }); };
     if(name==="browse_open"){
       var u=String(inp.url||"").trim();
       if(!/^https?:\/\//i.test(u)) return { error:"Give a full address that starts with https://" };
@@ -2899,7 +2959,7 @@
     return brCall("act", a).then(function(r){
       if(!r || r.error){ dbg("browse", name+" refused"); return r || { error:"The action did not go through." }; }
       // give the page a moment to react, and wait out a new page if the press started one
-      return pause(name==="browse_scroll" ? 400 : 1300).then(function(){ return brSettle(10000); }).then(function(){ return pause(400); }).then(function(){ return view(0); });
+      return pause(name==="browse_scroll" ? 400 : 1300).then(function(){ return brSettle(10000); }).then(function(){ return pause(400); }).then(function(){ var was=brLast; return view(0).then(function(v){ return brLean(was, v); }); });
     });
   }
   // Only the two latest readings of a page are worth keeping in a turn; older ones are stale and cost money on every step.
