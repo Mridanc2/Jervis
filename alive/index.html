@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v111" />
+<meta name="jervis-build" content="v112" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1074,14 +1074,14 @@
   function lightFirst(){ return cfg.tier==="light" && cfg.model!==LIGHT_MODEL; }       // talking with him runs on the strong brain unless the light one is asked for
   function hardCap(){ return Math.max(20, dayCap()*2.5); }
   function overHard(){ return spendToday().nis>=hardCap(); }
-  function modelNow(){ return (lightFirst() || overHard()) ? LIGHT_MODEL : cfg.model; }
+  function modelNow(){ return lightFirst() ? LIGHT_MODEL : cfg.model; }      // 4 December 2026: he chose that the strong brain stays even past the hard stop
   setTimeout(function(){ try{ dbg("brain", "set="+cfg.model+" was="+(cfg.wasModel||"")+" tier="+(cfg.tier||"")+" now="+modelNow()+" spent="+spendToday().nis.toFixed(2)+"/"+dayCap()); }catch(e){} }, 4000);
   var STRONG_TOOL={ name:"strong_brain", description:"Hand this request to your stronger brain. You are answering on your light, quick, cheap brain, which is right for ordinary talk: the time, a reminder, a task, a quick question, reading a message, a joke, good morning and good night. Call this at once, before saying anything, when the request needs careful work in several steps or a mistake would matter: planning or saving a drive inside Waze, working inside another app step by step, booking something in the browser, going through or tidying his mail, preparing him for a meeting or writing one up, updating his leads or his target, a real question about his health routine or his money, drafting something that will be sent in his name, or when you already tried and it did not come out right. Do not call it for anything a quick answer settles. After the call the stronger brain takes over this request from the start; you say nothing more.",
     input_schema:{ type:"object", properties:{ reason:strProp("In a few words, why this needs the stronger brain") }, required:["reason"] } };
   function spendContext(){
     var sp=spendToday(), lv=spendLevel(); if(!lv) return "";
     var t="WHAT YOU COST TODAY: about "+sp.nis.toFixed(1)+" shekels, over the daily limit of "+dayCap()+" that he set for you. He chose that you carry on as you are when this happens, so nothing changes in how you work, except that you do not speak up on your own for the rest of today.";
-    if(overHard()) t="WHAT YOU COST TODAY: about "+sp.nis.toFixed(1)+" shekels, past the hard stop of "+hardCap()+". Until tomorrow you are on your lighter brain: keep answers short and do not start long multi-step jobs unless he says to go on anyway; if he asks for one, tell him in a few words that today's budget is spent and ask whether to do it anyway.";
+    if(overHard()) t="WHAT YOU COST TODAY: about "+sp.nis.toFixed(1)+" shekels, past the hard stop of "+hardCap()+". You stay on your usual brain, as he chose. Until tomorrow keep answers short and do not start long multi-step jobs unless he says to go on anyway; if he asks for one, tell him in a few words that today's budget is spent and ask whether to do it anyway.";
     if(sp.told<lv) t+=" He does not know this yet: tell him now, once, in one light sentence with the figure, then get on with what he asked.";
     return t;
   }
@@ -2664,7 +2664,7 @@
     var att= hidden ? [] : pending;
     if(att.length){ clearTimeout(lookT); pending=[]; showAttach(); }
     if(!hidden) addMsg("user", (att.length ? "📎"+(att.length>1 ? "×"+att.length : "")+" " : "")+text);
-    var forBrain= hidden ? text : saidLately()+text;
+    var forBrain= hidden ? text : saidLately()+laterNews()+text;
     if(!hidden) setTimeout(function(){ wokeAt=0; }, 45000);
     history.push({role:"user", content: att.length ? att.map(function(x){ return x.block; }).concat([{ type:"text", text:forBrain }]) : forBrain });
     if(!hidden) vaultLog("me", text);
@@ -4232,16 +4232,37 @@
   // presses Send itself when the phone is unlocked; when it is locked he gets a notification and one touch sends it.
   var hasLater=false; try{ hasLater=inApp && !!window.NovaNative.laterSet; }catch(e){}
   var LATER_TOOLS=[
-    { name:"message_later", description:"Send a WhatsApp message for him at a time he sets ('send Bar a message on Sunday at 11 to update Daniel's discount'). You CAN do this; never tell him you cannot time a message. action set needs: to (the person's name as he said it, or a phone number), text (the exact words to send, in his language, written the way he would write them himself; add no greeting and no signature he did not ask for) and at. At that hour, if his phone is unlocked, the chat opens and you press Send yourself; if it is locked he gets a notification and one touch sends it. Call it only when he himself asked for a message to go out later and gave the person, the words and the time; when one of the three is missing ask for that one thing only. After it is set, tell him in one short sentence who, when and the exact words, and stop: no question. action list: the messages still waiting. action cancel: by id from list.",
+    { name:"message_later", description:"Send a WhatsApp message for him at a time he sets ('send Bar a message on Sunday at 11 to update Daniel's discount'). You CAN do this; never tell him you cannot time a message. action set needs: to (the person's name as he said it, or a phone number), text (the exact words to send, in his language, written the way he would write them himself; add no greeting and no signature he did not ask for) and at. At that hour, if his phone is unlocked, the chat opens and you press Send yourself; if it is locked he gets a notification and one touch sends it. Call it only when he himself asked for a message to go out later and gave the person, the words and the time; when one of the three is missing ask for that one thing only. After it is set, tell him in one short sentence who, when and the exact words, and stop: no question. Once its hour has come it is no longer waiting; whether it went out is in action list under already_went_out, so never tell him a message was not sent or was never set without calling list first. action list: the messages still waiting. action cancel: by id from list.",
       input_schema:{ type:"object", properties:{ action:{ type:"string", enum:["set","list","cancel"] }, to:strProp("The person's name as he said it, or a phone number"), text:strProp("The exact words to send"), at:strProp("The local date and time, as YYYY-MM-DDTHH:MM"), id:strProp("For cancel: the id from list") }, required:["action"] } }
   ];
+  function laterDone(){ try{ var N=window.NovaNative; return (N && N.laterDone) ? JSON.parse(N.laterDone()||"[]") : []; }catch(e){ return []; } }
+  function laterHow(h){
+    return h==="sent" ? "sent: you pressed Send yourself, on time, and it went out" :
+           h==="handed" ? "his phone was locked, so he got a notification with the words ready; it goes out when he touches it" :
+           h==="late" ? "its hour was missed (the phone was off); he got a notification with the words ready" : String(h||"");
+  }
+  // What happened to his timed messages since he last spoke to Atlas, said to Atlas once, so he knows it and never denies it.
+  function laterNews(){
+    if(!hasLater) return "";
+    var seen=mem.laterSeen||0, top=seen, out=[];
+    laterDone().forEach(function(m){
+      if(!(m.when>seen)) return;
+      if(m.when>top) top=m.when;
+      out.push("your timed WhatsApp message to "+m.to+" (\""+String(m.text).slice(0,200)+"\", set for "+whenText(m.at)+"): "+laterHow(m.how));
+    });
+    if(!out.length) return "";
+    mem.laterSeen=top; try{ memSave(); }catch(e){}
+    return "[For you to know, not to announce unless he asks: "+out.join("; ")+".] ";
+  }
   function runLaterTool(name, inp){
     if(name!=="message_later") return null;
     try{
       var N=window.NovaNative, act=String(inp.action||"");
       if(!hasLater) return { error:"This needs the newest Atlas app on his phone." };
       var all=function(){ try{ return JSON.parse(N.laterList()||"[]"); }catch(e){ return []; } };
-      if(act==="list") return { waiting: all().map(function(m){ return { id:m.id, to:m.to, text:m.text, at:whenText(m.at) }; }) };
+      if(act==="list") return { waiting: all().map(function(m){ return { id:m.id, to:m.to, text:m.text, at:whenText(m.at) }; }),
+        already_went_out: laterDone().slice(-6).map(function(m){ return { to:m.to, text:m.text, at:whenText(m.at), result:laterHow(m.how) }; }),
+        note:"A message leaves 'waiting' the moment its hour comes. An empty 'waiting' does not mean nothing was sent: look at 'already_went_out'." };
       if(act==="cancel"){
         var cid=String(inp.id||"");
         if(!cid){ var w=all(); if(w.length===1) cid=w[0].id; else return { error:"Say which one: call list first." }; }
