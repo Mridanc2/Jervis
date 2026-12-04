@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v93" />
+<meta name="jervis-build" content="v94" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -2030,7 +2030,7 @@
           if(kind){ w.className="tap"; w.setAttribute("role","button"); w.onclick=function(){ openDetail(kind); }; }
           tk.appendChild(w);
         });
-        if(latText) tk.appendChild(document.createTextNode(" · "+latText));
+        // how fast the last answer came is kept in the record, not on his screen (he asked for it to go)
         fitTicker();
       }
     }catch(e){}
