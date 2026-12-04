@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v107" />
+<meta name="jervis-build" content="v108" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1519,6 +1519,7 @@
     var id=""; try{ id=window.NovaNative.takeAlert(); }catch(e){}
     if(!id) return;
     dbg("alert-tap", id.replace(/\d+/,"#"));
+    if(id==="morning"){ morningCard(); return; }
     if(id==="brief" && mem.briefDay!==today() && !convo && core.getAttribute("data-state")==="idle") wake();
     if(id==="evening" && mem.eveDay!==today() && !convo && core.getAttribute("data-state")==="idle") wake();
     var mv=meetings[id];
@@ -1763,6 +1764,7 @@
       if(r===null) r=runVaultTool(name, input||{});
       if(r===null) r=runMeetTool(name, input||{});
       if(r===null) r=runClientTool(name, input||{});
+      if(r===null) r=runMorningTool(name, input||{});
       if(r===null) r=runCloudTool(name, input||{});
       if(r===null) r=runBrowserTool(name, input||{});
       if(r===null) r=runReminderTool(name, input||{});
@@ -1882,6 +1884,7 @@
     if(name==="vault_search") return ["memory","SEARCHING LONG MEMORY",[inp.query]];
     if(name==="vault_read") return ["memory","READING NOTE",[inp.path]];
     if(name==="client_file") return ["memory","CLIENT FILE",[inp.name||""]];
+    if(name==="morning_wake") return ["calendar","HIS MORNING",[inp.time||inp.action||""]];
     if(name==="vault_write") return ["memory","WRITING TO LONG MEMORY",[inp.path]];
     if(name==="calendar_list") return ["calendar","READING CALENDAR",[up(inp.from||"")+" → "+up(inp.to||"")]];
     if(name==="calendar_add") return ["calendar","ADDING TO CALENDAR",[inp.title, up(inp.start||"")]];
@@ -2546,6 +2549,7 @@
     if(stationOn()) tools=tools.concat(VAULT_TOOLS);
     if(hasMeet && stationOn()) tools=tools.concat(MEET_TOOLS);
     if(stationOn()) tools=tools.concat(CLIENT_TOOLS);
+    if(hasMorning) tools=tools.concat(MORNING_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
     if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
     tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
@@ -4016,6 +4020,65 @@
       : a==="read_paper" ? station("/client/doc", { name:inp.name, file:inp.file, from:inp.from })
       : station("/client/status", { name:inp.name });
     return call.then(function(d){ if(d && d.client && d.products) clientCard(d); return d; }, function(){ return { error:"The home computer did not answer. It may be off." }; });
+  }
+  // ---------- his own morning (Android app + his home computer) ----------
+  // At the hour he chose the phone plays a piece of music he cut for himself. When he stops it, Atlas says good
+  // morning: the weather in half a sentence and one sentence about the day. Nothing is said before he stops it.
+  var hasMorning=inApp && !!window.NovaNative.morningSet;
+  function morningState(){ try{ return JSON.parse(window.NovaNative.morningState()); }catch(e){ return {}; } }
+  function morningCard(){
+    var d=clBox();
+    d.appendChild(clEl("div", "clhead", L("Good morning","בוקר טוב")));
+    var row=clEl("div", "msgmenu");
+    row.appendChild(clBtn(L("Stop","עצור"), function(){
+      d.remove(); try{ window.NovaNative.morningStop(); }catch(e){}
+      dbg("morning", "stopped");
+      setTimeout(function(){
+        meetTalk("[From the app, not typed by him] He has just stopped the morning music you woke him with. Say good morning in your own voice, in two sentences at most: today's weather where he is, in half a sentence (look it up if you do not have it), and the one thing about today worth knowing first. No list, no questions, and no brief unless he asks for it.");
+      }, 1200);
+    }));
+    row.appendChild(clBtn(L("9 more minutes","עוד 9 דקות"), function(){ d.remove(); try{ window.NovaNative.morningSnooze(); }catch(e){} dbg("morning", "snooze"); }));
+    d.appendChild(row); clShow(d);
+  }
+  if(hasMorning){
+    window.NovaBridge.onClip=function(ok){
+      dbg("morning", "clip "+(ok ? "on the phone" : "failed"));
+      meetNote(ok ? "\u266A "+L("The piece is on the phone. That is what you will wake up to.","הקטע בטלפון. זה מה שיעיר אותך.") : "\u26A0 "+L("The piece did not reach the phone. The ordinary alarm sound will play.","הקטע לא הגיע לטלפון. ינגן צליל השעון הרגיל."),
+        ok ? L("Hear it now","לשמוע עכשיו") : "", ok ? function(){ try{ window.NovaNative.morningTest(); }catch(e){} morningCard(); } : null);
+    };
+    try{ if(morningState().ringing) morningCard(); }catch(e){}
+  }
+  var MORNING_TOOLS=[
+    { name:"morning_wake", description:"His own morning instead of an ordinary alarm clock: at the hour he chooses, every day, the phone plays a piece of music he picked, on the alarm volume, and when he stops it you say good morning. Actions: set (time as HH:MM; it repeats daily until he turns it off), off, status, test (rings now so he can hear it), clip (cut the piece he wakes up to out of one YouTube video: url, from and to as minutes:seconds, five minutes at most; the cutting is done on his home computer and takes up to a minute or two, then the piece is copied to the phone). When this is on, do not also set alarm_set for the same morning unless he asks for a second, ordinary alarm. If no piece was ever cut, the phone's ordinary alarm sound plays. After set, tell him the hour in one short sentence; the first time, add that he may want to keep his usual alarm a few minutes later for the first mornings, until he has seen this one work.",
+      input_schema:{ type:"object", properties:{ action:{ type:"string", enum:["set","off","status","test","clip"] }, time:strProp("For set: HH:MM"), url:strProp("For clip: the address of the YouTube video"), from:strProp("For clip: where the piece starts, minutes:seconds"), to:strProp("For clip: where it ends, minutes:seconds") }, required:["action"] } }
+  ];
+  function runMorningTool(name, inp){
+    if(name!=="morning_wake") return null;
+    if(!hasMorning) return { error:"His own morning needs the Android app, version 3.8 or newer." };
+    var a=inp.action, st=morningState();
+    if(a==="status") return st;
+    if(a==="off"){ try{ return JSON.parse(window.NovaNative.morningSet(st.hour||6, st.minute||30, false)); }catch(e){ return { error:"The phone did not answer." }; } }
+    if(a==="test"){ try{ window.NovaNative.morningTest(); }catch(e){} morningCard(); return { ringing:true, note:"It is ringing now and a card with Stop is on his screen. Say nothing more." }; }
+    if(a==="set"){
+      var m=String(inp.time||"").match(/^(\d{1,2}):(\d{2})$/);
+      if(!m || +m[1]>23 || +m[2]>59) return { error:"Give the hour as HH:MM." };
+      try{ var out=JSON.parse(window.NovaNative.morningSet(+m[1], +m[2], true)); if(!out.clip) out.note="No piece of music was cut yet, so the phone's ordinary alarm sound will play. He can give you a YouTube address and from where to where."; return out; }catch(e){ return { error:"The phone did not answer." }; }
+    }
+    if(a==="clip"){
+      if(!stationOn()) return { error:"The cutting is done on his home computer, and it is not paired on this device." };
+      var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 250000);
+      return fetch(cfg.stationUrl.replace(/\/+$/,"")+"/clip", { method:"POST",
+        headers:{ "content-type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" },
+        body:JSON.stringify({ url:inp.url, from:inp.from, to:inp.to }), signal:ctl.signal
+      }).then(function(r){ return r.json(); }).then(function(d){
+        clearTimeout(timer);
+        if(!d || !d.ok) return d || { error:"The home computer did not answer." };
+        try{ window.NovaNative.morningClip(cfg.stationUrl, cfg.stationToken); }catch(e){}
+        d.note="The piece was cut and is being copied to the phone now; a line on his screen will say when it is there, with a button to hear it. Tell him the name of the video and how long the piece is, in one sentence.";
+        return d;
+      }, function(){ clearTimeout(timer); return { error:"The home computer did not answer in time. It may be off, or the video took too long." }; });
+    }
+    return { error:"Unknown action." };
   }
   var offerMany=false;      // several actions offered in one step are choices for him, so none opens by itself
   var saidAlone=[];
