@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v104" />
+<meta name="jervis-build" content="v105" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -2186,13 +2186,20 @@
   }
   window.addEventListener("resize", function(){ try{ fitTicker(); }catch(e){} });
   try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitTicker(); setTimeout(fitTicker, 1500); }); }catch(e){}
+  // The app is told what Atlas is doing and that the page is awake. With the screen off the page's clocks nearly stop;
+  // when the app hears nothing from the page for a few seconds while Atlas is idle, it opens the ear for his name itself.
+  function earBeat(){ try{ if(window.NovaNative && window.NovaNative.beat) window.NovaNative.beat(String(core.getAttribute("data-state")||"idle"), !!(nativeWake && cfg.always && !(meet && meet.on))); }catch(e){} }
+  setInterval(earBeat, 2000);
   function setState(s, label){
     core.setAttribute("data-state", s);
+    earBeat();
     if(s==="speaking"){
       // In the phone's own basic voice the microphone hears Atlas himself: he caught his own words as his name,
       // cut himself off and wrote down what he had just said. So that voice is not listened over; a touch on the core stops it.
-      if(nativeWake && cfg.always && !elUse()){ if(!wakeCut) dbg("cut-skip", "phone voice"); wakeOff(); wakeCut=true; }   // wakeCut: so the ear is opened again when he falls silent
-      if(nativeWake && cfg.always && elUse()){
+      // The voice made at home did the same (4 December: "atlas" heard in his own speech, five times in one minute), so it is not listened over either.
+      var cutOk=elUse() && !hUse();
+      if(nativeWake && cfg.always && !cutOk){ if(!wakeCut) dbg("cut-skip", hUse() ? "home voice" : "phone voice"); wakeOff(); wakeCut=true; }   // wakeCut: so the ear is opened again when he falls silent
+      if(nativeWake && cfg.always && cutOk){
         try{
           if(window.NovaNative.wakeStartCut){ if(window.NovaNative.wakeStartCut(cfg.cutEcho!==false)){ waking=true; wakeCut=true; } }
           else if(!waking && window.NovaNative.wakeStart()) waking=true;
