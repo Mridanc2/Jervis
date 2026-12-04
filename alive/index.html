@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v103" />
+<meta name="jervis-build" content="v104" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -108,6 +108,12 @@
   .inmsg .actprev{cursor:pointer}
   .waiting{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid var(--line);background:rgba(8,20,34,.78);font-size:14px;flex:none}
   .waiting.has{display:block}
+  .meetbar{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid rgba(255,90,90,.6);background:rgba(34,8,10,.78);font-size:14px;flex:none;padding:9px 12px;align-items:center;gap:10px;color:var(--txt)}
+  .meetbar.on{display:flex}
+  .meetbar i{width:9px;height:9px;border-radius:50%;background:#ff5a5a;flex:none;animation:meetblink 1.4s infinite}
+  .meetbar span{flex:1;min-width:0}
+  .meetbar button{background:none;border:1px solid rgba(255,90,90,.7);color:#ff8a8a;font:inherit;padding:5px 14px;cursor:pointer}
+  @keyframes meetblink{50%{opacity:.25}}
   .waiting.fresh{border-color:rgba(255,179,71,.85);box-shadow:0 0 14px rgba(255,179,71,.22)}
   .waiting.fresh .whead{color:#ffb347}
   .waiting .whead{display:flex;gap:8px;align-items:center;width:100%;background:none;border:none;color:var(--cyan);font:inherit;padding:10px 12px;cursor:pointer;text-align:start}
@@ -339,6 +345,7 @@
       <div class="ticker" id="ticker"></div>
 
       <div class="waiting" id="waiting"></div>
+      <div class="meetbar" id="meetbar"></div>
 
       <div class="log" id="log"></div>
 
@@ -1739,6 +1746,7 @@
       if(r===null) r=runMessageTool(name, input||{});
       if(r===null) r=runCalendarTool(name, input||{});
       if(r===null) r=runVaultTool(name, input||{});
+      if(r===null) r=runMeetTool(name, input||{});
       if(r===null) r=runCloudTool(name, input||{});
       if(r===null) r=runBrowserTool(name, input||{});
       if(r===null) r=runReminderTool(name, input||{});
@@ -1862,6 +1870,7 @@
     if(name==="calendar_add") return ["calendar","ADDING TO CALENDAR",[inp.title, up(inp.start||"")]];
     if(name==="calendar_remove") return ["calendar","REMOVING FROM CALENDAR",[]];
     if(name==="send_reply") return ["mail","SENDING REPLY",[inp.text]];
+    if(name==="meeting_record") return ["mail", inp.action==="stop" ? "STOPPING THE RECORDING" : "RECORDING THE MEETING", [inp.title||""]];
     if(name==="offer_action") return ["task","PREPARING ACTION",[inp.label, up(inp.kind)]];
     if(name==="list_edit") return ["task","UPDATING LIST",[inp.list]];
     return ["memory", up(name).replace(/_/g," "), []];
@@ -1909,6 +1918,7 @@
     if(name==="calendar_add") return [inp.title, up(out.when)];
     if(name==="calendar_remove") return ["REMOVED"];
     if(name==="send_reply") return [out.to, "SENT"];
+    if(name==="meeting_record") return [inp.title||"", out.stopped ? "STOPPED" : "RECORDING"];
     if(name==="offer_action") return [inp.label, "READY · TAP THE BUTTON"];
     if(name==="list_edit") return [inp.list, out.items.length+" ITEMS"];
     return null;
@@ -2597,6 +2607,7 @@
     if(inApp && cfg.readMsgs) tools=tools.concat(MESSAGE_TOOLS);
     if(hasCal) tools=tools.concat(CALENDAR_TOOLS);
     if(stationOn()) tools=tools.concat(VAULT_TOOLS);
+    if(hasMeet && stationOn()) tools=tools.concat(MEET_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
     if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
     tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
@@ -3101,6 +3112,7 @@
   }
   function startListening(asPassive){
     if(!rec || listening || starting) return;
+    if(asPassive && meet && meet.on) return;
     var cur=core.getAttribute("data-state");
     if(cur==="thinking" || cur==="speaking") return;
     if(asPassive && nativeWake){
@@ -3650,6 +3662,87 @@
       if(hasAlerts){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow("after"+ev.id, L("Atlas · after the meeting","אטלס · אחרי הפגישה"), line+L(" Tap and tell me in half a minute."," גע וספר לי בחצי דקה.")); }catch(e){} }
     });
   }, 60000);
+  // ---------- recording a meeting (Android app + his home computer) ----------
+  // He asks, the phone records, and the sound goes in pieces to the hearing on his own computer, which writes the
+  // words into a note there. Nothing starts by itself, and a red bar stays on screen for as long as it records.
+  var hasMeet=inApp && !!window.NovaNative.meetingStart;
+  var meet={ on:false, title:"", t0:0, tick:null, note:"" };
+  var meetBar=document.getElementById("meetbar");
+  function meetClock(){ var sec=Math.max(0, Math.round((Date.now()-meet.t0)/1000)); return Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2); }
+  function meetDraw(text){
+    if(!meetBar) return;
+    meetBar.textContent="";
+    if(!meet.on && !text){ meetBar.className="meetbar"; return; }
+    meetBar.className="meetbar on"; meetBar.dir=isHe() ? "rtl" : "ltr";
+    if(meet.on) meetBar.appendChild(document.createElement("i"));
+    var sp=document.createElement("span"); sp.textContent= text || (L("Recording the meeting · ","מקליט את הפגישה · ")+meetClock()); meetBar.appendChild(sp);
+    if(meet.on){ var b=document.createElement("button"); b.type="button"; b.textContent=L("Stop","עצור"); b.onclick=function(){ meetStop(); }; meetBar.appendChild(b); }
+  }
+  function meetStart(title){
+    if(!hasMeet) return { error:"Recording a meeting needs the Android app, version 3.4 or newer." };
+    if(!stationOn() || !vaultUp) return { error:"His home computer cannot be reached, and the recording is written there. Nothing is being recorded." };
+    if(meet.on) return { already:true };
+    var ok=false; try{ ok=!!window.NovaNative.meetingStart(cfg.stationUrl, cfg.stationToken, String(title||"").slice(0,60)); }catch(e){}
+    if(!ok) return { error:"The phone could not start recording. Nothing is being recorded." };
+    meet.on=true; meet.title=String(title||"").slice(0,60); meet.t0=Date.now(); meet.note=""; waking=false;
+    clearInterval(meet.tick); meet.tick=setInterval(function(){ if(meet.on) meetDraw(); }, 1000); meetDraw();
+    dbg("meeting", "start");
+    return { recording:true, note:"It is recording now, and a red bar on his screen shows it. While it records you cannot hear your name; he stops it with the Stop button on that bar. Tell him that in one short sentence, and that the people in the room should know they are being recorded." };
+  }
+  function meetStop(){
+    if(!meet.on) return { error:"No meeting is being recorded." };
+    try{ window.NovaNative.meetingStop(); }catch(e){}
+    meet.on=false; clearInterval(meet.tick);
+    meetDraw(L("Writing down the last part of the meeting…","כותב את סוף הפגישה…"));
+    dbg("meeting", "stop "+meetClock());
+    return { stopped:true, minutes:Math.round((Date.now()-meet.t0)/60000), note:"The last part is still being written down on his home computer. When it is ready a line appears on his screen with a button to summarise it. Say only that, in one short sentence." };
+  }
+  // the whole transcript is read in one separate, silent call, so it never rides along with every later turn of the conversation
+  function meetSum(note, title){
+    meetDraw(L("Reading the meeting…","קורא את הפגישה…"));
+    station("/read", { path:note, full:true }).then(function(d){
+      var text=String(d && d.text || ""); if(text.length<200) throw new Error("empty");
+      var model=cfg.model;
+      var body={ model:model, max_tokens:1500, system:"You are given the transcript of a meeting that "+cfg.name+", an insurance agent in Israel, recorded with the other side's knowledge. It was written down by a machine and has misheard words; read through them to what was meant, and never quote a doubtful word as fact. "+
+        "Write, in Hebrew, short and factual, with no opening and no closing: who he met and about what (two lines); what was agreed; numbers, sums, dates and names exactly as said, marking any you are unsure of with a question mark; what he promised to do and by when; what the other side promised; what is still open. If the recording is not a meeting with someone (silence, a television, a test), say so in one line and nothing else.",
+        messages:[{ role:"user", content:"The meeting: "+(title||"(no title)")+"\n\n"+text.slice(0,150000) }] };
+      if(/-5-5$/.test(model)) body.output_config={ effort:"low" };
+      return fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
+        headers:{ "Content-Type":"application/json", "x-api-key":cfg.apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
+        body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(j){
+          spendAdd(model, j.usage);
+          var sum=(j.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join("").trim();
+          if(j.error || !sum) throw new Error("no summary");
+          station("/write", { path:note, content:"\n## סיכום\n\n"+sum, mode:"append" }).catch(function(){});
+          meetDraw("");
+          meetTalk("[From the app, not typed by him] The meeting \""+(title||"")+"\" that he recorded has ended. It was written down on his home computer (note "+note+") and this is the summary made from that transcript:\n\n"+sum+"\n\nFollow AFTER A MEETING from this summary instead of asking him how it went: update the lead and the person's note, open the tasks, set the reminders, then tell him in two or three sentences what was agreed and what you wrote down. Anything marked with a question mark you ask him about, once.");
+        });
+    }).catch(function(){ meetDraw(""); meetNote("📝 "+L("The meeting could not be read just now.","לא הצלחתי לקרוא את הפגישה כרגע."), L("Try again","נסה שוב"), function(){ meetSum(note, title); }); });
+  }
+  if(hasMeet){
+    window.NovaBridge.onMeeting=function(what, st){
+      st=st||{}; dbg("meeting", what+" sent="+st.sent+"/"+st.made);
+      if(st.note) meet.note=st.note;
+      if(what==="stopped" && meet.on){ meet.on=false; clearInterval(meet.tick); meetDraw(L("Writing down the last part of the meeting…","כותב את סוף הפגישה…")); }
+      if(what==="failed"){ meetDraw(""); meetNote("⚠ "+L("Part of the meeting did not reach the home computer.","חלק מהפגישה לא הגיע למחשב בבית."), "", null); }
+      if(what==="done"){
+        meetDraw("");
+        var note=meet.note, title=meet.title, mins=Math.max(1, Math.round((Date.now()-meet.t0)/60000));
+        if(!note) return;
+        meetNote("📝 "+L("The meeting is written down ("+mins+" min).","הפגישה תומללה ("+mins+" דק')."), L("Summarise it","סכם לי"), function(){ meetSum(note, title); });
+      }
+    };
+    // the page was reloaded in the middle of a recording: show the bar again
+    try{ var ms0=JSON.parse(window.NovaNative.meetingState()); if(ms0.on){ meet.on=true; meet.t0=Date.now()-ms0.seconds*1000; meet.note=ms0.note||""; meet.tick=setInterval(function(){ if(meet.on) meetDraw(); }, 1000); meetDraw(); } }catch(e){}
+  }
+  var MEET_TOOLS=[
+    { name:"meeting_record", description:"Start or stop recording a meeting through the phone's microphone. The sound goes only to his own home computer, which writes the words into a note; afterwards he can have it summarised. Use it only when he asks in so many words to record or to stop recording. Never start it on your own, and never suggest it in the middle of something else.",
+      input_schema:{ type:"object", properties:{ action:{ type:"string", enum:["start","stop"] }, title:strProp("Who or what the meeting is, a few words in his language, e.g. פגישה עם דני כהן. Take it from his calendar when an event is on now.") }, required:["action"] } }
+  ];
+  function runMeetTool(name, inp){
+    if(name!=="meeting_record") return null;
+    return inp.action==="stop" ? meetStop() : meetStart(inp.title);
+  }
   var offerMany=false;      // several actions offered in one step are choices for him, so none opens by itself
   var saidAlone=[];
   function noteSaid(text){
