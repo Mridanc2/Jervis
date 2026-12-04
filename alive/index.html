@@ -140,8 +140,17 @@
   .ticker .tile.hot{border-color:rgba(255,179,71,.6)}
   .ticker .tile.hot b{color:#ffb347}
   #log .msg{transition:opacity .5s ease}
-  #log:not(.drawer):not(.bright) .msg.old1{opacity:.6}
-  #log:not(.drawer):not(.bright) .msg.old2{opacity:.34}
+  #log:not(.drawer):not(.bright) .msg.old1{opacity:.7}
+  #log:not(.drawer):not(.bright) .msg.old2{opacity:.46}
+  .ticker{gap:4px}
+  .ticker .tile,.ticker .tile.tap{border:none;background:none;clip-path:none;min-width:44px;padding-top:4px;padding-bottom:5px}
+  .ticker .tile.tap{border-bottom:1px solid rgba(127,219,255,.38)}
+  .ticker .tile.tap.hot{border-bottom-color:rgba(255,179,71,.75)}
+  .bar .send{background:rgba(8,20,34,.7);border:1px solid var(--line);color:var(--cyan);transition:background .2s,color .2s,border-color .2s}
+  .bar .send.full{background:var(--cyan);color:#04222c;border-color:var(--cyan)}
+  .bar .send:hover{background:rgba(8,26,44,.9)}
+  .bar .send.full:hover{background:var(--hi)}
+  .msg.jervis .who,.msg.you .who{display:none}
   #log .sidebar{display:none}
   #log:not(.drawer) .msg.side{display:none !important}
   #log.drawer .msg:not(.side){display:none !important}
@@ -2133,6 +2142,7 @@
   // ---------- UI helpers ----------
   var STATUS_HE={ "TAP THE CORE TO SPEAK":"גע בליבה כדי לדבר", "ONLINE · TAP TO SPEAK":"מחובר · גע כדי לדבר", "LISTENING…":"מקשיב…", "THINKING…":"חושב…",
                   "SPEAKING":"מדבר", "SAY “ATLAS”":"אמור ״אטלס״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
+  setInterval(function(){ try{ var i=document.getElementById("input"), b=document.getElementById("sendBtn"); b.classList.toggle("full", !!(i && i.value.trim())); }catch(e){} }, 400);
   var MUTE_ON='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>', MUTE_OFF='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   function fitTicker(){
     var tk=document.getElementById("ticker"); if(!tk) return;
