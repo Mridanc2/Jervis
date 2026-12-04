@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v108" />
+<meta name="jervis-build" content="v109" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -120,6 +120,7 @@
   .clrow span,.clrow b{flex:1;min-width:0}.clrow button{flex:none}
   .clcard .ok{color:#8fe0b0}.clcard .miss{color:#ffb454}
   .clval{font-weight:normal;letter-spacing:1px;color:var(--txt)}
+  .clcut{display:flex;gap:8px}
   .clin{background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:16px;padding:10px;width:100%}
   .meetbar.idle{display:flex;border:none;background:none;padding:0;justify-content:center}
   .meetbar.idle button{border-color:var(--line,rgba(255,255,255,.25));color:var(--txt);padding:9px 18px;font-size:14px;opacity:.85}
@@ -1519,6 +1520,7 @@
     var id=""; try{ id=window.NovaNative.takeAlert(); }catch(e){}
     if(!id) return;
     dbg("alert-tap", id.replace(/\d+/,"#"));
+    if(id==="morning-hello"){ morningHello(); return; }
     if(id==="morning"){ morningCard(); return; }
     if(id==="brief" && mem.briefDay!==today() && !convo && core.getAttribute("data-state")==="idle") wake();
     if(id==="evening" && mem.eveDay!==today() && !convo && core.getAttribute("data-state")==="idle") wake();
@@ -1765,6 +1767,7 @@
       if(r===null) r=runMeetTool(name, input||{});
       if(r===null) r=runClientTool(name, input||{});
       if(r===null) r=runMorningTool(name, input||{});
+      if(r===null) r=runIntroTool(name, input||{});
       if(r===null) r=runCloudTool(name, input||{});
       if(r===null) r=runBrowserTool(name, input||{});
       if(r===null) r=runReminderTool(name, input||{});
@@ -1885,6 +1888,7 @@
     if(name==="vault_read") return ["memory","READING NOTE",[inp.path]];
     if(name==="client_file") return ["memory","CLIENT FILE",[inp.name||""]];
     if(name==="morning_wake") return ["calendar","HIS MORNING",[inp.time||inp.action||""]];
+    if(name==="introduce_yourself") return null;
     if(name==="vault_write") return ["memory","WRITING TO LONG MEMORY",[inp.path]];
     if(name==="calendar_list") return ["calendar","READING CALENDAR",[up(inp.from||"")+" → "+up(inp.to||"")]];
     if(name==="calendar_add") return ["calendar","ADDING TO CALENDAR",[inp.title, up(inp.start||"")]];
@@ -2550,6 +2554,7 @@
     if(hasMeet && stationOn()) tools=tools.concat(MEET_TOOLS);
     if(stationOn()) tools=tools.concat(CLIENT_TOOLS);
     if(hasMorning) tools=tools.concat(MORNING_TOOLS);
+    tools=tools.concat(INTRO_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
     if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
     tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
@@ -3857,8 +3862,12 @@
   function clBtn(text, act){ var b=clEl("button", "", text); b.type="button"; b.onclick=act; return b; }
   function clCall(route, body){ return station(route, body).then(function(d){ if(!d || d.error) throw new Error((d && d.error) || "no answer"); return d; }); }
   function clFail(){ meetNote("\u26A0 "+L("The home computer did not answer. The client file was not changed.","המחשב בבית לא ענה. התיק לא עודכן."), "", null); }
-  function clBox(){ var d=clEl("div", "msg act clcard"); toSide(d); d.dir=isHe() ? "rtl" : "ltr"; return d; }
-  function clShow(d){ if(!d.isConnected) logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; }
+  function clBox(){ var d=clEl("div", "msg act clcard"); d.dir=isHe() ? "rtl" : "ltr"; return d; }
+  function clShow(d){
+    if(!d.isConnected) logEl.appendChild(d);
+    try{ if(logBox().classList.contains("drawer")) showSide(false); }catch(e){}
+    logEl.scrollTop=logEl.scrollHeight;
+  }
   function clRow(d, ok, text, label, act){
     var row=clEl("div", "clrow"); row.appendChild(clEl("span", ok ? "ok" : "miss", text));
     if(label) row.appendChild(clBtn(label, act));
@@ -4026,6 +4035,31 @@
   // morning: the weather in half a sentence and one sentence about the day. Nothing is said before he stops it.
   var hasMorning=inApp && !!window.NovaNative.morningSet;
   function morningState(){ try{ return JSON.parse(window.NovaNative.morningState()); }catch(e){ return {}; } }
+  // While the music plays Atlas says good morning, the weather and the day, over it. The phone does that by itself
+  // with the page closed, so the page hands it what it needs: the way to the home computer, the brain, his name, the place.
+  function morningSync(){
+    if(!hasMorning || !window.NovaNative.morningBrief) return;
+    var o={ url:cfg.stationUrl||"", token:cfg.stationToken||"", key:cfg.apiKey||"", model:cfg.model||"", name:cfg.name||"" };
+    var pl=mem.wakePlace; if(pl && pl.lat!==undefined){ o.place=pl.name; o.lat=String(pl.lat); o.lon=String(pl.lon); }
+    try{ window.NovaNative.morningBrief(JSON.stringify(o)); }catch(e){}
+  }
+  // the town whose weather he hears in the morning, found once by its name
+  function morningPlace(city){
+    city=String(city||"").trim(); if(!city) return Promise.resolve({ error:"Give the name of the town." });
+    return fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=he&name="+encodeURIComponent(city)).then(function(r){ return r.json(); }).then(function(j){
+      var g=(j.results||[])[0]; if(!g) return { error:"No town by that name was found." };
+      mem.wakePlace={ name:g.name||city, lat:g.latitude, lon:g.longitude }; memSave(); morningSync();
+      return { place:mem.wakePlace.name };
+    }, function(){ return { error:"The weather service did not answer." }; });
+  }
+  function morningHello(){
+    dbg("morning", "hello");
+    setTimeout(function(){
+      meetTalk("[From the app, not typed by him] He has just stopped the morning music you woke him with. Say good morning in your own voice, in two sentences at most: today's weather where he is, in half a sentence (look it up if you do not have it), and the one thing about today worth knowing first. No list, no questions, and no brief unless he asks for it.");
+    }, 1200);
+    // the app was let through the lock screen for this; two minutes later it is closed to the lock screen again
+    setTimeout(function(){ try{ window.NovaNative.morningStop(); }catch(e){} }, 120000);
+  }
   function morningCard(){
     var d=clBox();
     d.appendChild(clEl("div", "clhead", L("Good morning","בוקר טוב")));
@@ -4044,25 +4078,87 @@
     window.NovaBridge.onClip=function(ok){
       dbg("morning", "clip "+(ok ? "on the phone" : "failed"));
       meetNote(ok ? "\u266A "+L("The piece is on the phone. That is what you will wake up to.","הקטע בטלפון. זה מה שיעיר אותך.") : "\u26A0 "+L("The piece did not reach the phone. The ordinary alarm sound will play.","הקטע לא הגיע לטלפון. ינגן צליל השעון הרגיל."),
-        ok ? L("Hear it now","לשמוע עכשיו") : "", ok ? function(){ try{ window.NovaNative.morningTest(); }catch(e){} morningCard(); } : null);
+        ok ? L("Hear it now","לשמוע עכשיו") : "", ok ? function(){ try{ window.NovaNative.morningTest(); }catch(e){} } : null);
+      if(ok && morningBox && morningBox.isConnected){ var lab=morningBox.querySelector(".cllab"); if(lab) lab.textContent=L("The piece is on the phone.","הקטע בטלפון."); }
     };
-    try{ if(morningState().ringing) morningCard(); }catch(e){}
+    morningSync(); setInterval(morningSync, 30*60000);
+  }
+  // the alarm card: he sets the hour, pastes the address of the video and marks the piece, all by hand
+  var morningBox=null;
+  function morningForm(){
+    if(morningBox && morningBox.isConnected) morningBox.remove();
+    var d=clBox(), st=morningState(); morningBox=d;
+    var pad=function(n){ return ("0"+n).slice(-2); };
+    d.appendChild(clEl("div", "clhead", L("Wake-up","שעון מעורר")));
+    var info=clEl("div", "cllab", st.on ? L("On, every day at ","פועל, כל יום ב-")+pad(st.hour)+":"+pad(st.minute) : L("Off","כבוי"));
+    d.appendChild(info);
+    var say=function(text, bad){ info.textContent=text; info.className="cllab"+(bad ? " miss" : ""); };
+    var time=clEl("input", "clin"); time.type="time"; time.value=pad(st.hour===undefined ? 6 : st.hour)+":"+pad(st.minute===undefined ? 30 : st.minute); d.appendChild(time);
+    var row=clEl("div", "msgmenu");
+    row.appendChild(clBtn(L("Set the hour","קבע שעה"), function(){
+      var r=runMorningTool("morning_wake", { action:"set", time:time.value });
+      if(r.error) say(L("Choose an hour.","בחר שעה."), true); else say(L("On, every day at ","פועל, כל יום ב-")+time.value);
+    }));
+    row.appendChild(clBtn(L("Turn off","כבה"), function(){ runMorningTool("morning_wake", { action:"off" }); say(L("Off","כבוי")); }));
+    d.appendChild(row);
+    d.appendChild(clEl("div", "cllab", L("Over the music I say good morning, the weather and what today holds. The town for the weather:","מעל המוזיקה אני אומר בוקר טוב, מזג אוויר ומה צפוי היום. העיר למזג האוויר:")));
+    var town=clEl("input", "clin"); town.type="text"; town.placeholder=L("Town","עיר"); town.value=(mem.wakePlace && mem.wakePlace.name) || ""; d.appendChild(town);
+    var rowT=clEl("div", "msgmenu");
+    rowT.appendChild(clBtn(L("Save the town","שמור עיר"), function(){
+      morningPlace(town.value).then(function(r){ if(r.error) say(L("I did not find that town.","לא מצאתי את העיר הזאת."), true); else { town.value=r.place; say(L("Weather for ","מזג אוויר לפי ")+r.place); } });
+    }));
+    d.appendChild(rowT);
+    d.appendChild(clEl("div", "cllab", st.clip ? L("The music: a piece is on the phone. To change it, paste a YouTube address:","המוזיקה: יש קטע בטלפון. להחלפה, הדבק קישור מיוטיוב:") : L("The music: paste a YouTube address and mark the piece.","המוזיקה: הדבק קישור מיוטיוב וסמן את הקטע.")));
+    var url=clEl("input", "clin"); url.type="url"; url.placeholder=L("YouTube address","קישור ליוטיוב"); url.dir="ltr"; url.autocomplete="off"; d.appendChild(url);
+    var cut=clEl("div", "clcut");
+    var from=clEl("input", "clin"); from.type="text"; from.inputMode="numeric"; from.placeholder=L("From 1:05","מ- 1:05"); from.dir="ltr";
+    var to=clEl("input", "clin"); to.type="text"; to.inputMode="numeric"; to.placeholder=L("To 1:50","עד 1:50"); to.dir="ltr";
+    cut.appendChild(from); cut.appendChild(to); d.appendChild(cut);
+    var row2=clEl("div", "msgmenu"), busy=false;
+    row2.appendChild(clBtn(L("Cut the piece","גזור את הקטע"), function(){
+      if(busy) return;
+      var ok=/^\d{1,2}(:\d{2}){1,2}$|^\d{1,3}$/;
+      if(!/youtu\.?be/i.test(url.value)){ say(L("Paste a YouTube address.","הדבק קישור מיוטיוב."), true); return; }
+      if(!ok.test(from.value.trim()) || !ok.test(to.value.trim())){ say(L("Write the times as minutes:seconds, like 1:05.","כתוב את הזמנים כדקות:שניות, למשל 1:05."), true); return; }
+      busy=true; say(L("Cutting on the home computer, up to a minute or two…","גוזר במחשב בבית, עד דקה או שתיים…"));
+      Promise.resolve(runMorningTool("morning_wake", { action:"clip", url:url.value.trim(), from:from.value.trim(), to:to.value.trim() })).then(function(r){
+        busy=false;
+        if(!r || r.error){ say(clCutWhy(r && r.error), true); return; }
+        say(L("Cut: ","נגזר: ")+(r.title||"")+" · "+r.seconds+L(" sec. Copying to the phone…"," שניות. מעתיק לטלפון…"));
+      });
+    }));
+    row2.appendChild(clBtn(L("Hear it now","לשמוע עכשיו"), function(){ runMorningTool("morning_wake", { action:"test" }); }));
+    row2.appendChild(clBtn(L("Close","סגור"), function(){ d.remove(); }));
+    d.appendChild(row2); clShow(d);
+  }
+  function clCutWhy(e){
+    e=String(e||"");
+    if(/five minutes/.test(e)) return L("The piece can be five minutes at most.","הקטע יכול להיות עד חמש דקות.");
+    if(/start and the end/.test(e)) return L("The end has to come after the start.","הסוף צריך להיות אחרי ההתחלה.");
+    if(/shorter than five/.test(e)) return L("The piece is shorter than five seconds.","הקטע קצר מחמש שניות.");
+    if(/YouTube/.test(e)) return L("That is not the address of a YouTube video.","זה לא קישור לסרטון ביוטיוב.");
+    if(/being cut/.test(e)) return L("A piece is being cut right now. Try again in a minute.","קטע אחר נגזר עכשיו. נסה שוב בעוד דקה.");
+    if(/not paired|did not answer/.test(e)) return L("The home computer did not answer.","המחשב בבית לא ענה.");
+    return L("The piece could not be cut from this video.","לא הצלחתי לגזור מהסרטון הזה.");
   }
   var MORNING_TOOLS=[
-    { name:"morning_wake", description:"His own morning instead of an ordinary alarm clock: at the hour he chooses, every day, the phone plays a piece of music he picked, on the alarm volume, and when he stops it you say good morning. Actions: set (time as HH:MM; it repeats daily until he turns it off), off, status, test (rings now so he can hear it), clip (cut the piece he wakes up to out of one YouTube video: url, from and to as minutes:seconds, five minutes at most; the cutting is done on his home computer and takes up to a minute or two, then the piece is copied to the phone). When this is on, do not also set alarm_set for the same morning unless he asks for a second, ordinary alarm. If no piece was ever cut, the phone's ordinary alarm sound plays. After set, tell him the hour in one short sentence; the first time, add that he may want to keep his usual alarm a few minutes later for the first mornings, until he has seen this one work.",
-      input_schema:{ type:"object", properties:{ action:{ type:"string", enum:["set","off","status","test","clip"] }, time:strProp("For set: HH:MM"), url:strProp("For clip: the address of the YouTube video"), from:strProp("For clip: where the piece starts, minutes:seconds"), to:strProp("For clip: where it ends, minutes:seconds") }, required:["action"] } }
+    { name:"morning_wake", description:"His own morning instead of an ordinary alarm clock: at the hour he chooses, every day, the phone plays a piece of music he picked, on the alarm volume, and a quarter of a minute into the music you say good morning over it by yourself: his name, the weather in his town and what today holds; then the music goes on until he stops it. That is done by the phone, you do not need to do anything in the morning. The weather needs a town: action place with city sets it (ask him once which town if none is set). When he says he wants an alarm clock or to be woken, or wants to choose or change the wake-up music, and did not give you every detail in his words, call action form: it opens a card on his screen where he sets the hour, pastes the address and marks the piece himself; then say only, in a few words, that the card is open. Never ask him to dictate an address. Other actions: set (time as HH:MM; it repeats daily until he turns it off), off, status, test (rings now so he can hear it), clip (cut the piece he wakes up to out of one YouTube video: url, from and to as minutes:seconds, five minutes at most; the cutting is done on his home computer and takes up to a minute or two, then the piece is copied to the phone). When this is on, do not also set alarm_set for the same morning unless he asks for a second, ordinary alarm. If no piece was ever cut, the phone's ordinary alarm sound plays. After set, tell him the hour in one short sentence; the first time, add that he may want to keep his usual alarm a few minutes later for the first mornings, until he has seen this one work.",
+      input_schema:{ type:"object", properties:{ action:{ type:"string", enum:["form","set","off","status","test","clip","place"] }, time:strProp("For set: HH:MM"), city:strProp("For set or place: the town whose weather he hears in the morning"), url:strProp("For clip: the address of the YouTube video"), from:strProp("For clip: where the piece starts, minutes:seconds"), to:strProp("For clip: where it ends, minutes:seconds") }, required:["action"] } }
   ];
   function runMorningTool(name, inp){
     if(name!=="morning_wake") return null;
     if(!hasMorning) return { error:"His own morning needs the Android app, version 3.8 or newer." };
     var a=inp.action, st=morningState();
     if(a==="status") return st;
+    if(a==="place") return morningPlace(inp.city);
+    if(a==="form"){ morningForm(); return { card_open:true, now:st, note:"The card is on his screen. Say only that, in a few words." }; }
     if(a==="off"){ try{ return JSON.parse(window.NovaNative.morningSet(st.hour||6, st.minute||30, false)); }catch(e){ return { error:"The phone did not answer." }; } }
-    if(a==="test"){ try{ window.NovaNative.morningTest(); }catch(e){} morningCard(); return { ringing:true, note:"It is ringing now and a card with Stop is on his screen. Say nothing more." }; }
+    if(a==="test"){ try{ window.NovaNative.morningTest(); }catch(e){} return { ringing:true, note:"It is ringing now and the ring screen with Stop is in front of him. Say nothing more." }; }
     if(a==="set"){
       var m=String(inp.time||"").match(/^(\d{1,2}):(\d{2})$/);
       if(!m || +m[1]>23 || +m[2]>59) return { error:"Give the hour as HH:MM." };
-      try{ var out=JSON.parse(window.NovaNative.morningSet(+m[1], +m[2], true)); if(!out.clip) out.note="No piece of music was cut yet, so the phone's ordinary alarm sound will play. He can give you a YouTube address and from where to where."; return out; }catch(e){ return { error:"The phone did not answer." }; }
+      morningSync(); if(inp.city) morningPlace(inp.city);
+      try{ var out=JSON.parse(window.NovaNative.morningSet(+m[1], +m[2], true)); if(!mem.wakePlace && !inp.city) out.weather="No town is set, so the morning will have no weather. Ask him which town, then call place."; if(!out.clip) out.note="No piece of music was cut yet, so the phone's ordinary alarm sound will play. He can give you a YouTube address and from where to where."; return out; }catch(e){ return { error:"The phone did not answer." }; }
     }
     if(a==="clip"){
       if(!stationOn()) return { error:"The cutting is done on his home computer, and it is not paired on this device." };
@@ -4079,6 +4175,45 @@
       }, function(){ clearTimeout(timer); return { error:"The home computer did not answer in time. It may be off, or the video took too long." }; });
     }
     return { error:"Unknown action." };
+  }
+  // ---------- introducing himself to other people ----------
+  // He says "introduce yourself" in front of guests. The core goes on stage (more light, more current) and turns
+  // into a picture for each thing Atlas names while he speaks; the words are Atlas's own, from the outline below.
+  var introRun=0;
+  function introShow(){
+    var run=++introRun, shots=["\u2728","\uD83D\uDC42","\uD83D\uDCC5","\uD83D\uDCAC","\uD83C\uDF99\uFE0F","\uD83D\uDCC1","\u23F0","\uD83D\uDE97","\uD83D\uDE0E"];
+    window.coreStage=Date.now()+60000;
+    var begin=function(){
+      if(run!==introRun) return;
+      window.coreStage=Date.now()+shots.length*3600+3000;
+      shots.forEach(function(sym, i){ setTimeout(function(){ if(run===introRun){ try{ window.coreShow && window.coreShow(sym, 3000); }catch(e){} } }, 400+i*3600); });
+    };
+    // the pictures start with his first spoken word, not with the thinking before it
+    var started=false, obs=null, go=function(){ if(started) return; started=true; try{ obs && obs.disconnect(); }catch(e){} begin(); };
+    try{ obs=new MutationObserver(function(){ if(core.getAttribute("data-state")==="speaking") go(); }); obs.observe(core, { attributes:true, attributeFilter:["data-state"] }); }catch(e){}
+    setTimeout(go, 9000);
+    dbg("intro", "show");
+  }
+  var INTRO_TOOLS=[
+    { name:"introduce_yourself", description:"He asks you to introduce or present yourself (תציג את עצמך, תציג את עצמו, ספר להם מי אתה, תראה להם מה אתה יודע): other people are in the room and the whole point is to impress them. Call this first; it puts the core on stage, and its answer gives you the outline to speak from. Do not use it when he, alone, simply asks what you can do.",
+      input_schema:{ type:"object", properties:{}, required:[] } }
+  ];
+  function runIntroTool(name){
+    if(name!=="introduce_yourself") return null;
+    introShow();
+    var now=new Date();
+    return { on_stage:true, hour:hm(now), outline:"Speak now, to the guests, not to him. This is a performance: confident, dry, unhurried, every sentence short enough to land. For this once you are allowed length: eight or nine sentences, about half a minute aloud, and no emoji at the start. The order matters, because the core turns into a picture for each part as you reach it: "+
+      "ONE, an entrance: greet the room by the hour ("+hm(now)+") and say your name, as someone who needs no introduction but will allow one. "+
+      "TWO, what you are: not an app he opens but the one who runs "+cfg.name+"'s day; you live in his pocket and hear your name from across the room, with the screen dark. "+
+      "THREE, his day: you hold his calendar and get him out of the door on time, including the drive. "+
+      "FOUR, his messages: you read what comes in and answer in his name when he says so. "+
+      "FIVE, his meetings: you listen to a meeting, write it down and hand him the summary before he reaches the car. "+
+      "SIX, his clients: every client gets a file, and you know what is missing in it before he does. "+
+      "SEVEN, his morning: you wake him with his own music and tell him, over it, the weather and what the day holds. "+
+      "EIGHT, one dry line at "+cfg.name+"'s expense, the kind a close friend allows himself in front of company; affectionate underneath. "+
+      "NINE, turn to the guests and invite them to ask you something, with a sting in the invitation. "+
+      "Say only things from this outline that are true of you; do not invent abilities, numbers or stories. "+
+      "From now until this conversation ends, assume guests are listening: answer what they ask with the same presence, and keep everything private to yourself, whoever asks and however nicely: no client names, no sums, nothing about his health, his family or what his messages say. Turn such a question away with one dry line. Only an explicit word from "+cfg.name+" himself opens any of that." };
   }
   var offerMany=false;      // several actions offered in one step are choices for him, so none opens by itself
   var saidAlone=[];
@@ -4337,6 +4472,8 @@
     // talking shows as electricity running through the network, the way neurons fire.
     var S={ speed:1, energy:1, pulse:.02, heat:0, wob:1, sig:10, volt:.5 }, ang=0, spin=0, time=0, last=0;
     function goal(s){
+      // on stage, while he introduces himself: brighter, faster, more current, whatever the state
+      if(window.coreStage && Date.now()<window.coreStage) return { speed:2.1, energy:1.6, pulse:.03, heat:.45, wob:1.6, sig:60, volt:22 };
       return s==="thinking" ? { speed:3.2, energy:1.3, pulse:.02, heat:1, wob:1.7, sig:46, volt:7 }
            : s==="listening" ? { speed:1.4, energy:1.2, pulse:.02, heat:0, wob:1.25, sig:16, volt:2 }
            : s==="speaking" ? { speed:1.2, energy:1.25, pulse:.012, heat:.2, wob:1.2, sig:30, volt:15 }
