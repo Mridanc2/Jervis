@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v94" />
+<meta name="jervis-build" content="v95" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1089,7 +1089,7 @@
   ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker and you keep everything short), false when he has arrived; it also switches itself off after two hours. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ brief_time:strProp("HH:MM, or off"), evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most three times a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+      input_schema:{ type:"object", properties:{ brief_time:strProp("HH:MM, or off"), evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most three times a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Set an alarm in the phone's own clock, the kind that rings even when the phone is silent. Use it for waking up; for anything else during the day use reminder_set.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), label:strProp("A short label for the alarm") }, required:["time"] } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -1131,6 +1131,7 @@
     }
     if(name!=="settings_set") return null;
     var done={};
+    if(inp.show){ showMe(); done.screen="brought to the front"; }
     if(inp.hide){ var hid=false; try{ if(window.NovaNative && window.NovaNative.hide){ window.NovaNative.hide(); hid=true; } }catch(e){} done.screen= hid ? "put away; still listening" : "cannot be put away on this phone"; }
     if(inp.evening_time!==undefined){
       var et=String(inp.evening_time).trim().toLowerCase();
@@ -2805,6 +2806,8 @@
     waking=false; wakeCut=false; try{ window.NovaNative.wakeStop(); }catch(e){}
   }
   // wake-ups that led to nothing: two within five minutes and the ear is made stricter for a quarter of an hour
+  var OPEN_ME=/^(תתעורר|התעורר|תתעורר בבקשה|קום|תקום|תפתח את עצמך|תיפתח|תעלה|תעלה למסך|בוא|בוא הנה|תחזור|תחזור למסך|תראה את עצמך|wake up|open up|come here)[\s.!?]*$/i;
+  function showMe(){ try{ var N=window.NovaNative; if(N && N.wakeUp) N.wakeUp(); else if(N && N.comeBack) N.comeBack(); }catch(e){} }
   var wokeAt=0, falseWakes=[], strictUntil=0, flowUntil=0;      // flowUntil: his words are being handed over from the name listener until then
   function inFlow(){ return Date.now()<flowUntil; }
   function falseWake(why){
@@ -2961,6 +2964,14 @@
     if(STOP_WORDS.test(f)){                     // "quiet" ends everything at once, without a reply
       convo=false; chain=0; inputEl.value=""; stopSpeaking(); closeMic();
       setState("idle","TAP THE CORE TO SPEAK"); rearm(1500);
+      return;
+    }
+    if(OPEN_ME.test(f)){                        // "Atlas, wake up": his screen comes to the front, and he listens for what comes next
+      dbg("open-me"); showMe();
+      heard=""; inputEl.value=""; convo=true; silent=0; quickFails=0;
+      if(inFlow() && listening){ flowUntil=Date.now()+12000; return; }
+      beepOnOpen=true; closeMic(); setState("idle","TAP THE CORE TO SPEAK");
+      setTimeout(function(){ if(!listening && !starting && core.getAttribute("data-state")==="idle") startListening(false); }, 150);
       return;
     }
     if(f.length<2){
