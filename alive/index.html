@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v91" />
+<meta name="jervis-build" content="v92" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -2467,6 +2467,7 @@
     if(att.length){ clearTimeout(lookT); pending=[]; showAttach(); }
     if(!hidden) addMsg("user", (att.length ? "📎"+(att.length>1 ? "×"+att.length : "")+" " : "")+text);
     var forBrain= hidden ? text : saidLately()+text;
+    if(!hidden) setTimeout(function(){ wokeAt=0; }, 45000);
     history.push({role:"user", content: att.length ? att.map(function(x){ return x.block; }).concat([{ type:"text", text:forBrain }]) : forBrain });
     if(!hidden) vaultLog("me", text);
     if(history.length>16) history=history.slice(-16);
@@ -2618,7 +2619,8 @@
           turnEnd("quiet", 0); dbg("quiet");
           history.pop();                                   // what was overheard is not part of the conversation
           stopSpeaking(); asksBack=false; convo=false;
-          try{ var heard=logEl.querySelectorAll(".msg.you"); if(heard.length) heard[heard.length-1].style.opacity=".45"; }catch(e){}
+          try{ var heard=logEl.querySelectorAll(".msg.you"); if(heard.length) heard[heard.length-1].remove(); }catch(e){}
+          falseWake("overheard");
           setState("idle","TAP THE CORE TO SPEAK");
           try{ startListening(true); }catch(e){}
           return;
@@ -2801,6 +2803,20 @@
     if(!waking) return;
     waking=false; wakeCut=false; try{ window.NovaNative.wakeStop(); }catch(e){}
   }
+  // wake-ups that led to nothing: two within five minutes and the ear is made stricter for a quarter of an hour
+  var wokeAt=0, falseWakes=[], strictUntil=0;
+  function falseWake(why){
+    if(!wokeAt || Date.now()-wokeAt>40000) return;                 // only what followed a wake-up by his name
+    wokeAt=0;
+    var now=Date.now(); falseWakes=falseWakes.filter(function(x){ return now-x<5*60000; }); falseWakes.push(now);
+    dbg("wake-false", why+" "+falseWakes.length);
+    if(falseWakes.length>=2 && now>strictUntil){
+      strictUntil=now+15*60000; falseWakes=[];
+      try{ if(window.NovaNative.wakeStrict) window.NovaNative.wakeStrict(true); }catch(e){}
+      dbg("wake-strict", "on");
+      setTimeout(function(){ try{ if(window.NovaNative.wakeStrict) window.NovaNative.wakeStrict(false); }catch(e){} dbg("wake-strict", "off"); }, 15*60000);
+    }
+  }
   function heardName(){
     waking=false;
     if(onCall()){ dbg("wake-in-call"); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 20000); return; }   // he is on the phone: the name was not for Atlas
@@ -2814,7 +2830,9 @@
       return;
     }
     if(listening || starting || core.getAttribute("data-state")!=="idle"){ dbg("wake-ignored"); return; }
-    dbg("wake-native");
+    var how=""; try{ how=String(window.NovaNative.wakeHeard ? window.NovaNative.wakeHeard() : "").slice(0,80); }catch(e){}
+    dbg("wake-native", /^wake /.test(how) ? how : "");
+    wokeAt=Date.now();
     convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true;
     startListening(false);
   }
@@ -2832,7 +2850,7 @@
       clearTimeout(waitT);
       waitT=setTimeout(function(){
         if(!listening || passive || heard.trim() || core.getAttribute("data-state")!=="listening") return;
-        dbg("nothing-said"); endListening();
+        dbg("nothing-said"); falseWake("silence"); endListening();
       }, 8000);
     };
     rec.onerror=function(e){
