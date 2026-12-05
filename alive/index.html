@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v116" />
+<meta name="jervis-build" content="v117" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -732,7 +732,9 @@
     var out=[ { type:"text", text:fixed, cache_control:{ type:"ephemeral", ttl:"1h" } } ];
     var steady=vaultParts().steady;
     if(steady) out.push({ type:"text", text:steady, cache_control:{ type:"ephemeral", ttl:"1h" } });
-    out.push({ type:"text", text:memContext() });
+    var mp=memParts();
+    if(mp.slow && cfg.slowCache!==false) out.push({ type:"text", text:mp.slow, cache_control:{ type:"ephemeral" } });
+    out.push({ type:"text", text: (mp.slow && cfg.slowCache===false ? mp.slow+" " : "")+mp.fast });
     return out;
   }
 
@@ -749,34 +751,38 @@
     var h=Math.round(m/60); if(h<36) return h+" hours ago";
     return Math.round(h/24)+" days ago";
   }
-  function memContext(){
+  // What he is told about the present, in two parts. "slow" stays the same from one sentence to the next
+  // (what he remembers, tasks, lists, calendar), so it is sent once and then read at the reduced price;
+  // "fast" changes every turn (the hour, messages, what was just done) and is always sent in full.
+  function memParts(){
     taskIds();
-    var out=[], open=mem.tasks.filter(function(t){ return !t.done; });
+    var out=[], slow=[], open=mem.tasks.filter(function(t){ return !t.done; });
     out.push("Right now it is "+new Date().toLocaleString("en-GB",{weekday:"long", day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"})+" where "+cfg.name+" is.");
     out.push(prevSeen ? "You last spoke "+ago(prevSeen)+"; this is conversation number "+mem.sessions+"." : "This is your first conversation together.");
-    if(mem.facts.length) out.push("What you remember about them: "+mem.facts.slice(-60).map(function(f){ return "["+f.d+"] "+f.text; }).join(" | ")+".");
-    if(open.length) out.push("Their open tasks and reminders, each with its number: "+open.map(function(t){ return "#"+t.id+" "+t.text+(t.due?" (due "+t.due+")":"")+(t.note?" [where it stands: "+t.note+"]":""); }).join(" | ")+". Act on a task by its number, and when you report what you did, go by the count the tool returned, never by a guess.");
-    var dm=dayMoments(); if(dm.length) out.push("Today's moments that you set (each reaches him at its hour; set the whole list again with day_moments when the day changes): "+dm.map(function(x){ return x.at+" "+x.text; }).join(" | ")+".");
+    if(mem.facts.length) slow.push("What you remember about them: "+mem.facts.slice(-60).map(function(f){ return "["+f.d+"] "+f.text; }).join(" | ")+".");
+    if(open.length) slow.push("Their open tasks and reminders, each with its number: "+open.map(function(t){ return "#"+t.id+" "+t.text+(t.due?" (due "+t.due+")":"")+(t.note?" [where it stands: "+t.note+"]":""); }).join(" | ")+". Act on a task by its number, and when you report what you did, go by the count the tool returned, never by a guess.");
+    var dm=dayMoments(); if(dm.length) slow.push("Today's moments that you set (each reaches him at its hour; set the whole list again with day_moments when the day changes): "+dm.map(function(x){ return x.at+" "+x.text; }).join(" | ")+".");
     var rw=reminders().filter(function(r){ return !r.fired; });
     if(rw.length) out.push("Reminders waiting to go off: "+rw.map(function(r){ return "#"+r.id+" "+r.text+" ("+whenText(r.at)+")"; }).join(" | ")+".");
     if(nightOn()) out.push("NIGHT MODE IS ON until "+hm(new Date(cfg.quietUntil))+". He is in bed or asleep. If he speaks to you, answer in one short quiet sentence and do not start anything new unless he asks; if he says he is up, switch night mode off.");
     if(driving()) out.push("HE IS DRIVING NOW. Keep every answer to one or two short spoken sentences, no lists, nothing that needs the screen. Read messages aloud and offer to answer by voice. Do not start long jobs unless he asks.");
-    var wl=watches(); if(wl.length) out.push("Things you are watching for him (check each with a web search in the morning brief, and say only what is real news): "+wl.map(function(x){ return "#"+x.id+" "+x.what+" (since "+x.d+")"; }).join(" | ")+".");
-    var ln=Object.keys(mem.lists||{}); if(ln.length) out.push("Their lists: "+ln.map(function(k){ return k+": "+mem.lists[k].join(", "); }).join(" | ")+".");
+    var wl=watches(); if(wl.length) slow.push("Things you are watching for him (check each with a web search in the morning brief, and say only what is real news): "+wl.map(function(x){ return "#"+x.id+" "+x.what+" (since "+x.d+")"; }).join(" | ")+".");
+    var ln=Object.keys(mem.lists||{}); if(ln.length) slow.push("Their lists: "+ln.map(function(k){ return k+": "+mem.lists[k].join(", "); }).join(" | ")+".");
     var mc=msgContext(); if(mc) out.push(mc);
     var dc=didContext(); if(dc) out.push(dc);
-    var cc=calContext(); if(cc) out.push(cc);
+    var cc=calContext(); if(cc) slow.push(cc);
     var vc=vaultParts().moving; if(vc) out.push(vc);
     out.push("What you have cost him: about "+spendToday().nis.toFixed(1)+" shekels today (his daily limit for you is "+dayCap()+") and about "+spendMonth().nis.toFixed(0)+" shekels so far this month. These are your own estimates; say so if he asks, and do not bring it up yourself.");
     if(gUse()) out.push("Your voice now is the Google one, which has no daily allowance (used this month: "+gMonth().chars+" of a free million characters).");
     else if(cfg.elOn && cfg.elKey){ var vt=voiceToday(); out.push("Your good voice has a daily allowance of "+voiceCap()+" characters; today you have used "+vt.chars+"."+(vt.chars>=voiceCap() ? (otherVoice() ? " It is used up, so until tomorrow you sound like the phone's plain voice. Say so only if he asks why you sound different." : " It is used up, but this phone has no other voice installed for you yet, so you go on in your good voice.") : "")+" Long answers eat the allowance: one more reason to keep what you say short, and to put long material (a summary of documents, a list of findings) into a note or on the screen and say only its bottom line aloud."); }
-    out.push("HOW MUCH YOU SPEAK UP, as he set it. Aloud and unasked you speak only for: "+[sayOk("remind") ? "a reminder he asked for" : "", sayOk("leave") ? "time to leave for something in his calendar" : "", sayOk("readAlways") ? "every incoming message" : (sayOk("driveRead") ? "incoming messages while he is driving" : ""), sayOk("calls") ? "calls" : "", sayOk("opening") ? "a line when your screen comes up" : "", cfg.pulse!==false ? "and at most three lines a day of your own choosing" : ""].filter(Boolean).join("; ")+". Everything else you do quietly: it shows on the screen and waits. When he asks what is new (מה חדש, מה פספסתי, מה קורה), that is when you tell him, in one go and briefly, what piled up: messages marked new, missed calls, what you filed or opened for him. He can change any of this by telling you; use settings_set.");
-    if((mem.sug||[]).length) out.push("Tasks you suggested that still wait for his yes or no (they are not his tasks yet; when he tells you to take one, add it with task_add): "+mem.sug.map(function(g){ return g.text+(g.due ? " ("+g.due+")" : ""); }).join(" | ")+".");
+    slow.push("HOW MUCH YOU SPEAK UP, as he set it. Aloud and unasked you speak only for: "+[sayOk("remind") ? "a reminder he asked for" : "", sayOk("leave") ? "time to leave for something in his calendar" : "", sayOk("readAlways") ? "every incoming message" : (sayOk("driveRead") ? "incoming messages while he is driving" : ""), sayOk("calls") ? "calls" : "", sayOk("opening") ? "a line when your screen comes up" : "", cfg.pulse!==false ? "and at most three lines a day of your own choosing" : ""].filter(Boolean).join("; ")+". Everything else you do quietly: it shows on the screen and waits. When he asks what is new (מה חדש, מה פספסתי, מה קורה), that is when you tell him, in one go and briefly, what piled up: messages marked new, missed calls, what you filed or opened for him. He can change any of this by telling you; use settings_set.");
+    if((mem.sug||[]).length) slow.push("Tasks you suggested that still wait for his yes or no (they are not his tasks yet; when he tells you to take one, add it with task_add): "+mem.sug.map(function(g){ return g.text+(g.due ? " ("+g.due+")" : ""); }).join(" | ")+".");
     var sc=spendContext(); if(sc) out.push(sc);
-    if(mem.mood) out.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
-    if(prevLast.length) out.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
-    return out.join(" ");
+    if(mem.mood) slow.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
+    if(prevLast.length) slow.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
+    return { slow:slow.join(" "), fast:out.join(" ") };
   }
+  function memContext(){ var mp=memParts(); return (mp.slow ? mp.slow+" " : "")+mp.fast; }
   function strProp(desc){ return { type:"string", description:desc }; }
   var MEMORY_TOOLS=[
     { name:"remember", description:"Save one lasting fact about the user or their life so you still know it in future conversations: preferences, people, plans, goals, things they are going through. One short sentence.",
@@ -2591,9 +2597,8 @@
     if(!warmAt || warmBusy || !cfg.apiKey || cfg.keepWarm===false || age<50*60000 || age>58*60000) return;
     if(Date.now()-lastAskAt>4*3600000 || overHard() || core.getAttribute("data-state")!=="idle") return;
     var model=modelNow(), tools=toolsFor(model, model!==cfg.model);
-    var sys=systemPrompt().filter(function(b){ return !!b.cache_control; });        // only the standing part, exactly as a real request sends it
+    var sys=systemPrompt().filter(function(b){ return !!(b.cache_control && b.cache_control.ttl); });        // only the standing part, exactly as a real request sends it
     if(!sys.length || !tools.length) return;
-    var lt=tools.length-1; tools=tools.slice(); tools[lt]=Object.assign({}, tools[lt], { cache_control:{ type:"ephemeral", ttl:"1h" } });
     var body={ model:model, max_tokens:1, system:sys, tools:tools, messages:[{ role:"user", content:"." }] };
     if(/-5-5$/.test(model)) body.output_config={ effort:"low" };
     warmBusy=true;
@@ -2612,6 +2617,7 @@
   setInterval(function(){ try{ keepWarm(); }catch(e){} }, 60000);
   function claudeStream(body, onText){
     body.stream=true;
+    var sentAt=performance.now();
     return fetch("https://api.anthropic.com/v1/messages",{
       method:"POST",
       headers:{
@@ -2628,6 +2634,8 @@
         var b;
         if(ev.type==="content_block_start"){
           data.content[ev.index]=ev.content_block; parts[ev.index]="";
+          if(ev.content_block.type==="thinking" || ev.content_block.type==="redacted_thinking") turnUse.th=(turnUse.th||0)+1;
+          else if(!turnUse.t2) turnUse.t2=Math.round(performance.now()-sentAt);          // first words or first action, after any thinking
           if(ev.content_block.type==="text" && ev.content_block.text) onText(ev.content_block.text);
         } else if(ev.type==="content_block_delta"){
           b=data.content[ev.index]; var dl=ev.delta; if(!b || !dl) return;
@@ -2641,10 +2649,12 @@
           if(b && (b.type==="tool_use" || b.type==="server_tool_use")){ try{ b.input=parts[ev.index] ? JSON.parse(parts[ev.index]) : (b.input||{}); }catch(e){ b.input={}; } }
         } else if(ev.type==="message_start"){
           var u=ev.message && ev.message.usage;
+          if(!turnUse.t1) turnUse.t1=Math.round(performance.now()-sentAt);               // the brain began to answer
           if(u){ turnUse.n++; turnUse.full+=u.input_tokens||0; turnUse.read+=u.cache_read_input_tokens||0; turnUse.write+=u.cache_creation_input_tokens||0; turnUse.hour=(turnUse.hour||0)+((u.cache_creation||{}).ephemeral_1h_input_tokens||0);
             turnUse.nis=Math.round(((turnUse.nis||0)+spendAdd(body.model, u))*1000)/1000; }
         } else if(ev.type==="message_delta"){
           if(ev.delta && ev.delta.stop_reason) data.stop_reason=ev.delta.stop_reason;
+          if(ev.usage && ev.usage.output_tokens) turnUse.out=(turnUse.out||0)+ev.usage.output_tokens;
           if(ev.usage && ev.usage.output_tokens) turnUse.nis=Math.round(((turnUse.nis||0)+spendAdd(body.model, { output_tokens:ev.usage.output_tokens }))*1000)/1000;
         } else if(ev.type==="error"){
           data.error=ev.error || { message:"The reply was cut off." };
@@ -2707,6 +2717,7 @@
 
     var useModel=turnModel, lvNow=spendLevel(), goOn=/בכל זאת|תמשיך|go on anyway/i.test(String(text||""));
     var maxHops= (overHard() && !goOn) ? 6 : 90;   // a whole reading job inside an app takes many small steps
+    try{ var mpNow=memParts(); turnUse.ctx=[mpNow.slow.length, mpNow.fast.length]; }catch(e){}
     var sysNow=systemPrompt(), plainCache=false, headDone=false, headBuf="", faced=false, hopSaid="", fast=false;
     // He already said his line and the action went through: there is nothing left to ask the brain, so the
     // second request, two or three seconds of silence, is not made. Only for notes nothing comes back from,
@@ -2750,7 +2761,7 @@
       var body={ model:useModel, max_tokens:4096, system:sysNow, messages: (plainCache || hops===0) ? turn : marked(turn) };
       if(plainCache) body.system=sysNow.map(function(b){ return b.cache_control ? Object.assign({}, b, { cache_control:{ type:"ephemeral" } }) : b; });
       if(/-5-5$/.test(useModel)) body.output_config={ effort:"low" };
-      if(tools && tools.length){ body.tools=tools.slice(); var lt=body.tools.length-1; body.tools[lt]=Object.assign({}, body.tools[lt], { cache_control: plainCache ? { type:"ephemeral" } : { type:"ephemeral", ttl:"1h" } }); }
+      if(tools && tools.length) body.tools=tools.slice();          // cached together with the first system block, which follows them
       claudeStream(body, function(t){
         if(!headDone){
           headBuf+=t;
