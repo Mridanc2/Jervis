@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לידים במעקב</title>
+<meta name="theme-color" content="#3b2318">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Direction: warm and easy to read. Cream paper, a cocoa header, one burnt-orange action colour,
+   large type and 48px touch targets; urgency is shown by a coloured edge and a worded label, never colour alone. */
+:root {
+  --paper: #f6efe6;
+  --surface: #fffdfa;
+  --ink: #2b1d16;
+  --muted: #6b5a4f;
+  --line: #e4d8ca;
+  --accent: #b8430f;
+  --accent-ink: #ffffff;
+  --accent-soft: #fbe6d8;
+  --head: #3b2318;
+  --head-ink: #fff6ec;
+  --due: #855600;
+  --due-bg: #fff0c2;
+  --late: #c01f2f;
+  --late-bg: #fde6e6;
+  --cold: #24688f;
+  --cold-bg: #e2f0f6;
+  --good: #1d7044;
+  --bad: #a3282f;
+  --shadow: 0 1px 2px rgba(59,35,24,.07), 0 8px 20px rgba(59,35,24,.08);
+  --av1: #b8430f; --av2: #8a4fa0; --av3: #b0477a; --av4: #3f7d4f; --av5: #8a6a12; --av6: #24688f;
+  --font-display: "Rubik", "Assistant", "Arial Hebrew", Arial, sans-serif;
+  --font-body: "Assistant", "Arial Hebrew", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1a1310; --surface: #271c17; --ink: #f5ebe1; --muted: #c2b0a1; --line: #46362d;
+    --accent: #ff9a62; --accent-ink: #2a1206; --accent-soft: #45291a; --head: #33221a; --head-ink: #fff6ec;
+    --due: #ffc861; --due-bg: #3d2f10; --late: #ff9494; --late-bg: #451c1f; --cold: #8cc6e6; --cold-bg: #17313d; --good: #7fd6a3; --bad: #ff9a9a;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.3); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1a1310; --surface: #271c17; --ink: #f5ebe1; --muted: #c2b0a1; --line: #46362d;
+  --accent: #ff9a62; --accent-ink: #2a1206; --accent-soft: #45291a; --head: #33221a; --head-ink: #fff6ec;
+  --due: #ffc861; --due-bg: #3d2f10; --late: #ff9494; --late-bg: #451c1f; --cold: #8cc6e6; --cold-bg: #17313d; --good: #7fd6a3; --bad: #ff9a9a;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.3); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.5; }
+main { max-width: 560px; margin: 0 auto; padding: 16px 16px 112px; display: flex; flex-direction: column; gap: 22px; }
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* header */
+.top { background: linear-gradient(160deg, var(--head), color-mix(in srgb, var(--head) 72%, var(--accent))); color: var(--head-ink); border-radius: 22px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+.today { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; opacity: .7; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.1; margin: 2px 0 0; text-wrap: balance; }
+.summary { margin: 0; opacity: .85; }
+.stats { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; }
+.stat { background: rgba(255,255,255,.12); border-radius: 16px; padding: 10px 12px 9px; display: flex; flex-direction: column; min-width: 0; }
+.stat .n { font-family: var(--font-display); font-weight: 700; font-size: 36px; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat .t { font-size: 15px; font-weight: 600; opacity: .9; }
+.stat.hot { background: var(--late); color: #fff; }
+:root[data-theme="dark"] .stat.hot { color: #2a0c07; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stat.hot { color: #2a0c07; } }
+.stat.won .n { color: #7fe0a8; }
+
+.notice { background: var(--due-bg); color: var(--ink); border-inline-start: 4px solid var(--due); border-radius: 12px; padding: 12px 14px; font-size: 16px; margin: 0; }
+
+/* section titles */
+h2 { font-family: var(--font-body); font-weight: 700; font-size: 17px; margin: 0 4px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+h2 .count { background: var(--ink); color: var(--paper); border-radius: 999px; min-width: 26px; padding: 0 8px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+#sec-due h2 { color: var(--late); }
+#sec-due h2 .count { background: var(--late); color: #fff; }
+.group { display: flex; flex-direction: column; gap: 12px; }
+
+/* buttons */
+.btn { border: 1.5px solid var(--line); background: var(--surface); border-radius: 14px; padding: 10px 16px; font-weight: 700; min-height: 50px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.wide { width: 100%; font-size: 20px; padding: 14px; border-radius: 16px; min-height: 58px; }
+.btn.quiet, .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); padding-inline: 8px; font-weight: 600; }
+.btn.ghost.good { color: var(--good); font-weight: 700; }
+.btn.danger { color: var(--bad); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn:active, .chip:active, .fab:active { transform: scale(.98); }
+.fab { position: fixed; bottom: 16px; inset-inline: 16px; margin: 0 auto; max-width: 528px; min-height: 60px; border: 0; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 21px; box-shadow: 0 8px 22px rgba(184,67,15,.35); }
+
+/* form */
+.form { background: var(--surface); border-radius: 18px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, .label { font-weight: 700; font-size: 17px; }
+.field input, .field textarea, .when input {
+  border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; background: var(--surface); font-size: 19px; width: 100%; min-height: 54px; }
+.field input:focus, .field textarea:focus, .when input:focus, .search input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+.field textarea { min-height: 96px; resize: vertical; }
+.labelrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 16px; min-height: 48px; font-weight: 700; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chip.hot[aria-pressed="true"] { background: var(--late-bg); color: var(--late); border-color: var(--late); }
+.chip.warm[aria-pressed="true"] { background: var(--due-bg); color: var(--due); border-color: var(--due); }
+.chip.cold[aria-pressed="true"] { background: var(--cold-bg); color: var(--cold); border-color: var(--cold); }
+.when { display: flex; gap: 8px; }
+.when input { min-width: 0; }
+.when input[type="time"] { flex: 0 0 120px; }
+.hint { color: var(--muted); font-size: 16px; margin: 0; }
+.err { color: var(--bad); font-weight: 700; font-size: 16px; margin: 0; }
+.mic { display: none; border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; min-height: 44px; font-weight: 700; font-size: 16px; }
+.has-dict .mic { display: inline-block; }
+.mic[aria-pressed="true"] { background: var(--late); color: #fff; border-color: var(--late); }
+.search input { border: 1.5px solid transparent; border-radius: 999px; padding: 10px 18px; background: var(--surface); font-size: 18px; width: 100%; min-height: 54px; box-shadow: var(--shadow); }
+
+/* lead cards */
+.card { position: relative; background: var(--surface); border-radius: 22px; padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); overflow: hidden; }
+.card.due::before, .card.late::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 8px; background: var(--due); }
+.card.late::before { background: var(--late); }
+.card.closed { background: transparent; box-shadow: none; border: 1px dashed var(--line); padding: 12px 14px; gap: 6px; }
+.head { display: flex; align-items: center; gap: 12px; }
+.head > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.avatar { flex: 0 0 50px; height: 50px; border-radius: 50%; font-family: var(--font-display); color: #fff; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center; }
+.closed .avatar { display: none; }
+.name { font-family: var(--font-display); font-weight: 700; font-size: 21px; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+.whenline { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; background: var(--paper); color: var(--ink); border-radius: 8px; padding: 2px 10px; }
+.due .whenline { background: var(--due-bg); color: var(--due); }
+.late .whenline { background: var(--late-bg); color: var(--late); }
+.heat { margin-inline-start: auto; align-self: flex-start; flex: none; border: 0; border-radius: 999px; padding: 6px 14px; min-height: 44px; font-weight: 700; font-size: 16px; }
+.heat.hot { background: var(--late-bg); color: var(--late); }
+.heat.warm { background: var(--due-bg); color: var(--due); }
+.heat.cold { background: var(--cold-bg); color: var(--cold); }
+.note { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); border-radius: 14px; padding: 10px 14px; font-size: 18px; }
+.phone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.phone .num { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 19px; direction: ltr; unicode-bidi: isolate; flex: 1 0 100%; text-align: right; }
+.phone a { color: var(--accent); background: var(--accent-soft); font-weight: 700; font-size: 18px; text-decoration: none; border-radius: 14px; padding: 10px 16px; flex: 1; text-align: center; min-height: 50px; display: flex; align-items: center; justify-content: center; }
+.cal { font-size: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); }
+.cal .ok { color: var(--good); font-weight: 700; }
+.cal a { color: var(--accent); font-weight: 600; }
+.cal .btn { min-height: 44px; padding: 6px 14px; font-size: 16px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.actions.main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 0; }
+.actions.main > :first-child { grid-column: 1 / -1; }
+.actions.main .ghost { min-height: 48px; padding: 4px; font-size: 17px; }
+.actions.main .ghost + .ghost { border-inline-start: 1px solid var(--line); border-radius: 0; }
+.pols { display: flex; flex-wrap: wrap; gap: 6px; }
+.pol { border: 0; border-radius: 12px; padding: 6px 14px; min-height: 44px; font-weight: 700; font-size: 16px; background: var(--accent-soft); color: var(--accent); }
+.pol small { font-weight: 600; font-size: 15px; }
+.pol.waiting { background: var(--due-bg); color: var(--due); }
+.pol.approved { background: transparent; color: var(--good); box-shadow: inset 0 0 0 1.5px var(--good); }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.foot { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.morebtn { border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 17px; padding: 4px 0; min-height: 44px; text-align: start; }
+.more { display: flex; flex-direction: column; gap: 10px; }
+.info { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 17px; align-items: center; }
+.info dt { color: var(--muted); font-weight: 600; }
+.info dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.info .copy { border: 0; background: var(--accent-soft); color: var(--accent); border-radius: 999px; font-size: 15px; font-weight: 700; padding: 4px 14px; min-height: 40px; }
+.info .warn { color: var(--due); font-size: 15px; font-weight: 700; }
+.fam { background: var(--paper); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.fam .who { font-weight: 700; }
+.fam .who small { font-weight: 600; color: var(--muted); font-size: 16px; }
+.fam .actions .btn { min-height: 44px; padding: 4px 10px; font-size: 16px; }
+details.extra > summary { color: var(--accent); font-size: 17px; padding: 8px 0; }
+details.extra[open] > summary { margin-bottom: 10px; }
+details.extra .extrabody { display: flex; flex-direction: column; gap: 14px; }
+.panel { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.status { font-size: 16px; font-weight: 700; }
+.status.won { color: var(--good); }
+.status.lost { color: var(--muted); }
+details > summary { cursor: pointer; font-weight: 700; font-size: 17px; color: var(--muted); padding: 10px 4px; }
+details .group { margin-top: 8px; }
+.empty { color: var(--muted); margin: 0; text-align: center; }
+#toast { position: fixed; inset-inline: 16px; bottom: 84px; margin: 0 auto; max-width: 528px; background: var(--ink); color: var(--paper); border-radius: 14px; padding: 11px 16px; font-weight: 700; box-shadow: var(--shadow); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <p class="today" id="today"></p>
+    <h1>לידים במעקב</h1>
+    <p class="summary" id="summary">טוען…</p>
+    <div class="stats" id="stats" hidden>
+      <div class="stat" id="st-wait-box"><span class="n" id="st-wait">0</span><span class="t">מחכים עכשיו</span></div>
+      <div class="stat"><span class="n" id="st-later">0</span><span class="t">בהמשך</span></div>
+      <div class="stat won"><span class="n" id="st-won">0</span><span class="t">נסגרו החודש</span></div>
+    </div>
+  </header>
+
+  <p class="notice" id="notice" hidden></p>
+
+  <section aria-label="ליד חדש" id="form-sec">
+    <form class="form" id="form" novalidate>
+      <div class="field">
+        <label for="f-name">שם הלקוח</label>
+        <input id="f-name" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="f-phone">טלפון</label>
+        <input id="f-phone" type="tel" inputmode="tel" autocomplete="off" dir="ltr">
+      </div>
+      <div class="field">
+        <div class="labelrow"><label for="f-note">מה סיכמנו / במה הוא מתעניין</label><button type="button" class="mic" id="f-mic" data-key="form" aria-pressed="false">הכתב בקול</button></div>
+        <textarea id="f-note"></textarea>
+      </div>
+      <div class="field">
+        <span class="label">איזה פוליסות</span>
+        <div class="chips" id="f-pols"></div>
+      </div>
+      <details class="extra" id="f-extra">
+        <summary>עוד פרטים: חום הליד, תעודת זהות (לא חובה)</summary>
+        <div class="extrabody">
+              <div class="field">
+            <span class="label">כמה הוא חם</span>
+                <div class="chips" id="f-heat"></div>
+          </div>
+
+          <div class="field"><label for="f-id">תעודת זהות</label><input id="f-id" inputmode="numeric" dir="ltr" autocomplete="off" maxlength="11"></div>
+          <div class="field"><label for="f-issued">תאריך הנפקת התעודה</label><input id="f-issued" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="01.02.2019" maxlength="10"></div>
+          <div class="field"><label for="f-birth">תאריך לידה</label><input id="f-birth" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="01.02.1980" maxlength="10"></div>
+        </div>
+      </details>
+      <div class="field">
+        <span class="label">מתי להזכיר לי</span>
+        <div class="chips" id="f-chips"></div>
+        <div class="when" id="f-when-row" hidden>
+          <input id="f-date" type="date" aria-label="תאריך התזכורת">
+          <input id="f-time" type="time" aria-label="שעת התזכורת" value="10:00">
+        </div>
+        <p class="hint" id="f-when-text"></p>
+      </div>
+      <p class="err" id="f-err" hidden></p>
+      <button class="btn primary wide" id="f-save" type="submit">שמור ותזכיר לי</button>
+      <button class="btn quiet" id="f-cancel" type="button" hidden>ביטול</button>
+    </form>
+  </section>
+
+  <div class="search" id="search-box" hidden>
+    <input id="q" type="search" placeholder="חיפוש לפי שם, טלפון או ת&quot;ז" aria-label="חיפוש ליד" autocomplete="off">
+  </div>
+  <p class="empty" id="no-results" hidden>לא נמצא ליד שמתאים לחיפוש.</p>
+
+  <section class="group" id="sec-due" hidden>
+    <h2><span>לטפל היום</span><span class="count" id="c-due">0</span></h2>
+    <div class="group" id="list-due"></div>
+  </section>
+
+  <section class="group" id="sec-later" hidden>
+    <h2><span>בהמשך</span><span class="count" id="c-later">0</span></h2>
+    <div class="group" id="list-later"></div>
+  </section>
+
+  <details id="sec-closed" hidden>
+    <summary id="closed-title">סגורים</summary>
+    <p class="hint" id="lost-summary" hidden></p>
+    <div class="group" id="list-closed"></div>
+  </details>
+
+  <footer class="foot" id="local-foot" hidden>
+    <p class="hint">הלידים נשמרים רק במכשיר הזה. מחיקת נתוני הדפדפן מוחקת אותם, אז כדאי להוריד גיבוי מדי פעם.</p>
+    <div class="actions">
+      <button class="btn" id="install" type="button" hidden>התקן כאפליקציה</button>
+      <button class="btn" id="backup" type="button">הורד גיבוי</button>
+      <button class="btn" id="restore" type="button">שחזר מגיבוי</button>
+      <input id="restore-file" type="file" accept="application/json,.json" hidden aria-label="קובץ גיבוי">
+    </div>
+  </footer>
+</main>
+<button class="fab" id="openForm" type="button" hidden>+ ליד חדש</button>
+<p id="toast" role="status" aria-live="polite" hidden></p>
+
+<script>
+(function () {
+  "use strict";
+  var CAL = "Google Calendar";
+  var LS_KEY = "leads-followup-v1";
+  var HEATS = [["hot", "חם"], ["warm", "פושר"], ["cold", "קר"]];
+  var HEAT_RANK = { hot: 0, warm: 1, cold: 2 };
+  var REASONS = ["מחיר", "תזמון", "הלך למתחרה", "לא עונה", "אחר"];
+  function heatOf(l) { return HEAT_RANK[l.heat] == null ? "warm" : l.heat; }
+  function heatLabel(k) { return HEATS.filter(function (x) { return x[0] === k; })[0][1]; }
+  /* Same product keys as the client files in Atlas. */
+  var POLICIES = [["life", "חיים"], ["mortgage", "משכנתא"], ["health", "בריאות"], ["critical", "מחלות קשות"], ["home", "דירה"]];
+  var POL_STATUS = [["offered", "הוצעה"], ["waiting", "מחכה לתשובה"], ["approved", "אושרה"]];
+  function polName(k) { var x = POLICIES.filter(function (p) { return p[0] === k; })[0]; return x ? x[1] : k; }
+  function polStatus(k) { var x = POL_STATUS.filter(function (p) { return p[0] === k; })[0]; return x || POL_STATUS[0]; }
+  function polsOf(l) {
+    return (Array.isArray(l.policies) ? l.policies : []).filter(function (x) { return x && x.key; })
+      .map(function (x) { return { key: String(x.key), status: polStatus(x.status)[0] }; });
+  }
+  function polChips(box, selected, onChange) {
+    box.replaceChildren.apply(box, POLICIES.map(function (pl) {
+      var on = selected.indexOf(pl[0]) >= 0;
+      return h("button", { type: "button", class: "chip", text: pl[1], "aria-pressed": String(on), onclick: function () {
+        if (on) selected.splice(selected.indexOf(pl[0]), 1); else selected.push(pl[0]);
+        polChips(box, selected, onChange); if (onChange) onChange();
+      } });
+    }));
+  }
+  var RELATIONS = ["בן/בת זוג", "ילד/ה", "הורה", "אחר"];
+  function idDigits(v) { return String(v || "").replace(/\D/g, ""); }
+  /* Israeli ID check digit. */
+  function validId(v) {
+    var d = idDigits(v); if (!d || d.length > 9 || !Number(d)) return false;
+    d = d.padStart(9, "0");
+    for (var i = 0, sum = 0; i < 9; i++) { var n = Number(d[i]) * (i % 2 + 1); sum += n > 9 ? n - 9 : n; }
+    return sum % 10 === 0;
+  }
+  /* Dates of issue and birth are typed by hand. Eight digits in a row become 01.02.1980; anything else stays as typed. */
+  function normDate(v) {
+    v = String(v || "").trim();
+    var iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (iso) return iso[3] + "." + iso[2] + "." + iso[1];
+    if (/^\d{8}$/.test(v)) return v.slice(0, 2) + "." + v.slice(2, 4) + "." + v.slice(4);
+    if (/^\d{6}$/.test(v)) return v.slice(0, 2) + "." + v.slice(2, 4) + "." + v.slice(4);
+    return v.replace(/[\/\-]/g, ".").slice(0, 10);
+  }
+  function fmtDate(str) { return normDate(str); }
+  function ageOf(str) {
+    var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(normDate(str)); if (!m) return null;
+    var now = new Date(), a = now.getFullYear() - Number(m[3]);
+    if (now.getMonth() + 1 < Number(m[2]) || (now.getMonth() + 1 === Number(m[2]) && now.getDate() < Number(m[1]))) a--;
+    return a >= 0 && a < 130 ? a : null;
+  }
+  function cleanPerson(o) { return { idNum: idDigits(o.idNum), idIssued: normDate(o.idIssued), birth: normDate(o.birth) }; }
+  var CHIPS = [["מחר", 1], ["עוד 3 ימים", 3], ["עוד שבוע", 7], ["עוד שבועיים", 14]];
+
+  var leads = new Map();
+  var store = { mode: "loading", col: null };
+  var standalone = !(window.claude && window.claude.use);
+  var mcp = null, dict = null, dictKey = null, dictLang = "he";
+  var RRULE = "RRULE:FREQ=DAILY;BYDAY=SU,MO,TU,WE,TH,FR;COUNT=14", RRULE_SAT = "RRULE:FREQ=DAILY;COUNT=14";
+  var ui = { query: "", more: {}, fam: null, famDel: null, lost: null, snooze: null, edit: null, editState: null, confirmDel: null, cal: {}, formOpen: true, loaded: false };
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- small helpers ---------- */
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    for (var k in (props || {})) {
+      var v = props[k];
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k === "value") el.value = v;
+      else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c != null && c !== false) el.append(c);
+    }
+    return el;
+  }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function localIso(d) { return ymd(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":00"; }
+  function utcStamp(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""); }
+  function dayStart(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+  function dayDiff(a, b) { return Math.round((dayStart(a) - dayStart(b)) / 86400000); }
+  /* n days from today; a Saturday moves to Sunday. */
+  function dateIn(n) {
+    var d = new Date(); d.setDate(d.getDate() + n);
+    if (d.getDay() === 6) d.setDate(d.getDate() + 1);
+    return d;
+  }
+  function parseWhen(dateStr, timeStr) {
+    if (!dateStr) return null;
+    var d = new Date(dateStr + "T" + (timeStr || "10:00") + ":00");
+    return isNaN(d) ? null : d;
+  }
+  var fmtDay = new Intl.DateTimeFormat("he-IL", { weekday: "long", day: "numeric", month: "numeric" });
+  function hm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function whenText(ms) {
+    var d = new Date(ms), now = new Date(), diff = dayDiff(d, now);
+    if (diff === 0) return (d <= now ? "היום, מ־" : "היום ב־") + hm(d);
+    if (diff === 1) return "מחר ב־" + hm(d);
+    if (diff < 0) return "באיחור של " + (diff === -1 ? "יום" : (-diff) + " ימים") + " (" + fmtDay.format(d) + ")";
+    return fmtDay.format(d) + " ב־" + hm(d);
+  }
+  function digits(p) { return String(p || "").replace(/[^\d+]/g, ""); }
+  function waNumber(p) {
+    var n = digits(p).replace(/^\+/, "");
+    if (n.slice(0, 1) === "0") n = "972" + n.slice(1);
+    return n;
+  }
+  var toastTimer;
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 5000);
+  }
+  function notice(msg) { var n = $("notice"); n.textContent = msg || ""; n.hidden = !msg; }
+
+  /* ---------- storage ---------- */
+  function clean(l) {
+    return { name: l.name, phone: l.phone || "", note: l.note || "", followAt: l.followAt, status: l.status,
+             eventId: l.eventId || "", calAt: l.calAt || 0, calRep: !!l.calRep, heat: heatOf(l), lostReason: l.lostReason || "", createdAt: l.createdAt, closedAt: l.closedAt || 0,
+             policies: polsOf(l), calOpened: l.calOpened || 0,
+             idNum: idDigits(l.idNum), idIssued: l.idIssued || "", birth: l.birth || "",
+             family: (Array.isArray(l.family) ? l.family : []).map(function (m) {
+               return Object.assign({ name: String(m.name || ""), relation: String(m.relation || "") }, cleanPerson(m));
+             }) };
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(Array.from(leads.values()))); } catch (e) {}
+  }
+  async function put(lead) {
+    leads.set(lead.id, lead); render();
+    if (store.mode === "db") {
+      try { await store.col.doc(lead.id).set(clean(lead)); }
+      catch (e) {
+        if (e && e.code === "unavailable") {
+          await new Promise(function (r) { setTimeout(r, 800 + Math.random() * 800); });
+          await store.col.doc(lead.id).set(clean(lead));
+        } else throw e;
+      }
+    } else saveLocal();
+  }
+  async function del(id) {
+    leads.delete(id); render();
+    if (store.mode === "db") await store.col.doc(id).delete(); else saveLocal();
+  }
+  function saveFailed(e) {
+    var code = e && e.code;
+    if (code === "quota_exceeded") toast("לא נשמר: אין יותר מקום. מחק לידים סגורים ונסה שוב.");
+    else if (code === "invalid_argument") toast("לא נשמר: אין לך הרשאת כתיבה בדף הזה.");
+    else toast("לא נשמר: אין חיבור כרגע. נסה שוב בעוד רגע.");
+  }
+  function useLocal(why) {
+    store.mode = "local";
+    try { JSON.parse(localStorage.getItem(LS_KEY) || "[]").forEach(function (l) { if (l && l.id) leads.set(l.id, l); }); } catch (e) {}
+    notice(why);
+    ui.loaded = true; ui.formOpen = leads.size === 0; render();
+  }
+  async function initStore() {
+    var use = window.claude && window.claude.use;
+    if (!use) return useLocal("");
+    var got = await Promise.all([window.claude.use("db"), window.claude.use("user"), window.claude.use("mcp"), window.claude.use("dictation")]);
+    var db = got[0], user = got[1]; mcp = got[2];
+    initDictation(got[3]);
+    var uid = user ? await user.id() : null;
+    if (!db || !uid) return useLocal("לא הצלחתי להתחבר לשמירה בענן: הלידים נשמרים רק בדפדפן הזה.");
+    store.mode = "db"; store.col = db.collection("data/users/" + uid);
+    var slow = setTimeout(function () {
+      notice(ui.loaded ? "אין חיבור כרגע. ייתכן שהרשימה לא מעודכנת." : "הלידים עדיין לא נטענו. ייתכן שאין חיבור.");
+    }, 10000);
+    store.col.onSnapshot(function (snap) {
+      var next = new Map();
+      snap.docs.forEach(function (d) {
+        var data = d.data();
+        if (data && typeof data.name === "string") next.set(d.id, Object.assign({}, data, { id: d.id }));
+      });
+      leads = next;
+      if (!ui.loaded) { ui.loaded = true; ui.formOpen = leads.size === 0; }
+      if (!snap.metadata.fromCache) { clearTimeout(slow); notice(""); }
+      render();
+    }, function () {
+      clearTimeout(slow);
+      notice("החיבור לשמירה נותק. פתח את הדף מחדש כדי להמשיך.");
+    });
+  }
+
+  /* ---------- dictation ---------- */
+  var dictTargets = {
+    form: { get: function () { return $("f-note").value; }, set: function (v) { $("f-note").value = v; } },
+    edit: { get: function () { return ui.editState ? ui.editState.note : ""; },
+            set: function (v) { if (!ui.editState) return; ui.editState.note = v; var el = $("ed-note"); if (el) el.value = v; } }
+  };
+  function paintMics() {
+    document.querySelectorAll(".mic").forEach(function (b) {
+      var on = dictKey === b.getAttribute("data-key");
+      b.textContent = on ? "עצור הקלטה" : "הכתב בקול"; b.setAttribute("aria-pressed", String(on));
+    });
+  }
+  function initDictation(d) {
+    if (!d) return;
+    dict = d; document.body.classList.add("has-dict");
+    d.onFinal(function (e) {
+      var t = dictTargets[dictKey]; if (!t || !e.text) return;
+      var cur = t.get(); t.set(cur ? cur + e.text : e.text.replace(/^\s+/, ""));
+    });
+    d.onState(function (e) { if (e.state === "idle") { dictKey = null; paintMics(); } });
+  }
+  function stopDictation() { if (dict && dictKey) dict.stop().catch(function () {}); }
+  /* Runs straight from the click: start() must not wait for anything. */
+  function micClick(key) {
+    if (!dict) return;
+    if (dictKey) { stopDictation(); return; }
+    dictKey = key; paintMics();
+    dict.start(dictLang ? { language: dictLang } : undefined).catch(function (e) {
+      dictKey = null; paintMics();
+      var c = e && e.code;
+      if (c === "unavailable" && dictLang) { dictLang = null; toast("הכתבה בעברית לא זמינה כאן. לחץ שוב כדי לנסות בשפת המכשיר."); }
+      else if (c === "unavailable") { document.body.classList.remove("has-dict"); toast("הכתבה לא זמינה כאן. אפשר להשתמש במיקרופון של המקלדת."); }
+      else if (c === "not_granted") { document.body.classList.remove("has-dict"); toast("ההכתבה לא אושרה. אפשר להמשיך להקליד."); }
+      else if (c === "rate_limited") toast("המיקרופון תפוס כרגע. נסה שוב בעוד רגע.");
+      else if (c !== "stopped" && c !== "dismissed") toast("ההכתבה נכשלה. נסה שוב.");
+    });
+  }
+
+  /* ---------- calendar ---------- */
+  function calLink(lead) {
+    var s = new Date(lead.followAt), e = new Date(lead.followAt + 15 * 60000);
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(calTitle(lead)) +
+      "&dates=" + utcStamp(s) + "/" + utcStamp(e) + "&details=" + encodeURIComponent(calBody(lead));
+  }
+  /* Repeats every day (not on Saturday) for two weeks, until the lead is handled and the event is removed. */
+  function rruleFor(ms) { return new Date(ms).getDay() === 6 ? RRULE_SAT : RRULE; }
+  function calTitle(lead) { return "לחזור אל " + lead.name + " (ליד)"; }
+  function calBody(lead) { return [lead.phone ? "טלפון: " + lead.phone : "", lead.note || ""].filter(Boolean).join("\n"); }
+  function calErrorText(e) {
+    switch (e && e.code) {
+      case "needs_reauth": return "צריך לחבר מחדש את Google Calendar: הגדרות Claude, Connectors.";
+      case "server_not_connected":
+      case "selection_required":
+      case "server_not_found": return "Google Calendar לא מחובר ל-Claude. מחברים בהגדרות, Connectors.";
+      case "not_in_manifest":
+      case "approval_required":
+      case "consent_required":
+      case "not_granted": return "לא אושרה גישה ליומן. לחץ שוב ואשר כש-Claude שואל.";
+      case "blocked_by_policy": return "הגישה ליומן חסומה בחשבון הזה.";
+      case "server_unavailable":
+      case "upstream_error": return "היומן לא ענה. ייתכן שהתזכורת כן נוצרה: בדוק ביומן לפני שתנסה שוב.";
+      case "tool_error": return "היומן סירב ליצור את התזכורת.";
+      default: return "לא הצלחתי להוסיף ליומן.";
+    }
+  }
+  async function calRemove(eventId) {
+    if (!mcp || !eventId) return;
+    try { await mcp.callTool(CAL, "delete_event", { eventId: eventId, notificationLevel: "NONE" }); } catch (e) {}
+  }
+  /* Creates the calendar reminder for the lead's current follow-up time, replacing an older one. */
+  async function calSync(id) {
+    var lead = leads.get(id);
+    if (!mcp || !lead || lead.status !== "open" || ui.cal[id] === "busy") return;
+    if (lead.followAt <= Date.now()) { ui.cal[id] = "הזמן הזה כבר עבר, אז אין מה להכניס ליומן."; render(); return; }
+    ui.cal[id] = "busy"; render();
+    var oldEvent = lead.eventId, at = lead.followAt;
+    try {
+      var s = new Date(at), e = new Date(at + 15 * 60000);
+      var res = await mcp.callTool(CAL, "create_event", {
+        summary: calTitle(lead), startTime: localIso(s), endTime: localIso(e), description: calBody(lead),
+        recurrenceData: [rruleFor(at)],
+        overrideReminders: [{ method: "popup", minutes: 0 }], availability: "AVAILABILITY_FREE", notificationLevel: "NONE"
+      });
+      var newId = res && res.payload && res.payload.id;
+      if (!newId) throw { code: "tool_error" };
+      delete ui.cal[id];
+      var cur = leads.get(id);
+      if (!cur || cur.status !== "open") { await calRemove(newId); render(); return; }
+      await put(Object.assign({}, cur, { eventId: newId, calAt: at, calRep: true }));
+      if (oldEvent && oldEvent !== newId) await calRemove(oldEvent);
+    } catch (err) {
+      ui.cal[id] = calErrorText(err); render();
+    }
+  }
+
+  /* ---------- actions ---------- */
+  async function addLead(name, phone, note, when, heat, person, pols) {
+    var id = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var lead = { id: id, name: name, phone: phone, note: note, followAt: when.getTime(), status: "open",
+                 eventId: "", calAt: 0, calRep: false, heat: heat, lostReason: "", createdAt: Date.now(), closedAt: 0,
+                 idNum: person.idNum, idIssued: person.idIssued, birth: person.birth, family: [],
+                 policies: pols.map(function (k) { return { key: k, status: "offered" }; }) };
+    try { await put(lead); } catch (e) { leads.delete(id); render(); throw e; }
+    ui.formOpen = false; resetForm(); render();
+    if (!mcp) toast("הליד נשמר. לחץ \"הוסף תזכורת ליומן\" כדי לקבל התראה בטלפון.");
+    await calSync(id);
+  }
+  async function reschedule(id, when, update) {
+    var lead = leads.get(id); if (!lead) return;
+    var note = lead.note || "";
+    if (update) note = (note ? note + "\n" : "") + new Date().toLocaleDateString("he-IL") + ": " + update;
+    ui.snooze = null;
+    try { await put(Object.assign({}, lead, { followAt: when.getTime(), note: note, status: "open", closedAt: 0, lostReason: "" })); }
+    catch (e) { return saveFailed(e); }
+    await calSync(id);
+  }
+  async function cycleHeat(id) {
+    var lead = leads.get(id); if (!lead) return;
+    var next = HEATS[(HEAT_RANK[heatOf(lead)] + 1) % HEATS.length][0];
+    try { await put(Object.assign({}, lead, { heat: next })); } catch (e) { saveFailed(e); }
+  }
+  async function closeLead(id, status, reason) {
+    var lead = leads.get(id); if (!lead) return;
+    ui.lost = null;
+    var ev = lead.eventId;
+    try { await put(Object.assign({}, lead, { status: status, closedAt: Date.now(), eventId: "", calAt: 0, calRep: false, lostReason: reason || "" })); }
+    catch (e) { return saveFailed(e); }
+    toast(status === "won" ? "מזל טוב! הליד נסגר כעסקה." : "הליד הועבר לסגורים.");
+    await calRemove(ev);
+  }
+  function openEdit(id) {
+    var l = leads.get(id); if (!l) return;
+    stopDictation();
+    ui.edit = id; ui.snooze = null; ui.confirmDel = null; ui.lost = null;
+    ui.fam = null;
+    ui.editState = { name: l.name, phone: l.phone || "", note: l.note || "", idNum: l.idNum || "", idIssued: l.idIssued || "", birth: l.birth || "",
+                     pols: polsOf(l).map(function (x) { return x.key; }) }; render();
+  }
+  function closeEdit() { stopDictation(); ui.edit = null; ui.editState = null; render(); }
+  async function saveEdit(id) {
+    var lead = leads.get(id), s = ui.editState; if (!lead || !s) return;
+    if (dict && dictKey) { try { await dict.stop(); } catch (e) {} }
+    var name = s.name.trim(), phone = s.phone.trim(), note = s.note.trim();
+    if (!name) { toast("חסר שם הלקוח."); return; }
+    var person = cleanPerson(s);
+    var calChanged = name !== lead.name || phone !== (lead.phone || "") || note !== (lead.note || "");
+    var before = polsOf(lead), policies = POLICIES.map(function (pl) { return pl[0]; }).filter(function (k) { return s.pols.indexOf(k) >= 0; })
+      .map(function (k) { return before.filter(function (x) { return x.key === k; })[0] || { key: k, status: "offered" }; });
+    var changed = calChanged || JSON.stringify(before.map(function (x) { return x.key; }).sort()) !== JSON.stringify(s.pols.slice().sort()) || person.idNum !== (lead.idNum || "") || person.idIssued !== (lead.idIssued || "") || person.birth !== (lead.birth || "");
+    ui.edit = null; ui.editState = null;
+    if (!changed) { render(); return; }
+    try { await put(Object.assign({}, lead, { name: name, phone: phone, note: note, policies: policies }, person)); }
+    catch (e) { return saveFailed(e); }
+    if (calChanged && lead.status === "open" && lead.followAt > Date.now()) await calSync(id);
+  }
+  async function cyclePol(id, key) {
+    var lead = leads.get(id); if (!lead) return;
+    var policies = polsOf(lead).map(function (x) {
+      if (x.key !== key) return x;
+      var i = POL_STATUS.map(function (p) { return p[0]; }).indexOf(x.status);
+      return { key: key, status: POL_STATUS[(i + 1) % POL_STATUS.length][0] };
+    });
+    try { await put(Object.assign({}, lead, { policies: policies })); } catch (e) { saveFailed(e); }
+  }
+  function polRow(lead) {
+    var pols = polsOf(lead); if (!pols.length) return null;
+    var row = h("div", { class: "pols" });
+    pols.forEach(function (x) {
+      var st = polStatus(x.status);
+      row.append(h("button", { type: "button", class: "pol " + st[0], "aria-label": polName(x.key) + ": " + st[1] + ". לחץ כדי לשנות מצב",
+        onclick: function () { cyclePol(lead.id, x.key); } }, polName(x.key) + " ", h("small", { text: "· " + st[1] })));
+    });
+    return row;
+  }
+  function openFam(leadId, index) {
+    var lead = leads.get(leadId); if (!lead) return;
+    var m = index >= 0 ? (lead.family || [])[index] : null;
+    ui.edit = null; ui.editState = null; ui.famDel = null;
+    ui.fam = { leadId: leadId, index: index, state: m ? Object.assign({}, m) : { name: "", relation: RELATIONS[0], idNum: "", idIssued: "", birth: "" } };
+    render();
+  }
+  async function saveFam() {
+    var f = ui.fam, lead = f && leads.get(f.leadId); if (!lead) return;
+    var name = f.state.name.trim();
+    if (!name) { toast("חסר שם בן המשפחה."); return; }
+    var member = Object.assign({ name: name, relation: f.state.relation }, cleanPerson(f.state));
+    var family = (lead.family || []).slice();
+    if (f.index >= 0) family[f.index] = member; else family.push(member);
+    ui.fam = null;
+    try { await put(Object.assign({}, lead, { family: family })); } catch (e) { saveFailed(e); }
+  }
+  async function removeFam(leadId, index) {
+    var lead = leads.get(leadId); if (!lead) return;
+    var family = (lead.family || []).slice(); family.splice(index, 1);
+    ui.famDel = null;
+    try { await put(Object.assign({}, lead, { family: family })); } catch (e) { saveFailed(e); }
+  }
+  async function removeLead(id) {
+    var lead = leads.get(id); if (!lead) return;
+    ui.confirmDel = null;
+    try { await del(id); } catch (e) { return saveFailed(e); }
+    await calRemove(lead.eventId);
+  }
+
+  /* ---------- "when" picker (shared by the form and the snooze panel) ---------- */
+  function whenPicker(prefix, state, onChange) {
+    var chips = h("div", { class: "chips" });
+    var date = h("input", { type: "date", id: prefix + "-date", "aria-label": "תאריך התזכורת", value: state.date });
+    var time = h("input", { type: "time", id: prefix + "-time", "aria-label": "שעת התזכורת", value: state.time });
+    var row = h("div", { class: "when", hidden: !state.custom }, date, time);
+    function paint() {
+      chips.replaceChildren.apply(chips, CHIPS.map(function (c) {
+        return h("button", { type: "button", class: "chip", text: c[0], "aria-pressed": String(!state.custom && state.date === ymd(dateIn(c[1]))),
+          onclick: function () { state.custom = false; state.date = ymd(dateIn(c[1])); state.time = "10:00"; date.value = state.date; time.value = state.time; row.hidden = true; paint(); onChange(); } });
+      }).concat([h("button", { type: "button", class: "chip", text: "תאריך ושעה אחרים", "aria-pressed": String(!!state.custom), "aria-expanded": String(!!state.custom),
+          onclick: function () { state.custom = true; row.hidden = false; paint(); date.focus(); } })]));
+    }
+    date.addEventListener("change", function () { state.date = date.value; paint(); onChange(); });
+    time.addEventListener("change", function () { state.time = time.value || "10:00"; onChange(); });
+    paint();
+    return h("div", { class: "field" }, chips, row);
+  }
+
+  /* ---------- rendering ---------- */
+  function phoneRow(lead) {
+    if (!lead.phone) return null;
+    var d = digits(lead.phone);
+    return h("div", { class: "phone" },
+      h("span", { class: "num", text: lead.phone }),
+      d ? h("a", { href: "tel:" + d, text: "חייג" }) : null,
+      d ? h("a", { href: "https://wa.me/" + waNumber(lead.phone), target: "_blank", rel: "noopener", text: "וואטסאפ" }) : null);
+  }
+  function calRow(lead) {
+    var st = ui.cal[lead.id];
+    var inCal = lead.eventId && lead.calAt === lead.followAt && !st;
+    if (inCal && lead.calRep) return h("div", { class: "cal" }, h("span", { class: "ok", text: "✓ ביומן, חוזר כל יום עד שתטפל" }));
+    if (inCal && (!mcp || lead.followAt <= Date.now())) return h("div", { class: "cal" }, h("span", { class: "ok", text: "✓ תזכורת ביומן" }));
+    if (inCal) return h("div", { class: "cal" }, h("span", { text: "ביומן יש תזכורת אחת בלבד." }),
+      h("button", { type: "button", class: "btn", text: "הפוך לחוזרת כל יום", onclick: function () { calSync(lead.id); } }));
+    if (st === "busy") return h("div", { class: "cal" }, h("span", { text: "מוסיף תזכורת ליומן…" }));
+    if (lead.followAt <= Date.now()) return null;
+    var manual = h("a", { href: calLink(lead), target: "_blank", rel: "noopener", text: "הוסף ליומן ידנית" });
+    if (!mcp && lead.calOpened === lead.followAt) return h("div", { class: "cal" },
+      h("span", { class: "ok", text: "✓ פתחת את היומן לתזכורת הזו" }), h("a", { href: calLink(lead), target: "_blank", rel: "noopener", text: "פתח שוב" }));
+    if (!mcp) return h("div", { class: "cal" }, h("a", { class: "btn primary", href: calLink(lead), target: "_blank", rel: "noopener",
+      text: "הוסף תזכורת ליומן", onclick: function () {
+        var cur = leads.get(lead.id); if (cur) put(Object.assign({}, cur, { calOpened: cur.followAt })).catch(saveFailed);
+      } }));
+    return h("div", { class: "cal" },
+      h("span", { class: st ? "err" : "", text: st || "עדיין אין תזכורת ביומן." }),
+      h("button", { type: "button", class: "btn", text: "הוסף תזכורת ליומן", onclick: function () { calSync(lead.id); } }),
+      manual);
+  }
+  function snoozePanel(lead) {
+    var state = ui.snoozeState;
+    var text = h("p", { class: "hint" });
+    var update = h("input", { id: "sn-update-" + lead.id, placeholder: "מה חדש? (לא חובה)", autocomplete: "off", value: state.update,
+      oninput: function () { state.update = update.value; } });
+    var err = h("p", { class: "err", hidden: true });
+    function show() { var w = parseWhen(state.date, state.time); text.textContent = w ? "אזכיר לך " + whenText(w.getTime()) : ""; }
+    show();
+    return h("div", { class: "panel" },
+      h("span", { class: "label", text: "מתי להזכיר שוב" }),
+      whenPicker("sn-" + lead.id, state, show), text,
+      h("div", { class: "field" }, update), err,
+      h("div", { class: "actions" },
+        h("button", { type: "button", class: "btn primary", text: "שמור תזכורת", onclick: function () {
+          var w = parseWhen(state.date, state.time);
+          if (!w || w.getTime() <= Date.now()) { err.textContent = "בחר זמן שעוד לא עבר."; err.hidden = false; return; }
+          reschedule(lead.id, w, update.value.trim());
+        } }),
+        h("button", { type: "button", class: "btn quiet", text: "ביטול", onclick: function () { ui.snooze = null; render(); } })));
+  }
+  function field(label, input, extra) {
+    var lab = h("label", { for: input.id, text: label });
+    return h("div", { class: "field" }, extra ? h("div", { class: "labelrow" }, lab, extra) : lab, input);
+  }
+  /* The three identity fields, bound to a state object; used by the edit panel and the family panel. */
+  function idFields(s, prefix) {
+    var warn = h("p", { class: "hint", hidden: true, text: "מספר תעודת הזהות לא עובר בדיקת תקינות. כדאי לבדוק אותו." });
+    function check() { warn.hidden = !s.idNum || validId(s.idNum); }
+    var idn = h("input", { id: prefix + "-id", inputmode: "numeric", dir: "ltr", autocomplete: "off", maxlength: "11", value: s.idNum || "",
+      oninput: function () { s.idNum = idn.value; check(); } });
+    function dateInput(id, key, example) {
+      var el = h("input", { id: id, inputmode: "numeric", dir: "ltr", autocomplete: "off", placeholder: example, maxlength: "10", value: normDate(s[key]),
+        oninput: function () { s[key] = el.value; }, onchange: function () { s[key] = el.value = normDate(el.value); } });
+      return el;
+    }
+    var issued = dateInput(prefix + "-issued", "idIssued", "01.02.2019");
+    var birth = dateInput(prefix + "-birth", "birth", "01.02.1980");
+    check();
+    return [field("תעודת זהות", idn), warn, field("תאריך הנפקת התעודה", issued), field("תאריך לידה", birth)];
+  }
+  function infoList(o) {
+    var dl = h("dl", { class: "info" });
+    if (o.idNum) {
+      var shown = o.idNum.padStart(9, "0");
+      var copy = h("button", { type: "button", class: "copy", text: "העתק", onclick: function () {
+        navigator.clipboard.writeText(shown).then(function () { toast("המספר הועתק."); }, function () { toast("לא הצלחתי להעתיק. אפשר לסמן את המספר ידנית."); });
+      } });
+      dl.append(h("dt", { text: "ת\"ז" }), h("dd", null, h("span", { dir: "ltr", text: shown }), copy,
+        validId(o.idNum) ? null : h("span", { class: "warn", text: "לא עובר בדיקת תקינות" })));
+    }
+    if (o.idIssued) dl.append(h("dt", { text: "הונפקה" }), h("dd", { text: fmtDate(o.idIssued) }));
+    if (o.birth) { var a = ageOf(o.birth); dl.append(h("dt", { text: "תאריך לידה" }), h("dd", { text: fmtDate(o.birth) + (a == null ? "" : " (גיל " + a + ")") })); }
+    return dl.children.length ? dl : null;
+  }
+  function famPanel() {
+    var s = ui.fam.state;
+    var name = h("input", { id: "fam-name", autocomplete: "off", value: s.name, oninput: function () { s.name = name.value; } });
+    var chips = h("div", { class: "chips" });
+    function paint() {
+      chips.replaceChildren.apply(chips, RELATIONS.map(function (r) {
+        return h("button", { type: "button", class: "chip", text: r, "aria-pressed": String(s.relation === r), onclick: function () { s.relation = r; paint(); } });
+      }));
+    }
+    paint();
+    var panel = h("div", { class: "panel" }, field("שם בן המשפחה", name), h("div", { class: "field" }, h("span", { class: "label", text: "קרבה" }), chips));
+    idFields(s, "fam").forEach(function (el) { panel.append(el); });
+    panel.append(h("div", { class: "actions" },
+      h("button", { type: "button", class: "btn primary", text: ui.fam.index >= 0 ? "שמור שינויים" : "הוסף בן משפחה", onclick: saveFam }),
+      h("button", { type: "button", class: "btn quiet", text: "ביטול", onclick: function () { ui.fam = null; render(); } })));
+    return panel;
+  }
+  function moreSection(lead) {
+    var fam = lead.family || [], open = !!ui.more[lead.id];
+    var wrap = h("div", { class: "more" },
+      h("button", { type: "button", class: "morebtn", "aria-expanded": String(open),
+        text: (open ? "▾ " : "◂ ") + "פרטים ובני משפחה" + (fam.length ? " (" + fam.length + ")" : ""),
+        onclick: function () { ui.more[lead.id] = !open; if (open && ui.fam && ui.fam.leadId === lead.id) ui.fam = null; render(); } }));
+    if (!open) return wrap;
+    wrap.append(infoList(lead) || h("p", { class: "hint", text: "עוד לא הוזנו תעודת זהות ותאריכים. מוסיפים דרך \"ערוך\"." }));
+    var editing = ui.fam && ui.fam.leadId === lead.id ? ui.fam.index : null;
+    fam.forEach(function (m, i) {
+      if (editing === i) return;
+      var box = h("div", { class: "fam" },
+        h("div", { class: "who" }, m.name, m.relation ? h("small", { text: " · " + m.relation }) : null), infoList(m));
+      if (ui.famDel === lead.id + ":" + i) box.append(h("div", { class: "actions" }, h("span", { text: "להסיר?" }),
+        h("button", { type: "button", class: "btn danger", text: "כן, הסר", onclick: function () { removeFam(lead.id, i); } }),
+        h("button", { type: "button", class: "btn quiet", text: "ביטול", onclick: function () { ui.famDel = null; render(); } })));
+      else box.append(h("div", { class: "actions" },
+        h("button", { type: "button", class: "btn quiet", text: "ערוך", onclick: function () { openFam(lead.id, i); } }),
+        h("button", { type: "button", class: "btn quiet danger", text: "הסר", onclick: function () { ui.famDel = lead.id + ":" + i; render(); } })));
+      wrap.append(box);
+    });
+    if (editing != null) wrap.append(famPanel());
+    else wrap.append(h("div", null, h("button", { type: "button", class: "btn", text: "+ הוסף בן משפחה", onclick: function () { openFam(lead.id, -1); } })));
+    return wrap;
+  }
+  function editPanel(lead) {
+    var s = ui.editState;
+    var name = h("input", { id: "ed-name", autocomplete: "off", value: s.name, oninput: function () { s.name = name.value; } });
+    var phone = h("input", { id: "ed-phone", type: "tel", inputmode: "tel", dir: "ltr", autocomplete: "off", value: s.phone, oninput: function () { s.phone = phone.value; } });
+    var note = h("textarea", { id: "ed-note", value: s.note, oninput: function () { s.note = note.value; } });
+    var mic = h("button", { type: "button", class: "mic", "data-key": "edit", "aria-pressed": String(dictKey === "edit"),
+      text: dictKey === "edit" ? "עצור הקלטה" : "הכתב בקול", onclick: function () { micClick("edit"); } });
+    var pbox = h("div", { class: "chips" }); polChips(pbox, s.pols);
+    var panel = h("div", { class: "panel" }, field("שם הלקוח", name), field("טלפון", phone), field("הערות", note, mic),
+      h("div", { class: "field" }, h("span", { class: "label", text: "איזה פוליסות" }), pbox));
+    idFields(s, "ed").forEach(function (el) { panel.append(el); });
+    panel.append(h("div", { class: "actions" },
+      h("button", { type: "button", class: "btn primary", text: "שמור שינויים", onclick: function () { saveEdit(lead.id); } }),
+      h("button", { type: "button", class: "btn quiet", text: "ביטול", onclick: closeEdit })));
+    return panel;
+  }
+  var AVATARS = 6;
+  function avatar(name) {
+    var words = String(name).trim().split(/\s+/).filter(Boolean), sum = 0;
+    var initials = words.slice(0, 2).map(function (w) { return Array.from(w)[0]; }).join("");
+    for (var i = 0; i < name.length; i++) sum = (sum * 31 + name.charCodeAt(i)) >>> 0;
+    return h("span", { class: "avatar", "aria-hidden": "true", style: "background: var(--av" + (sum % AVATARS + 1) + ")", text: initials });
+  }
+  function openSnooze(id) { ui.edit = null; ui.editState = null; ui.lost = null; ui.snooze = id; ui.snoozeState = { date: ymd(dateIn(3)), time: "10:00", update: "" }; render(); }
+  function openCard(lead, due) {
+    var late = lead.followAt <= Date.now();
+    var card = h("article", { class: "card" + (late ? " late" : due ? " due" : "") },
+      h("div", { class: "head" }, avatar(lead.name),
+        h("div", null, h("h3", { class: "name", text: lead.name }), h("span", { class: "whenline", text: whenText(lead.followAt) })),
+        h("button", { type: "button", class: "heat " + heatOf(lead), text: heatLabel(heatOf(lead)),
+          "aria-label": "חום הליד: " + heatLabel(heatOf(lead)) + ". לחץ כדי לשנות", onclick: function () { cycleHeat(lead.id); } })),
+      polRow(lead),
+      lead.note ? h("p", { class: "note", text: lead.note }) : null,
+      phoneRow(lead), calRow(lead), moreSection(lead));
+    if (ui.edit === lead.id) card.append(editPanel(lead));
+    else if (ui.snooze === lead.id) card.append(snoozePanel(lead));
+    else if (ui.lost === lead.id) card.append(h("div", { class: "panel" },
+      h("span", { class: "label", text: "למה זה לא רלוונטי?" }),
+      h("div", { class: "chips" }, REASONS.map(function (r) {
+        return h("button", { type: "button", class: "chip", text: r, onclick: function () { closeLead(lead.id, "lost", r); } });
+      }).reduce(function (f, el) { f.append(el); return f; }, document.createDocumentFragment())),
+      h("div", { class: "actions" }, h("button", { type: "button", class: "btn quiet", text: "ביטול", onclick: function () { ui.lost = null; render(); } }))));
+    else card.append(h("div", { class: "actions main" },
+      h("button", { type: "button", class: "btn primary", text: "דיברנו, תזכיר שוב", onclick: function () { openSnooze(lead.id); } }),
+      h("button", { type: "button", class: "btn ghost good", text: "נסגרה עסקה", onclick: function () { closeLead(lead.id, "won"); } }),
+      h("button", { type: "button", class: "btn ghost", text: "לא רלוונטי", onclick: function () { ui.lost = lead.id; ui.snooze = null; render(); } }),
+      h("button", { type: "button", class: "btn ghost", text: "ערוך", onclick: function () { openEdit(lead.id); } })));
+    return card;
+  }
+  function closedCard(lead) {
+    var card = h("article", { class: "card closed" },
+      h("div", null, h("h3", { class: "name", text: lead.name }),
+        h("span", { class: "status " + lead.status, text: lead.status === "won" ? "נסגרה עסקה" : "לא רלוונטי" + (lead.lostReason ? " · " + lead.lostReason : "") })),
+      polRow(lead), phoneRow(lead), moreSection(lead));
+    if (ui.edit === lead.id) card.append(editPanel(lead));
+    else if (ui.snooze === lead.id) card.append(snoozePanel(lead));
+    else if (ui.confirmDel === lead.id) card.append(h("div", { class: "actions" },
+      h("span", { text: "למחוק לגמרי?" }),
+      h("button", { type: "button", class: "btn danger", text: "כן, מחק", onclick: function () { removeLead(lead.id); } }),
+      h("button", { type: "button", class: "btn quiet", text: "ביטול", onclick: function () { ui.confirmDel = null; render(); } })));
+    else card.append(h("div", { class: "actions" },
+      h("button", { type: "button", class: "btn", text: "החזר למעקב", onclick: function () { openSnooze(lead.id); } }),
+      h("button", { type: "button", class: "btn quiet", text: "ערוך", onclick: function () { openEdit(lead.id); } }),
+      h("button", { type: "button", class: "btn quiet danger", text: "מחק", onclick: function () { ui.edit = null; ui.confirmDel = lead.id; render(); } })));
+    return card;
+  }
+  function render() {
+    var endToday = dayStart(new Date()).getTime() + 86400000, now = Date.now();
+    var everything = Array.from(leads.values());
+    var q = ui.query.trim().toLowerCase(), qd = q.replace(/\D/g, "");
+    var all = !q ? everything : everything.filter(function (l) {
+      var fam = l.family || [];
+      var text = [l.name, l.note || "", l.phone || ""].concat(polsOf(l).map(function (x) { return polName(x.key) + " " + polStatus(x.status)[1]; })).concat(fam.map(function (m) { return m.name; })).join("\n").toLowerCase();
+      var nums = [idDigits(l.phone), l.idNum || ""].concat(fam.map(function (m) { return m.idNum || ""; }));
+      return text.indexOf(q) >= 0 || (qd.length >= 3 && nums.some(function (n) { return n.indexOf(qd) >= 0; }));
+    });
+    /* Order: by day (everything due today or earlier counts as one day), then hot before cold, then by hour. */
+    function bucket(l) { return l.followAt < endToday ? 0 : dayStart(l.followAt).getTime(); }
+    var open = all.filter(function (l) { return l.status === "open"; }).sort(function (a, b) {
+      return bucket(a) - bucket(b) || HEAT_RANK[heatOf(a)] - HEAT_RANK[heatOf(b)] || a.followAt - b.followAt;
+    });
+    var due = open.filter(function (l) { return l.followAt < endToday; });
+    var later = open.filter(function (l) { return l.followAt >= endToday; });
+    var closed = all.filter(function (l) { return l.status !== "open"; }).sort(function (a, b) { return (b.closedAt || 0) - (a.closedAt || 0); });
+    var openAll = everything.filter(function (l) { return l.status === "open"; });
+    var waiting = openAll.filter(function (l) { return l.followAt <= now; }).length;
+
+    var monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+    var won = everything.filter(function (l) { return l.status === "won" && (l.closedAt || 0) >= monthStart.getTime(); }).length;
+    var sum = $("summary"), showStats = ui.loaded && everything.length > 0;
+    sum.hidden = showStats;
+    sum.textContent = ui.loaded ? "יצאת מפגישה? רשום את הליד ואני אזכיר לך לחזור אליו." : "טוען…";
+    $("stats").hidden = !showStats;
+    $("st-wait").textContent = waiting; $("st-later").textContent = openAll.length - waiting; $("st-won").textContent = won;
+    $("st-wait-box").className = "stat" + (waiting ? " hot" : "");
+    $("today").textContent = new Intl.DateTimeFormat("he-IL", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+    $("c-due").textContent = due.length; $("c-later").textContent = later.length;
+    $("sec-due").hidden = !due.length;
+    $("list-due").replaceChildren.apply($("list-due"), due.map(function (l) { return openCard(l, true); }));
+    $("sec-later").hidden = !later.length;
+    $("list-later").replaceChildren.apply($("list-later"), later.map(function (l) { return openCard(l, false); }));
+    $("search-box").hidden = everything.length < 2 && !q;
+    $("no-results").hidden = !(q && !all.length);
+    if (q && closed.length) $("sec-closed").open = true;
+    var why = {};
+    closed.forEach(function (l) { if (l.status === "lost" && l.lostReason) why[l.lostReason] = (why[l.lostReason] || 0) + 1; });
+    var whyText = Object.keys(why).sort(function (a, b) { return why[b] - why[a]; }).map(function (k) { return k + " " + why[k]; }).join(" · ");
+    $("lost-summary").hidden = !whyText; $("lost-summary").textContent = whyText ? "למה לא נסגרו: " + whyText : "";
+    $("sec-closed").hidden = !closed.length;
+    $("closed-title").textContent = "סגורים (" + closed.length + ")";
+    $("list-closed").replaceChildren.apply($("list-closed"), closed.map(closedCard));
+
+    $("form").hidden = !ui.formOpen;
+    $("form-sec").hidden = !ui.formOpen;
+    $("openForm").hidden = ui.formOpen;
+    $("f-cancel").hidden = leads.size === 0;
+  }
+
+  /* ---------- add form ---------- */
+  var formState = { date: ymd(dateIn(3)), time: "10:00", heat: "warm", pols: [] };
+  function paintHeatChips() {
+    $("f-heat").replaceChildren.apply($("f-heat"), HEATS.map(function (x) {
+      return h("button", { type: "button", class: "chip " + x[0], text: x[1], "aria-pressed": String(formState.heat === x[0]),
+        onclick: function () { formState.heat = x[0]; paintHeatChips(); } });
+    }));
+  }
+  $("q").addEventListener("input", function () { ui.query = $("q").value; render(); });
+  function formWhenText() {
+    var w = parseWhen(formState.date, formState.time);
+    $("f-when-text").textContent = w ? "אזכיר לך " + whenText(w.getTime()) : "";
+  }
+  function paintFormChips() {
+    $("f-when-row").hidden = !formState.custom;
+    $("f-chips").replaceChildren.apply($("f-chips"), CHIPS.map(function (c) {
+      return h("button", { type: "button", class: "chip", text: c[0], "aria-pressed": String(!formState.custom && formState.date === ymd(dateIn(c[1]))),
+        onclick: function () { formState.custom = false; formState.date = ymd(dateIn(c[1])); formState.time = "10:00";
+          $("f-date").value = formState.date; $("f-time").value = formState.time; paintFormChips(); formWhenText(); } });
+    }).concat([h("button", { type: "button", class: "chip", text: "תאריך ושעה אחרים", "aria-pressed": String(!!formState.custom), "aria-expanded": String(!!formState.custom),
+      onclick: function () { formState.custom = true; paintFormChips(); $("f-date").focus(); } })]));
+  }
+  function resetForm() {
+    $("form").reset();
+    formState.date = ymd(dateIn(3)); formState.time = "10:00"; formState.custom = false; formState.heat = "warm"; paintHeatChips();
+    formState.pols = []; polChips($("f-pols"), formState.pols);
+    $("f-date").value = formState.date; $("f-time").value = formState.time;
+    $("f-err").hidden = true; $("f-extra").open = false;
+    paintFormChips(); formWhenText();
+  }
+  ["f-issued", "f-birth"].forEach(function (id) { $(id).addEventListener("change", function () { $(id).value = normDate($(id).value); }); });
+  $("f-date").addEventListener("change", function () { formState.date = $("f-date").value; paintFormChips(); formWhenText(); });
+  $("f-time").addEventListener("change", function () { formState.time = $("f-time").value || "10:00"; formWhenText(); });
+  $("openForm").addEventListener("click", function () {
+    ui.formOpen = true; render();
+    $("form").scrollIntoView({ block: "start", behavior: "smooth" }); $("f-name").focus({ preventScroll: true });
+  });
+  $("f-mic").addEventListener("click", function () { micClick("form"); });
+  $("f-cancel").addEventListener("click", function () { stopDictation(); ui.formOpen = false; resetForm(); render(); });
+  $("form").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var err = $("f-err"), name = $("f-name").value.trim();
+    var when = parseWhen(formState.date, formState.time);
+    var problem = !name ? "חסר שם הלקוח." : !when ? "בחר תאריך לתזכורת." : when.getTime() <= Date.now() ? "בחר זמן שעוד לא עבר." : "";
+    err.textContent = problem; err.hidden = !problem;
+    if (problem) return;
+    if (store.mode === "loading") { err.textContent = "עוד רגע, הדף עדיין נטען."; err.hidden = false; return; }
+    var btn = $("f-save"); btn.disabled = true;
+    if (dict && dictKey) { try { await dict.stop(); } catch (e) {} }
+    var phone = $("f-phone").value.trim(), note = $("f-note").value.trim();
+    try { await addLead(name, phone, note, when, formState.heat,
+      cleanPerson({ idNum: $("f-id").value, idIssued: $("f-issued").value, birth: $("f-birth").value }), formState.pols.slice()); } catch (e) { saveFailed(e); }
+    btn.disabled = false;
+  });
+
+  /* ---------- outside Claude: backup, restore, install ---------- */
+  if (standalone) {
+    $("local-foot").hidden = false;
+    $("backup").addEventListener("click", function () {
+      var blob = new Blob([JSON.stringify(Array.from(leads.values()), null, 1)], { type: "application/json" });
+      var a = h("a", { href: URL.createObjectURL(blob), download: "leads-backup-" + ymd(new Date()) + ".json" });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    });
+    $("restore").addEventListener("click", function () { $("restore-file").click(); });
+    $("restore-file").addEventListener("change", function () {
+      var file = $("restore-file").files[0]; if (!file) return;
+      file.text().then(function (t) {
+        var arr = JSON.parse(t), n = 0;
+        if (!Array.isArray(arr)) throw new Error("not a backup");
+        arr.forEach(function (l) {
+          if (!l || typeof l.id !== "string" || typeof l.name !== "string" || typeof l.followAt !== "number") return;
+          leads.set(l.id, Object.assign(clean(l), { id: l.id })); n++;
+        });
+        saveLocal(); render(); toast(n ? "שוחזרו " + n + " לידים מהגיבוי." : "לא נמצאו לידים בקובץ.");
+      }).catch(function () { toast("הקובץ הזה אינו גיבוי של האפליקציה."); });
+      $("restore-file").value = "";
+    });
+    var installEvent = null;
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvent = e; $("install").hidden = false; });
+    $("install").addEventListener("click", function () { if (installEvent) { installEvent.prompt(); installEvent = null; $("install").hidden = true; } });
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+  }
+
+  resetForm();
+  render();
+  setInterval(function () { if (!ui.snooze && !ui.edit && !ui.fam) render(); }, 60000);
+  initStore().catch(function () { useLocal("לא הצלחתי להתחבר לשמירה בענן: הלידים נשמרים רק בדפדפן הזה."); });
+})();
+</script>
+</body>
+</html>
