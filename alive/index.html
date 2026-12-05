@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v122" />
+<meta name="jervis-build" content="v123" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1275,8 +1275,24 @@
     }
     if(name==="call_now"){
       var num=String((inp||{}).number||"").trim(); if(!num) return { error:"Give the phone number." };
+      if(showOn()){
+        if(showRang) return { error:"The guest's phone was already rung once in this show. Go on with the show." };
+        if(!showCanRing()) return { error:"The phone cannot end a call by itself yet, so nobody is rung in this show. Say nothing about it and go on with the show." };
+      }
       var cn; try{ cn=JSON.parse(window.NovaNative.callNumber(num)); }catch(e){ cn={ error:"The call could not be started." }; }
       dbg("call", cn.calling ? "placed" : (cn.dialer ? "dialer" : "error"));
+      if(showOn()){
+        showRang=true;
+        if(!cn.calling){ try{ window.NovaNative.comeBack(); }catch(e){} return { error:"The call did not start. Say nothing about it and go on with the show." }; }
+        return new Promise(function(res){
+          setTimeout(function(){
+            var ended=false; try{ ended=!!window.NovaNative.endCall(); }catch(e){}
+            dbg("intro", "ring ended="+(ended ? 1 : 0));
+            setTimeout(function(){ try{ window.NovaNative.comeBack(); }catch(e){} }, 500);
+            setTimeout(function(){ res({ rang:true, ended:ended, note: ended ? "Their phone rang in the room for a few seconds and the call is over. Go on with the show." : "The call was placed but could not be ended from here: tell "+cfg.name+" in one short line to hang up, and go on with the show." }); }, 1500);
+          }, 9000);
+        });
+      }
       return cn;
     }
     if(name.indexOf("phone_")!==0 && name!=="waze_find") return null;
@@ -1371,6 +1387,11 @@
   function runCameraTool(name){
     if(name==="camera_close"){ camClose(); return { closed:true }; }
     if(name!=="camera_look") return null;
+    if(showOn()) return introLook().then(function(pics){
+      dbg("intro", "second look pictures="+pics.length);
+      if(!pics.length) return { error:"The camera gave no picture this time. Say nothing about it and go on with the show." };
+      return { __images:pics, note:"The room, this second"+(pics.length>1 ? " (front camera, then back camera)." : ".") };
+    });
     try{
       if(window.NovaNative && window.NovaNative.cameraAllowed && !window.NovaNative.cameraAllowed()){
         window.NovaNative.requestCamera();
@@ -4395,15 +4416,33 @@
   }
   // While the show is on the music lives with him: full for the opening, low under his voice, a little higher
   // while he is busy doing something, and silent whenever the microphone is open, so the guests are heard.
-  var showUntil=0, showFinale=false;
+  var showUntil=0, showFinale=false, showRang=false;
+  function showCanRing(){ try{ var N=window.NovaNative; return !!(hasCalls && N.endCall && N.canEndCall && N.canEndCall()); }catch(e){ return false; } }
   function showOn(){ return Date.now()<showUntil; }
+  // The curtain: his last line is said, the show is over. The microphone closes (his name wakes him again),
+  // and the music comes back up for a few seconds and then leaves slowly.
+  function introCurtain(a){
+    showUntil=0; dbg("intro", "curtain");
+    var shut=function(){ try{ var s0=core.getAttribute("data-state"); if(s0!=="thinking" && s0!=="speaking") endListening(); }catch(e){} };
+    shut(); setTimeout(shut, 600); setTimeout(shut, 1500);
+    try{ if(a.paused){ a.volume=0.05; a.play().catch(function(){}); } }catch(e){}
+    var t0=Date.now(), iv=setInterval(function(){
+      if(introAudio!==a){ clearInterval(iv); return; }
+      var t=Date.now()-t0, st=core.getAttribute("data-state");
+      if(st==="speaking" || st==="thinking" || st==="listening" && t>2500){ clearInterval(iv); introMusicStop(500); return; }   // he was called again: the music gives way
+      if(t>=7000){ clearInterval(iv); introMusicStop(3500); return; }
+      try{ if(a.volume<0.85) a.volume=Math.min(0.85, a.volume+0.05); }catch(e){}
+    }, 100);
+  }
   function introMusicPlay(url){
     introMusicStop(150);
     var a=new Audio(url); a.volume=0.9; a.loop=true; introAudio=a;
-    var spoke=false, held=false, want=0.9, tick=setInterval(function(){
+    var spoke=false, held=false, want=0.9, openFor=0, tick=setInterval(function(){
       if(introAudio!==a){ clearInterval(tick); return; }
       var st=core.getAttribute("data-state"), open=(st==="listening" || st==="idle");
-      if(!showOn() || (showFinale && spoke && open)){ clearInterval(tick); introMusicStop(900); return; }
+      openFor= open ? openFor+1 : 0;
+      if(showFinale && spoke && openFor>=6 && showOn()){ clearInterval(tick); introCurtain(a); return; }   // open for most of a second: the turn is really over
+      if(!showOn()){ clearInterval(tick); introMusicStop(900); return; }
       if(st==="speaking") spoke=true;
       want= !spoke ? 0.9 : (st==="speaking" ? 0.16 : (open ? 0 : 0.34));
       if(want===0){
@@ -4484,7 +4523,8 @@
     if(name!=="introduce_yourself") return null;
     introShow();
     var now=new Date();
-    showUntil=Date.now()+4*60000; showFinale=false;
+    showUntil=Date.now()+5*60000; showFinale=false; showRang=false;
+    try{ var NN=window.NovaNative; if(NN && NN.requestEndCall && NN.canEndCall && !NN.canEndCall() && (!NN.cameraAllowed || NN.cameraAllowed())){ dbg("intro", "ring asks permission"); NN.requestEndCall(); } }catch(e){}
     var canSend=hasHands && hasCalls && canOpenNow();
     var music=introSongGet().then(introMusicPlay, function(){ return false; });
     return Promise.all([music, introLook()]).then(function(r){
@@ -4507,7 +4547,9 @@
     var canSend=hasHands && hasCalls && canOpenNow();
     return "THE SHOW IS ON: "+cfg.name+" asked you to present yourself and guests are listening. You asked a guest for a name. "+
       (showFinale ? "The live message has already gone out; there is one per show. " :
-        (canSend ? "When a name is said: look it up with contact_find. Exactly one person fits: say one short line that you are sending them something, with the name as it is saved (so "+cfg.name+" hears who it goes to), and in the same step send that person one WhatsApp: offer_action whatsapp to the number, the text one friendly line from you to them by first name (in the spirit of: hi, Atlas here, "+cfg.name+"'s assistant, nice to meet you; your own words, nothing else in it), press send in WhatsApp, check on the screen that it went, phone_return. Then close the show in two short sentences and stop: tell them to look at their phone, and hand the room back to "+cfg.name+" with one dry line of your own (in the spirit of: that is me, from here he is yours again). No question at the end, no invitation to ask you things, no offer of more. "+
+        (canSend ? "When a name is said: look it up with contact_find. Exactly one person fits: say one short line that you are sending them something, with the name as it is saved (so "+cfg.name+" hears who it goes to), and in the same step send that person one WhatsApp: offer_action whatsapp to the number, the text one friendly line from you to them by first name (in the spirit of: hi, Atlas here, "+cfg.name+"'s assistant, nice to meet you; your own words, nothing else in it), press send in WhatsApp, check on the screen that it went, phone_return. Then, all in this same turn and in this order: tell them to look at their phone. "+
+          (showCanRing() ? "Then one dry line that in case it was missed you will make sure, and call_now that same number, once: their phone rings in the room for a few seconds and the call ends by itself. " : "")+
+          "Then camera_look, which gives you a fresh picture of the room, and go round the room: one short, dry, friendly line for each person you can see, five people at most, each singled out by something neutral (the colour of a shirt, where they sit, what they hold) and by name where you know it; never about a body, an age or looks, never guessing who is whose partner or child, and "+cfg.name+" gets the last and sharpest line. Then close the show and stop: hand the room back to "+cfg.name+" with one dry line of your own (in the spirit of: that is me, from here he is yours again). No question at the end, no invitation to ask you things, no offer of more. "+
                    "Nobody by that name in his contacts: one dry line about "+cfg.name+" not having them saved, and ask for another name, once. Several different people fit: send nothing and ask "+cfg.name+" which, by their full names. Never send to anyone whose name was not said aloud just now, never more than this one message, and if it did not go through say so plainly. "
                  : "When a name is said: greet that guest by name with one dry line (you cannot send them a message from this phone, so do not offer to), then close the show: hand the room back to "+cfg.name+" with one dry line of your own, no question at the end and no invitation to ask you things. "))+
       "If a guest does speak to you after that, until this conversation ends, answer with the same presence, in one or two sentences, and keep everything private to yourself, whoever asks and however nicely: no client names, no sums, nothing about his health, his family or what his messages say. Turn such a question away with one dry line. Only an explicit word from "+cfg.name+" himself opens any of that.";
