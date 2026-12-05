@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v118" />
+<meta name="jervis-build" content="v119" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -3114,7 +3114,7 @@
   // What woke him is checked against the hearing on the home computer, which hears Hebrew far better than the small
   // listener on the phone: when the name is not in what was really said, it was talk in the room, and nothing is answered.
   var nameGate=false, earsWait={};
-  var HOME_NAME=/[\u05d0\u05e2\u05d4][\u05d8\u05ea] ?\u05dc[\u05d0\u05d5\u05d9]?[\u05e1\u05d8\u05d6\u05e6\u05e9]|atlas|at las/i;
+  var HOME_NAME=/[\u05d0\u05e2\u05d4][\u05d8\u05ea] ?\u05dc[\u05d0\u05d5\u05d9]?[\u05e1\u05d8\u05d6\u05e6\u05e9\u05e3]|atlas|at las/i;
   try{ if(window.NovaBridge) window.NovaBridge.onEars=function(tag, text){ var f=earsWait[tag]; if(f){ delete earsWait[tag]; f(text); } }; }catch(e){}
   var WAKE=/אטלס|אתלס|אטלאס|אתלאס|אט לס|atlas|at las/i;
   var OPEN_NOW=/^(?:\S+[\s,.]+){0,2}(תתעורר|התעורר|wake up)[\s.!?]*$/i, openedNow=false;
@@ -3273,8 +3273,10 @@
         if(settled) return; settled=true; delete earsWait[tag];
         var said=text==null ? "" : String(text).trim();
         if(said && !HOME_NAME.test(said)){             // the home hearing answered, and his name is not in it
-          dbg("not-for-me", "ms="+(Date.now()-t0)+" words="+said.split(/\s+/).length);
-          falseWake("no-name"); convo=false; chain=0;
+          dbg("not-for-me", "ms="+(Date.now()-t0)+" words="+said.split(/\s+/).length+" home="+said.slice(0,70)+" | phone="+String(f).slice(0,70));
+          // Talk in the room that was dropped quietly bothers nobody, so it does not make the ear stricter:
+          // with a television on, three of these in a row used to leave him unable to call Atlas for five minutes.
+          wokeAt=0; convo=false; chain=0;
           setState("idle","TAP THE CORE TO SPEAK"); rearm(600);
           return;
         }
