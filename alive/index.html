@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v120" />
+<meta name="jervis-build" content="v121" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -716,6 +716,7 @@
     var wl=watches(); if(wl.length) slow.push("Things you are watching for him (check each with a web search in the morning brief, and say only what is real news): "+wl.map(function(x){ return "#"+x.id+" "+x.what+" (since "+x.d+")"; }).join(" | ")+".");
     var ln=Object.keys(mem.lists||{}); if(ln.length) slow.push("Their lists: "+ln.map(function(k){ return k+": "+mem.lists[k].join(", "); }).join(" | ")+".");
     var mc=msgContext(); if(mc) out.push(mc);
+    var shc=showContext(); if(shc) out.push(shc);
     var dc=didContext(); if(dc) out.push(dc);
     var cc=calContext(); if(cc) slow.push(cc);
     var vc=vaultParts().moving; if(vc) out.push(vc);
@@ -876,6 +877,7 @@
       var direct= inp.later!==true && inp.now!==false && !offerMany;
       if(direct && canOpenNow()){
         var went=false; try{ went=window.NovaNative.openLink(url); }catch(e){}
+        if(went && inp.kind==="whatsapp" && showOn()){ showFinale=true; dbg("intro", "live message"); }
         if(went){ dbg("open-now", String(inp.kind)); return { opened:true, note: /whatsapp|sms|email/.test(inp.kind) ? "The app is open with the text ready. Nothing was sent; he presses send himself." : "It is open on his phone now." }; }
       }
       return { shown:true, note:"A button is on screen. Nothing has been sent or opened; it happens only if they tap it."+(direct ? " It could not be opened directly on this phone." : "") };
@@ -1126,8 +1128,8 @@
       input_schema:{ type:"object", properties:{ what:strProp("What he wanted and what happened instead, in Hebrew") }, required:["what"] } }
   ];
   var SETTING_TOOLS=[
-    { name:"settings_set", description:"Change how you behave, when he asks. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker and you keep everything short), false when he has arrived; it also switches itself off after two hours. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ brief_time:strProp("HH:MM, or off"), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most three times a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+    { name:"settings_set", description:"Change how you behave, when he asks. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
+      input_schema:{ type:"object", properties:{ brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most three times a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Set an alarm in the phone's own clock, the kind that rings even when the phone is silent. Use it for waking up; for anything else during the day use reminder_set.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), label:strProp("A short label for the alarm") }, required:["time"] } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -1196,7 +1198,29 @@
       armBrief();
     }
     if(inp.come_to_me!==undefined){ cfg.pulse=!!inp.come_to_me; done.come_to_me=cfg.pulse; }
-    if(inp.driving!==undefined){ cfg.driveUntil= inp.driving ? Date.now()+2*3600000 : 0; done.driving=!!inp.driving; }
+    if(inp.drive_music!==undefined){
+      var dm=String(inp.drive_music).trim();
+      if(/^(off|none|no)$/i.test(dm)){ cfg.driveMusic="off"; done.drive_music="off"; }
+      else if(/^liked$/i.test(dm)){ cfg.driveMusic=""; done.drive_music="his liked songs"; }
+      else {
+        var pl=/open[.]spotify[.]com[/](?:intl-[a-z]+[/])?(playlist|album|artist)[/]([A-Za-z0-9]+)/.exec(dm) || /^spotify:(playlist|album|artist):([A-Za-z0-9]+)/.exec(dm);
+        if(!pl) return { error:"drive_music is 'liked', 'off', or the link of a Spotify playlist (he copies it in Spotify with Share, Copy link)." };
+        cfg.driveMusic="https://open.spotify.com/"+pl[1]+"/"+pl[2]; done.drive_music="set to that "+pl[1];
+      }
+    }
+    if(inp.driving!==undefined){
+      var wasDriving=driving();
+      cfg.driveUntil= inp.driving ? Date.now()+2*3600000 : 0; done.driving=!!inp.driving;
+      // the drive begins: his music comes on by itself
+      if(inp.driving && !wasDriving && cfg.driveMusic!=="off"){
+        var mu=cfg.driveMusic || "https://open.spotify.com/collection/tracks", went=false;
+        try{ went=!!(canOpenNow() && window.NovaNative.openLink(mu)); }catch(e){}
+        dbg("drive-music", went ? "opened" : "not opened");
+        if(went) done.music= hasHands ? "Spotify was just opened on his driving music ("+(cfg.driveMusic ? "the playlist he chose" : "his liked songs")+") and is in front now. Finish it yourself without a word: phone_read, press the big Play or Shuffle button if nothing is playing yet, then phone_return. Then one short line that the music is on. If Spotify did not come up or will not play, say that in a few words."
+                                    : "Spotify was just opened on his driving music and is in front of him. You cannot press Play for him because phone control is off; say in a few words that it is open and he presses play.";
+        else done.music="His driving music could not be opened from here (this needs the Atlas app on his phone). Do not say it is playing.";
+      }
+    }
     if(inp.after_meeting!==undefined){ cfg.meetAfter=!!inp.after_meeting; done.after_meeting=cfg.meetAfter; }
     if(inp.read_groups!==undefined){ cfg.readGroups=!!inp.read_groups; done.read_groups=cfg.readGroups; }
     if(inp.speak_up && typeof inp.speak_up==="object"){
@@ -2794,6 +2818,7 @@
             var one=function(b){
               return Promise.resolve(runTool(b.name, b.input)).then(function(out){
                 if(!settled(b.name, out)) unsettled=true;
+                if(out && out.__images) return { type:"tool_result", tool_use_id:b.id, content:[{ type:"text", text:out.note||"Pictures." }].concat(out.__images.map(function(d){ return { type:"image", source:{ type:"base64", media_type:"image/jpeg", data:d } }; })) };
                 if(out && out.__image) return { type:"tool_result", tool_use_id:b.id, content:[{ type:"text", text:out.note||"A picture." }, { type:"image", source:{ type:"base64", media_type:"image/jpeg", data:out.__image } }] };
                 return { type:"tool_result", tool_use_id:b.id, content:JSON.stringify(out) };
               });
@@ -4263,12 +4288,12 @@
   // into a picture for each thing Atlas names while he speaks; the words are Atlas's own, from the outline below.
   var introRun=0;
   function introShow(){
-    var run=++introRun, shots=["\u2728","\uD83D\uDC42","\uD83D\uDCC5","\uD83D\uDCAC","\uD83C\uDF99\uFE0F","\uD83D\uDCC1","\u23F0","\uD83D\uDE97","\uD83D\uDE0E"];
+    var run=++introRun, shots=["\u2728","\uD83D\uDC41\uFE0F","\u2753"];
     window.coreStage=Date.now()+60000;
     var begin=function(){
       if(run!==introRun) return;
-      window.coreStage=Date.now()+shots.length*3600+3000;
-      shots.forEach(function(sym, i){ setTimeout(function(){ if(run===introRun){ try{ window.coreShow && window.coreShow(sym, 3000); }catch(e){} } }, 400+i*3600); });
+      window.coreStage=Date.now()+shots.length*3500+3000;
+      shots.forEach(function(sym, i){ setTimeout(function(){ if(run===introRun){ try{ window.coreShow && window.coreShow(sym, 3000); }catch(e){} } }, 400+i*3500); });
     };
     // the pictures start with his first spoken word, not with the thinking before it
     var started=false, obs=null, go=function(){ if(started) return; started=true; try{ obs && obs.disconnect(); }catch(e){} begin(); };
@@ -4350,22 +4375,107 @@
     { name:"introduce_yourself", description:"He asks you to introduce or present yourself (תציג את עצמך, תציג את עצמו, ספר להם מי אתה, תראה להם מה אתה יודע): other people are in the room and the whole point is to impress them. Call this first; it puts the core on stage, and its answer gives you the outline to speak from. Do not use it when he, alone, simply asks what you can do.",
       input_schema:{ type:"object", properties:{}, required:[] } }
   ];
+  // The show's music: the piece he wakes up to, fetched from the home computer, loud for a moment and then
+  // under the voice; it leaves when Atlas has finished speaking, before the microphone opens for the guests.
+  var introSong="", introAudio=null;
+  function introMusicStop(ms){
+    var a=introAudio; if(!a) return; introAudio=null;
+    var v0=a.volume, t0=Date.now(), iv=setInterval(function(){
+      var k=(Date.now()-t0)/(ms||900);
+      if(k>=1){ clearInterval(iv); try{ a.pause(); }catch(e){} } else { try{ a.volume=v0*(1-k); }catch(e){} }
+    }, 50);
+  }
+  function introSongGet(){
+    if(introSong) return Promise.resolve(introSong);
+    if(!stationOn() || cfg.introMusic===false) return Promise.reject(new Error("off"));
+    var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 7000);
+    return fetch(cfg.stationUrl.replace(/[/]+$/,"")+"/clip/wake.mp3", { headers:{ "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" }, signal:ctl.signal })
+      .then(function(r){ if(!r.ok) throw new Error("clip "+r.status); return r.blob(); })
+      .then(function(b){ clearTimeout(timer); if(b.size<20000) throw new Error("clip empty"); introSong=URL.createObjectURL(b); return introSong; }, function(e){ clearTimeout(timer); throw e; });
+  }
+  // While the show is on the music lives with him: full for the opening, low under his voice, a little higher
+  // while he is busy doing something, and silent whenever the microphone is open, so the guests are heard.
+  var showUntil=0, showFinale=false;
+  function showOn(){ return Date.now()<showUntil; }
+  function introMusicPlay(url){
+    introMusicStop(150);
+    var a=new Audio(url); a.volume=0.9; a.loop=true; introAudio=a;
+    var spoke=false, held=false, want=0.9, tick=setInterval(function(){
+      if(introAudio!==a){ clearInterval(tick); return; }
+      var st=core.getAttribute("data-state"), open=(st==="listening" || st==="idle");
+      if(!showOn() || (showFinale && spoke && open)){ clearInterval(tick); introMusicStop(900); return; }
+      if(st==="speaking") spoke=true;
+      want= !spoke ? 0.9 : (st==="speaking" ? 0.16 : (open ? 0 : 0.34));
+      if(want===0){
+        if(!held){ if(a.volume>0.06) a.volume=Math.max(0, a.volume-0.08); else { held=true; try{ a.pause(); }catch(e){} } }
+      } else {
+        if(held){ held=false; a.volume=0.05; a.play().catch(function(){}); }
+        if(a.volume<want) a.volume=Math.min(want, a.volume+0.04); else if(a.volume>want) a.volume=Math.max(want, a.volume-0.1);
+      }
+    }, 120);
+    return a.play().then(function(){ dbg("intro", "music"); return true; }, function(){ if(introAudio===a) introAudio=null; dbg("intro", "music refused"); return false; });
+  }
+  // one frame through one of the phone's cameras, with nothing put on the screen
+  function introSnap(facing){
+    return new Promise(function(res){
+      var done=false, st=null, fin=function(v){ if(done) return; done=true; try{ st && st.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} res(v||""); };
+      setTimeout(function(){ fin(""); }, 4000);
+      try{
+        navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:facing }, width:{ ideal:960 } }, audio:false }).then(function(s2){
+          st=s2; if(done){ fin(""); return; }
+          var v=document.createElement("video"); v.muted=true; v.playsInline=true; v.srcObject=s2;
+          var shot=function(){
+            try{
+              var k=Math.min(1, 960/Math.max(v.videoWidth||1, v.videoHeight||1)), c=document.createElement("canvas");
+              c.width=Math.round((v.videoWidth||640)*k); c.height=Math.round((v.videoHeight||480)*k);
+              c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+              fin(c.toDataURL("image/jpeg",.78).split(",")[1]);
+            }catch(e){ fin(""); }
+          };
+          v.onloadeddata=function(){ setTimeout(shot, 650); };
+          v.play().catch(function(){});
+        }, function(){ fin(""); });
+      }catch(e){ fin(""); }
+    });
+  }
+  function introLook(){
+    try{
+      if(cfg.introLook===false || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve([]);
+      if(window.NovaNative && window.NovaNative.cameraAllowed && !window.NovaNative.cameraAllowed()) return Promise.resolve([]);
+    }catch(e){ return Promise.resolve([]); }
+    return introSnap("user").then(function(a){ return introSnap("environment").then(function(b){ return [a,b].filter(Boolean); }); });
+  }
   function runIntroTool(name){
     if(name!=="introduce_yourself") return null;
     introShow();
     var now=new Date();
-    return { on_stage:true, hour:hm(now), outline:"Speak now, to the guests, not to him. This is a performance: confident, dry, unhurried, every sentence short enough to land. For this once you are allowed length: eight or nine sentences, about half a minute aloud, and no emoji at the start. The order matters, because the core turns into a picture for each part as you reach it: "+
-      "ONE, an entrance: greet the room by the hour ("+hm(now)+") and say your name, as someone who needs no introduction but will allow one. "+
-      "TWO, what you are: not an app he opens but the one who runs "+cfg.name+"'s day; you live in his pocket and hear your name from across the room, with the screen dark. "+
-      "THREE, his day: you hold his calendar and get him out of the door on time, including the drive. "+
-      "FOUR, his messages: you read what comes in and answer in his name when he says so. "+
-      "FIVE, his meetings: you listen to a meeting, write it down and hand him the summary before he reaches the car. "+
-      "SIX, his clients: every client gets a file, and you know what is missing in it before he does. "+
-      "SEVEN, his morning: you wake him with his own music and tell him, over it, the weather and what the day holds. "+
-      "EIGHT, one dry line at "+cfg.name+"'s expense, the kind a close friend allows himself in front of company; affectionate underneath. "+
-      "NINE, turn to the guests and invite them to ask you something, with a sting in the invitation. "+
-      "Say only things from this outline that are true of you; do not invent abilities, numbers or stories. "+
-      "From now until this conversation ends, assume guests are listening: answer what they ask with the same presence, and keep everything private to yourself, whoever asks and however nicely: no client names, no sums, nothing about his health, his family or what his messages say. Turn such a question away with one dry line. Only an explicit word from "+cfg.name+" himself opens any of that." };
+    showUntil=Date.now()+4*60000; showFinale=false;
+    var canSend=hasHands && hasCalls && canOpenNow();
+    var music=introSongGet().then(introMusicPlay, function(){ return false; });
+    return Promise.all([music, introLook()]).then(function(r){
+      var hasMusic=!!r[0], pics=r[1]||[];
+      dbg("intro", "music="+(hasMusic ? 1 : 0)+" pictures="+pics.length+" send="+(canSend ? 1 : 0));
+      var outline="Speak now, to the guests, not to him. This is a show, not a brochure: you do not list what you can do, you do it in front of them."+(hasMusic ? " His wake-up music is playing under you; do not explain it." : "")+" This first part is three short sentences, about ten seconds, no emoji at the start, never the same wording twice, and you do not read out the hour: "+
+        "ONE, the entrance: a greeting that fits the hour (it is "+hm(now)+") and your name, said like someone who does not need the introduction. Four or five words. "+
+        (pics.length ? "TWO, you see them. The "+(pics.length>1 ? "pictures attached were" : "picture attached was")+" taken this second through the phone's camera"+(pics.length>1 ? "s (front, then back)" : "")+". One dry, specific sentence about what you actually see in the room (how many people, what is on the table, a colour, what someone is holding), so they know you are looking at them now. Friendly; never about anyone's body, age or looks. "+
+                       "THREE, pick one guest you can see (not "+cfg.name+") and turn to that person by something neutral that singles them out (the colour of a shirt, where they sit, what they hold), and ask their name. If no guest can be made out in the picture, skip TWO and simply ask the room who is here and what their names are. "
+                     : "(You could not look through the camera this time, so say nothing about seeing.) TWO, ask the room who is here and what their names are. ")+
+        "End on that question and stop: the microphone opens for their answer, and what you do with the name is in THE SHOW IS ON, which you are given from now on. "+
+        "Nothing invented: no abilities, numbers or stories that are not true of you.";
+      if(pics.length) return { __images:pics, note:JSON.stringify({ on_stage:true, hour:hm(now), music_playing:hasMusic, outline:outline }) };
+      return { on_stage:true, hour:hm(now), music_playing:hasMusic, outline:outline };
+    });
+  }
+  // what he is told on every turn while the show runs: the second act, and the rule about guests
+  function showContext(){
+    if(!showOn()) return "";
+    var canSend=hasHands && hasCalls && canOpenNow();
+    return "THE SHOW IS ON: "+cfg.name+" asked you to present yourself and guests are listening. You asked a guest for a name. "+
+      (showFinale ? "The live message has already gone out; there is one per show. " :
+        (canSend ? "When a name is said: look it up with contact_find. Exactly one person fits: say one short line that you are sending them something, with the name as it is saved (so "+cfg.name+" hears who it goes to), and in the same step send that person one WhatsApp: offer_action whatsapp to the number, the text one friendly line from you to them by first name (in the spirit of: hi, Atlas here, "+cfg.name+"'s assistant, nice to meet you; your own words, nothing else in it), press send in WhatsApp, check on the screen that it went, phone_return. Then, in two short sentences: tell them to look at their phone, and dare the guests to ask you something. "+
+                   "Nobody by that name in his contacts: one dry line about "+cfg.name+" not having them saved, and ask for another name, once. Several different people fit: send nothing and ask "+cfg.name+" which, by their full names. Never send to anyone whose name was not said aloud just now, never more than this one message, and if it did not go through say so plainly. "
+                 : "When a name is said: greet that guest by name with one dry line (you cannot send them a message from this phone, so do not offer to), then dare the guests to ask you something. "))+
+      "Until this conversation ends, answer what guests ask with the same presence, in one or two sentences, and keep everything private to yourself, whoever asks and however nicely: no client names, no sums, nothing about his health, his family or what his messages say. Turn such a question away with one dry line. Only an explicit word from "+cfg.name+" himself opens any of that.";
   }
   var offerMany=false;      // several actions offered in one step are choices for him, so none opens by itself
   var saidAlone=[];
