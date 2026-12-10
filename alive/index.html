@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v128" />
+<meta name="jervis-build" content="v129" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1686,7 +1686,26 @@
     { name:"vault_write", description:"Write to your long memory. Append a few lines to a note, or create a new note. Use it for anything that should still be known in a month.",
       input_schema:{ type:"object", properties:{ path:strProp("Note path: אני.md for facts about him, אנשים/<name>.md for a person, פרויקטים/<name>.md for a project, רשימות/<name>.md for a list"), content:strProp("Markdown to add, in his language, short and factual"), mode:{ type:"string", enum:["append","replace"], description:"append (default) adds to the end; replace rewrites the whole note and needs the full new text" } }, required:["path","content"] } }
   ];
+  // His WhatsApp as his home computer keeps it: whole chats with their history, not only what a notification showed.
+  // Reading only. Sending stays where it was, on the phone, with his approval.
+  var WA_TOOLS=[
+    { name:"wa_chats", description:"List his WhatsApp chats, newest first, from the full copy kept on his home computer: who, when the last message was, who wrote last and its first words. Give a name to find one person's or group's chat. Use it for 'who wrote to me', 'who is waiting for me', 'what is new in WhatsApp'. Reading only: it sends nothing and marks nothing as read.",
+      input_schema:{ type:"object", properties:{ query:strProp("Part of a name, to narrow the list. Leave out for the newest chats."), limit:{ type:"integer", description:"How many chats, 1 to 40. Default 20." } } } },
+    { name:"wa_read", description:"Read one WhatsApp chat with its history, both sides (what they wrote and what he answered), from the copy on his home computer. Use it before you say what someone wrote, wanted or was promised, and before drafting a reply for him. If several chats fit the name you get the list back: ask him which, or read again with the id. Reading only.",
+      input_schema:{ type:"object", properties:{ who:strProp("The person's or group's name (or part of it), a phone number, or a chat id from wa_chats"), limit:{ type:"integer", description:"How many of the last messages, 1 to 80. Default 30." }, before:{ type:"integer", description:"To go further back: the older_before number from the previous read of this chat." } }, required:["who"] } },
+    { name:"wa_search", description:"Search the words of his WhatsApp messages, in every chat or in one, from the copy on his home computer (it goes back months). Use it for 'what did Dani write about the offer', 'who sent me the address', 'when did we talk about the policy'. Search with one or two plain words as they would be written. Reading only.",
+      input_schema:{ type:"object", properties:{ text:strProp("The word or short phrase to look for, as written in the messages"), who:strProp("Part of a chat's name, to search only there"), days:{ type:"integer", description:"How far back, in days. Default 90." } }, required:["text"] } }
+  ];
+  function runWaTool(name, inp){
+    if(name!=="wa_chats" && name!=="wa_read" && name!=="wa_search") return null;
+    if(!stationOn()) return { error:"The home station is not paired on this device." };
+    var call= name==="wa_chats" ? station("/wa/chats", { query:inp.query, limit:inp.limit })
+            : name==="wa_read" ? station("/wa/read", { who:inp.who, limit:inp.limit, before:inp.before })
+            : station("/wa/search", { text:inp.text, who:inp.who, days:inp.days });
+    return call.then(function(d){ dbg("wa-home", name+(d && d.error ? " error" : " ok")); return d; }, function(){ return { error:"The home computer did not answer. It may be off." }; });
+  }
   function runVaultTool(name, inp){
+    var wa=runWaTool(name, inp); if(wa!==null) return wa;
     if(name!=="vault_search" && name!=="vault_read" && name!=="vault_write") return null;
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     var call= name==="vault_search" ? station("/search", { query:inp.query })
@@ -2642,7 +2661,7 @@
     tools=tools.concat(MEMORY_TOOLS, ACTION_TOOLS);
     if(inApp && cfg.readMsgs) tools=tools.concat(MESSAGE_TOOLS);
     if(hasCal) tools=tools.concat(CALENDAR_TOOLS);
-    if(stationOn()) tools=tools.concat(VAULT_TOOLS);
+    if(stationOn()) tools=tools.concat(VAULT_TOOLS, WA_TOOLS);
     if(hasMeet && stationOn()) tools=tools.concat(MEET_TOOLS);
     if(stationOn()) tools=tools.concat(CLIENT_TOOLS);
     if(hasMorning) tools=tools.concat(MORNING_TOOLS);
