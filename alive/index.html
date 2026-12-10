@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v124" />
+<meta name="jervis-build" content="v125" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -4753,6 +4753,10 @@
     addMsg("jervis", hello);
   }
 
+  // The look: a short film of a blue and gold energy sphere (core.mp4). If the film does not play,
+  // the particle orb below is what shows, exactly as it was before.
+  if(window.coreMode===undefined) window.coreMode="video";
+  if(window.coreFx===undefined) window.coreFx=false;
   // ---------- the core: a living particle orb ----------
   // Not a tidy sphere: uneven clusters of warm nodes that drift and swell like something breathing,
   // signals that run from node to node along the links, a nucleus that wanders off-centre, and
@@ -4870,6 +4874,16 @@
            : s==="speaking" ? { speed:1.2, energy:1.25, pulse:.012, heat:.2, wob:1.2, sig:30, volt:15 }
            : { speed:1, energy:1, pulse:.02, heat:0, wob:1, sig:10, volt:.5 };
     }
+    var RIM={ idle:[120,170,255], listening:[110,225,255], thinking:[255,176,96], speaking:[190,225,255] }, rimC=[120,170,255], voiceGlow=0;
+    var pic={ img:null, ok:false, asked:false, m:0, a:0, b:0, kind:"" };
+    var vid={ el:null, ok:false, asked:false, cv:null, g:null, mask:null, rate:.5, tint:[255,255,255] };
+    var VTINT={ idle:[255,255,255], thinking:[255,196,140], listening:[150,226,255] };     // warm while he thinks, cool while he listens
+    // the paths of light around the painted body: blue and gold, each tilted and paced in its own way
+    // the colours of the particle body itself: amber, rose, violet, turquoise, gold, electric blue, and a green
+    var RIBC=["rgb(255,160,84)","rgb(255,96,150)","rgb(186,124,255)","rgb(70,216,234)","rgb(255,210,100)","rgb(104,160,255)","rgb(84,236,176)"];
+    var ribbons=[];
+    for(i=0;i<12;i++) ribbons.push({ r:1.2+rnd()*.5, e:.6+rnd()*.4, tx:rnd()*Math.PI, tz:rnd()*Math.PI, wf:.08+rnd()*.2, wp:rnd()*TAU, wa:.1+rnd()*.16,
+      sp:(.55+rnd()*.9)*(rnd()<.5?-1:1), ph:rnd()*TAU, gold:i%3===1, twin:i%4===0 });
     var bolts=[], boltDue=0;
     function bolt(from, gen){
       var n0=from, tries=0;
@@ -4906,6 +4920,46 @@
       if(face.goal && time>face.until) face.goal=0;
       face.m+=(face.goal-face.m)*Math.min(1,dt*(face.goal ? 3.4 : 2.6)); if(face.m<.004 && !face.goal){ face.m=0; face.on=false; }
       var FM=face.m, FE=FM*FM*(3-2*FM), net=1-FE;                 // FE eases in and out; net is how much of the living network still shows
+      // a painted body instead of the particle one: the picture turns slowly, a fainter copy turns against it so
+      // its ribbons shimmer, and it brightens with his voice. The particle body fades out underneath.
+      // or a filmed body: a short piece of film that loops, slower when he listens, faster when he thinks
+      var cmode=window.coreMode||"";
+      if(cmode==="video" && !vid.asked){
+        vid.asked=true;
+        try{
+          var ve=document.createElement("video"); ve.muted=true; ve.loop=true; ve.playsInline=true; ve.setAttribute("playsinline",""); ve.setAttribute("muted",""); ve.preload="auto";
+          ve.oncanplay=function(){ if(!vid.ok){ try{ dbg("core-film", "ready"); }catch(e){} } vid.ok=true; if(reduce) draw(0); };
+          ve.onerror=function(){ try{ dbg("core-film", "failed"); }catch(e){} };
+          ve.src="core.mp4"; vid.el=ve;
+          vid.cv=document.createElement("canvas"); vid.cv.width=640; vid.cv.height=640; vid.g=vid.cv.getContext("2d");
+          vid.mask=vid.g.createRadialGradient(0,0,110,0,0,268);
+          vid.mask.addColorStop(0,"rgba(0,0,0,1)"); vid.mask.addColorStop(.6,"rgba(0,0,0,.94)"); vid.mask.addColorStop(1,"rgba(0,0,0,0)");
+          var vp=ve.play(); if(vp && vp.catch) vp.catch(function(){});
+          window.coreKick=function(){ try{ if(ve.paused && window.coreMode==="video"){ var q0=ve.play(); if(q0 && q0.catch) q0.catch(function(){}); } }catch(e){} };
+          document.addEventListener("pointerdown", window.coreKick, { passive:true });
+          document.addEventListener("visibilitychange", function(){ try{ if(document.hidden) ve.pause(); else if(window.coreMode==="video"){ var q=ve.play(); if(q && q.catch) q.catch(function(){}); } }catch(e){} });
+        }catch(e){ vid.ok=false; }
+      }
+      var wantImg= (cmode==="image" && pic.ok) || (cmode==="video" && vid.ok) ? 1 : 0;
+      if(wantImg) pic.kind=cmode;
+      if(vid.el && cmode!=="video" && pic.m<.02 && !vid.el.paused){ try{ vid.el.pause(); }catch(e){} }
+      if(window.coreMode==="image" && !pic.asked){ pic.asked=true; var raw=new Image();
+        raw.onload=function(){
+          // the picture's own background is almost black, not black: its edges are faded out in a circle so no square shows
+          try{
+            var nw=raw.naturalWidth||1024, cut=Math.round(nw*.56), n0=Math.min(600, cut), pc=document.createElement("canvas"); pc.width=n0; pc.height=n0;
+            var pg=pc.getContext("2d"); pg.drawImage(raw,(nw-cut)/2,(nw-cut)/2,cut,cut,0,0,n0,n0);
+            var mk=pg.createRadialGradient(n0/2,n0/2,n0*.2,n0/2,n0/2,n0*.5);
+            mk.addColorStop(0,"rgba(0,0,0,1)"); mk.addColorStop(.42,"rgba(0,0,0,.9)"); mk.addColorStop(.8,"rgba(0,0,0,.25)"); mk.addColorStop(1,"rgba(0,0,0,0)");
+            pg.globalCompositeOperation="destination-in"; pg.fillStyle=mk; pg.fillRect(0,0,n0,n0);
+            pic.img=pc;
+          }catch(e){ pic.img=raw; }
+          pic.ok=true; if(reduce) draw(0);
+        };
+        raw.src="core.webp"; }
+      pic.m= dt ? pic.m+(wantImg-pic.m)*Math.min(1,dt*2.5) : wantImg;
+      var IMX=pic.m, BODY=1-IMX;
+      pic.a+=dt*.09*S.speed; pic.b-=dt*.14*S.speed;
       var yaw0=ang+look.x*.7; yaw0=Math.atan2(Math.sin(yaw0), Math.cos(yaw0));     // the same angle, kept near zero so it can turn to face him the short way
       var yaw=yaw0*net, ca=Math.cos(yaw), sa=Math.sin(yaw);
       var tilt=(.35+.2*Math.sin(time*.17)+.08*Math.sin(time*.41)+look.y*.5)*net, cb=Math.cos(tilt), sb=Math.sin(tilt);
@@ -4924,15 +4978,70 @@
       var nx=cx+R*(.13*Math.sin(time*.31)+.05*Math.sin(time*.83+1)), ny=cy+R*(.1*Math.sin(time*.26+2)+.05*Math.sin(time*.71));
       var nr=R*(.5+.07*Math.sin(time*1.7)+.05*Math.sin(time*.6));
       var halo=ctx.createRadialGradient(nx,ny,0,cx,cy,R*1.9);
-      halo.addColorStop(0,"rgba(255,"+Math.round(140+60*heat)+",90,"+(.2*E*(1-.75*FE))+")");
-      halo.addColorStop(.45,"rgba(255,70,95,"+(.07*E*(1-.6*FE))+")");
+      halo.addColorStop(0,"rgba(255,"+Math.round(140+60*heat)+",90,"+(.2*E*(1-.75*FE)*BODY)+")");
+      halo.addColorStop(.45,"rgba(255,70,95,"+(.07*E*(1-.6*FE)*BODY)+")");
       halo.addColorStop(1,"rgba(40,120,255,0)");
       ctx.globalAlpha=1; ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(cx,cy,R*1.9,0,TAU); ctx.fill();
       var nuc=ctx.createRadialGradient(nx,ny,0,nx,ny,nr);
-      nuc.addColorStop(0,"rgba(255,245,230,"+(.7*E*(1-.85*FE))+")");
-      nuc.addColorStop(.25,"rgba(255,170,90,"+(.33*E*(1-.85*FE))+")");
+      nuc.addColorStop(0,"rgba(255,245,230,"+(.7*E*(1-.85*FE)*BODY)+")");
+      nuc.addColorStop(.25,"rgba(255,170,90,"+(.33*E*(1-.85*FE)*BODY)+")");
       nuc.addColorStop(1,"rgba(255,80,60,0)");
       ctx.fillStyle=nuc; ctx.beginPath(); ctx.arc(nx,ny,nr,0,TAU); ctx.fill();
+
+      // depth: slow shafts of light leaving the heart, and the heart itself flaring with each syllable he speaks
+      var fx= window.coreFx!==false ? (1-FE)*BODY : 0;
+      voiceGlow+=((state==="speaking" ? talk : 0)-voiceGlow)*Math.min(1,dt*14);
+      var rimGoal= state==="listening" ? RIM.listening : state==="thinking" ? RIM.thinking : state==="speaking" ? RIM.speaking : RIM.idle;
+      for(k=0;k<3;k++) rimC[k]+=(rimGoal[k]-rimC[k])*Math.min(1,dt*3);
+      if(fx>.05){
+        var rayL=R*(1.5+.3*E), rayA=.085*E*fx*(.55+.9*voiceGlow+.35*heat);
+        for(k=0;k<12;k++){
+          var ra0=time*.1+k*TAU/12+.35*Math.sin(time*.21+k*1.7), rw=.05+.035*Math.sin(time*.43+k*2.3);
+          var rg=ctx.createLinearGradient(nx,ny,nx+Math.cos(ra0)*rayL,ny+Math.sin(ra0)*rayL);
+          rg.addColorStop(0,"rgba(255,"+Math.round(196+40*heat)+",150,"+(rayA*(.6+.4*Math.sin(time*.7+k*1.3)))+")");
+          rg.addColorStop(1,"rgba(255,110,90,0)");
+          ctx.globalAlpha=1; ctx.fillStyle=rg; ctx.beginPath(); ctx.moveTo(nx,ny); ctx.arc(nx,ny,rayL,ra0-rw,ra0+rw); ctx.closePath(); ctx.fill();
+        }
+        if(voiceGlow>.02){
+          var vg=ctx.createRadialGradient(nx,ny,0,nx,ny,nr*1.5);
+          vg.addColorStop(0,"rgba(255,250,240,"+(.55*voiceGlow*fx)+")"); vg.addColorStop(.4,"rgba(255,190,120,"+(.22*voiceGlow*fx)+")"); vg.addColorStop(1,"rgba(255,120,80,0)");
+          ctx.fillStyle=vg; ctx.beginPath(); ctx.arc(nx,ny,nr*1.5,0,TAU); ctx.fill();
+        }
+      }
+
+      if(IMX>.01 && pic.kind==="video" && vid.ok){
+        // at rest the film runs at half pace, which is easier on the battery and reads as breathing
+        var ve2=vid.el, vgoal= state==="thinking" ? 1.9 : state==="speaking" ? 1.2+.3*voiceGlow : state==="listening" ? .85 : .5;
+        vid.rate+=(vgoal-vid.rate)*Math.min(1,dt*2.5); var vrate=Math.round(vid.rate*20)/20;
+        var tg= state==="thinking" ? VTINT.thinking : state==="listening" ? VTINT.listening : VTINT.idle;
+        for(k=0;k<3;k++) vid.tint[k]+=(tg[k]-vid.tint[k])*Math.min(1,dt*2.5);
+        try{
+          if(ve2.paused && !document.hidden){ var vq=ve2.play(); if(vq && vq.catch) vq.catch(function(){}); }
+          if(Math.abs(ve2.playbackRate-vrate)>.05) ve2.playbackRate=vrate;
+          var g2=vid.g; g2.globalCompositeOperation="source-over"; g2.clearRect(0,0,640,640); g2.drawImage(ve2,0,90,640,460);
+          // the film's black is a little grey: take that floor off, then fade its edges out in an oval so no frame shows
+          g2.globalCompositeOperation="difference"; g2.fillStyle="rgb(10,13,19)"; g2.fillRect(0,90,640,460);
+          if(vid.tint[0]<250 || vid.tint[2]<250){ g2.globalCompositeOperation="multiply"; g2.fillStyle="rgb("+Math.round(vid.tint[0])+","+Math.round(vid.tint[1])+","+Math.round(vid.tint[2])+")"; g2.fillRect(0,90,640,460); }
+          g2.globalCompositeOperation="destination-in"; g2.save(); g2.translate(320,320); g2.scale(1,.84); g2.fillStyle=vid.mask; g2.fillRect(-320,-460,640,920); g2.restore();
+        }catch(e){}
+        var vsz=R*4.4*(1+.012*beat+.025*voiceGlow), vshow=IMX*(1-FE);
+        ctx.globalAlpha=Math.min(1,.9*vshow); ctx.drawImage(vid.cv,cx-vsz/2,cy-vsz/2,vsz,vsz);
+        var flare=Math.min(1,.6*voiceGlow+.3*heat+.15*Math.max(0,E-1)*3);                 // a second pass of light when he speaks or thinks
+        if(flare>.03){ ctx.globalAlpha=flare*vshow; ctx.drawImage(vid.cv,cx-vsz/2,cy-vsz/2,vsz,vsz); }
+        var vh=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.7);
+        vh.addColorStop(0,"rgba(200,240,255,"+((.1+.5*voiceGlow+.12*heat)*vshow)+")"); vh.addColorStop(.5,"rgba(110,190,255,"+((.03+.14*voiceGlow)*vshow)+")"); vh.addColorStop(1,"rgba(80,150,255,0)");
+        ctx.globalAlpha=1; ctx.fillStyle=vh; ctx.beginPath(); ctx.arc(cx,cy,R*.7,0,TAU); ctx.fill();
+      } else if(IMX>.01 && pic.ok && pic.kind==="image"){
+        var isz=R*2.62*(1+.014*beat+.03*voiceGlow), ia=Math.min(1,(.74+.2*(E-1)*3+.3*voiceGlow+.12*heat))*IMX*(1-FE);
+        ctx.save(); ctx.translate(cx,cy);
+        ctx.rotate(pic.a); ctx.globalAlpha=ia; ctx.drawImage(pic.img,-isz/2,-isz/2,isz,isz);
+        ctx.rotate(pic.b-pic.a); ctx.globalAlpha=ia*.5; ctx.drawImage(pic.img,-isz*.53,-isz*.53,isz*1.06,isz*1.06);
+        ctx.restore();
+        // its heart: a cool light that swells with the syllables
+        var ih=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.9);
+        ih.addColorStop(0,"rgba(200,240,255,"+((.16+.5*voiceGlow+.14*heat)*IMX*(1-FE))+")"); ih.addColorStop(.5,"rgba(110,190,255,"+((.05+.14*voiceGlow)*IMX*(1-FE))+")"); ih.addColorStop(1,"rgba(80,150,255,0)");
+        ctx.globalAlpha=1; ctx.fillStyle=ih; ctx.beginPath(); ctx.arc(cx,cy,R*.9,0,TAU); ctx.fill();
+      }
 
       // nodes: each drifts on its own, and the whole body swells and sags unevenly
       var fade=Math.exp(-dt*2.6);
@@ -4954,7 +5063,7 @@
           ctx.moveTo(P[p],P[p+1]); ctx.lineTo(P[q],P[q+1]);
         }
         ctx.globalAlpha=1;
-        ctx.strokeStyle=tint(hu, heat, (pass ? .4 : .17)*E*net*net);
+        ctx.strokeStyle=tint(hu, heat, (pass ? .4 : .17)*E*net*net*BODY);
         ctx.stroke();
       }
 
@@ -4979,11 +5088,11 @@
         }
         var A=pu.a*3, B=pu.b*3, t0=Math.max(0,pu.t-.35);
         var x1=P[A]+(P[B]-P[A])*pu.t, y1=P[A+1]+(P[B+1]-P[A+1])*pu.t;
-        if(net<.05) continue;
-        ctx.globalAlpha=Math.min(1,.8*E*net); ctx.strokeStyle="rgb(255,222,176)"; ctx.lineWidth=Math.max(.8,1.3*unit);
+        if(net*BODY<.05) continue;
+        ctx.globalAlpha=Math.min(1,.8*E*net*BODY); ctx.strokeStyle="rgb(255,222,176)"; ctx.lineWidth=Math.max(.8,1.3*unit);
         ctx.beginPath(); ctx.moveTo(P[A]+(P[B]-P[A])*t0, P[A+1]+(P[B+1]-P[A+1])*t0); ctx.lineTo(x1,y1); ctx.stroke();
         ctx.fillStyle="rgb(255,244,225)"; ctx.beginPath(); ctx.arc(x1,y1,Math.max(.8,1.5*unit),0,TAU); ctx.fill();
-        ctx.globalAlpha=.2*E*net; ctx.beginPath(); ctx.arc(x1,y1,5*unit,0,TAU); ctx.fill();
+        ctx.globalAlpha=.2*E*net*BODY; ctx.beginPath(); ctx.arc(x1,y1,5*unit,0,TAU); ctx.fill();
       }
 
       // electricity: jagged discharges that jump between neighbours and set off the next one down the line
@@ -5001,18 +5110,18 @@
         ctx.beginPath(); ctx.moveTo(ax,ay);
         for(k=1;k<4;k++){ var jo=(Math.random()-.5)*bl*.28; ctx.lineTo(ax+ex2*k/4+jx*jo, ay+ey2*k/4+jy*jo); }
         ctx.lineTo(ax+ex2,ay+ey2);
-        ctx.globalAlpha=Math.min(1,bo.life*.35*E*net); ctx.strokeStyle="rgb("+bo.col+")"; ctx.lineWidth=Math.max(2,3.6*unit); ctx.stroke();
-        ctx.globalAlpha=Math.min(1,bo.life*E*net); ctx.strokeStyle="rgb(225,240,255)"; ctx.lineWidth=Math.max(.8,1.1*unit); ctx.stroke();
+        ctx.globalAlpha=Math.min(1,bo.life*.35*E*net*BODY); ctx.strokeStyle="rgb("+bo.col+")"; ctx.lineWidth=Math.max(2,3.6*unit); ctx.stroke();
+        ctx.globalAlpha=Math.min(1,bo.life*E*net*BODY); ctx.strokeStyle="rgb(225,240,255)"; ctx.lineWidth=Math.max(.8,1.1*unit); ctx.stroke();
       }
 
       for(i=0;i<N;i++){
         var pn=pts[i], z=P[i*3+2], depth=.3+.7*(z+1)/2, gl=glow[i], s0=pn.w*unit*(1+z*.25), s=s0*(1+gl*.9);
         ctx.fillStyle= (pn.c>.9 || gl>.5) ? "rgb(255,240,225)" : tint(pn.h, heat, 1);
-        ctx.globalAlpha=Math.min(1,depth*E*.9+gl*.4);
+        ctx.globalAlpha=Math.min(1,depth*E*.9+gl*.4)*BODY;
         if(FE>.5){ ctx.globalCompositeOperation="source-over"; ctx.fillStyle="rgb("+TC[i*3]+","+TC[i*3+1]+","+TC[i*3+2]+")"; ctx.globalAlpha=Math.min(1,.55+.4*FE); s=Math.max(1.0, 1.25*unit); }
         ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],Math.max(.5,s),0,TAU); ctx.fill();
         if(FE>.5) continue;
-        if(pn.c>.86 || gl>.08){ ctx.globalAlpha=Math.min(1,(.1+gl*.14)*depth*E); ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],s0*(3+gl*1.5),0,TAU); ctx.fill(); }
+        if(pn.c>.86 || gl>.08){ ctx.globalAlpha=Math.min(1,(.1+gl*.14)*depth*E)*BODY; ctx.beginPath(); ctx.arc(P[i*3],P[i*3+1],s0*(3+gl*1.5),0,TAU); ctx.fill(); }
       }
 
       if(FE>.02){
@@ -5026,6 +5135,25 @@
         }
       }
       ctx.globalCompositeOperation="lighter";
+
+      // a shell of glass around the body: the rim catches light in the colour of what he is doing, a soft
+      // highlight sits high on one side and a fainter one answers it from below, so it reads as a sphere
+      if(fx>.05){
+        var gr=R*1.14, rcS=Math.round(rimC[0])+","+Math.round(rimC[1])+","+Math.round(rimC[2]), rimA=(.3+.3*voiceGlow+.12*Math.sin(time*.9))*E*fx;
+        var rim=ctx.createRadialGradient(cx,cy,gr*.7,cx,cy,gr*1.02);
+        rim.addColorStop(0,"rgba("+rcS+",0)"); rim.addColorStop(.8,"rgba("+rcS+","+(rimA*.16)+")"); rim.addColorStop(.955,"rgba("+rcS+","+rimA+")"); rim.addColorStop(1,"rgba("+rcS+",0)");
+        ctx.globalAlpha=1; ctx.fillStyle=rim; ctx.beginPath(); ctx.arc(cx,cy,gr*1.02,0,TAU); ctx.fill();
+        ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,gr,0,TAU); ctx.clip();
+        var hx0=cx-gr*(.4+look.x*.12), hy0=cy-gr*(.52+look.y*.1);
+        var hl=ctx.createRadialGradient(hx0,hy0,0,hx0,hy0,gr*.62);
+        hl.addColorStop(0,"rgba(255,255,255,"+(.17*fx)+")"); hl.addColorStop(.5,"rgba(210,235,255,"+(.05*fx)+")"); hl.addColorStop(1,"rgba(200,230,255,0)");
+        ctx.fillStyle=hl; ctx.fillRect(cx-gr,cy-gr,gr*2,gr*2);
+        var bx0=cx+gr*.45, by0=cy+gr*.62;
+        var bl2=ctx.createRadialGradient(bx0,by0,0,bx0,by0,gr*.5);
+        bl2.addColorStop(0,"rgba("+rcS+","+(.12*fx)+")"); bl2.addColorStop(1,"rgba("+rcS+",0)");
+        ctx.fillStyle=bl2; ctx.fillRect(cx-gr,cy-gr,gr*2,gr*2);
+        ctx.restore();
+      }
 
       // what he is doing, drawn around the core: it steps back while a picture is showing
       var show=1-FE;
@@ -5078,6 +5206,45 @@
         ctx.globalAlpha=1; ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(cx,cy,R*1.75,0,TAU); ctx.fill();
       }
 
+      // ribbons around the painted body: a bright head pulls a long tail round its own path, in front of the body
+      // and behind it; they quicken when he thinks and flare when he speaks
+      if(IMX>.02 && pic.kind==="image"){
+        var rbShow=IMX*(1-FE), SEG=72;
+        ctx.lineCap="butt";       // round ends would pile up into beads where the short pieces meet
+        for(i=0;i<ribbons.length;i++){
+          var rb=ribbons[i], rdir= rb.sp>0 ? 1 : -1;
+          rb.ph+=dt*rb.sp*(.4+.6*S.speed)*(1+.5*voiceGlow);
+          var rtx=rb.tx+rb.wa*Math.sin(time*rb.wf+rb.wp), rtz=rb.tz+rb.wa*.7*Math.sin(time*rb.wf*.8+rb.wp*1.7);
+          var rcX=Math.cos(rtx), rsX=Math.sin(rtx), rcZ=Math.cos(rtz), rsZ=Math.sin(rtz), plx=0, ply=0, pal=0, phd=0;
+          ctx.strokeStyle=RIBC[i%RIBC.length];
+          for(var tw2=0; tw2<(rb.twin ? 2 : 1); tw2++){
+            var rr2=rb.r*(tw2 ? 1.045 : 1), dim= tw2 ? .45 : 1;
+            for(j=0;j<=SEG;j++){
+              var ran=j/SEG*TAU, qx=Math.cos(ran)*rr2, qz=Math.sin(ran)*rr2*rb.e;
+              var qy=-qz*rsX, qz2=qz*rcX, qx2=qx*rcZ-qy*rsZ, qy2=qx*rsZ+qy*rcZ;
+              proj(qx2,qy2,qz2);
+              var back=(((rb.ph-ran)*rdir)%TAU+TAU)%TAU/TAU, hd=Math.pow(1-back,6), tail=Math.pow(1-back,1.6);
+              var ral=(.06+.5*tail+.55*hd)*(.2+.8*(oz/rr2+1)/2)*E*rbShow*dim*(1+.7*voiceGlow+.3*heat);
+              if(j){
+                var ram=(ral+pal)/2, rhd=(hd+phd)/2;
+                ctx.beginPath(); ctx.moveTo(plx,ply); ctx.lineTo(ox,oy);
+                ctx.globalAlpha=Math.min(1,ram*.22); ctx.lineWidth=Math.max(2,(3.4+6*rhd)*unit*of); ctx.stroke();
+                ctx.globalAlpha=Math.min(1,ram); ctx.lineWidth=Math.max(.6,(.8+1.7*rhd)*unit*of); ctx.stroke();
+              }
+              plx=ox; ply=oy; pal=ral; phd=hd;
+            }
+          }
+          // the head itself: a small bead of white light
+          var hq=Math.cos(rb.ph)*rb.r, hz=Math.sin(rb.ph)*rb.r*rb.e, hy1=-hz*rsX, hz1=hz*rcX;
+          proj(hq*rcZ-hy1*rsZ, hq*rsZ+hy1*rcZ, hz1);
+          var hal=(.25+.75*(oz/rb.r+1)/2)*rbShow*E;
+          ctx.fillStyle="rgb(245,250,255)";
+          ctx.globalAlpha=Math.min(1,hal); ctx.beginPath(); ctx.arc(ox,oy,Math.max(.9,1.7*unit*of),0,TAU); ctx.fill();
+          ctx.globalAlpha=Math.min(1,hal*.22); ctx.beginPath(); ctx.arc(ox,oy,6*unit*of,0,TAU); ctx.fill();
+        }
+        ctx.lineCap="round";
+      }
+
       // arcs: each one wobbles on its own axis; comets fade from a bright head to nothing
       for(i=0;i<arcs.length;i++){
         var ar=arcs[i], txl=ar.tx+ar.wa*Math.sin(time*ar.wf+ar.wp), tzl=ar.tz+ar.wa*.6*Math.sin(time*ar.wf*.7+ar.ph);
@@ -5092,7 +5259,7 @@
           var lead=ar.sp>0 ? u : 1-u, head, al;
           if(ar.full){ head=0; al=(.2+.5*(.5+.5*Math.sin(u*TAU*ar.k+time*.5+ar.ph)))*(ar.dotted?1:.6); }
           else { head=Math.pow(lead,6); al=.1+.9*Math.pow(lead,1.6); }
-          al*=(.3+.7*(oz/ar.r+1)/2)*E;
+          al*=(.3+.7*(oz/ar.r+1)/2)*E*BODY;
           if(ar.dotted){
             var ds=(1+head*1.9)*unit*1.15*of;
             ctx.globalAlpha=Math.min(1,al); ctx.fillRect(ox-ds/2,oy-ds/2,ds,ds);
