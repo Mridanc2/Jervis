@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v130" />
+<meta name="jervis-build" content="v132" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1702,6 +1702,8 @@
   var LEADS_TOOLS=[
     { name:"leads_read", description:"Read his leads app (שווה בדיקה): the open tasks, the follow-ups on leads, and the open leads and clients with name, phone, status, insurance type, next step and its date, and each lead's id. It is the copy the app saved the last time he opened it. Use it when he asks about his leads, his clients in work or his work tasks, and always before leads_update, to find the right lead.",
       input_schema:{ type:"object", properties:{ query:strProp("Part of a name or a word, to narrow what comes back. Leave out for everything open.") } } },
+    { name:"wa_brief", description:"The morning summary he gets every day in his own WhatsApp chat (open tasks, clients waiting for his answer, leads to get back to). It is sent by the WhatsApp bot on his home computer, not by you, so it is not in your own task list or reminders. Call with nothing to see its hour, whether it is on, and the last day it went out. Pass time to move it (morning only, 05:00 to 11:59) or on to switch it on or off, only when he asks.",
+      input_schema:{ type:"object", properties:{ time:strProp("New hour as HH:MM, 24-hour, only when he asks to move it"), on:{ type:"boolean", description:"true to switch the summary on, false to switch it off, only when he asks" } } } },
     { name:"leads_task_add", description:"Open a task in his leads app (שווה בדיקה). Use it when he asks for a task about a client, a lead or his insurance work, or says 'in the app'. A personal errand that is not about work stays in your own task list. It shows in the app the next time he opens it; tell him so in a few words.",
       input_schema:{ type:"object", properties:{ task:strProp("The task, short, in Hebrew, starting with a verb, with the person's name if there is one"), due:strProp("The date as YYYY-MM-DD, if he gave one"), phone:strProp("The client's phone, if known, so the task is tied to that lead") }, required:["task"] } },
     { name:"leads_lead_add", description:"Open a new lead or client in his leads app (שווה בדיקה), when he asks to. It needs a name, and a phone if he gave one; never guess a phone. If a lead with that phone is already open you are told, and then you update that one instead. It shows in the app the next time he opens it.",
@@ -1710,7 +1712,7 @@
       input_schema:{ type:"object", properties:{ leadId:strProp("The lead's id from leads_read"), name:strProp("The lead's name"), phone:strProp("The lead's phone from leads_read"), note:strProp("A short Hebrew summary of what was said or agreed"), status:{ type:"string", enum:LEAD_STATUSES, description:"The new status, only if it changed" }, task:strProp("The next step, short Hebrew starting with a verb"), deadline:strProp("The date of the next step, YYYY-MM-DD"), type:{ type:"string", enum:LEAD_TYPES } }, required:["name"] } }
   ];
   function runLeadsTool(name, inp){
-    var route={ leads_read:"/leads/read", leads_task_add:"/leads/task", leads_lead_add:"/leads/lead", leads_update:"/leads/update" }[name];
+    var route={ wa_brief:"/wa/brief", leads_read:"/leads/read", leads_task_add:"/leads/task", leads_lead_add:"/leads/lead", leads_update:"/leads/update" }[name];
     if(!route) return null;
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     return station(route, inp||{}, 40000).then(function(d){ dbg("leads-home", name+(d && d.error ? " error" : " ok")); return d; }, function(){ return { error:"The home computer did not answer. It may be off." }; });
@@ -2723,6 +2725,18 @@
       }, function(){ warmBusy=false; });
   }
   setInterval(function(){ try{ keepWarm(); }catch(e){} }, 60000);
+  // The moment he starts to speak, the brain at home is told to have the conversation open and waiting,
+  // so his words do not wait for it to start. It says nothing and costs nothing; at most once a minute.
+  var homeWarmAt=0;
+  function homeWarm(){
+    try{
+      if(!brainHome() || Date.now()-homeWarmAt<60000) return;
+      homeWarmAt=Date.now();
+      var m=modelNow();
+      station("/brain/warm", { system:systemPrompt(), tools:toolsFor(m, m!==cfg.model && !overHard()) }, 8000)
+        .then(function(d){ dbg("brain-home", "warm "+(d && d.ok ? (d.warm ? "was open" : "opened") : "no")); }, function(){});
+    }catch(e){}
+  }
   function claudeStream(body, onText, onTool){
     body.stream=true;
     var sentAt=performance.now();
@@ -3442,6 +3456,7 @@
     waking=false;                               // the app frees the microphone itself before it opens it
     starting=true; openedAt=0; clearTimeout(startT); startT=setTimeout(function(){ starting=false; dbg("open-timeout"); }, 6000);
     dbg("ask-open", asPassive ? "passive" : "active");
+    if(!asPassive) homeWarm();
     passive=!!asPassive;
     try{ if(!passive) stopSpeaking(); rec.lang=cfg.lang; rec.start(); }catch(e){ starting=false; }
   }
