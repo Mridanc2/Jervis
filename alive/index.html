@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v129" />
+<meta name="jervis-build" content="v130" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1612,8 +1612,8 @@
   // A small server on his own computer keeps a folder of notes (an Obsidian vault). When it is paired,
   // she reads who he is at the start of every conversation, looks things up, and writes what she learns.
   function stationOn(){ return !!(cfg.stationUrl && cfg.stationToken); }
-  function station(route, body){
-    var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 8000);     // never hang on a computer that is off
+  function station(route, body, waitMs){
+    var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, waitMs||8000);     // never hang on a computer that is off
     return fetch(cfg.stationUrl.replace(/\/+$/,"")+route, {
       method: body ? "POST" : "GET",
       headers:{ "content-type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" },
@@ -1696,7 +1696,27 @@
     { name:"wa_search", description:"Search the words of his WhatsApp messages, in every chat or in one, from the copy on his home computer (it goes back months). Use it for 'what did Dani write about the offer', 'who sent me the address', 'when did we talk about the policy'. Search with one or two plain words as they would be written. Reading only.",
       input_schema:{ type:"object", properties:{ text:strProp("The word or short phrase to look for, as written in the messages"), who:strProp("Part of a chat's name, to search only there"), days:{ type:"integer", description:"How far back, in days. Default 90." } }, required:["text"] } }
   ];
+  // His leads app ("שווה בדיקה"), through the sheet it syncs with. What is left for it enters the app the next
+  // time he opens it. Nothing here closes, deletes or reorders anything in the app.
+  var LEAD_TYPES=["משכנתא","בריאות","מחלות קשות","ריסק","פנסיה","אחר"], LEAD_STATUSES=["חדש","בטיפול","פגישה נקבעה","ממתין למסמכים","נסגר בהצלחה","לא רלוונטי"];
+  var LEADS_TOOLS=[
+    { name:"leads_read", description:"Read his leads app (שווה בדיקה): the open tasks, the follow-ups on leads, and the open leads and clients with name, phone, status, insurance type, next step and its date, and each lead's id. It is the copy the app saved the last time he opened it. Use it when he asks about his leads, his clients in work or his work tasks, and always before leads_update, to find the right lead.",
+      input_schema:{ type:"object", properties:{ query:strProp("Part of a name or a word, to narrow what comes back. Leave out for everything open.") } } },
+    { name:"leads_task_add", description:"Open a task in his leads app (שווה בדיקה). Use it when he asks for a task about a client, a lead or his insurance work, or says 'in the app'. A personal errand that is not about work stays in your own task list. It shows in the app the next time he opens it; tell him so in a few words.",
+      input_schema:{ type:"object", properties:{ task:strProp("The task, short, in Hebrew, starting with a verb, with the person's name if there is one"), due:strProp("The date as YYYY-MM-DD, if he gave one"), phone:strProp("The client's phone, if known, so the task is tied to that lead") }, required:["task"] } },
+    { name:"leads_lead_add", description:"Open a new lead or client in his leads app (שווה בדיקה), when he asks to. It needs a name, and a phone if he gave one; never guess a phone. If a lead with that phone is already open you are told, and then you update that one instead. It shows in the app the next time he opens it.",
+      input_schema:{ type:"object", properties:{ name:strProp("The person's full name as he said it"), phone:strProp("The phone number, if he gave it"), type:{ type:"string", enum:LEAD_TYPES, description:"The kind of insurance, if he said" }, note:strProp("What it is about, short, in Hebrew") }, required:["name"] } },
+    { name:"leads_update", description:"Update an open lead in his leads app (שווה בדיקה) after a call or a meeting: add a note, and if he said so change the status, the next step and its date, or the kind of insurance. First find the lead with leads_read and pass its id (or its phone). Change only what he said. It is applied the next time he opens the app.",
+      input_schema:{ type:"object", properties:{ leadId:strProp("The lead's id from leads_read"), name:strProp("The lead's name"), phone:strProp("The lead's phone from leads_read"), note:strProp("A short Hebrew summary of what was said or agreed"), status:{ type:"string", enum:LEAD_STATUSES, description:"The new status, only if it changed" }, task:strProp("The next step, short Hebrew starting with a verb"), deadline:strProp("The date of the next step, YYYY-MM-DD"), type:{ type:"string", enum:LEAD_TYPES } }, required:["name"] } }
+  ];
+  function runLeadsTool(name, inp){
+    var route={ leads_read:"/leads/read", leads_task_add:"/leads/task", leads_lead_add:"/leads/lead", leads_update:"/leads/update" }[name];
+    if(!route) return null;
+    if(!stationOn()) return { error:"The home station is not paired on this device." };
+    return station(route, inp||{}, 40000).then(function(d){ dbg("leads-home", name+(d && d.error ? " error" : " ok")); return d; }, function(){ return { error:"The home computer did not answer. It may be off." }; });
+  }
   function runWaTool(name, inp){
+    var ld=runLeadsTool(name, inp); if(ld!==null) return ld;
     if(name!=="wa_chats" && name!=="wa_read" && name!=="wa_search") return null;
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     var call= name==="wa_chats" ? station("/wa/chats", { query:inp.query, limit:inp.limit })
@@ -2661,7 +2681,7 @@
     tools=tools.concat(MEMORY_TOOLS, ACTION_TOOLS);
     if(inApp && cfg.readMsgs) tools=tools.concat(MESSAGE_TOOLS);
     if(hasCal) tools=tools.concat(CALENDAR_TOOLS);
-    if(stationOn()) tools=tools.concat(VAULT_TOOLS, WA_TOOLS);
+    if(stationOn()) tools=tools.concat(VAULT_TOOLS, WA_TOOLS, LEADS_TOOLS);
     if(hasMeet && stationOn()) tools=tools.concat(MEET_TOOLS);
     if(stationOn()) tools=tools.concat(CLIENT_TOOLS);
     if(hasMorning) tools=tools.concat(MORNING_TOOLS);
