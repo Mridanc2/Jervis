@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v127" />
+<meta name="jervis-build" content="v128" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1624,10 +1624,24 @@
   // subscription) and nothing at all is sent to the paid key. The computer's last word on it is kept, so a
   // moment without the computer never falls back to paying.
   function brainHome(){ return cfg.brainHome===true && stationOn(); }
+  var homeStrong=false;        // at home he talks on Sonnet; a turn where he asks him to think hard runs on Opus
   (function(){
     var realFetch=window.fetch;
-    window.fetch=function(u){
-      try{ if(brainHome() && String((u && u.url) || u).indexOf("https://api.anthropic.com")===0) return Promise.reject(new Error("the paid brain is off during the trial")); }catch(e){}
+    window.fetch=function(u, init){
+      try{
+        if(brainHome() && String((u && u.url) || u).indexOf("https://api.anthropic.com")===0){
+          // Nothing reaches the paid key while the brain is at home. What Atlas does by himself in the background
+          // (a line unasked, tasks found in messages, who is waiting, a meeting's summary) asks the computer at home instead.
+          var b=null; try{ b=JSON.parse(init && init.body); }catch(e){}
+          if(!b || b.stream) return Promise.reject(new Error("the paid brain is off"));
+          if(b.max_tokens===1) return Promise.resolve(new Response('{"usage":{}}', { status:200, headers:{ "Content-Type":"application/json" } }));   // keeping the paid cache warm: nothing to do
+          if(b.tools && b.tools.length) return Promise.reject(new Error("this background job is not moved home yet"));
+          dbg("brain-home", "once chars="+String(init.body).length);
+          return realFetch.call(this, cfg.stationUrl.replace(/[/]+$/,"")+"/brain/once", { method:"POST",
+            headers:{ "Content-Type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" },
+            body:JSON.stringify({ model:"sonnet", system:b.system, messages:b.messages }) });
+        }
+      }catch(e){}
       return realFetch.apply(this, arguments);
     };
   })();
@@ -2673,16 +2687,21 @@
   function claudeStream(body, onText, onTool){
     body.stream=true;
     var sentAt=performance.now();
-    return fetch("https://api.anthropic.com/v1/messages",{
+    // With the brain at home, the same request goes to his computer (Claude Code on his subscription) and the
+    // same kind of answer comes back, so every action runs here on the phone exactly as it always did.
+    var home=brainHome();
+    if(home) dbg("brain-home", "ask tools="+((body.tools||[]).length)+" msgs="+((body.messages||[]).length));
+    return fetch(home ? cfg.stationUrl.replace(/[/]+$/,"")+"/brain/messages" : "https://api.anthropic.com/v1/messages",{
       method:"POST",
-      headers:{
+      headers: home ? { "Content-Type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" } : {
         "Content-Type":"application/json",
         "x-api-key":cfg.apiKey,
         "anthropic-version":"2023-06-01",
         "anthropic-dangerous-direct-browser-access":"true"
       },
-      body:JSON.stringify(body)
+      body:JSON.stringify(home ? Object.assign({}, body, { home_strong: homeStrong }) : body)
     }).then(function(r){
+      if(home && !r.ok) return r.json().then(function(j){ return { error:{ message:String((j && j.error) || "The brain at home did not answer.") } }; }, function(){ return { error:{ message:"The brain at home did not answer." } }; });
       if(!r.ok || !r.body || !r.body.getReader) return r.json();
       var reader=r.body.getReader(), dec=new TextDecoder(), buf="", data={ content:[], stop_reason:null }, parts={};
       function handle(ev){
@@ -2751,32 +2770,7 @@
     if(!hidden) vaultLog("me", text);
     if(history.length>16) history=history.slice(-16);
 
-    if(brainHome()){
-      if(hidden){ history.pop(); return; }               // nothing he did not say himself is sent anywhere in the trial
-      setState("thinking","THINKING…");
-      var thinkH=addMsg("jervis","…"), tH=performance.now(), voiceH= cfg.speak ? Speaker() : null;
-      homeBrainAsk(text).then(function(d){
-        if(!d || d.error || !d.text) throw new Error("no answer");
-        thinkH.remove();
-        var replyH=String(d.text).trim();
-        dbg("brain-home", "ms="+Math.round(performance.now()-tH)+" home="+(d.ms||0)+" turn="+(d.turn||0)+" chars="+replyH.length);
-        try{ trueWake(); }catch(e){}
-        history.push({role:"assistant", content:replyH});
-        mem.lastSeen=Date.now(); memSave();
-        addMsg("jervis", replyH);
-        lastSpoken=replyH; asksBack=/[?؟]["”')\]]*\s*$/.test(replyH);
-        vaultLog("nova", replyH);
-        if(voiceH){ voiceH.push(replyH); voiceH.end(); }
-        else { speak(replyH); setState("idle","TAP THE CORE TO SPEAK"); }
-      }).catch(function(){
-        thinkH.remove(); stopSpeaking(); history.pop();
-        dbg("brain-home", "failed ms="+Math.round(performance.now()-tH));
-        setState("idle","ERROR");
-        addMsg("error", L("The brain at home did not answer.","המוח בבית לא ענה."));
-      });
-      return;
-    }
-    if(!cfg.apiKey){
+    if(!cfg.apiKey && !brainHome()){
       setState("idle","NO KEY");
       addMsg("error", "I'm awake, but I need a brain. Open <b>⚙ Settings</b> and add your Anthropic API key — get one free at <a href='https://console.anthropic.com/settings/keys' target='_blank' rel='noopener'>console.anthropic.com</a>.");
       return;
@@ -2788,6 +2782,7 @@
     // working copy for this turn — grows if a server-side tool (web search) pauses
     var turn=history.slice();
     var askedStrong=/תחשוב (על זה )?(טוב|חזק|לעומק|היטב|רציני)|תפעיל את המוח החזק|think hard/i.test(String(text||""));
+    homeStrong=askedStrong && !hidden;
     var overToday=overHard() && !/בכל זאת|go on anyway/i.test(String(text||""));
     var turnModel= (askedStrong && !overToday) ? cfg.model : modelNow();
     var canClimb= turnModel!==cfg.model && !overToday, triedStrong=false;
