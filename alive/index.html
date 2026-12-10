@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v126" />
+<meta name="jervis-build" content="v127" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -4774,9 +4774,9 @@
     addMsg("jervis", hello);
   }
 
-  // The look: a short film of a blue and gold energy sphere (core.mp4). If the film does not play,
-  // the particle orb below is what shows, exactly as it was before.
-  if(window.coreMode===undefined) window.coreMode="video";
+  // The look is the particle orb below. He tried a filmed core (core.mp4) on 10 December and sent it back:
+  // it looked pasted on. The film code stays, switched off.
+  if(window.coreMode===undefined) window.coreMode="";
   if(window.coreFx===undefined) window.coreFx=false;
   // ---------- the core: a living particle orb ----------
   // Not a tidy sphere: uneven clusters of warm nodes that drift and swell like something breathing,
