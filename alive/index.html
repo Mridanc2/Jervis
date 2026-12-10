@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v125" />
+<meta name="jervis-build" content="v126" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -721,6 +721,7 @@
     var cc=calContext(); if(cc) slow.push(cc);
     var vc=vaultParts().moving; if(vc) out.push(vc);
     out.push("What you have cost him: about "+spendToday().nis.toFixed(1)+" shekels today (his daily limit for you is "+dayCap()+") and about "+spendMonth().nis.toFixed(0)+" shekels so far this month. These are your own estimates; say so if he asks, and do not bring it up yourself.");
+    try{ if(cfg.elKey && elWords()!=null) out.push("Your ElevenLabs voice has about "+elWords()+" spoken words left on his plan this month, as ElevenLabs reports it. Say so if he asks, and do not bring it up yourself."); }catch(e){}
     if(gUse()) out.push("Your voice now is the Google one, which has no daily allowance (used this month: "+gMonth().chars+" of a free million characters).");
     else if(cfg.elOn && cfg.elKey){ var vt=voiceToday(); out.push("Your good voice has a daily allowance of "+voiceCap()+" characters; today you have used "+vt.chars+"."+(vt.chars>=voiceCap() ? (otherVoice() ? " It is used up, so until tomorrow you sound like the phone's plain voice. Say so only if he asks why you sound different." : " It is used up, but this phone has no other voice installed for you yet, so you go on in your good voice.") : "")+" Long answers eat the allowance: one more reason to keep what you say short, and to put long material (a summary of documents, a list of findings) into a note or on the screen and say only its bottom line aloud."); }
     slow.push("HOW MUCH YOU SPEAK UP, as he set it. Aloud and unasked you speak only for: "+[sayOk("remind") ? "a reminder he asked for" : "", sayOk("leave") ? "time to leave for something in his calendar" : "", sayOk("readAlways") ? "every incoming message" : (sayOk("driveRead") ? "incoming messages while he is driving" : ""), sayOk("calls") ? "calls" : "", sayOk("opening") ? "a line when your screen comes up" : "", cfg.pulse!==false ? "and at most three lines a day of your own choosing" : ""].filter(Boolean).join("; ")+". Everything else you do quietly: it shows on the screen and waits. When he asks what is new (מה חדש, מה פספסתי, מה קורה), that is when you tell him, in one go and briefly, what piled up: messages marked new, missed calls, what you filed or opened for him. He can change any of this by telling you; use settings_set.");
@@ -2148,14 +2149,14 @@
         tk.innerHTML="";
         try{ document.getElementById("brandVer").textContent=BUILD.toUpperCase()+(window.NovaNative ? " · "+shellVer : "")+" · "+String((turnUse && turnUse.m) || (modelNow().match(/haiku|sonnet|opus/)||["?"])[0].charAt(0)).toUpperCase(); }catch(e){}   // which version this screen is running, first so it is never cut off
         var spNow=spendToday(), items=[["TASKS",open.length],["INBOX", sideNew]];
-        if(spendLevel()) items.push(["DAY","₪"+spNow.nis.toFixed(1)]);
-        var tileName={ TASKS:L("TASKS","משימות"), INBOX:L("INBOX","הודעות"), DAY:L("TODAY","היום") };
+        if(cfg.elKey){ elQuota(false); items.push(["WORDS", elWordsTxt()]); }             // he asked for words left with his voice, in place of what it costs
+        var tileName={ TASKS:L("TASKS","משימות"), INBOX:L("INBOX","הודעות"), WORDS:L("WORDS LEFT","מילים נשארו") };
         items.forEach(function(p){
           var kind= p[0]==="TASKS" ? "tasks" : (p[0]==="MEM" ? "facts" : "");
           var w=document.createElement("span"); w.className="tile";
           var v=document.createElement("b"); v.textContent=p[1]; w.appendChild(v);
           var n=document.createElement("i"); n.textContent=tileName[p[0]]||p[0]; w.appendChild(n);
-          if(p[0]==="DAY" && spendLevel()) w.className+=" hot";
+          if(p[0]==="WORDS" && elWords()!=null && elWords()<2000) w.className+=" hot";
           if(p[0]==="INBOX"){ w.className+=" tap"+(sideNew ? " hot" : ""); w.setAttribute("role","button"); w.onclick=function(){ showSide(!logBox().classList.contains("drawer")); }; }
           if(kind){ w.className+=" tap"; w.setAttribute("role","button"); w.onclick=function(){ openDetail(kind); }; }
           tk.appendChild(w);
@@ -2474,6 +2475,23 @@
     if(elAllowed()) return elOnly(text);
     return Promise.reject(why || new Error("no voice"));
   }
+  // What is left of the ElevenLabs plan this month, in characters, as ElevenLabs itself reports it.
+  // Shown to him as words (a spoken Hebrew word with its space is about five and a half characters).
+  var elQ={ left:null, reset:0, at:0, busy:false, err:"" };
+  function elQuota(force){
+    if(!cfg.elKey || elQ.busy) return;
+    if(!force && Date.now()-elQ.at<5*60000) return;
+    elQ.busy=true; elQ.at=Date.now();
+    fetch("https://api.elevenlabs.io/v1/user/subscription",{ headers:{ "xi-api-key":cfg.elKey } }).then(function(r){
+      if(!r.ok) throw new Error("http "+r.status); return r.json();
+    }).then(function(d){
+      elQ.left=Math.max(0,(+d.character_limit||0)-(+d.character_count||0)); elQ.reset=+d.next_character_count_reset_unix||0; elQ.err="";
+      dbg("el-left", "chars="+elQ.left);
+    }).catch(function(e){ elQ.err=String(e && e.message || e).slice(0,40); dbg("el-left", "failed "+elQ.err); }).then(function(){ elQ.busy=false; try{ renderHud(); }catch(e){} });
+  }
+  function elWords(){ return elQ.left==null ? null : Math.round(elQ.left/5.5); }
+  function elWordsTxt(){ var w=elWords(); if(w==null) return "?"; return w>=10000 ? Math.round(w/1000)+"K" : (w>=1000 ? (Math.round(w/100)/10)+"K" : String(w)); }
+  setTimeout(function(){ try{ elQuota(true); }catch(e){} }, 4000);
   function elOnly(text){
     var list= elModels || (isHe() ? ["eleven_v4_turbo","eleven_v4","eleven_v3_conversational","eleven_v3"] : ["eleven_flash_v2_5","eleven_multilingual_v2"]);
     var attempt=function(k){
@@ -2489,6 +2507,7 @@
         if(r.ok){
           elModels=list.slice(k); elModelName=list[k];
           var v=voiceToday(); v.chars+=String(text||"").length; try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){}
+          if(elQ.left!=null){ elQ.left=Math.max(0, elQ.left-String(text||"").length); } try{ elQuota(false); renderHud(); }catch(e){}
           if(v.chars>=voiceCap() && !v.said){ v.said=1; dbg("voice-cap", String(v.chars)); }
           return r.blob();
         }
@@ -4700,7 +4719,9 @@
       var now=$("#cfgNow"); now.textContent="";
       var ver=BUILD.toUpperCase()+(window.NovaNative ? " · "+shellVer : "")+" · "+String((modelNow().match(/haiku|sonnet|opus/)||["?"])[0]);
       var l1=document.createElement("div"); l1.textContent=L("Version ","גרסה ")+ver; now.appendChild(l1);
-      var l2=document.createElement("div"); l2.textContent=L("Atlas cost: today ","עלות אטלס: היום ")+"₪"+spendToday().nis.toFixed(1)+L(" of "," מתוך ")+"₪"+dayCap()+L(", this month ",", החודש ")+"₪"+spendMonth().nis.toFixed(0); now.appendChild(l2);
+      var l2=document.createElement("div"), wl=elWords();
+      l2.textContent= !cfg.elKey ? L("ElevenLabs voice is not set up.","הקול של ElevenLabs לא מוגדר.") : (wl==null ? L("Words left with the ElevenLabs voice: not known","מילים שנשארו בקול של ElevenLabs: לא ידוע")+(elQ.err ? " ("+elQ.err+")" : "") : L("Words left with the ElevenLabs voice: about ","מילים שנשארו בקול של ElevenLabs: בערך ")+wl.toLocaleString()+(elQ.reset ? L(", renews ",", מתחדש ב־")+new Date(elQ.reset*1000).toLocaleDateString("he-IL",{ day:"numeric", month:"numeric" }) : ""));
+      now.appendChild(l2); try{ elQuota(false); }catch(e){}
       var l3=document.createElement("div"), a=document.createElement("a"); a.textContent=L("What Atlas remembers","מה אטלס זוכר")+" ("+mem.facts.length+")";
       a.onclick=function(){ modal.classList.remove("show"); openDetail("facts"); }; l3.appendChild(a); now.appendChild(l3);
     }catch(e){}
