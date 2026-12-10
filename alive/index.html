@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v123" />
+<meta name="jervis-build" content="v124" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1619,11 +1619,30 @@
       body: body ? JSON.stringify(body) : undefined, signal:ctl.signal
     }).then(function(r){ return r.json(); }).then(function(d){ clearTimeout(timer); return d; }, function(e){ clearTimeout(timer); throw e; });
   }
+  // The trial: when the home computer says so, his words go to the brain there (Claude Code on his own
+  // subscription) and nothing at all is sent to the paid key. The computer's last word on it is kept, so a
+  // moment without the computer never falls back to paying.
+  function brainHome(){ return cfg.brainHome===true && stationOn(); }
+  (function(){
+    var realFetch=window.fetch;
+    window.fetch=function(u){
+      try{ if(brainHome() && String((u && u.url) || u).indexOf("https://api.anthropic.com")===0) return Promise.reject(new Error("the paid brain is off during the trial")); }catch(e){}
+      return realFetch.apply(this, arguments);
+    };
+  })();
+  function homeBrainAsk(text){
+    var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 45000);
+    return fetch(cfg.stationUrl.replace(/[/]+$/,"")+"/brain", {
+      method:"POST", headers:{ "content-type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" },
+      body:JSON.stringify({ text:text }), signal:ctl.signal
+    }).then(function(r){ return r.json(); }).then(function(d){ clearTimeout(timer); return d; }, function(e){ clearTimeout(timer); throw e; });
+  }
   var vaultCtx="", vaultUp=false;
   function vaultRefresh(){
     if(!stationOn()){ vaultCtx=""; vaultUp=false; return Promise.resolve(); }
     return station("/context").then(function(d){
       vaultCtx=String(d.context||""); vaultUp=!d.error;
+      if(!d.error){ var bh=(d.brain==="home"); if(cfg.brainHome!==bh){ cfg.brainHome=bh; save(); dbg("brain", bh ? "home" : "paid"); } }
       if(vaultUp && !cfg.vaultSeeded){
         cfg.vaultSeeded=true; save();
         var lines=mem.facts.map(function(f){ return "- "+f.text+" ("+f.d+")"; });
@@ -2713,6 +2732,31 @@
     if(!hidden) vaultLog("me", text);
     if(history.length>16) history=history.slice(-16);
 
+    if(brainHome()){
+      if(hidden){ history.pop(); return; }               // nothing he did not say himself is sent anywhere in the trial
+      setState("thinking","THINKING…");
+      var thinkH=addMsg("jervis","…"), tH=performance.now(), voiceH= cfg.speak ? Speaker() : null;
+      homeBrainAsk(text).then(function(d){
+        if(!d || d.error || !d.text) throw new Error("no answer");
+        thinkH.remove();
+        var replyH=String(d.text).trim();
+        dbg("brain-home", "ms="+Math.round(performance.now()-tH)+" home="+(d.ms||0)+" turn="+(d.turn||0)+" chars="+replyH.length);
+        try{ trueWake(); }catch(e){}
+        history.push({role:"assistant", content:replyH});
+        mem.lastSeen=Date.now(); memSave();
+        addMsg("jervis", replyH);
+        lastSpoken=replyH; asksBack=/[?؟]["”')\]]*\s*$/.test(replyH);
+        vaultLog("nova", replyH);
+        if(voiceH){ voiceH.push(replyH); voiceH.end(); }
+        else { speak(replyH); setState("idle","TAP THE CORE TO SPEAK"); }
+      }).catch(function(){
+        thinkH.remove(); stopSpeaking(); history.pop();
+        dbg("brain-home", "failed ms="+Math.round(performance.now()-tH));
+        setState("idle","ERROR");
+        addMsg("error", L("The brain at home did not answer.","המוח בבית לא ענה."));
+      });
+      return;
+    }
     if(!cfg.apiKey){
       setState("idle","NO KEY");
       addMsg("error", "I'm awake, but I need a brain. Open <b>⚙ Settings</b> and add your Anthropic API key — get one free at <a href='https://console.anthropic.com/settings/keys' target='_blank' rel='noopener'>console.anthropic.com</a>.");
