@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v134" />
+<meta name="jervis-build" content="v135" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -2655,12 +2655,13 @@
       if(run!==speakRun || busy) return;
       if(i>=chunks.length){ if(ended) afterSpeak(); return; }
       busy=true; setState("speaking","SPEAKING");
-      if(!useEL){ markAudio(); sayBrowser(chunks[i], function(){ if(run===speakRun) done(); }); return; }
+      if(!useEL){ markAudio(); try{ introCue(chunks[i]); }catch(e){} sayBrowser(chunks[i], function(){ if(run===speakRun) done(); }); return; }
+      var cueText=chunks[i];
       job(i+1);
       job(i).then(function(blob){
         if(run!==speakRun) return;
         var url=URL.createObjectURL(blob), next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; done(); };
-        elAudio=new Audio(url); elAudio.onended=next; elAudio.onerror=next; elAudio.onplaying=markAudio; elAudio.play().catch(next);
+        elAudio=new Audio(url); elAudio.onended=next; elAudio.onerror=next; elAudio.onplaying=function(){ markAudio(); try{ introCue(cueText); }catch(e){} }; elAudio.play().catch(next);
       }).catch(function(err){
         if(run!==speakRun) return;
         if(!elWarned && !/home voice|no voice|abort/i.test(String((err && err.message) || err))){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
@@ -4433,13 +4434,105 @@
   // He says "introduce yourself" in front of guests. The core goes on stage (more light, more current) and turns
   // into a picture for each thing Atlas names while he speaks; the words are Atlas's own, from the outline below.
   var introRun=0;
+  // ---------- the show on the core ----------
+  // 1. While he gathers himself (music, the look through the camera, the first thought) the screen runs a start-up
+  //    check with true numbers. 2. With his first word the points burst and write his name. 3. From then on they
+  //    draw what he is talking about, sentence by sentence, and the body beats with the music. 4. At the curtain
+  //    they burst once more and come home.
+  var stageHud=null, stageRun=0, cueLast="", cueT=null;
+  function stageBoot(){
+    var run=++stageRun;
+    try{ if(stageHud) stageHud.remove(); }catch(e){}
+    var box=document.createElement("div"); stageHud=box; box.setAttribute("aria-hidden","true");
+    box.style.cssText="position:fixed;left:0;right:0;top:46%;bottom:0;z-index:54;pointer-events:none;direction:rtl;padding:26px 30px 0;font-family:var(--mono);font-size:13px;letter-spacing:.06em;line-height:2;color:#8fe2ff;background:linear-gradient(to bottom, rgba(3,7,14,0), rgba(3,7,14,.96) 16%);opacity:0;transition:opacity .5s ease";
+    document.body.appendChild(box);
+    setTimeout(function(){ box.style.opacity="1"; }, 20);
+    var lines=[], put=function(label, value, ok){
+      if(run!==stageRun) return;
+      var row=document.createElement("div"); row.style.cssText="display:flex;justify-content:space-between;gap:14px;opacity:0;transform:translateY(6px);transition:opacity .25s ease, transform .25s ease;text-shadow:0 0 12px rgba(88,214,255,.45)";
+      var a=document.createElement("span"); a.textContent=label;
+      var b=document.createElement("span"); b.textContent=value; b.style.color= ok===false ? "#ffb070" : "#eaf8ff";
+      row.appendChild(a); row.appendChild(b); box.appendChild(row);
+      setTimeout(function(){ row.style.opacity="1"; row.style.transform="none"; }, 20);
+      try{ window.coreBurst && window.coreBurst(.12); }catch(e){}
+    };
+    var ears=false, eyes=false; try{ ears=!!(inApp && window.NovaNative.wakeRunning && window.NovaNative.wakeRunning()); }catch(e){}
+    try{ eyes=!!(window.NovaNative && (!window.NovaNative.cameraAllowed || window.NovaNative.cameraAllowed())); }catch(e){}
+    var open=0; try{ open=mem.tasks.filter(function(t){ return !t.done; }).length; }catch(e){}
+    lines.push(["ATLAS · "+BUILD, "מערכת עולה"]);
+    lines.push(["אוזניים", ears ? "מקשיב ✓" : "פתוחות ✓"]);
+    lines.push(["עיניים", eyes ? "מצלמה ✓" : "סגורות", eyes]);
+    lines.push(["קול", cfg.speak ? "מוכן ✓" : "מושתק", !!cfg.speak]);
+    lines.push(["משימות פתוחות", String(open)]);
+    lines.forEach(function(l, i){ setTimeout(function(){ put(l[0], l[1], l[2]); }, 250+i*420); });
+    // the home computer and the leads answer in their own time; each line appears when it is true
+    if(stationOn()){
+      var t0=performance.now();
+      station("/wa/brief", {}, 5000).then(function(){ var took=Math.round(performance.now()-t0); setTimeout(function(){ put("הבית", took+" ms ✓"); }, Math.max(0, 250+lines.length*420-took)); }, function(){ put("הבית", "לא עונה", false); });
+      station("/leads/read", {}, 6000).then(function(d){ var n=(d && d.open_leads || []).length; if(n) setTimeout(function(){ put("לידים פתוחים", String(n)); }, 2700); }, function(){});
+    }
+    setTimeout(function(){ put("כל המערכות", "פעילות ✓"); }, 250+7*420);
+  }
+  function stageBootEnd(){
+    stageRun++;
+    var box=stageHud; stageHud=null; if(!box) return;
+    box.style.opacity="0"; setTimeout(function(){ try{ box.remove(); }catch(e){} }, 600);
+  }
+  // what the points draw for what he is saying; the first that fits a sentence wins, a second one follows it
+  var CUES=[
+    [/מצלצל|מתקשר|שיחה|טלפון אלי/, "\uD83D\uDCDE"], [/וואטסאפ|הודעה|שולח ל/, "\uD83D\uDCAC"], [/רואה|מסתכל|עיניים|מצלמה|פקחתי/, "\uD83D\uDC41\uFE0F"],
+    [/פוליס|מסמכ|חיתום|רפואי/, "\uD83D\uDCC4"], [/לידים|לקוחות|לקוח /, "\uD83D\uDC64"], [/הזמנ|אתר|אפליקצי/, "\uD83D\uDCF1"], [/תזכור|שעון|בוקר|מעיר/, "\u23F0"],
+    [/מוזיק|שיר|מנגן/, "\uD83C\uDFB5"], [/משימ/, "\u2705"], [/נוהג|נהיגה|רכב/, "\uD83D\uDE97"], [/מה שמ|איך קוראים|מי כאן|מי פה|\?\s*$/, "\u2753"], [/נעים|שלום|ערב טוב|בוקר טוב|לילה טוב|צהריים טובים/, "\uD83D\uDC4B"]
+  ];
+  function introCue(text){
+    if(!showOn() || cfg.face===false) return;
+    text=String(text||"");
+    var found=[]; CUES.forEach(function(c){ var m=c[0].exec(text); if(m && found.every(function(f){ return f[1]!==c[1]; })) found.push([m.index, c[1]]); });
+    found.sort(function(a, b){ return a[0]-b[0]; });
+    clearTimeout(cueT);
+    var first=found[0] && found[0][1]===cueLast && found[1] ? found[1] : found[0], second=found.filter(function(f){ return f!==first; })[0];
+    if(!first) return;
+    cueLast=first[1]; window.coreStage=Math.max(window.coreStage||0, Date.now()+6000);
+    try{ window.coreShow && window.coreShow(first[1], second ? 2500 : 3400); }catch(e){}
+    if(second) cueT=setTimeout(function(){ if(showOn()){ cueLast=second[1]; try{ window.coreShow && window.coreShow(second[1], 3000); }catch(e){} } }, 2700);
+  }
+  // the music's own loudness, worked out once from the file, so the body can beat with it without touching the sound
+  var beatEnv=null, beatStep=.05, beatTick=null;
+  function beatLearn(url){
+    if(beatEnv || !window.fetch) return;
+    var AC=window.OfflineAudioContext || window.webkitOfflineAudioContext, LC=window.AudioContext || window.webkitAudioContext;
+    if(!AC || !LC) return;
+    fetch(url).then(function(r){ return r.arrayBuffer(); }).then(function(buf){
+      var oc=new AC(1, 2, 22050);
+      return new Promise(function(res, rej){ try{ var p=oc.decodeAudioData(buf, res, rej); if(p && p.then) p.then(res, rej); }catch(e){ rej(e); } });
+    }).then(function(ab){
+      var d=ab.getChannelData(0), n=Math.floor(ab.sampleRate*beatStep), out=[], top=0, i, j, sum;
+      for(i=0;i+n<=d.length;i+=n){ sum=0; for(j=i;j<i+n;j+=4) sum+=d[j]*d[j]; var v=Math.sqrt(sum/(n/4)); out.push(v); if(v>top) top=v; }
+      // keep what stands out above the running level: the beats, not the general loudness
+      var env=new Float32Array(out.length), avg=0;
+      for(i=0;i<out.length;i++){ avg+= (out[i]-avg)*.06; env[i]=Math.max(0, Math.min(1, (out[i]-avg*.9)/((top||1)*.45))); }
+      beatEnv=env; dbg("intro", "beat learned "+out.length);
+    }).catch(function(){ dbg("intro", "beat not learned"); });
+  }
+  function beatFollow(){
+    clearInterval(beatTick); var cur=0;
+    beatTick=setInterval(function(){
+      var a=introAudio, want=0;
+      if(a && beatEnv && !a.paused && showOn()){ var k=Math.floor((a.currentTime % (beatEnv.length*beatStep))/beatStep); want=(beatEnv[k]||0)*Math.min(1, .35+a.volume); }
+      cur+= (want-cur)*(want>cur ? .7 : .22); window.coreBeatAmp=cur;
+      if(!a && !showOn()){ clearInterval(beatTick); window.coreBeatAmp=0; }
+    }, 40);
+  }
   function introShow(){
-    var run=++introRun, shots=["\u2728","\uD83D\uDC41\uFE0F","\u2753"];
-    window.coreStage=Date.now()+60000;
+    var run=++introRun;
+    window.coreStage=Date.now()+60000; cueLast="";
+    stageBoot();
     var begin=function(){
       if(run!==introRun) return;
-      window.coreStage=Date.now()+shots.length*3500+3000;
-      shots.forEach(function(sym, i){ setTimeout(function(){ if(run===introRun){ try{ window.coreShow && window.coreShow(sym, 3000); }catch(e){} } }, 400+i*3500); });
+      window.coreStage=Date.now()+16000;
+      stageBootEnd();
+      try{ window.coreBurst && window.coreBurst(1); }catch(e){}
+      setTimeout(function(){ if(run===introRun){ try{ window.coreShow && window.coreShow("ATLAS", 3200); }catch(e){} } }, 380);
     };
     // the pictures start with his first spoken word, not with the thinking before it
     var started=false, obs=null, go=function(){ if(started) return; started=true; try{ obs && obs.disconnect(); }catch(e){} begin(); };
@@ -4548,6 +4641,9 @@
   // and the music comes back up for a few seconds and then leaves slowly.
   function introCurtain(a){
     showUntil=0; dbg("intro", "curtain");
+    window.coreStage=Date.now()+7000; clearTimeout(cueT);
+    try{ window.coreBurst && window.coreBurst(1.2); }catch(e){}
+    setTimeout(function(){ try{ window.coreShow && window.coreShow("ATLAS", 4200); }catch(e){} }, 500);
     var shut=function(){ try{ var s0=core.getAttribute("data-state"); if(s0!=="thinking" && s0!=="speaking") endListening(); }catch(e){} };
     shut(); setTimeout(shut, 600); setTimeout(shut, 1500);
     try{ if(a.paused){ a.volume=0.05; a.play().catch(function(){}); } }catch(e){}
@@ -4577,6 +4673,7 @@
         if(a.volume<want) a.volume=Math.min(want, a.volume+0.04); else if(a.volume>want) a.volume=Math.max(want, a.volume-0.1);
       }
     }, 120);
+    beatLearn(url); beatFollow();
     return a.play().then(function(){ dbg("intro", "music"); return true; }, function(){ if(introAudio===a) introAudio=null; dbg("intro", "music refused"); return false; });
   }
   // one frame through one of the phone's cameras, with nothing put on the screen
@@ -4657,7 +4754,7 @@
       dbg("intro", "music="+(hasMusic ? 1 : 0)+" pictures="+pics.length+" send="+(canSend ? 1 : 0));
       var outline="Speak now, to the guests, not to him. This is a show: you say in one breath who you are, and then you prove it in front of them."+(hasMusic ? " His wake-up music is playing under you; do not explain it." : "")+" This first part is about twenty seconds, no emoji at the start, never the same wording twice, and you do not read out the hour: "+
         "ONE, the entrance: a greeting that fits the hour (it is "+hm(now)+") and your name, said like someone who does not need the introduction. Four or five words. Then WHO YOU ARE, in two quick dry sentences with rhythm, not a list read from a page: you are "+cfg.name+"'s personal assistant and you do everything for him; you go into websites and apps on his phone by yourself, open orders, save his leads, read the medical documents and policies his clients send, to the last page, and you are his personal medical underwriter. Your own wording each time, all of these in it, said with the calm of someone who finds it easy. "+
-        (pics.length ? "THEN, you see them. The "+(pics.length>1 ? "pictures attached were" : "picture attached was")+" taken this second through the phone's camera"+(pics.length>1 ? "s (front, then back)" : "")+". Say outright that you have opened your eyes and are looking at them through the phone, and prove it: one or two dry sentences with two or three specific things you actually see in the room right now (how many people, where they sit, what is on the table, a colour, what someone is holding), things nobody could guess without looking. The picture is also on the phone's screen for them to see. This is the moment of the show, so do not rush past it and never skip it. Friendly; never about anyone's body, age or looks. "+
+        (pics.length ? "THEN, you see them. The "+(pics.length>1 ? "pictures attached were" : "picture attached was")+" taken this second through the phone's camera"+(pics.length>1 ? "s (front, then back)" : "")+". Say outright that you have opened your eyes and are looking at them through the phone, and prove it: one or two dry sentences with two or three specific things you actually see in the room right now (how many people, where they sit, what is on the table, a colour, what someone is holding), things nobody could guess without looking. The picture is also on the phone's screen for them to see. This is the moment of the show, so do not rush past it and never skip it. This is where your wit shows: after the plain proof, ONE dry, biting line in your own JARVIS manner about the scene itself (the mess on the table, the hour they chose for this, the look of people waiting to be impressed, what the room says about the evening), the kind of line that makes a room laugh. Aimed at the situation or at "+cfg.name+", never at a guest's body, age or looks, and never unkind. "+
                        "LAST, pick one guest you can see (not "+cfg.name+") and turn to that person by something neutral that singles them out (the colour of a shirt, where they sit, what they hold), and ask their name. If no guest can be made out in the picture, skip the seeing and simply ask the room who is here and what their names are. "
                      : "(You could not look through the camera this time, so say nothing about seeing.) LAST, ask the room who is here and what their names are. ")+
         "End on that question and stop: the microphone opens for their answer, and what you do with the name is in THE SHOW IS ON, which you are given from now on. "+
@@ -4907,11 +5004,19 @@
     var face={ m:0, goal:0, until:0, on:false, what:"", rgb:"" };
     var ring={ listen:0, think:0, due:0, waves:[] };
     function shapeOf(sym){
-      var S0=72, c=document.createElement("canvas"); c.width=S0; c.height=S0;
+      // a word (his name in letters) is drawn finer than a single symbol, and in his own light
+      var word=!/\p{Extended_Pictographic}/u.test(sym) && sym.length>1;
+      var S0= word ? 168 : 72, c=document.createElement("canvas"); c.width=S0; c.height=S0;
       var g=c.getContext("2d", { willReadFrequently:true });
       g.clearRect(0,0,S0,S0); g.textAlign="center"; g.textBaseline="middle";
-      g.font=Math.round(S0*.78)+"px 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol',sans-serif";
-      g.fillStyle="#fff"; g.fillText(sym, S0/2, S0/2+S0*.04);
+      if(word){
+        var fs0=Math.round(S0*.5); g.font="900 "+fs0+"px 'Orbitron','Segoe UI','Arial Black',sans-serif";
+        var mw=g.measureText(sym).width; if(mw>S0*.94){ fs0=Math.max(10, Math.floor(fs0*S0*.94/mw)); g.font="900 "+fs0+"px 'Orbitron','Segoe UI','Arial Black',sans-serif"; }
+        g.fillStyle="#8fe2ff"; g.fillText(sym, S0/2, S0/2);
+      } else {
+        g.font=Math.round(S0*.78)+"px 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol',sans-serif";
+        g.fillStyle="#fff"; g.fillText(sym, S0/2, S0/2+S0*.04);
+      }
       var d=g.getImageData(0,0,S0,S0).data, px=[], x, y, o, minX=S0, maxX=0, minY=S0, maxY=0;
       for(y=0;y<S0;y++) for(x=0;x<S0;x++){ o=(y*S0+x)*4; if(d[o+3]>90){ px.push(o); if(x<minX) minX=x; if(x>maxX) maxX=x; if(y<minY) minY=y; if(y>maxY) maxY=y; } }
       if(px.length<60) return false;                       // this phone cannot draw that symbol
@@ -4936,6 +5041,8 @@
       return true;
     };
     window.coreBack=function(){ face.goal=0; };
+    // on stage: the points fly apart and come home
+    var boom=0; window.coreBurst=function(k){ if(!reduce) boom=Math.max(boom, k||1); };
     // the first symbol drawn makes the phone load its picture font; do that once, quietly, before it is needed
     setTimeout(function(){ try{ shapeOf("⏰"); }catch(e){} }, 1500);
 
@@ -4999,6 +5106,9 @@
       // speech comes in syllables: the discharges arrive in uneven bursts rather than a steady hum
       var talk= state==="speaking" ? Math.max(0,(Math.sin(time*9)+Math.sin(time*14.3)*.6+Math.sin(time*23)*.3)/1.9) : .5;
       var R=Math.min(W,H)*.27*(1+S.pulse*beat), E=S.energy, heat=S.heat, wob=S.wob, unit=R/100;
+      // on stage the body breathes with the music: larger and brighter on every beat
+      var MB=Math.max(0, Math.min(1, window.coreBeatAmp||0)); if(MB>.01){ R*=1+.085*MB; E+=.5*MB; unit=R/100; }
+      boom*=Math.exp(-dt*2.4); if(boom<.004) boom=0;
       var cx=W/2+R*.05*Math.sin(time*.4), cy=H/2+R*.06*Math.sin(time*.27+2);
       if(face.goal && time>face.until) face.goal=0;
       face.m+=(face.goal-face.m)*Math.min(1,dt*(face.goal ? 3.4 : 2.6)); if(face.m<.004 && !face.goal){ face.m=0; face.on=false; }
@@ -5133,6 +5243,7 @@
         var d=1+wob*(.12*Math.sin(pt.x*2.3+time*.6)+.1*Math.sin(pt.y*3.1-time*.47+1.7)+.08*Math.sin(pt.z*2.7+time*.38+4.1));
         var hx=pt.x*d+wa*Math.sin(time*pt.f+pt.p1), hy=pt.y*d+wa*Math.sin(time*pt.f*1.3+pt.p2), hz=pt.z*d+wa*Math.sin(time*pt.f*.8+pt.p3);
         if(FE>0){ var br=1+.012*Math.sin(time*2.2+pt.p1); hx+=(T[i*3]*br-hx)*FE; hy+=(T[i*3+1]*br-hy)*FE; hz+=(T[i*3+2]-hz)*FE; }
+        if(boom){ var bk=1+boom*(1.1+1.7*((i*37)%100)/100); hx*=bk; hy*=bk; hz*=bk; }
         proj(hx, hy, hz);
         P[i*3]=ox; P[i*3+1]=oy; P[i*3+2]=oz; glow[i]*=fade;
       }
