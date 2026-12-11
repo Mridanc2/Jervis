@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v155" />
+<meta name="jervis-build" content="v156" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -3530,7 +3530,7 @@
       liveGone=true; waking=false;
       try{ stopSpeaking(); }catch(e){}
       try{ if(stationOn()) station("/debug", { lines:dbgBuf.splice(0, dbgBuf.length).concat(["old page closed itself "+BUILD]) }).catch(function(){}); }catch(e){}
-      setTimeout(function(){ try{ location.replace("about:blank"); }catch(e){} }, 400);
+      setTimeout(function(){ try{ location.replace("off.html"); }catch(e){} }, 400);
     }catch(e){}
   }, 1000);
   // The app heard his name and stopped listening, but its call never reached this page (11 December 2026: he called twice
