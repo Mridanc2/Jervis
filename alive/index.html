@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v150" />
+<meta name="jervis-build" content="v151" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1967,6 +1967,9 @@
   }
   setInterval(function(){ if(stationOn()) vaultRefresh(); }, 10*60000);
   var vaultTriedAt=0;
+  // without a paid key nothing asked the home computer at start, so for the first 40 seconds he spoke in the phone's
+  // backup voice and believed home was off. Now it is asked at once, and again after 3 and 8 seconds if it did not answer.
+  function homeFirst(n){ vaultTriedAt=Date.now(); vaultRefresh().then(function(){ if(vaultUp) dbg("home-first", "try="+(n+1)); else if(n<2) setTimeout(function(){ homeFirst(n+1); }, n ? 5000 : 3000); else dbg("home-first", "no answer"); }); }
   function vaultRetry(){ if(vaultUp || !stationOn() || Date.now()-vaultTriedAt<30000) return; vaultTriedAt=Date.now(); vaultRefresh(); }
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) vaultRetry(); });
   setInterval(function(){ if(!vaultUp && stationOn()){ var was=vaultUp; vaultRetry(); setTimeout(function(){ if(vaultUp && !was) dbg("home-back"); }, 8000); } }, 40000);
@@ -3475,7 +3478,19 @@
     }
   }
 
-  var nativeWake=false, waking=false, wakeCut=false, lateWake=false;
+  var nativeWake=false, waking=false, wakeCut=false, lateWake=false, seenWake="", missTicks=0;
+  // The app heard his name and stopped listening, but its call never reached this page (11 December 2026: he called twice
+  // after opening the app, home confirmed the name, and nothing happened until he pressed). The page now looks for itself:
+  // the ear has stopped, and the app's record shows a new wake-up that was never taken up here.
+  setInterval(function(){
+    try{
+      if(!nativeWake || !waking || listening || starting || (meet && meet.on) || core.getAttribute("data-state")!=="idle" || window.NovaNative.wakeRunning()){ missTicks=0; return; }
+      var hw=String(window.NovaNative.wakeHeard()||"");
+      if(!/^wake loud=/.test(hw) || hw===seenWake){ missTicks=0; return; }
+      if(++missTicks<2) return;
+      missTicks=0; dbg("wake-missed", hw.slice(0,80)); heardName();
+    }catch(e){}
+  }, 500);
   try{ nativeWake=!!(window.NovaNative && window.NovaNative.wakeStart); }catch(e){}
   function wakeOff(){
     if(!waking) return;
@@ -3516,7 +3531,7 @@
     }
   }catch(e){}
   function heardName(){
-    waking=false;
+    waking=false; missTicks=0; try{ seenWake=String(window.NovaNative.wakeHeard()||""); }catch(e){}
     if(onCall()){ dbg("wake-in-call"); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 20000); return; }   // he is on the phone: the name was not for Atlas
     var wasCut=wakeCut; wakeCut=false;
     if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
@@ -3734,7 +3749,7 @@
     if(asPassive && nativeWake){
       var on=false;
       try{ if(waking && window.NovaNative.wakeRunning()) return; on=window.NovaNative.wakeStart(); }catch(e){}
-      if(on){ if(!waking) dbg("wake-armed"); waking=true; return; }
+      if(on){ if(!waking){ dbg("wake-armed"); if(!seenWake){ try{ seenWake=String(window.NovaNative.wakeHeard()||"")||"-"; }catch(e){} } } waking=true; return; }
       // He called while the page was still loading: the app heard his name and is holding the microphone with his words,
       // but its call reached a page that was not ready and was lost. So the ear will not open, and the wake-up is taken up here.
       if(!lateWake && performance.now()<25000 && !(meet && meet.on)){
@@ -5369,7 +5384,7 @@
            : s==="speaking" ? { speed:1.3, energy:1.65, pulse:.015, heat:.25, wob:1.3, sig:40, volt:22 }
            : { speed:1, energy:1.12, pulse:.032, heat:0, wob:1, sig:12, volt:.7 };
     }
-    var RIM={ idle:[120,170,255], listening:[70,230,255], thinking:[255,156,64], speaking:[236,240,255] }, rimC=[120,170,255], voiceGlow=0, hear=0, washE=0;
+    var RIM={ idle:[120,170,255], listening:[110,225,255], thinking:[255,176,96], speaking:[190,225,255] }, rimC=[120,170,255], voiceGlow=0, hear=0;
     var pic={ img:null, ok:false, asked:false, m:0, a:0, b:0, kind:"" };
     var vid={ el:null, ok:false, asked:false, cv:null, g:null, mask:null, rate:.5, tint:[255,255,255] };
     var VTINT={ idle:[255,255,255], thinking:[255,196,140], listening:[150,226,255] };     // warm while he thinks, cool while he listens
@@ -5489,14 +5504,6 @@
       nuc.addColorStop(.25,"rgba(255,170,90,"+(.33*E*(1-.85*FE)*BODY)+")");
       nuc.addColorStop(1,"rgba(255,80,60,0)");
       ctx.fillStyle=nuc; ctx.beginPath(); ctx.arc(nx,ny,nr,0,TAU); ctx.fill();
-      // the whole body takes the colour of what he is doing: cyan listening, amber thinking, white speaking
-      washE+=((state==="listening" || state==="thinking" || state==="speaking" ? 1 : 0)-washE)*Math.min(1,dt*3);
-      if(washE>.02 && BODY>.05){
-        var wc=Math.round(rimC[0])+","+Math.round(rimC[1])+","+Math.round(rimC[2]), wa0=washE*BODY*(1-FE);
-        var wg=ctx.createRadialGradient(cx,cy,R*.15,cx,cy,R*1.8);
-        wg.addColorStop(0,"rgba("+wc+","+(.32*wa0)+")"); wg.addColorStop(.55,"rgba("+wc+","+(.17*wa0)+")"); wg.addColorStop(1,"rgba("+wc+",0)");
-        ctx.globalAlpha=1; ctx.fillStyle=wg; ctx.beginPath(); ctx.arc(cx,cy,R*1.8,0,TAU); ctx.fill();
-      }
 
       // depth: slow shafts of light leaving the heart, and the heart itself flaring with each syllable he speaks
       var fx= window.coreFx!==false ? (1-FE)*BODY : 0;
@@ -5650,7 +5657,7 @@
       // a shell of glass around the body: the rim catches light in the colour of what he is doing, a soft
       // highlight sits high on one side and a fainter one answers it from below, so it reads as a sphere
       if(fx>.05){
-        var gr=R*1.14, rcS=Math.round(rimC[0])+","+Math.round(rimC[1])+","+Math.round(rimC[2]), rimA=(.3+.3*voiceGlow+.3*washE+.12*Math.sin(time*.9))*E*fx;
+        var gr=R*1.14, rcS=Math.round(rimC[0])+","+Math.round(rimC[1])+","+Math.round(rimC[2]), rimA=(.3+.3*voiceGlow+.12*Math.sin(time*.9))*E*fx;
         var rim=ctx.createRadialGradient(cx,cy,gr*.7,cx,cy,gr*1.02);
         rim.addColorStop(0,"rgba("+rcS+",0)"); rim.addColorStop(.8,"rgba("+rcS+","+(rimA*.16)+")"); rim.addColorStop(.955,"rgba("+rcS+","+rimA+")"); rim.addColorStop(1,"rgba("+rcS+",0)");
         ctx.globalAlpha=1; ctx.fillStyle=rim; ctx.beginPath(); ctx.arc(cx,cy,gr*1.02,0,TAU); ctx.fill();
@@ -5851,7 +5858,7 @@
         try{ JSON.parse(window.NovaNative.pendingMessages()).forEach(function(m){ window.NovaBridge.onMessage(m); }); }catch(e){}
       }
     }
-    if(cfg.apiKey) vaultRefresh().then(wake, wake); else greet();   // with a brain, Jervis opens the conversation himself
+    if(cfg.apiKey) vaultRefresh().then(wake, wake); else { greet(); if(stationOn()) homeFirst(0); }   // with a brain, Jervis opens the conversation himself
     if(/[?#&]demo\b/.test(location.search+location.hash)) setTimeout(holoDemo, 600);
   }, 1700);
 
