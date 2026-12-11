@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v151" />
+<meta name="jervis-build" content="v152" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -305,7 +305,7 @@
   .core{transition:width .6s ease}
   @media(max-width:760px){
     .stage{--core:clamp(160px,min(52vw,25vh),250px)}
-    body.chat .stage{--core:clamp(150px,min(58vw,27vh),270px);padding:0}
+    body.chat .stage{--core:clamp(124px,min(42vw,20vh),210px);padding:0}
     body.chat .status{margin-top:calc(var(--core) * .2)}
   }
   @media(max-width:760px){
@@ -3479,6 +3479,22 @@
   }
 
   var nativeWake=false, waking=false, wakeCut=false, lateWake=false, seenWake="", missTicks=0;
+  // One page only. The app does not destroy its page when he closes it, and the process stays alive for the ear, so after
+  // "close and reopen" the old page went on living unseen beside the new one: it took wake-ups meant for the new page,
+  // answered in a second voice, and he had to press (11 December 2026, two pages seen in the log at once). The newest page
+  // writes its mark; a page that finds another mark there is the old one, and it shuts itself down.
+  var liveId=Date.now()+"-"+Math.random().toString(36).slice(2,8), liveGone=false;
+  try{ if(window.NovaNative) localStorage.setItem("atlasLivePage", liveId); }catch(e){}
+  setInterval(function(){
+    try{
+      if(liveGone || !window.NovaNative) return;
+      var cur=localStorage.getItem("atlasLivePage"); if(!cur || cur===liveId) return;
+      liveGone=true; waking=false;
+      try{ stopSpeaking(); }catch(e){}
+      try{ if(stationOn()) station("/debug", { lines:dbgBuf.splice(0, dbgBuf.length).concat(["old page closed itself "+BUILD]) }).catch(function(){}); }catch(e){}
+      setTimeout(function(){ try{ location.replace("about:blank"); }catch(e){} }, 400);
+    }catch(e){}
+  }, 1000);
   // The app heard his name and stopped listening, but its call never reached this page (11 December 2026: he called twice
   // after opening the app, home confirmed the name, and nothing happened until he pressed). The page now looks for itself:
   // the ear has stopped, and the app's record shows a new wake-up that was never taken up here.
