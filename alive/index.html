@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v148" />
+<meta name="jervis-build" content="v149" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -3475,7 +3475,7 @@
     }
   }
 
-  var nativeWake=false, waking=false, wakeCut=false;
+  var nativeWake=false, waking=false, wakeCut=false, lateWake=false;
   try{ nativeWake=!!(window.NovaNative && window.NovaNative.wakeStart); }catch(e){}
   function wakeOff(){
     if(!waking) return;
@@ -3735,6 +3735,12 @@
       var on=false;
       try{ if(waking && window.NovaNative.wakeRunning()) return; on=window.NovaNative.wakeStart(); }catch(e){}
       if(on){ if(!waking) dbg("wake-armed"); waking=true; return; }
+      // He called while the page was still loading: the app heard his name and is holding the microphone with his words,
+      // but its call reached a page that was not ready and was lost. So the ear will not open, and the wake-up is taken up here.
+      if(!lateWake && performance.now()<25000 && !(meet && meet.on)){
+        var lw=""; try{ lw=String(window.NovaNative.wakeHeard()||""); }catch(e){}
+        if(/^wake loud=/.test(lw)){ lateWake=true; dbg("wake-late", lw.slice(0,80)); heardName(); return; }
+      }
       waking=false;                             // the listener is not ready yet: the old way, for now
     }
     waking=false;                               // the app frees the microphone itself before it opens it
