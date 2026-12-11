@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v157" />
+<meta name="jervis-build" content="v158" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1903,10 +1903,19 @@
   // ---- the music, without opening its app (app 3.17) ----
   var hasTunes=false; try{ hasTunes=!!(window.NovaNative && window.NovaNative.mediaKey && window.NovaNative.musicPlay); }catch(e){}
   var MUSIC_TOOLS=[
-    { name:"music", description:"The music on his phone, directly, in one step, without opening Spotify or pressing its screen. do: next (the next song), previous, pause, play (go on with what was playing), find (start something by name: a song, an artist, an album or a playlist; put the name in what, as he said it, in the language it is written in), or what (which song is playing now). Use this for anything he asks about the music, never phone_open on Spotify. Go to phone_open only when this tool says it failed, or for something it cannot do (saving a song, choosing a speaker). Name a song only when the tool gave you its title. Except for what, say one short line before you call it; that line is the whole reply.",
+    { name:"music", description:"The music on his phone, directly, in one step, without opening Spotify or pressing its screen. do: next (the next song), previous, pause, play (go on with what was playing), find (start something by name: a song, an artist, an album or a playlist; put the name in what, as he said it, in the language it is written in), or what (which song is playing now). Use this for anything he asks about the music, also when he says to put music on or to open Spotify and play, never phone_open on Spotify. When it answers unverified, say only that you pressed, not that it is playing. Go to phone_open only when this tool says it failed, or for something it cannot do (saving a song, choosing a speaker). Name a song only when the tool gave you its title. Except for what, say one short line before you call it; that line is the whole reply.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["next","previous","pause","play","find","what"] }, what:strProp("For find: what to play, by name") }, required:["do"] } }
   ];
   function nowPlaying(){ var o={}; try{ var N=window.NovaNative; if(N && N.musicNow) o=JSON.parse(N.musicNow())||{}; }catch(e){ o={}; } return o; }
+  // looks at the player every 300 ms until it shows what was asked; null when the player cannot be seen at all
+  function musicWait(test, tries){
+    return new Promise(function(res){ var n=0; (function go(){
+      var np=nowPlaying(); if(!np.known) return res(n ? false : null);
+      if(test(np)) return res(true);
+      if(++n>=tries) return res(false);
+      setTimeout(go, 300);
+    })(); });
+  }
   function runMusicTool(name, inp){
     if(name!=="music") return null;
     var N=window.NovaNative, d=String((inp||{}).do||"");
@@ -1934,9 +1943,33 @@
       return { playing:!!w.playing, title:w.title||"", artist:w.artist||"" };
     }
     if(!/^(next|previous|pause|play)$/.test(d)) return { error:"do is next, previous, pause, play, find or what." };
+    // A press that is only sent proves nothing: v157 said "playing" while the phone stayed silent. So the player is
+    // read before and after, and he is told it worked only when the player itself shows it.
+    var before=nowPlaying(), slow="Do it through phone_open on Spotify this once, or tell him in a few words that it did not work.";
+    function song(){ var np=nowPlaying(); return np.title ? { ok:true, now_playing:{ title:np.title, artist:np.artist||"" } } : { ok:true }; }
+    function start(){
+      var st; try{ st=JSON.parse(N.musicStart()); }catch(e){ st={ error:"x" }; }
+      if(!st || st.error){ dbg("music", "start failed"); return { error:"Nothing started playing. "+slow }; }
+      var front=false; try{ front=!!N.onScreen(); }catch(e){}
+      return musicWait(function(np){ return np.playing===true; }, 16).then(function(v){
+        if(front && !st.quiet){ try{ N.comeBack(); }catch(e){} }
+        dbg("music", "start verified="+v);
+        return v ? song() : { error:"Spotify was asked to play but nothing is playing. "+slow };
+      });
+    }
+    if(d==="play" && !before.known && N.musicStart) return start();      // no player is open at all: a button would reach nobody
     var ok=false; try{ ok=!!N.mediaKey(d); }catch(e){}
-    dbg("music", d+" ok="+ok);
-    return ok ? { ok:true } : { error:"The phone did not take the button. Do it through phone_open on Spotify this once." };
+    if(!ok){ dbg("music", d+" ok=false"); return { error:"The phone did not take the button. "+slow }; }
+    if(!before.known){ dbg("music", d+" ok=true unverified"); return { ok:true, unverified:true }; }
+    var test= d==="pause" ? function(np){ return np.playing===false; }
+            : d==="play" ? function(np){ return np.playing===true; }
+            : function(np){ return (np.title||"")!==(before.title||"") && np.playing!==false; };
+    return musicWait(test, 9).then(function(v){
+      dbg("music", d+" verified="+v);
+      if(v) return d==="pause" ? { ok:true } : song();
+      if(d==="play" && N.musicStart) return start();
+      return { error:"The button was pressed but "+(d==="pause" ? "it is still playing" : d==="play" ? "nothing started playing" : "the song did not change")+". "+slow };
+    });
   }
   // Where he parked. The phone's place is taken once, when he says he parked or when he says he has arrived, and is
   // kept on this phone only. Asking where the car is gives the street, how far it is, and walking directions.
@@ -3199,7 +3232,8 @@
       // Actions whose answer holds nothing he needs to hear beyond "done": the line said before the action is the
       // whole reply, and the second round to the brain (3 to 5 seconds at home) is skipped. Anything that asks him
       // first, or that brings back something to tell, still goes back to the brain.
-      if(name==="pc_open" || name==="music") return out.ok===true;
+      if(name==="pc_open") return out.ok===true;
+      if(name==="music") return out.ok===true && !out.unverified;
       if(name==="pc_volume") return out.ok===true && ((inpOf[name]||{}).level!==undefined || (inpOf[name]||{}).mute!==undefined);
       if(name==="pc_power") return out.ok===true && !out.ask_first && !out.confirm_code && (inpOf[name]||{}).action==="lock";
       if(name==="leads_task_add" || name==="leads_update") return out.ok===true;
