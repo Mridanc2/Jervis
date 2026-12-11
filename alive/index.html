@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v152" />
+<meta name="jervis-build" content="v153" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -3743,6 +3743,14 @@
           return;
         }
         dbg("name-ok", (text==null ? "no-answer" : (said ? "heard" : "empty"))+" ms="+(Date.now()-t0));
+        // He said only the name and waited. The phone often makes two stray words of that, and they used to go to the
+        // brain, which rightly kept quiet, so to him nothing happened. Home heard the name alone: answer, and listen on.
+        if(said && said.replace(new RegExp(HOME_NAME.source,"gi"),"").replace(/[\s,.:;!?"'״׳-]+/g,"").length<2){
+          dbg("name-only", "home");
+          wokeAt=0; convo=true; chain=0; silent=0; asksBack=true;
+          var yes=L("Yes?","כן?"); addMsg("jervis", yes); speak(yes);
+          return;
+        }
         if(!hadBeep) blip();
         ask(f);
       };
