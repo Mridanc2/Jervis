@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v156" />
+<meta name="jervis-build" content="v157" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1900,6 +1900,44 @@
     }, off);
     return station(route, inp||{}, 40000).then(function(d){ dbg("pc", name+(inp && inp.action ? " "+inp.action : "")+(inp && inp.kind ? " "+inp.kind : "")+(inp && inp.do ? " "+inp.do : "")+(d && d.error ? " error" : (d && d.ask_first ? " ask" : " ok"))); return d; }, off);
   }
+  // ---- the music, without opening its app (app 3.17) ----
+  var hasTunes=false; try{ hasTunes=!!(window.NovaNative && window.NovaNative.mediaKey && window.NovaNative.musicPlay); }catch(e){}
+  var MUSIC_TOOLS=[
+    { name:"music", description:"The music on his phone, directly, in one step, without opening Spotify or pressing its screen. do: next (the next song), previous, pause, play (go on with what was playing), find (start something by name: a song, an artist, an album or a playlist; put the name in what, as he said it, in the language it is written in), or what (which song is playing now). Use this for anything he asks about the music, never phone_open on Spotify. Go to phone_open only when this tool says it failed, or for something it cannot do (saving a song, choosing a speaker). Name a song only when the tool gave you its title. Except for what, say one short line before you call it; that line is the whole reply.",
+      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["next","previous","pause","play","find","what"] }, what:strProp("For find: what to play, by name") }, required:["do"] } }
+  ];
+  function nowPlaying(){ var o={}; try{ var N=window.NovaNative; if(N && N.musicNow) o=JSON.parse(N.musicNow())||{}; }catch(e){ o={}; } return o; }
+  function runMusicTool(name, inp){
+    if(name!=="music") return null;
+    var N=window.NovaNative, d=String((inp||{}).do||"");
+    if(!hasTunes) return { error:"This needs the newer Atlas app on his phone (3.17). Until then do it through phone_open on Spotify." };
+    if(d==="find"){
+      var q=String(inp.what||"").replace(/\s+/g," ").trim(); if(!q) return { error:"Say what to play, in what." };
+      var front=false; try{ front=!!N.onScreen(); }catch(e){}
+      var a; try{ a=JSON.parse(N.musicPlay(q)); }catch(e){ a={ error:"Could not ask Spotify." }; }
+      if(!a || a.error){ dbg("music", "find failed"); return { error:(a&&a.error)||"Could not ask Spotify.", note:"Do it the slow way this once: phone_open Spotify, search, press play." }; }
+      return new Promise(function(res){ setTimeout(function(){
+        // his own voice also counts as sound on the phone, so silence proves a failure only while he is not speaking
+        var quiet=false; try{ quiet=(core.getAttribute("data-state")!=="speaking") && !N.musicPlaying(); }catch(e){}
+        if(front && !a.quiet){ try{ N.comeBack(); }catch(e){} }
+        var np=nowPlaying();
+        dbg("music", "find quiet="+quiet+" front="+front+" session="+(a.quiet ? 1 : 0)+" known="+(np.known ? 1 : 0));
+        if(np.known && np.playing===false && core.getAttribute("data-state")!=="speaking") quiet=true;
+        res(quiet ? { error: a.quiet ? "Spotify was asked but nothing is playing. Do it the slow way this once: phone_open Spotify, search, press play."
+                                     : "Spotify came up but nothing is playing. Look with phone_read and press play on the right result." }
+                  : (np.known && np.title ? { ok:true, asked:true, now_playing:{ title:np.title, artist:np.artist||"" } } : { ok:true, asked:true }));
+      }, 3500); });
+    }
+    if(d==="what"){
+      var w=nowPlaying(); dbg("music", "what known="+(w.known ? 1 : 0));
+      if(!w.known) return { error:"You cannot see what is playing from here (no player is open, or message access is off). Say so in a few words." };
+      return { playing:!!w.playing, title:w.title||"", artist:w.artist||"" };
+    }
+    if(!/^(next|previous|pause|play)$/.test(d)) return { error:"do is next, previous, pause, play, find or what." };
+    var ok=false; try{ ok=!!N.mediaKey(d); }catch(e){}
+    dbg("music", d+" ok="+ok);
+    return ok ? { ok:true } : { error:"The phone did not take the button. Do it through phone_open on Spotify this once." };
+  }
   // Where he parked. The phone's place is taken once, when he says he parked or when he says he has arrived, and is
   // kept on this phone only. Asking where the car is gives the street, how far it is, and walking directions.
   var hasPlace=false; try{ hasPlace=!!(window.NovaNative && window.NovaNative.placeNow && window.NovaNative.placeAllowed); }catch(e){}
@@ -1990,6 +2028,7 @@
   }
   function runVaultTool(name, inp){
     var pk=runParkTool(name, inp); if(pk!==null) return pk;
+    var mu=runMusicTool(name, inp); if(mu!==null) return mu;
     var pc=runPcTool(name, inp); if(pc!==null) return pc;
     var wa=runWaTool(name, inp); if(wa!==null) return wa;
     if(name!=="vault_search" && name!=="vault_read" && name!=="vault_write") return null;
@@ -2237,6 +2276,7 @@
     if(name==="work_queue") return ["task", inp && inp.done ? "MARKING AS HANDLED" : "WHAT WAITS FOR YOU",[]];
     if(name==="parking_save") return ["task","KEEPING THE PARKING SPOT",[String(inp.note||"").slice(0,40)]];
     if(name==="parking_find") return ["web","FINDING THE CAR",[]];
+    if(name==="music") return ["web", inp.do==="find" ? "PLAYING" : "MUSIC "+String(inp.do||"").toUpperCase(), inp.do==="find" ? [String(inp.what||"").slice(0,40)] : []];
     if(name==="alarm_set") return ["task","SETTING ALARM",[inp.time]];
     if(name==="night_mode") return ["memory", inp.on ? "NIGHT MODE ON" : "NIGHT MODE OFF", [inp.wake||""]];
     if(name==="watch_add") return ["web","WATCHING",[inp.what]];
@@ -2985,6 +3025,7 @@
     tools=tools.concat(INTRO_TOOLS);
     if(hasLater) tools=tools.concat(LATER_TOOLS);
     if(hasPlace) tools=tools.concat(PARK_TOOLS);
+    if(hasTunes) tools=tools.concat(MUSIC_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
     if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
     tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
@@ -3158,7 +3199,7 @@
       // Actions whose answer holds nothing he needs to hear beyond "done": the line said before the action is the
       // whole reply, and the second round to the brain (3 to 5 seconds at home) is skipped. Anything that asks him
       // first, or that brings back something to tell, still goes back to the brain.
-      if(name==="pc_open") return out.ok===true;
+      if(name==="pc_open" || name==="music") return out.ok===true;
       if(name==="pc_volume") return out.ok===true && ((inpOf[name]||{}).level!==undefined || (inpOf[name]||{}).mute!==undefined);
       if(name==="pc_power") return out.ok===true && !out.ask_first && !out.confirm_code && (inpOf[name]||{}).action==="lock";
       if(name==="leads_task_add" || name==="leads_update") return out.ok===true;
