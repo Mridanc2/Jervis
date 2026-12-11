@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v139" />
+<meta name="jervis-build" content="v140" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -2524,7 +2524,7 @@
     });
   }
   function voiceToday(){ var v=mem.voice; if(!v || v.day!==today()){ v=mem.voice={ day:today(), chars:0 }; } return v; }
-  function voiceCap(){ var c=Number(cfg.voiceCap); return c>0 ? c : 4000; }           // characters a day in the paid voice
+  function voiceCap(){ var c=Number(cfg.voiceCap); return c>0 ? c : (Date.now()<new Date(2027,0,3).getTime() ? 5000 : 4000); }   // he raised it to 5000 until his plan renews on 3.1.2027           // characters a day in the paid voice
   function otherVoice(){ try{ return !!(window.NovaNative && window.NovaNative.ttsCan && window.NovaNative.ttsCan(cfg.lang)) || (!window.NovaNative && !!window.speechSynthesis); }catch(e){ return false; } }
   function elUse(){ return hUse() || gUse() || (!!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice())); }
   function elAllowed(){ return !!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice()); }
