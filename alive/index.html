@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v144" />
+<meta name="jervis-build" content="v145" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1222,6 +1222,11 @@
         else done.music="His driving music could not be opened from here (this needs the Atlas app on his phone). Do not say it is playing.";
       }
     }
+    // the drive ends: where he stopped is kept as the parking spot, without a word and only if he already allowed location
+    if(inp.driving===false && wasDriving && hasPlace){
+      var mayPlace=false; try{ mayPlace=!!window.NovaNative.placeAllowed(); }catch(e){}
+      if(mayPlace){ try{ parkSave("", "arrived"); }catch(e){} done.parking="where he stopped is being kept as the parking spot; no need to mention it unless he asks"; }
+    }
     if(inp.after_meeting!==undefined){ cfg.meetAfter=!!inp.after_meeting; done.after_meeting=cfg.meetAfter; }
     if(inp.read_groups!==undefined){ cfg.readGroups=!!inp.read_groups; done.read_groups=cfg.readGroups; }
     if(inp.speak_up && typeof inp.speak_up==="object"){
@@ -1848,7 +1853,96 @@
     }, off);
     return station(route, inp||{}, 40000).then(function(d){ dbg("pc", name+(inp && inp.action ? " "+inp.action : "")+(inp && inp.kind ? " "+inp.kind : "")+(d && d.error ? " error" : (d && d.ask_first ? " ask" : " ok"))); return d; }, off);
   }
+  // Where he parked. The phone's place is taken once, when he says he parked or when he says he has arrived, and is
+  // kept on this phone only. Asking where the car is gives the street, how far it is, and walking directions.
+  var hasPlace=false; try{ hasPlace=!!(window.NovaNative && window.NovaNative.placeNow && window.NovaNative.placeAllowed); }catch(e){}
+  var PARK_TOOLS=[
+    { name:"parking_save", description:"Remember where his car is parked: takes the phone's place right now and keeps it. Use it when he says he parked, or asks you to remember where the car is. note: anything he adds in his own words (floor, row, level colour, side of the street); leave it out if he gave none. The place is also kept by itself when he tells you he has arrived and driving ends. Answer with one short line; if the result says rough, tell him the spot is approximate and ask for a word about the floor or the row only if he is in a car park.", input_schema:{ type:"object", properties:{ note:{type:"string"} } } },
+    { name:"parking_find", description:"Where his car is parked: the kept spot, since when, the street if known, his own note, and how far it is from where the phone is now. Use it when he asks where he parked or where the car is. Walking directions to the exact spot open by themselves in Google Maps on the phone, in front of him, so he is led all the way to the car; set navigate false only when he asks just to hear where it is. Tell him the street, how far and since when, and that the way is open on his screen; never read coordinates aloud.", input_schema:{ type:"object", properties:{ navigate:{type:"boolean"} } } }
+  ];
+  var placeWaiters={}, placeSeq=0;
+  function placeGet(waitMs, goodM){
+    return new Promise(function(res){
+      var id="p"+(++placeSeq)+Date.now().toString(36), over=false;
+      var end=function(o){ if(over) return; over=true; delete placeWaiters[id]; res(o); };
+      placeWaiters[id]=function(json){ var o=null; try{ o=JSON.parse(json); }catch(e){} end(o && typeof o==="object" ? o : { error:"bad-answer" }); };
+      try{ window.NovaNative.placeNow(id, waitMs, goodM||25); }catch(e){ end({ error:"no-app" }); }
+      setTimeout(function(){ end({ error:"no-answer" }); }, waitMs+6000);
+    });
+  }
+  function placeWhy(code){
+    return code==="location-off" ? "Location is switched off on the phone. He turns it on from the top pull-down panel, then says it again."
+         : code==="no-fix" ? "The phone could not find where it is right now (indoors or under ground, most likely). Nothing was kept."
+         : "The phone's location could not be read ("+code+"). Nothing was kept.";
+  }
+  function metresBetween(a, b){
+    var R=6371000, r=Math.PI/180, dLa=(b.lat-a.lat)*r, dLo=(b.lon-a.lon)*r;
+    var h=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)*Math.sin(dLo/2);
+    return Math.round(2*R*Math.asin(Math.min(1, Math.sqrt(h))));
+  }
+  function parkSave(note, by){
+    return placeGet(9000, 12).then(function(p){
+      if(!p || p.error){ dbg("park", "save failed "+(p && p.error)); return { error:placeWhy(p && p.error) }; }
+      var rough= p.acc<0 || p.acc>60 || p.age>120;
+      mem.park={ lat:p.lat, lon:p.lon, acc:p.acc, at:Date.now(), addr:String(p.address||"").slice(0,120), note:String(note||"").slice(0,160), rough:rough, by:by };
+      memSave();
+      dbg("park", "saved by="+by+" acc="+p.acc+" age="+p.age+(mem.park.addr ? " addr" : ""));
+      if(rough || p.acc>6) parkSharpen(mem.park.at);
+      var out={ saved:true, address:mem.park.addr||"not known", within_metres:p.acc };
+      if(mem.park.note) out.note=mem.park.note;
+      if(rough) out.rough= p.age>120 ? "This is where the phone was about "+Math.round(p.age/60)+" minutes ago; it could not get a fresh fix. The spot may be off."
+                                     : "The fix is only good to about "+(p.acc<0 ? "an unknown distance" : p.acc+" metres")+", as happens indoors or under ground.";
+      return out;
+    });
+  }
+  // The first fix answers him quickly. The phone then goes on listening to the satellites for a few more seconds, and a
+  // clearly sharper fix replaces the first one, as long as it is the same place (he may already be walking away).
+  function parkSharpen(at){
+    placeGet(14000, 5).then(function(q){
+      var k=mem.park;
+      if(!k || k.at!==at || !q || q.error || q.acc<0 || q.age>20) return;
+      var was= k.acc<0 ? 999 : k.acc, moved=metresBetween(q, k);
+      if(q.acc<=was*0.7 && moved<=was+q.acc){
+        k.lat=q.lat; k.lon=q.lon; k.acc=q.acc; k.rough= q.acc>60; if(q.address) k.addr=String(q.address).slice(0,120);
+        memSave(); dbg("park", "sharper acc="+q.acc+" was="+was+" moved="+moved);
+      } else dbg("park", "kept first acc="+was+" second="+q.acc+" moved="+moved);
+    });
+  }
+  function parkFind(inp){
+    var k=mem.park;
+    if(!k || typeof k.lat!=="number") return { error:"No parking spot is kept. It is kept when he says he parked, or when he says he has arrived at the end of a drive." };
+    var url="https://www.google.com/maps/dir/?api=1&destination="+k.lat.toFixed(6)+","+k.lon.toFixed(6)+"&travelmode=walking";
+    var allowed=false; try{ allowed=!!window.NovaNative.placeAllowed(); }catch(e){}
+    var here= allowed ? placeGet(6000) : Promise.resolve({ error:"no-permission" });
+    return here.then(function(p){
+      var mins=Math.max(0, Math.round((Date.now()-k.at)/60000));
+      var out={ address:k.addr||"not known", kept_at:new Date(k.at).toLocaleString("he-IL", { weekday:"long", hour:"2-digit", minute:"2-digit" }), minutes_ago:mins };
+      if(k.note) out.his_note=k.note;
+      if(k.rough) out.rough="The kept spot is approximate (within about "+(k.acc<0 ? "an unknown distance" : k.acc+" metres")+").";
+      if(p && !p.error && p.age<=180) out.metres_from_here=metresBetween(p, k);
+      else out.distance="not known, the phone could not find where it is now";
+      try{ addAction("ללכת לרכב", url, k.addr||""); }catch(e){}
+      var went=false;
+      if(!(inp && inp.navigate===false) && canOpenNow()){ try{ went=!!window.NovaNative.openLink(url); }catch(e){} }
+      out.map= went ? "walking directions to the car are open in Google Maps in front of him" : "a button that opens walking directions to the car is on the screen";
+      dbg("park", "find dist="+(out.metres_from_here===undefined ? "?" : out.metres_from_here)+" mins="+mins+(went ? " nav" : ""));
+      return out;
+    });
+  }
+  function runParkTool(name, inp){
+    if(name!=="parking_save" && name!=="parking_find") return null;
+    if(!hasPlace) return { error:"This needs the newer Atlas app on his phone (3.16)." };
+    if(name==="parking_find") return parkFind(inp);
+    var ok=false; try{ ok=!!window.NovaNative.placeAllowed(); }catch(e){}
+    if(!ok){
+      try{ window.NovaNative.requestPlace(); }catch(e){}
+      dbg("park", "asks permission");
+      return { error:"Atlas has no permission to read the phone's location yet. Android's own question is on his screen right now: he taps Allow (while using the app), then says it again. Nothing was kept." };
+    }
+    return parkSave(inp.note, "said");
+  }
   function runVaultTool(name, inp){
+    var pk=runParkTool(name, inp); if(pk!==null) return pk;
     var pc=runPcTool(name, inp); if(pc!==null) return pc;
     var wa=runWaTool(name, inp); if(wa!==null) return wa;
     if(name!=="vault_search" && name!=="vault_read" && name!=="vault_write") return null;
@@ -2082,6 +2176,8 @@
     if(name==="travel_time") return ["web","WORKING OUT THE DRIVE",[String(inp.from||"").slice(0,30)+" → "+String(inp.to||"").slice(0,30)]];
     if(name==="day_moments") return ["task","MARKING THE DAY",[(inp.moments||[]).map(function(m){ return m.at; }).join(" · ")]];
     if(name==="report_problem") return ["memory","NOTING A PROBLEM",[String(inp.what||"").slice(0,60)]];
+    if(name==="parking_save") return ["task","KEEPING THE PARKING SPOT",[String(inp.note||"").slice(0,40)]];
+    if(name==="parking_find") return ["web","FINDING THE CAR",[]];
     if(name==="alarm_set") return ["task","SETTING ALARM",[inp.time]];
     if(name==="night_mode") return ["memory", inp.on ? "NIGHT MODE ON" : "NIGHT MODE OFF", [inp.wake||""]];
     if(name==="watch_add") return ["web","WATCHING",[inp.what]];
@@ -2820,6 +2916,7 @@
     if(hasMorning) tools=tools.concat(MORNING_TOOLS);
     tools=tools.concat(INTRO_TOOLS);
     if(hasLater) tools=tools.concat(LATER_TOOLS);
+    if(hasPlace) tools=tools.concat(PARK_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
     if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
     tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
@@ -3234,6 +3331,7 @@
       f(o);
     };
     window.NovaBridge.onBrowserStart=function(){ brLoading=true; };
+    window.NovaBridge.onPlace=function(id, json){ var f=placeWaiters[id]; if(f) f(json); };
     window.NovaBridge.onBrowserLoad=function(){ brLoading=false; var w=brLoadWaiters; brLoadWaiters=[]; w.forEach(function(f){ f(); }); };
     window.NovaBridge.onBrowserShown=function(on){ brChipShow(!on); };
     window.NovaBridge.onBrowserClosed=function(){ brChipShow(false); };
