@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v149" />
+<meta name="jervis-build" content="v150" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -305,7 +305,7 @@
   .core{transition:width .6s ease}
   @media(max-width:760px){
     .stage{--core:clamp(160px,min(52vw,25vh),250px)}
-    body.chat .stage{--core:clamp(124px,min(42vw,20vh),210px);padding:0}
+    body.chat .stage{--core:clamp(150px,min(58vw,27vh),270px);padding:0}
     body.chat .status{margin-top:calc(var(--core) * .2)}
   }
   @media(max-width:760px){
@@ -5364,12 +5364,12 @@
     function goal(s){
       // on stage, while he introduces himself: brighter, faster, more current, whatever the state
       if(window.coreStage && Date.now()<window.coreStage) return { speed:2.1, energy:1.6, pulse:.03, heat:.45, wob:1.6, sig:60, volt:22 };
-      return s==="thinking" ? { speed:3.4, energy:1.55, pulse:.03, heat:1, wob:1.9, sig:54, volt:9 }
-           : s==="listening" ? { speed:1.5, energy:1.5, pulse:.06, heat:0, wob:1.35, sig:22, volt:3 }
-           : s==="speaking" ? { speed:1.3, energy:1.5, pulse:.015, heat:.25, wob:1.3, sig:36, volt:17 }
+      return s==="thinking" ? { speed:4.2, energy:1.7, pulse:.03, heat:1, wob:2, sig:60, volt:12 }
+           : s==="listening" ? { speed:1.5, energy:1.6, pulse:.05, heat:0, wob:1.35, sig:24, volt:4 }
+           : s==="speaking" ? { speed:1.3, energy:1.65, pulse:.015, heat:.25, wob:1.3, sig:40, volt:22 }
            : { speed:1, energy:1.12, pulse:.032, heat:0, wob:1, sig:12, volt:.7 };
     }
-    var RIM={ idle:[120,170,255], listening:[110,225,255], thinking:[255,176,96], speaking:[190,225,255] }, rimC=[120,170,255], voiceGlow=0;
+    var RIM={ idle:[120,170,255], listening:[70,230,255], thinking:[255,156,64], speaking:[236,240,255] }, rimC=[120,170,255], voiceGlow=0, hear=0, washE=0;
     var pic={ img:null, ok:false, asked:false, m:0, a:0, b:0, kind:"" };
     var vid={ el:null, ok:false, asked:false, cv:null, g:null, mask:null, rate:.5, tint:[255,255,255] };
     var VTINT={ idle:[255,255,255], thinking:[255,196,140], listening:[150,226,255] };     // warm while he thinks, cool while he listens
@@ -5413,7 +5413,9 @@
       var R=Math.min(W,H)*.27*(1+S.pulse*beat), E=S.energy, heat=S.heat, wob=S.wob, unit=R/100;
       // on stage the body breathes with the music: larger and brighter on every beat
       var MB=Math.max(0, Math.min(1, window.coreBeatAmp||0)); if(MB>.01){ R*=1+.085*MB; E+=.5*MB; unit=R/100; }
-      talkEase+=(( state==="speaking" ? talk : 0)-talkEase)*Math.min(1,dt*14); if(talkEase>.01){ R*=1+.07*talkEase; E+=.35*talkEase; unit=R/100; }
+      talkEase+=(( state==="speaking" ? talk : 0)-talkEase)*Math.min(1,dt*14); if(talkEase>.01){ R*=1+.12*talkEase; E+=.5*talkEase; unit=R/100; }
+      // while he listens the body breathes in a clear slow rhythm, so it is plain that the turn is yours
+      hear+=((state==="listening" ? 1 : 0)-hear)*Math.min(1,dt*5); if(hear>.01){ R*=1+.055*hear*Math.sin(time*4.2); unit=R/100; }
       if(state!==lastState){ if(state==="listening" || state==="thinking") boom=Math.max(boom,.14); lastState=state; }
       boom*=Math.exp(-dt*2.4); if(boom<.004) boom=0;
       var cx=W/2+R*.05*Math.sin(time*.4), cy=H/2+R*.06*Math.sin(time*.27+2);
@@ -5487,6 +5489,14 @@
       nuc.addColorStop(.25,"rgba(255,170,90,"+(.33*E*(1-.85*FE)*BODY)+")");
       nuc.addColorStop(1,"rgba(255,80,60,0)");
       ctx.fillStyle=nuc; ctx.beginPath(); ctx.arc(nx,ny,nr,0,TAU); ctx.fill();
+      // the whole body takes the colour of what he is doing: cyan listening, amber thinking, white speaking
+      washE+=((state==="listening" || state==="thinking" || state==="speaking" ? 1 : 0)-washE)*Math.min(1,dt*3);
+      if(washE>.02 && BODY>.05){
+        var wc=Math.round(rimC[0])+","+Math.round(rimC[1])+","+Math.round(rimC[2]), wa0=washE*BODY*(1-FE);
+        var wg=ctx.createRadialGradient(cx,cy,R*.15,cx,cy,R*1.8);
+        wg.addColorStop(0,"rgba("+wc+","+(.32*wa0)+")"); wg.addColorStop(.55,"rgba("+wc+","+(.17*wa0)+")"); wg.addColorStop(1,"rgba("+wc+",0)");
+        ctx.globalAlpha=1; ctx.fillStyle=wg; ctx.beginPath(); ctx.arc(cx,cy,R*1.8,0,TAU); ctx.fill();
+      }
 
       // depth: slow shafts of light leaving the heart, and the heart itself flaring with each syllable he speaks
       var fx= window.coreFx!==false ? (1-FE)*BODY : 0;
@@ -5640,7 +5650,7 @@
       // a shell of glass around the body: the rim catches light in the colour of what he is doing, a soft
       // highlight sits high on one side and a fainter one answers it from below, so it reads as a sphere
       if(fx>.05){
-        var gr=R*1.14, rcS=Math.round(rimC[0])+","+Math.round(rimC[1])+","+Math.round(rimC[2]), rimA=(.3+.3*voiceGlow+.12*Math.sin(time*.9))*E*fx;
+        var gr=R*1.14, rcS=Math.round(rimC[0])+","+Math.round(rimC[1])+","+Math.round(rimC[2]), rimA=(.3+.3*voiceGlow+.3*washE+.12*Math.sin(time*.9))*E*fx;
         var rim=ctx.createRadialGradient(cx,cy,gr*.7,cx,cy,gr*1.02);
         rim.addColorStop(0,"rgba("+rcS+",0)"); rim.addColorStop(.8,"rgba("+rcS+","+(rimA*.16)+")"); rim.addColorStop(.955,"rgba("+rcS+","+rimA+")"); rim.addColorStop(1,"rgba("+rcS+",0)");
         ctx.globalAlpha=1; ctx.fillStyle=rim; ctx.beginPath(); ctx.arc(cx,cy,gr*1.02,0,TAU); ctx.fill();
