@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v147" />
+<meta name="jervis-build" content="v148" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -305,7 +305,7 @@
   .core{transition:width .6s ease}
   @media(max-width:760px){
     .stage{--core:clamp(160px,min(52vw,25vh),250px)}
-    body.chat .stage{--core:clamp(96px,min(30vw,14vh),150px);padding:0}
+    body.chat .stage{--core:clamp(124px,min(42vw,20vh),210px);padding:0}
     body.chat .status{margin-top:calc(var(--core) * .2)}
   }
   @media(max-width:760px){
@@ -5358,10 +5358,10 @@
     function goal(s){
       // on stage, while he introduces himself: brighter, faster, more current, whatever the state
       if(window.coreStage && Date.now()<window.coreStage) return { speed:2.1, energy:1.6, pulse:.03, heat:.45, wob:1.6, sig:60, volt:22 };
-      return s==="thinking" ? { speed:3.2, energy:1.3, pulse:.02, heat:1, wob:1.7, sig:46, volt:7 }
-           : s==="listening" ? { speed:1.4, energy:1.2, pulse:.02, heat:0, wob:1.25, sig:16, volt:2 }
-           : s==="speaking" ? { speed:1.2, energy:1.25, pulse:.012, heat:.2, wob:1.2, sig:30, volt:15 }
-           : { speed:1, energy:1, pulse:.02, heat:0, wob:1, sig:10, volt:.5 };
+      return s==="thinking" ? { speed:3.4, energy:1.55, pulse:.03, heat:1, wob:1.9, sig:54, volt:9 }
+           : s==="listening" ? { speed:1.5, energy:1.5, pulse:.06, heat:0, wob:1.35, sig:22, volt:3 }
+           : s==="speaking" ? { speed:1.3, energy:1.5, pulse:.015, heat:.25, wob:1.3, sig:36, volt:17 }
+           : { speed:1, energy:1.12, pulse:.032, heat:0, wob:1, sig:12, volt:.7 };
     }
     var RIM={ idle:[120,170,255], listening:[110,225,255], thinking:[255,176,96], speaking:[190,225,255] }, rimC=[120,170,255], voiceGlow=0;
     var pic={ img:null, ok:false, asked:false, m:0, a:0, b:0, kind:"" };
@@ -5373,7 +5373,7 @@
     var ribbons=[];
     for(i=0;i<12;i++) ribbons.push({ r:1.2+rnd()*.5, e:.6+rnd()*.4, tx:rnd()*Math.PI, tz:rnd()*Math.PI, wf:.08+rnd()*.2, wp:rnd()*TAU, wa:.1+rnd()*.16,
       sp:(.55+rnd()*.9)*(rnd()<.5?-1:1), ph:rnd()*TAU, gold:i%3===1, twin:i%4===0 });
-    var bolts=[], boltDue=0;
+    var bolts=[], boltDue=0, talkEase=0, lastState="idle";
     function bolt(from, gen){
       var n0=from, tries=0;
       while(n0<0 || !adj[n0].length){ n0=Math.floor(Math.random()*N); if(++tries>14) return; }
@@ -5407,6 +5407,8 @@
       var R=Math.min(W,H)*.27*(1+S.pulse*beat), E=S.energy, heat=S.heat, wob=S.wob, unit=R/100;
       // on stage the body breathes with the music: larger and brighter on every beat
       var MB=Math.max(0, Math.min(1, window.coreBeatAmp||0)); if(MB>.01){ R*=1+.085*MB; E+=.5*MB; unit=R/100; }
+      talkEase+=(( state==="speaking" ? talk : 0)-talkEase)*Math.min(1,dt*14); if(talkEase>.01){ R*=1+.07*talkEase; E+=.35*talkEase; unit=R/100; }
+      if(state!==lastState){ if(state==="listening" || state==="thinking") boom=Math.max(boom,.14); lastState=state; }
       boom*=Math.exp(-dt*2.4); if(boom<.004) boom=0;
       var cx=W/2+R*.05*Math.sin(time*.4), cy=H/2+R*.06*Math.sin(time*.27+2);
       if(face.goal && time>face.until) face.goal=0;
