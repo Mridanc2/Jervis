@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v145" />
+<meta name="jervis-build" content="v146" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -245,6 +245,10 @@
   .hint a{color:var(--cyan)}
   .row{display:flex;gap:10px}.row>*{flex:1}
   .saverow{display:flex;gap:10px;margin-top:6px}
+  #cfgSheet h3{font-size:13px;color:var(--cyan);margin:20px 0 4px;font-weight:600}
+  #cfgSheet details{margin:20px 0 14px;border-top:1px solid var(--line);padding-top:12px}
+  #cfgSheet summary{cursor:pointer;font-size:13px;color:var(--txt-dim);margin-bottom:12px}
+  #cfgSheet .toggle span{padding-inline-end:12px}
   .btn{flex:1;border:none;padding:13px;font-size:15px;cursor:pointer;font-weight:600;font-family:var(--body);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
   .btn.primary{background:var(--cyan);color:#04222c}
   .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
@@ -410,31 +414,17 @@
 
   <!-- Settings -->
   <div class="modal" id="modal">
-    <div class="sheet">
-      <h2>ATLAS · CONFIG</h2>
+    <div class="sheet" id="cfgSheet" dir="rtl">
+      <h2>ATLAS · הגדרות</h2>
       <div id="cfgNow"></div>
-      <p class="sub">Atlas runs on Claude. Paste your Anthropic API key once and it stays on this device only (never sent anywhere except Anthropic).</p>
-
-      <div class="field">
-        <label>ANTHROPIC API KEY</label>
-        <input id="cfgKey" type="password" placeholder="sk-ant-…" />
-        <div class="hint">No key yet? Create one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Stored locally in your browser.</div>
-      </div>
 
       <div class="row">
         <div class="field">
-          <label>BRAIN</label>
-          <select id="cfgModel">
-            <option value="claude-sonnet-5-5">Sonnet 5.5 · balanced</option>
-            <option value="claude-haiku-5-5">Haiku 5.5 · fast/cheap</option>
-            <option value="claude-opus-5-5">Opus 5.5 · most capable</option>
-            <option value="claude-sonnet-4-6">Sonnet 4.6 · previous</option>
-            <option value="claude-haiku-4-5-20251001">Haiku 4.5 · previous</option>
-            <option value="claude-opus-4-8">Opus 4.8 · previous</option>
-          </select>
+          <label>איך לקרוא לך</label>
+          <input id="cfgName" type="text" placeholder="Commander" dir="auto" />
         </div>
         <div class="field">
-          <label>VOICE LANG</label>
+          <label>שפת הדיבור</label>
           <select id="cfgLang">
             <option value="en-US">English</option>
             <option value="he-IL">עברית</option>
@@ -448,105 +438,122 @@
         </div>
       </div>
 
-      <div class="field">
-        <label>YOUR NAME (how Atlas addresses you)</label>
-        <input id="cfgName" type="text" placeholder="Commander" />
-      </div>
-
-      <div class="field">
-        <label>ELEVENLABS API KEY (for her real voice)</label>
-        <input id="cfgElKey" type="password" placeholder="paste your ElevenLabs key" />
-        <div class="hint">From your ElevenLabs account → Profile → API key. Stored locally only. Without it, Atlas falls back to the basic browser voice.</div>
-      </div>
-      <div class="field">
-        <label>GOOGLE VOICE KEY (free Hebrew voice, up to a million characters a month)</label>
-        <input id="cfgGKey" type="password" placeholder="paste your Google Cloud API key" autocomplete="off" />
-        <div class="hint" id="gInfo">From Google Cloud → APIs &amp; Services → Credentials, with the Text-to-Speech API switched on. Stored on this phone only. When it is set, this is the voice Atlas speaks in.</div>
-      </div>
-      <div class="field">
-        <label>GOOGLE VOICE (a man's voice)</label>
-        <select id="cfgGVoice">
-          <option value="Charon">Charon</option><option value="Orus">Orus</option><option value="Fenrir">Fenrir</option><option value="Puck">Puck</option>
-          <option value="Algenib">Algenib</option><option value="Algieba">Algieba</option><option value="Alnilam">Alnilam</option><option value="Enceladus">Enceladus</option>
-          <option value="Iapetus">Iapetus</option><option value="Rasalgethi">Rasalgethi</option><option value="Sadaltager">Sadaltager</option><option value="Schedar">Schedar</option>
-          <option value="Umbriel">Umbriel</option><option value="Achird">Achird</option><option value="Sadachbia">Sadachbia</option><option value="Zubenelgenubi">Zubenelgenubi</option>
-        </select>
-        <div class="hint"><button type="button" id="gTry" style="padding:6px 12px">▶ Hear this voice</button> <span id="gTryInfo"></span></div>
-      </div>
-      <div class="field" id="pVoiceField">
-        <label>PHONE VOICE (free, used when the good voice runs out)</label>
-        <select id="cfgPVoice"><option value="">ברירת המחדל של הטלפון</option></select>
-        <div class="hint"><button type="button" id="pTry" style="padding:6px 12px">▶ Hear this voice</button> <span id="pInfo" dir="auto"></span></div>
-      </div>
-      <div class="field">
-        <label>GOOGLE HELPER KEY (Gmail and Drive, through your cloud helper)</label>
-        <input id="cfgBrainKey" type="password" placeholder="the key you set in Cloudflare" autocomplete="off" />
-        <div class="hint" id="brainInfo"></div>
-      </div>
-      <div class="field">
-        <label>HOME STATION PAIRING CODE (long memory on your computer)</label>
-        <input id="cfgPair" type="text" placeholder="station name and code" autocomplete="off" autocapitalize="off" dir="ltr" />
-        <div class="hint" id="pairInfo"></div>
-      </div>
-      <div class="field">
-        <label>VOICE ID</label>
-        <input id="cfgElVoice" type="text" placeholder="ElevenLabs voice id" />
-      </div>
-
+      <h3>קול</h3>
       <div class="toggle">
-        <span>Use ElevenLabs voice</span>
-        <label class="switch"><input type="checkbox" id="cfgElOn" checked /><span class="slider"></span></label>
-      </div>
-      <div class="toggle">
-        <span>Speak replies aloud</span>
+        <span>לענות בקול</span>
         <label class="switch"><input type="checkbox" id="cfgSpeak" checked /><span class="slider"></span></label>
       </div>
       <div class="toggle">
-        <span>Always listen for “Atlas” (no tap needed)</span>
+        <span>להשתמש בקול בתשלום (ElevenLabs)</span>
+        <label class="switch"><input type="checkbox" id="cfgElOn" checked /><span class="slider"></span></label>
+      </div>
+      <div class="field" id="pVoiceField">
+        <label>קול הטלפון (גיבוי, כשאין קול מהבית ואין קול בתשלום)</label>
+        <select id="cfgPVoice"><option value="">ברירת המחדל של הטלפון</option></select>
+        <div class="hint"><button type="button" id="pTry" style="padding:6px 12px">▶ להשמיע</button> <span id="pInfo" dir="auto"></span></div>
+      </div>
+
+      <h3>הקשבה והודעות</h3>
+      <div class="toggle">
+        <span>להקשיב תמיד לשם "אטלס" (בלי לגעת במסך)</span>
         <label class="switch"><input type="checkbox" id="cfgAlways" checked /><span class="slider"></span></label>
       </div>
       <div class="toggle">
-        <span>Read incoming WhatsApp messages and new emails aloud (Android app)</span>
-        <label class="switch"><input type="checkbox" id="cfgReadMsgs" checked /><span class="slider"></span></label>
-      </div>
-      <div class="toggle">
-        <span>… also on the phone speaker (off = only with headphones or in the car)</span>
-        <label class="switch"><input type="checkbox" id="cfgSpeakerRead" /><span class="slider"></span></label>
-      </div>
-      <div class="toggle">
-        <span>… and open tasks from them on her own</span>
-        <label class="switch"><input type="checkbox" id="cfgAutoTasks" checked /><span class="slider"></span></label>
-      </div>
-      <div class="toggle">
-        <span>… including group chats</span>
-        <label class="switch"><input type="checkbox" id="cfgReadGroups" /><span class="slider"></span></label>
-      </div>
-      <div class="toggle">
-        <span>Auto-send after voice</span>
+        <span>לשלוח לבד כשסיימתי לדבר</span>
         <label class="switch"><input type="checkbox" id="cfgAuto" checked /><span class="slider"></span></label>
       </div>
       <div class="toggle">
-        <span>Web access (live search)</span>
+        <span>להקריא הודעות וואטסאפ ומיילים חדשים (באפליקציה)</span>
+        <label class="switch"><input type="checkbox" id="cfgReadMsgs" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
+        <span>… גם ברמקול של הטלפון (כבוי = רק באוזניות או ברכב)</span>
+        <label class="switch"><input type="checkbox" id="cfgSpeakerRead" /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
+        <span>… ולפתוח מהן משימות לבד</span>
+        <label class="switch"><input type="checkbox" id="cfgAutoTasks" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
+        <span>… כולל קבוצות</span>
+        <label class="switch"><input type="checkbox" id="cfgReadGroups" /><span class="slider"></span></label>
+      </div>
+
+      <h3>יכולות</h3>
+      <div class="toggle">
+        <span>חיפוש חי באינטרנט</span>
         <label class="switch"><input type="checkbox" id="cfgWeb" checked /><span class="slider"></span></label>
       </div>
       <div class="toggle">
-        <span>Budget link (Rega Lifney)</span>
+        <span>חיבור לתקציב (רגע לפני)</span>
         <label class="switch"><input type="checkbox" id="cfgBudget" checked /><span class="slider"></span></label>
       </div>
-      <div class="hint">When on, Atlas can read your spending summary and tracker from this browser and record purchase decisions. The summary is sent to Anthropic along with your question. <a href="budget/" target="_blank" rel="noopener">Open the Budget page</a>.</div>
+      <div class="hint">כשזה דלוק, אטלס קורא את סיכום ההוצאות מהדפדפן הזה ורושם החלטות קנייה. <a href="budget/" target="_blank" rel="noopener">לדף התקציב</a>.</div>
 
+      <h3>זיכרון</h3>
       <div class="field">
-        <label>MEMORY</label>
         <div class="hint" id="memInfo"></div>
         <div class="saverow">
-          <button class="btn ghost" id="memShow">Show memory</button>
-          <button class="btn ghost" id="memErase">Erase memory</button>
+          <button class="btn ghost" id="memShow">להציג זיכרון</button>
+          <button class="btn ghost" id="memErase">למחוק זיכרון</button>
         </div>
       </div>
 
+      <details id="cfgAdv">
+        <summary>חיבורים ומפתחות (מתקדם)</summary>
+        <div class="hint" style="margin:0 0 12px">נשמר על המכשיר הזה בלבד. אין סיבה לגעת כאן כשהכול עובד.</div>
+        <div class="field">
+          <label>קוד החיבור למחשב בבית</label>
+          <input id="cfgPair" type="text" placeholder="station name and code" autocomplete="off" autocapitalize="off" dir="ltr" />
+          <div class="hint" id="pairInfo"></div>
+        </div>
+        <div class="field">
+          <label>מפתח ElevenLabs (הקול בתשלום)</label>
+          <input id="cfgElKey" type="password" placeholder="paste your ElevenLabs key" dir="ltr" />
+        </div>
+        <div class="field">
+          <label>מזהה הקול ב-ElevenLabs</label>
+          <input id="cfgElVoice" type="text" placeholder="ElevenLabs voice id" dir="ltr" />
+        </div>
+        <div class="field">
+          <label>מפתח העוזר בענן (ג'ימייל ודרייב)</label>
+          <input id="cfgBrainKey" type="password" placeholder="the key you set in Cloudflare" autocomplete="off" dir="ltr" />
+          <div class="hint" id="brainInfo"></div>
+        </div>
+        <div class="field">
+          <label>מפתח קול של גוגל (לא בשימוש)</label>
+          <input id="cfgGKey" type="password" placeholder="paste your Google Cloud API key" autocomplete="off" dir="ltr" />
+        </div>
+        <div class="field">
+          <label>קול של גוגל</label>
+          <select id="cfgGVoice">
+            <option value="Charon">Charon</option><option value="Orus">Orus</option><option value="Fenrir">Fenrir</option><option value="Puck">Puck</option>
+            <option value="Algenib">Algenib</option><option value="Algieba">Algieba</option><option value="Alnilam">Alnilam</option><option value="Enceladus">Enceladus</option>
+            <option value="Iapetus">Iapetus</option><option value="Rasalgethi">Rasalgethi</option><option value="Sadaltager">Sadaltager</option><option value="Schedar">Schedar</option>
+            <option value="Umbriel">Umbriel</option><option value="Achird">Achird</option><option value="Sadachbia">Sadachbia</option><option value="Zubenelgenubi">Zubenelgenubi</option>
+          </select>
+          <div class="hint"><button type="button" id="gTry" style="padding:6px 12px">▶ להשמיע</button> <span id="gTryInfo"></span></div>
+        </div>
+        <div class="field">
+          <label>מפתח Anthropic (סגור, המוח רץ מהבית)</label>
+          <input id="cfgKey" type="password" placeholder="sk-ant-…" dir="ltr" />
+        </div>
+        <div class="field">
+          <label>מוח</label>
+          <select id="cfgModel">
+            <option value="claude-sonnet-5-5">Sonnet 5.5 · balanced</option>
+            <option value="claude-haiku-5-5">Haiku 5.5 · fast/cheap</option>
+            <option value="claude-opus-5-5">Opus 5.5 · most capable</option>
+            <option value="claude-sonnet-4-6">Sonnet 4.6 · previous</option>
+            <option value="claude-haiku-4-5-20251001">Haiku 4.5 · previous</option>
+            <option value="claude-opus-4-8">Opus 4.8 · previous</option>
+          </select>
+        </div>
+      </details>
+
       <div class="saverow">
-        <button class="btn ghost" id="cfgClear">Clear chat</button>
-        <button class="btn primary" id="cfgSave">Save</button>
+        <button class="btn ghost" id="cfgClear">לנקות את השיחה</button>
+        <button class="btn primary" id="cfgSave">לשמור</button>
       </div>
     </div>
   </div>
@@ -1650,13 +1657,6 @@
       return realFetch.apply(this, arguments);
     };
   })();
-  function homeBrainAsk(text){
-    var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 45000);
-    return fetch(cfg.stationUrl.replace(/[/]+$/,"")+"/brain", {
-      method:"POST", headers:{ "content-type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" },
-      body:JSON.stringify({ text:text }), signal:ctl.signal
-    }).then(function(r){ return r.json(); }).then(function(d){ clearTimeout(timer); return d; }, function(e){ clearTimeout(timer); throw e; });
-  }
   var vaultCtx="", vaultUp=false;
   function vaultRefresh(){
     if(!stationOn()){ vaultCtx=""; vaultUp=false; return Promise.resolve(); }
@@ -2562,8 +2562,6 @@
       }
       if(s!=="idle") wakeOff();
     }
-    var sub=document.getElementById("coreSub");
-    if(sub) sub.textContent={ listening:"LISTENING", thinking:"PROCESSING", speaking:"SPEAKING" }[s] || (cfg.apiKey ? "ONLINE" : "STANDBY");
     if(label!==undefined){
       if(cfg.always && rec && !micBlocked && (label==="TAP THE CORE TO SPEAK" || label==="ONLINE · TAP TO SPEAK")) label="SAY “ATLAS”";
       if(isHe()) label=STATUS_HE[label] || label;
@@ -2681,7 +2679,7 @@
   // The voice model: the quick conversational one first, and the slower full-quality one if this account
   // or this voice cannot use it. Whatever worked is remembered until the page is reopened.
   var elModels=null;
-  var G_FREE=1000000, G_STOP=940000, gDown=0;
+  var G_STOP=940000, gDown=0;
   function gMonth(){ var k=today().slice(0,7), g=mem.gVoice; if(!g || g.month!==k){ g=mem.gVoice={ month:k, chars:0 }; } return g; }
   // the Google voice is used while there is a key, the month's free characters are not nearly gone, and it has not just failed
   function gUse(){ return !!(cfg.speak && cfg.gKey) && gMonth().chars<G_STOP && Date.now()>gDown; }
@@ -2831,7 +2829,14 @@
     list.forEach(function(v, i){ var x=document.createElement("option"); x.value=v.n; x.textContent="קול "+(i+1)+(v.net ? " (דורש רשת)" : ""); sel.appendChild(x); });
     sel.value=cfg.pVoice||""; if(sel.value!==(cfg.pVoice||"")) sel.value="";
     if(info) info.textContent= list.length ? "יש "+list.length+" קולות בעברית בטלפון. נסה כל אחד ותשאיר את קול הגבר שאתה אוהב." : "הטלפון עוד לא מסר את רשימת הקולות. סגור את ההגדרות ופתח שוב בעוד רגע.";
-    var play=function(){ pVoiceSet(sel.value); try{ stopSpeaking(); }catch(e){} sayPhone("היי "+cfg.name+", ככה אני נשמע בקול הזה.", function(){ pVoiceSet(cfg.pVoice); }); };
+    var play=function(){
+      pVoiceSet(sel.value); try{ stopSpeaking(); }catch(e){}
+      var ok=sayPhone("היי "+cfg.name+", ככה אני נשמע בקול הזה.", function(){ pVoiceSet(cfg.pVoice); });
+      // he pressed and nothing answered him (11 December 2026): say on the screen what happened, and write it down
+      dbg("phone-voice", "try "+sel.selectedIndex+(ok ? " started" : " refused"));
+      if(!ok) pVoiceSet(cfg.pVoice);
+      if(info) info.textContent= ok ? "משמיע עכשיו. אם לא שומעים כלום, בדוק שעוצמת המדיה בטלפון פתוחה." : "הטלפון לא הצליח להשמיע את הקול הזה. נסה שוב בעוד רגע.";
+    };
     sel.onchange=play; document.getElementById("pTry").onclick=play;
   }
   pVoiceSet(cfg.pVoice);
@@ -5110,6 +5115,7 @@
 
   // ---------- settings ----------
   function openSettings(){
+    try{ $("#cfgAdv").open=!stationOn(); }catch(e){}      // the keys stay folded away while everything is connected
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
     $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead; $("#cfgAutoTasks").checked=cfg.autoTasks;
     $("#cfgBrainKey").value=cfg.brainToken; $("#brainInfo").textContent= cloudOn() ? "Connected to "+cfg.brainUrl.replace(/^https:\/\//,"")+"." : "Not connected."; $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? "Paired"+(vaultUp ? " and reachable." : ", but the computer is not answering right now.")+" Paste a new code to change it, or type OFF to unpair." : "Not paired."; $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
