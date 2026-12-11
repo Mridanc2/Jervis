@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v146" />
+<meta name="jervis-build" content="v147" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -145,8 +145,11 @@
   .msgmenu button:disabled{color:var(--txt-dim);cursor:default}
   .ticker .tap{cursor:pointer;padding:9px 4px;margin:-9px 0;border-bottom:1px dotted rgba(127,219,255,.45)}
   .detail .sheet{direction:rtl;text-align:right}
-  .detail h2{display:flex;justify-content:space-between;align-items:center;letter-spacing:.06em;font-size:16px}
-  .detail .x{background:none;border:1px solid var(--line);color:var(--txt-dim);font:inherit;font-size:13px;padding:6px 12px;cursor:pointer}
+  /* the title with its close button stays in view while the list scrolls, and a wide close bar waits at the bottom, under the thumb */
+  .detail h2{display:flex;justify-content:space-between;align-items:center;letter-spacing:.06em;font-size:16px;position:sticky;top:-22px;z-index:2;margin:-22px -22px 0;padding:18px 22px 10px;background:#081320}
+  .detail .x{background:none;border:1px solid var(--cyan-soft);color:var(--cyan);font:inherit;font-size:15px;padding:10px 18px;cursor:pointer}
+  .detail .closebar{position:sticky;bottom:-22px;z-index:2;margin:14px -22px -22px;padding:12px 22px 22px;background:linear-gradient(180deg,rgba(6,16,28,0),#06101c 28%)}
+  .detail .closebar button{display:block;width:100%;background:rgba(127,219,255,.1);border:1px solid var(--cyan-soft);color:var(--cyan);font:inherit;font-size:16px;padding:14px;cursor:pointer}
   .detail .tabs{display:flex;gap:8px;margin:12px 0 6px}
   .detail .tabs button{flex:1;background:none;border:1px solid var(--line);color:var(--txt-dim);font:inherit;font-size:13px;padding:9px 6px;cursor:pointer}
   .detail .tabs button.on{color:var(--cyan);border-color:var(--cyan-soft)}
@@ -1721,6 +1724,7 @@
       input_schema:{ type:"object", properties:{ task:strProp("The task, short, in Hebrew, starting with a verb, with the person's name if there is one"), due:strProp("The date as YYYY-MM-DD, if he gave one"), phone:strProp("The client's phone, if known, so the task is tied to that lead") }, required:["task"] } },
     { name:"leads_lead_add", description:"Open a new lead or client in his leads app (שווה בדיקה), when he asks to. It needs a name, and a phone if he gave one; never guess a phone. If a lead with that phone is already open you are told, and then you update that one instead. It shows in the app the next time he opens it.",
       input_schema:{ type:"object", properties:{ name:strProp("The person's full name as he said it"), phone:strProp("The phone number, if he gave it"), type:{ type:"string", enum:LEAD_TYPES, description:"The kind of insurance, if he said" }, note:strProp("What it is about, short, in Hebrew") }, required:["name"] } },
+    { name:"work_queue", description:"What waits for his decision in his insurance work, prepared on his home computer from his WhatsApp and his leads app: clients waiting for his answer, each with a draft reply; follow-ups planned for today, each with a ready message; leads that cooled, each with a check-in message; and suggested lead updates (a client sent papers, fixed a meeting, said no). Use it when he asks what is waiting for him, who waits, what there is to send, or to go over the suggestions (מה מחכה לי). The first call of a day can take up to a minute. Go through it one item at a time, clients who wait first: say who, read the draft as written, and ask yes or no. He may change the wording by voice. On yes for a message: offer_action with kind whatsapp, the phone and the text; that opens the chat with the text ready and HE presses send, so never say it was sent. On yes for a lead update: leads_update with the leadId or phone, the status and the note, then work_queue again with done set to that id. On no to a suggestion: also mark it done. A draft marked as leaving something out needs that detail from him first. Nothing here is ever sent or written by itself.", input_schema:{ type:"object", properties:{ done:{ type:"array", items:{type:"string"}, description:"ids of suggested lead updates that were handled (written or declined)" } } } },
     { name:"leads_update", description:"Update an open lead in his leads app (שווה בדיקה) after a call or a meeting: add a note, and if he said so change the status, the next step and its date, or the kind of insurance. First find the lead with leads_read and pass its id (or its phone). Change only what he said. It is applied the next time he opens the app.",
       input_schema:{ type:"object", properties:{ leadId:strProp("The lead's id from leads_read"), name:strProp("The lead's name"), phone:strProp("The lead's phone from leads_read"), note:strProp("A short Hebrew summary of what was said or agreed"), status:{ type:"string", enum:LEAD_STATUSES, description:"The new status, only if it changed" }, task:strProp("The next step, short Hebrew starting with a verb"), deadline:strProp("The date of the next step, YYYY-MM-DD"), type:{ type:"string", enum:LEAD_TYPES } }, required:["name"] } }
   ];
@@ -1769,6 +1773,14 @@
     var route={ leads_delete:"/leads/delete", leads_connect:"/lead/pair", compare_docs:"/compare/list", compare_make:"/compare/make", wa_brief:"/wa/brief", leads_read:"/leads/read", leads_task_add:"/leads/task", leads_lead_add:"/leads/lead", leads_update:"/leads/update" }[name];
     if(name==="meeting_prep") return meetingPrep(inp||{});
     if(name==="call_summary") return callSummary(inp||{});
+    if(name==="work_queue"){
+      if(!stationOn()) return { error:"The home station is not paired on this device." };
+      var wq0=Date.now(), wqBody= inp && Array.isArray(inp.done) && inp.done.length ? { done:inp.done } : { list:true };
+      return station("/work/queue", wqBody, 90000).then(function(d){
+        try{ dbg("work-queue", wqBody.done ? "done "+(d && d.cleared) : "ok ms="+(Date.now()-wq0)+" wait="+((d.waiting_for_his_answer||[]).length)+" follow="+((d.follow_ups_today||[]).length)+" cool="+((d.cooled_leads||[]).length)+" suggest="+((d.suggested_lead_updates||[]).length)); }catch(e){}
+        return d;
+      }, function(){ return { error:"The home computer did not answer. It may be off." }; });
+    }
     if(!route) return null;
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     if(name==="leads_connect") return station("/lead/pair", {}, 15000).then(function(d){
@@ -1957,6 +1969,14 @@
   var vaultTriedAt=0;
   function vaultRetry(){ if(vaultUp || !stationOn() || Date.now()-vaultTriedAt<30000) return; vaultTriedAt=Date.now(); vaultRefresh(); }
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) vaultRetry(); });
+  setInterval(function(){ if(!vaultUp && stationOn()){ var was=vaultUp; vaultRetry(); setTimeout(function(){ if(vaultUp && !was) dbg("home-back"); }, 8000); } }, 40000);
+  setInterval(function(){
+    try{
+      if(!nativeWake || !cfg.always || listening || starting || convo || (meet && meet.on) || onCall()) return;
+      if(core.getAttribute("data-state")!=="idle" || window.NovaNative.wakeRunning()) return;
+      dbg("wake-rearm"); waking=false; startListening(true);
+    }catch(e){}
+  }, 15000);
   // pairing: one pasted code holds the station's address and its key
   function pairStation(code){
     code=String(code||"").trim();
@@ -2176,6 +2196,7 @@
     if(name==="travel_time") return ["web","WORKING OUT THE DRIVE",[String(inp.from||"").slice(0,30)+" → "+String(inp.to||"").slice(0,30)]];
     if(name==="day_moments") return ["task","MARKING THE DAY",[(inp.moments||[]).map(function(m){ return m.at; }).join(" · ")]];
     if(name==="report_problem") return ["memory","NOTING A PROBLEM",[String(inp.what||"").slice(0,60)]];
+    if(name==="work_queue") return ["task", inp && inp.done ? "MARKING AS HANDLED" : "WHAT WAITS FOR YOU",[]];
     if(name==="parking_save") return ["task","KEEPING THE PARKING SPOT",[String(inp.note||"").slice(0,40)]];
     if(name==="parking_find") return ["web","FINDING THE CAR",[]];
     if(name==="alarm_set") return ["task","SETTING ALARM",[inp.time]];
@@ -2400,6 +2421,7 @@
       });
       if(stationOn()) sheet.appendChild(mk("h3","","אלה העובדות הקצרות שבטלפון. הזיכרון הארוך שלו נמצא ב-Obsidian במחשב."));
     }
+    var bar=mk("div","closebar"), xb=mk("button","","סגור"); xb.type="button"; xb.onclick=closeDetail; bar.appendChild(xb); sheet.appendChild(bar);
     detailEl.innerHTML=""; detailEl.appendChild(sheet);
   }
   function renderHud(){
@@ -2407,7 +2429,7 @@
       var open=mem.tasks.filter(function(t){ return !t.done; }), b=budgetStatus();
       var brain=(cfg.model.match(/sonnet|haiku|opus/i)||["CLAUDE"])[0].toUpperCase();
       var capTxt=b.daily_cap ? b.cap_left_today+" NIS" : "NOT SET";
-      setText("hudBrain", cfg.apiKey ? brain : "NO KEY", cfg.apiKey ? "" : "warn");
+      setText("hudBrain", (cfg.apiKey || brainHome()) ? brain : "NO KEY", (cfg.apiKey || brainHome()) ? "" : "warn");
       setText("hudVoice", !cfg.speak ? "MUTED" : (gUse() ? "GOOGLE" : (cfg.elOn && cfg.elKey ? (elUse() ? "ELEVENLABS" : "BASIC TODAY") : "BROWSER")), cfg.speak ? "" : "off");
       setText("hudWeb", cfg.web ? "ON" : "OFF", cfg.web ? "" : "off");
       setText("hudLink", cfg.budget ? "ON" : "OFF", cfg.budget ? "" : "off");
@@ -4310,20 +4332,37 @@
     meetDraw(L("Reading the meeting…","קורא את הפגישה…"));
     station("/read", { path:note, full:true }).then(function(d){
       var text=String(d && d.text || ""); if(text.length<200) throw new Error("empty");
-      var model=cfg.model;
-      var body={ model:model, max_tokens:1500, system:"You are given the transcript of a meeting that "+cfg.name+", an insurance agent in Israel, recorded with the other side's knowledge. It was written down by a machine and has misheard words; read through them to what was meant, and never quote a doubtful word as fact. "+
-        "Write, in Hebrew, short and factual, with no opening and no closing: who he met and about what (two lines); what was agreed; numbers, sums, dates and names exactly as said, marking any you are unsure of with a question mark; what he promised to do and by when; what the other side promised; what is still open. If the recording is not a meeting with someone (silence, a television, a test), say so in one line and nothing else.",
-        messages:[{ role:"user", content:"The meeting: "+(title||"(no title)")+"\n\n"+text.slice(0,150000) }] };
-      if(/-5-5$/.test(model)) body.output_config={ effort:"low" };
-      return fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
-        headers:{ "Content-Type":"application/json", "x-api-key":cfg.apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
-        body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(j){
-          spendAdd(model, j.usage);
-          var sum=(j.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join("").trim();
-          if(j.error || !sum) throw new Error("no summary");
+      var model=cfg.model, SYS="You are given the transcript of a meeting that "+cfg.name+", an insurance agent in Israel, recorded with the other side's knowledge. It was written down by a machine and has misheard words; read through them to what was meant, and never quote a doubtful word as fact. "+
+        "Write, in Hebrew, short and factual, with no opening and no closing: who he met and about what (two lines); what was agreed; numbers, sums, dates and names exactly as said, marking any you are unsure of with a question mark; what he promised to do and by when; what the other side promised; what is still open. If the recording is not a meeting with someone (silence, a television, a test), say so in one line and nothing else.";
+      var askSum=function(sys, content){
+        var body={ model:model, max_tokens:1500, system:sys, messages:[{ role:"user", content:content }] };
+        if(/-5-5$/.test(model)) body.output_config={ effort:"low" };
+        return fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
+          headers:{ "Content-Type":"application/json", "x-api-key":cfg.apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
+          body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(j){
+            spendAdd(model, j.usage);
+            var t=(j.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join("").trim();
+            if(j.error || !t) throw new Error("no summary");
+            return t;
+          });
+      };
+      var head="The meeting: "+(title||"(no title)")+"\n\n", parts=[], whole;
+      if(text.length<=50000) whole=askSum(SYS, head+text);
+      else {
+        // cut at line ends into pieces of about 40,000 characters (roughly half an hour of talk each)
+        var rest=text; while(rest.length>45000){ var at=rest.lastIndexOf("\n", 40000); if(at<20000) at=40000; parts.push(rest.slice(0,at)); rest=rest.slice(at); } parts.push(rest);
+        dbg("meeting", "long parts="+parts.length+" chars="+text.length);
+        var sums=[], step=function(i){
+          if(i>=parts.length) return Promise.resolve();
+          meetDraw(L("Reading the meeting, part "+(i+1)+" of "+parts.length+"…","קורא את הפגישה, חלק "+(i+1)+" מתוך "+parts.length+"…"));
+          return askSum(SYS+" This is part "+(i+1)+" of "+parts.length+" of one long meeting; summarise only what is in this part.", head+parts[i]).then(function(t){ sums.push("Part "+(i+1)+":\n"+t); return step(i+1); });
+        };
+        whole=step(0).then(function(){ meetDraw(L("Putting the meeting together…","מחבר את הפגישה…")); return askSum(SYS+" What you are given here is not the transcript itself but summaries of its consecutive parts, in order. Merge them into one summary in the same form. What was said later overrides what was said earlier; keep every number, date and promise.", head+sums.join("\n\n")); });
+      }
+      return whole.then(function(sum){
           station("/write", { path:note, content:"\n## סיכום\n\n"+sum, mode:"append" }).catch(function(){});
           meetDraw("");
-          meetTalk("[From the app, not typed by him] The meeting \""+(title||"")+"\" that he recorded has ended. It was written down on his home computer (note "+note+") and this is the summary made from that transcript:\n\n"+sum+"\n\nFollow AFTER A MEETING from this summary instead of asking him how it went: update the lead and the person's note, open the tasks, set the reminders, then tell him in two or three sentences what was agreed and what you wrote down. Anything marked with a question mark you ask him about, once. A client file was opened for this meeting on his home computer and its card is on his screen: call client_file with action list, and if this client's file lacks something, end with one short sentence naming what is missing.");
+          meetTalk("[From the app, not typed by him] The meeting \""+(title||"")+"\" that he recorded has ended. It was written down on his home computer (note "+note+") and this is the summary made from that transcript:\n\n"+sum+"\n\nDo not ask him how it went, and do not write anything yet. Tell him in two or three sentences what was agreed. Then propose, in one breath, what you would write on the lead: the summary line, the new status, the next step and its date, and ask whether to write it. On his yes: call_summary once (with calendar_start when a time for the next meeting was fixed), then the other tasks and reminders he promised, and say in one line what was written. On his no: write nothing. Anything marked with a question mark you ask him about, once. A client file was opened for this meeting on his home computer and its card is on his screen: call client_file with action list, and if this client's file lacks something, end with one short sentence naming what is missing.");
         });
     }).catch(function(){ meetDraw(""); meetNote("📝 "+L("The meeting could not be read just now.","לא הצלחתי לקרוא את הפגישה כרגע."), L("Try again","נסה שוב"), function(){ meetSum(note, title); }); });
   }
@@ -4338,7 +4377,9 @@
         meetDraw("");
         var note=meet.note, title=meet.title, mins=Math.max(1, Math.round((Date.now()-meet.t0)/60000));
         if(!note) return;
-        meetNote("📝 "+L("The meeting is written down ("+mins+" min).","הפגישה תומללה ("+mins+" דק')."), L("Summarise it","סכם לי"), function(){ meetSum(note, title); });
+        // a real meeting is summarised by itself and Atlas proposes what to write on the lead; a short test keeps the button
+        if(mins>=3 && cfg.meetAuto!==false){ meetNote("📝 "+L("The meeting is written down ("+mins+" min). Summarising it…","הפגישה תומללה ("+mins+" דק'). מסכם…"), "", null); dbg("meeting", "auto-summary"); meetSum(note, title); }
+        else meetNote("📝 "+L("The meeting is written down ("+mins+" min).","הפגישה תומללה ("+mins+" דק')."), L("Summarise it","סכם לי"), function(){ meetSum(note, title); });
         clientFromMeeting(note, title, meet.t0);
       }
     };
@@ -5159,7 +5200,7 @@
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
     muteBtn.innerHTML=cfg.speak ? MUTE_ON : MUTE_OFF; muteBtn.classList.toggle("on",cfg.speak);
     modal.classList.remove("show");
-    setState("idle", cfg.apiKey ? "ONLINE · TAP TO SPEAK" : "ADD A KEY IN SETTINGS");
+    setState("idle", (cfg.apiKey || brainHome()) ? "ONLINE · TAP TO SPEAK" : "ADD A KEY IN SETTINGS");
   };
   $("#cfgClear").onclick=function(){ history=[]; logEl.innerHTML=""; modal.classList.remove("show"); greet(); };
   $("#memShow").onclick=function(){
@@ -5771,7 +5812,7 @@
   if(synth){ synth.onvoiceschanged=function(){}; }
   setTimeout(function(){
     $("#boot").classList.add("gone");
-    setState("idle", cfg.apiKey ? "TAP THE CORE TO SPEAK" : "ADD A KEY IN SETTINGS");
+    setState("idle", (cfg.apiKey || brainHome()) ? "TAP THE CORE TO SPEAK" : "ADD A KEY IN SETTINGS");
     setInterval(function(){
       if(convo && !listening && !starting && core.getAttribute("data-state")==="idle"){ if(++stuck>=2){ convo=false; chain=0; stuck=0; dbg("unstuck"); } } else stuck=0;
       rearm(0);
