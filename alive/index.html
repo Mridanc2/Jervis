@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v160" />
+<meta name="jervis-build" content="v161" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1287,6 +1287,27 @@
     { name:"phone_setup", description:"Open Android's accessibility settings so he can switch phone control on for Atlas. Use only when a phone_ tool said it is switched off and he agreed.",
       input_schema:{ type:"object", properties:{} } }
   ];
+  // ---- the phone's own basics: sound, silence, flashlight, brightness, a timer, each in one step (app 3.21) ----
+  var hasQuick=false; try{ hasQuick=!!(window.NovaNative && window.NovaNative.quickSet); }catch(e){}
+  var QUICK_TOOLS=[
+    { name:"phone_quick", description:"The phone's own basics, directly, in one step, never through its settings screens. what: volume (the sound level: level 0 to 100, or step up / down; stream media by default, which is the music and your own voice, or ring, or alarm), ringer (mode sound, vibrate or silent), dnd (do not disturb, on true or false; alarms still ring), torch (the flashlight, on true or false), brightness (the screen: level 0 to 100, step up / down, or auto true), timer (seconds, and a short label if he gave one; a kitchen timer in the phone's clock, not an alarm for an hour of the day). Use it whenever he asks for one of these on the phone; for the computer there is pc_volume, for the player itself there is music. Say one short line before you call it; that line is the whole reply.",
+      input_schema:{ type:"object", properties:{ what:{ type:"string", enum:["volume","ringer","dnd","torch","brightness","timer"] }, level:{ type:"integer", description:"0 to 100" }, step:{ type:"string", enum:["up","down"] }, stream:{ type:"string", enum:["media","ring","alarm"] }, mode:{ type:"string", enum:["sound","vibrate","silent"] }, on:{ type:"boolean" }, auto:{ type:"boolean" }, seconds:{ type:"integer" }, label:strProp("For a timer: what it is for") }, required:["what"] } }
+  ];
+  function runQuickTool(name, inp){
+    if(name!=="phone_quick") return null;
+    inp=inp||{};
+    if(!hasQuick) return { error:"This needs the newer Atlas app on his phone (3.21)." };
+    var w=String(inp.what||"");
+    if((w==="dnd" || w==="torch") && typeof inp.on!=="boolean") return { error:"Say on: true or false." };
+    if(w==="ringer" && !inp.mode) return { error:"Say the mode: sound, vibrate or silent." };
+    if(w==="timer" && !(inp.seconds>0)) return { error:"Say how many seconds." };
+    var o; try{ o=JSON.parse(window.NovaNative.quickSet(JSON.stringify(inp))); }catch(e){ o={ error:"The phone gave an unreadable answer." }; }
+    dbg("quick", w+" "+(o.error ? "error "+String(o.error).slice(0,50) : o.needs_permission ? "needs-permission" : "ok="+o.ok+(o.level!==undefined ? " level="+o.level : "")));
+    if(o.needs_permission) return { error:"Not done yet. Android asks him, once, for a permission: "+o.needs_permission+". The right settings screen was just opened on his phone. Tell him to find Atlas there, switch it on, and ask again; you cannot switch it on for him." };
+    if(!o.error && o.ok!==true) return { error:"The phone did not change it. Tell him plainly that it did not work." };
+    return o;
+  }
+  var lastScreen="";
   function runPhoneTool(name, inp){
     if(name==="contact_find"){
       var q=String((inp||{}).name||"").trim(); if(!q) return { error:"Give the name to look for." };
@@ -1327,8 +1348,9 @@
     var on=false; try{ on=N.handsEnabled(); }catch(e){}
     // after asking the phone to open an app: is her own screen still the one in front? then it did not open
     var cameUp=function(o){
-      return pause(1600).then(function(){
-        var still=false; try{ still=!!(N.onScreen && N.onScreen()); }catch(e){}
+      var t0=Date.now(), front=function(){ try{ return !!(N.onScreen && N.onScreen()); }catch(e){ return false; } };
+      return pause(400).then(function wait(){ return (front() && Date.now()-t0<1600) ? pause(200).then(wait) : 0; }).then(function(){
+        var still=front();
         dbg("phone", "open "+(still ? "FAILED" : "ok")+" asked="+String(inp.app||"").slice(0,24)+" got="+String(o.opened||"").slice(0,24)+" pkg="+String(o["package"]||"?").slice(0,48));
         return !still;
       });
@@ -1343,7 +1365,24 @@
       });
     }
     if(!on) return { error:"Phone control is switched off. He has to switch on 'Atlas' under Accessibility in Android's settings, once. Tell him that in one sentence, and offer to open that screen for him (phone_setup)." };
-    var read=function(ms){ return pause(ms).then(function(){ return J(N.handsRead()); }); };
+    // The screen used to be read a fixed 1.3 seconds after every press, ready or not. Now it is looked at every quarter
+    // of a second, and read as soon as it has changed and then stood still with something on it. A screen that did not
+    // change, or is nearly empty (still loading), gets the whole time it always had.
+    var sig=function(r){ var c=(r||{}).screen; return c ? JSON.stringify([c.app,c.text,c.elements]) : ""; };
+    var keep=function(r){ lastScreen=sig(r); return r; };
+    var read=function(ms){ return pause(ms).then(function(){ return keep(J(N.handsRead())); }); };
+    var settle=function(ms, pkg){
+      if(cfg.smartWait===false) return read(ms);
+      var from=Date.now(), was=lastScreen, prev="";
+      return pause(Math.min(350, ms)).then(function look(){
+        var r=J(N.handsRead()), g=sig(r), c=r.screen||{}, gone=Date.now()-from;
+        var full=(c.elements||[]).length>=4 && String(c.text||"").length+(c.elements||[]).length*8>=60;
+        if(gone>=ms || c.owner_only) return keep(r);
+        if(full && g===prev && g!==was && (!pkg || c.app===pkg)){ dbg("phone", "ready ms="+gone+" of="+ms); return keep(r); }
+        prev=g;
+        return pause(Math.min(250, Math.max(0, ms-gone))).then(look);
+      });
+    };
     if(name==="note_write"){
       if(!N.noteShare) return { error:"Writing a note in one step needs the newer Atlas app (3.20). Until then put the whole text in the note's title field, and say so." };
       var ns=J(N.noteShare(String(inp.title||""), String(inp.text||"")));
@@ -1385,7 +1424,14 @@
     if(name==="phone_open"){
       var o=J(N.handsOpen(String(inp.app||"")));
       if(o.error){ dbg("phone", "open error: "+String(o.error).slice(0,80)); return o; }
-      return cameUp(o).then(function(up){ return up ? read(600) : notUp(o); });
+      return cameUp(o).then(function(up){
+        if(!up) return notUp(o);
+        return settle(1800, o["package"]).then(function(r){
+          // typing a note on Keep's own screen took him 53 seconds; handing it over whole takes a few
+          if(N.noteShare && String(o["package"]||"").indexOf("keep")>=0) r.hint="If he wants a NEW note written, call note_write now with the whole text. It works on this phone, even if it failed earlier. Do not press or type here for that.";
+          return r;
+        });
+      });
     }
     var a=null;
     if(name==="phone_tap") a={ action:"tap", id:inp.id };
@@ -1395,8 +1441,8 @@
     if(!a) return { error:"Unknown phone action." };
     var r=J(N.handsAct(JSON.stringify(a)));
     if(r.error){ dbg("phone", name+" refused"); return r; }
-    if(r.empty){ dbg("phone", "type left the field empty"); return read(1300).then(function(s){ s.warning="The field is still empty after typing. The text was NOT entered; do not say that it was."; return s; }); }
-    return read(1300);
+    if(r.empty){ dbg("phone", "type left the field empty"); return settle(1300).then(function(s){ s.warning="The field is still empty after typing. The text was NOT entered; do not say that it was."; return s; }); }
+    return settle(1300);
   }
 
   // ---- the camera: she looks at what he points the phone at ----
@@ -2104,6 +2150,7 @@
   function runVaultTool(name, inp){
     var pk=runParkTool(name, inp); if(pk!==null) return pk;
     var mu=runMusicTool(name, inp); if(mu!==null) return mu;
+    var qk=runQuickTool(name, inp); if(qk!==null) return qk;
     var pc=runPcTool(name, inp); if(pc!==null) return pc;
     var wa=runWaTool(name, inp); if(wa!==null) return wa;
     if(name!=="vault_search" && name!=="vault_read" && name!=="vault_write") return null;
@@ -2360,6 +2407,7 @@
     if(name==="phone_open") return ["web","OPENING APP",[inp.app]];
     if(name==="phone_read") return ["web","READING SCREEN",[]];
     if(name==="phone_tap") return ["web","PRESSING",["#"+inp.id]];
+    if(name==="phone_quick") return ["task",String(inp.what||"PHONE").toUpperCase(),[String(inp.level!==undefined ? inp.level+"%" : inp.step||inp.mode||(inp.seconds ? inp.seconds+"s" : inp.on===undefined ? "" : inp.on ? "ON" : "OFF"))]];
     if(name==="note_write") return ["task","WRITING A NOTE",[String(inp.title||inp.text||"").slice(0,40)]];
     if(name==="phone_type") return ["web","TYPING",[String(inp.text||"").slice(0,40)]];
     if(name==="phone_scroll") return ["web","SCROLLING",[inp.direction]];
@@ -3106,6 +3154,7 @@
     if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
     tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
     if(hasHands) tools=tools.concat(PHONE_TOOLS);
+    if(hasQuick) tools=tools.concat(QUICK_TOOLS);
     if(hasCalls) tools=tools.concat(CALL_TOOLS);
     if(cfg.budget) tools=tools.concat(BUDGET_TOOLS);
     if(canClimb) tools=tools.concat([STRONG_TOOL]);
@@ -3277,6 +3326,7 @@
       // first, or that brings back something to tell, still goes back to the brain.
       if(name==="pc_open") return out.ok===true;
       if(name==="music") return out.ok===true && !out.unverified;
+      if(name==="phone_quick"){ var qi=inpOf[name]||{}; return out.ok===true && !(qi.what==="volume" && qi.level===undefined && !qi.step); }
       if(name==="pc_volume") return out.ok===true && ((inpOf[name]||{}).level!==undefined || (inpOf[name]||{}).mute!==undefined);
       if(name==="pc_power") return out.ok===true && !out.ask_first && !out.confirm_code && (inpOf[name]||{}).action==="lock";
       if(name==="leads_task_add" || name==="leads_update") return out.ok===true;
