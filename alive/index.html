@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v164" />
+<meta name="jervis-build" content="v165" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -2094,7 +2094,9 @@
       var st; try{ st=JSON.parse(N.musicStart()); }catch(e){ st={ error:"x" }; }
       if(!st || st.error){ dbg("music", "start failed"); return { error:"Nothing started playing. "+slow }; }
       var front=false; try{ front=!!N.onScreen(); }catch(e){}
-      return musicWait(function(np){ return np.playing===true && (!np.app || np.app===SP); }, 16).then(function(v){
+      // Spotify that was closed comes up and only stands there: once it is up it is asked again, now straight to its player
+      [2000,4000].forEach(function(ms){ setTimeout(function(){ try{ var s=nowPlaying(); if(!(s.playing===true && (!s.app || s.app===SP))) N.musicStart(); }catch(e){} }, ms); });
+      return musicWait(function(np){ return np.playing===true && (!np.app || np.app===SP); }, 22).then(function(v){
         if(front && !st.quiet){ try{ N.comeBack(); }catch(e){} }
         dbg("music", "start verified="+v);
         return v ? song() : { error:"Spotify was asked to play but nothing is playing. "+slow };
