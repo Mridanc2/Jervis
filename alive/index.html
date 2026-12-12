@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v158" />
+<meta name="jervis-build" content="v159" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1806,7 +1806,7 @@
   // His home computer itself. A fixed list of actions is done at once. A free command is never run by you:
   // it is shown to him on this screen as written, and only his own tap on the button sends it to run.
   var PC_TOOLS=[
-    { name:"pc_open", description:"Open something on his home computer's screen (not on this phone): an app, a file or folder, or a site in the computer's browser. Done at once. kind app: the app's name as it appears in the computer's Start menu, usually English (Chrome, Excel, Spotify, WhatsApp); if several fit you get their names back. kind file: a full path from pc_find, or one of Desktop, Documents, Downloads, Pictures, Music, Videos. kind site: an https address. A program or script file is not opened this way; that is pc_command. Use it only when he means the computer at home; for his phone use the phone's own actions.",
+    { name:"pc_open", description:"Open something on his home computer's screen (not on this phone): an app, a file or folder, or a site in the computer's browser. Done at once. Claude on that computer: when he asks for Claude or for Remote Control, open the app Claude. New sessions there connect to Remote Control by themselves, so usually that is all, and he continues from the Claude app on his phone, under Code. When he says Remote Control is off or the session does not show on his phone, do it yourself: pc_hands (he taps once), pc_look, press the button named Remote Control, look again, and tell him what the window says. If a box asks to allow something, the tool makes you read it to him and wait for his yes. kind app: the app's name as it appears in the computer's Start menu, usually English (Chrome, Excel, Spotify, WhatsApp); if several fit you get their names back. kind file: a full path from pc_find, or one of Desktop, Documents, Downloads, Pictures, Music, Videos. kind site: an https address. A program or script file is not opened this way; that is pc_command. Use it only when he means the computer at home; for his phone use the phone's own actions.",
       input_schema:{ type:"object", properties:{ kind:{ type:"string", enum:["app","file","site"] }, target:strProp("The app's name, the file or folder path, or the https address") }, required:["kind","target"] } },
     { name:"pc_find", description:"Look for a file or folder on his home computer by words in its name (Desktop, Documents, Downloads, Pictures, Videos, Music), newest first, with full paths for pc_open. It reads names only, never what is inside a file.",
       input_schema:{ type:"object", properties:{ query:strProp("One to three words from the file's name") }, required:["query"] } },
@@ -1923,19 +1923,35 @@
     if(d==="find"){
       var q=String(inp.what||"").replace(/\s+/g," ").trim(); if(!q) return { error:"Say what to play, in what." };
       var front=false; try{ front=!!N.onScreen(); }catch(e){}
+      // v158 called it done when anything at all was playing, also the song that played before. Now the player has
+      // to show a different song, playing. If the quiet request to Spotify's player changes nothing, Spotify is asked
+      // the way a voice assistant asks (it comes to the front), and only then is the slow way left.
+      var was=nowPlaying(), slowF="Do it the slow way this once: phone_open Spotify, search, press play on the right result.";
+      function changed(np){ return np.playing===true && (!was.known || (np.title||"")!==(was.title||"")); }
+      function named(){ var np=nowPlaying(); return np.title ? { ok:true, asked:true, now_playing:{ title:np.title, artist:np.artist||"" } } : { ok:true, asked:true }; }
+      function afterOpen(){
+        return musicWait(changed, 20).then(function(v){
+          if(front){ try{ N.comeBack(); }catch(e){} }
+          dbg("music", "find open verified="+v);
+          if(v===true) return named();
+          if(v===null){      // the player cannot be seen from here: all that is known is whether there is sound
+            var quiet=false; try{ quiet=(core.getAttribute("data-state")!=="speaking") && !N.musicPlaying(); }catch(e){}
+            return quiet ? { error:"Spotify came up but nothing is playing. "+slowF } : { ok:true, asked:true, unverified:true };
+          }
+          return { error:"Spotify came up but the song did not change. "+slowF };
+        });
+      }
       var a; try{ a=JSON.parse(N.musicPlay(q)); }catch(e){ a={ error:"Could not ask Spotify." }; }
-      if(!a || a.error){ dbg("music", "find failed"); return { error:(a&&a.error)||"Could not ask Spotify.", note:"Do it the slow way this once: phone_open Spotify, search, press play." }; }
-      return new Promise(function(res){ setTimeout(function(){
-        // his own voice also counts as sound on the phone, so silence proves a failure only while he is not speaking
-        var quiet=false; try{ quiet=(core.getAttribute("data-state")!=="speaking") && !N.musicPlaying(); }catch(e){}
-        if(front && !a.quiet){ try{ N.comeBack(); }catch(e){} }
-        var np=nowPlaying();
-        dbg("music", "find quiet="+quiet+" front="+front+" session="+(a.quiet ? 1 : 0)+" known="+(np.known ? 1 : 0));
-        if(np.known && np.playing===false && core.getAttribute("data-state")!=="speaking") quiet=true;
-        res(quiet ? { error: a.quiet ? "Spotify was asked but nothing is playing. Do it the slow way this once: phone_open Spotify, search, press play."
-                                     : "Spotify came up but nothing is playing. Look with phone_read and press play on the right result." }
-                  : (np.known && np.title ? { ok:true, asked:true, now_playing:{ title:np.title, artist:np.artist||"" } } : { ok:true, asked:true }));
-      }, 3500); });
+      if(!a || a.error){ dbg("music", "find failed"); return { error:(a&&a.error)||"Could not ask Spotify.", note:slowF }; }
+      if(!a.quiet) return afterOpen();
+      return musicWait(changed, 12).then(function(v){
+        dbg("music", "find session verified="+v);
+        if(v===true) return named();
+        if(!N.musicPlayOpen) return { error:"Spotify's player did not start it. "+slowF };
+        var o; try{ o=JSON.parse(N.musicPlayOpen(q)); }catch(e){ o={ error:"x" }; }
+        if(!o || o.error){ dbg("music", "find open failed"); return { error:"Spotify did not take the request. "+slowF }; }
+        return afterOpen();
+      });
     }
     if(d==="what"){
       var w=nowPlaying(); dbg("music", "what known="+(w.known ? 1 : 0));
@@ -3647,6 +3663,8 @@
   function trueWake(){ wokeAt=0; falseWakes=[]; if(strictUntil) strictOff(); }
   // the app keeps its ear between loads of this page: a strict ear left on by an earlier load would never be lifted
   try{ if(window.NovaNative && window.NovaNative.wakeStrict) window.NovaNative.wakeStrict(false); }catch(e){}
+  // hearing his name over the phone's own music (app 3.19); cfg.wakeEcho=false turns it back off
+  try{ if(window.NovaNative && window.NovaNative.wakeMusicEcho) window.NovaNative.wakeMusicEcho(cfg.wakeEcho!==false); }catch(e){}
   // The one-breath hand-over is what lets a wake-up open silently and be checked against the hearing at home.
   // The app switches it off for good after two failures in a row, and then every stray wake-up beeps and nothing
   // checks his name (this happened on 11 December 2026 and stayed that way). Once a day it is given another chance.
