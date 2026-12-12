@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v159" />
+<meta name="jervis-build" content="v160" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -739,8 +739,12 @@
     var sc=spendContext(); if(sc) out.push(sc);
     if(mem.mood) slow.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
     if(prevLast.length) slow.push("How your previous conversation ended: "+prevLast.map(function(m){ return (m.role==="user"?cfg.name:"You")+": "+m.text; }).join(" / "));
+    var bl=battLine(); if(bl) out.push(bl);
     return { slow:slow.join(" "), fast:out.join(" ") };
   }
+  // the phone's battery, so that "how much battery" is answered without opening anything
+  var batt=null; try{ if(navigator.getBattery) navigator.getBattery().then(function(b){ batt=b; }, function(){}); }catch(e){}
+  function battLine(){ if(!batt || !(batt.level>=0)) return ""; return "His phone's battery: "+Math.round(batt.level*100)+"%"+(batt.charging ? ", charging" : "")+" (mention it only when he asks)."; }
   function memContext(){ var mp=memParts(); return (mp.slow ? mp.slow+" " : "")+mp.fast; }
   function strProp(desc){ return { type:"string", description:desc }; }
   var MEMORY_TOOLS=[
@@ -1268,6 +1272,8 @@
       input_schema:{ type:"object", properties:{} } },
     { name:"phone_note", description:"Write down for yourself what you found on the screen or page you have just read, before you move on. In a long reading job only the last couple of screens and pictures stay in front of you; what you put here stays until the job is done. Put the facts themselves (names, dates, diagnoses, numbers, what was asked and what was answered), not a remark that you read something.",
       input_schema:{ type:"object", properties:{ found:strProp("The facts found on this screen or page, and where they were (which document, which page, which message)") }, required:["found"] } },
+    { name:"note_write", description:"Write a new note in Google Keep on his phone, in one step: the whole text at once. Use it whenever he asks for a note on the phone; never type into Keep's own screen. Returns the screen: if it shows a Save button, press it, then tell him the note is there only if the screen shows it.",
+      input_schema:{ type:"object", properties:{ title:strProp("A short title, or leave out"), text:strProp("The note itself; one item per line for a list") }, required:["text"] } },
     { name:"phone_tap", description:"Press one thing on the screen, by its id from the latest reading. Returns the screen afterwards.",
       input_schema:{ type:"object", properties:{ id:{ type:"integer" } }, required:["id"] } },
     { name:"phone_type", description:"Type text into a field on the screen, by its id. Returns the screen afterwards. Password fields are refused.",
@@ -1311,7 +1317,7 @@
       }
       return cn;
     }
-    if(name.indexOf("phone_")!==0 && name!=="waze_find") return null;
+    if(name.indexOf("phone_")!==0 && name!=="waze_find" && name!=="note_write") return null;
     if(!hasHands) return { error:"Operating other apps needs the newer Atlas app on this phone." };
     inp=inp||{};
     var N=window.NovaNative, J=function(t){ try{ return JSON.parse(t); }catch(e){ return { error:"The phone gave an unreadable answer." }; } };
@@ -1338,7 +1344,26 @@
     }
     if(!on) return { error:"Phone control is switched off. He has to switch on 'Atlas' under Accessibility in Android's settings, once. Tell him that in one sentence, and offer to open that screen for him (phone_setup)." };
     var read=function(ms){ return pause(ms).then(function(){ return J(N.handsRead()); }); };
-    if(name==="phone_read") return read(0);
+    if(name==="note_write"){
+      if(!N.noteShare) return { error:"Writing a note in one step needs the newer Atlas app (3.20). Until then put the whole text in the note's title field, and say so." };
+      var ns=J(N.noteShare(String(inp.title||""), String(inp.text||"")));
+      dbg("phone", "note_write "+(ns.error ? "failed" : "asked"));
+      if(ns.error) return ns;
+      return read(2200).then(function(r){
+        var ap=String((r.screen||{}).app||"");
+        if(ap && ap.indexOf("keep")<0) return { error:"Google Keep did not come to the front (the screen shows "+ap+"). The note is probably not written.", screen:r.screen };
+        return r;
+      });
+    }
+    // The body of a mail, and other pages drawn inside an app, do not come as text: only the buttons do. Then the
+    // reading brings a picture of the same screen with it, so he is never told that there is nothing to read.
+    if(name==="phone_read") return read(0).then(function(r){
+      var sc=r.screen||{}, ap=String(sc.app||""), chars=String(sc.text||"").length;
+      if(r.error || sc.owner_only || sc.note || !N.handsLook || !(ap==="com.google.android.gm" || chars<60)) return r;
+      var pic=J(N.handsLook()); if(pic.error || !pic.image) return r;
+      dbg("phone", "read+look "+ap.slice(0,40)+" chars="+chars);
+      return { __image:pic.image, note:JSON.stringify(r)+" The picture is the same screen, for what did not come as text. Answer from both." };
+    });
     if(name==="phone_look"){
       if(!N.handsLook) return { error:"Looking at the screen as a picture needs the newer Atlas app (2.2). Until it is installed, read what phone_read gives, and tell him in a sentence that scanned pages need the update." };
       var shot=J(N.handsLook());
@@ -1370,6 +1395,7 @@
     if(!a) return { error:"Unknown phone action." };
     var r=J(N.handsAct(JSON.stringify(a)));
     if(r.error){ dbg("phone", name+" refused"); return r; }
+    if(r.empty){ dbg("phone", "type left the field empty"); return read(1300).then(function(s){ s.warning="The field is still empty after typing. The text was NOT entered; do not say that it was."; return s; }); }
     return read(1300);
   }
 
@@ -2334,6 +2360,7 @@
     if(name==="phone_open") return ["web","OPENING APP",[inp.app]];
     if(name==="phone_read") return ["web","READING SCREEN",[]];
     if(name==="phone_tap") return ["web","PRESSING",["#"+inp.id]];
+    if(name==="note_write") return ["task","WRITING A NOTE",[String(inp.title||inp.text||"").slice(0,40)]];
     if(name==="phone_type") return ["web","TYPING",[String(inp.text||"").slice(0,40)]];
     if(name==="phone_scroll") return ["web","SCROLLING",[inp.direction]];
     if(name==="phone_look") return ["web","LOOKING AT THE SCREEN",[]];
