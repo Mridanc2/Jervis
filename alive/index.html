@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v167" />
+<meta name="jervis-build" content="v168" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -3983,6 +3983,11 @@
     // is not him calling: his own call is far quieter. In the car, or over the phone's own music, nothing is filtered.
     var loudM=/loud=(\d+)/.exec(how), loudV=loudM ? Number(loudM[1]) : 0;
     if(!driving() && !/\+(echo|music)/.test(how) && cfg.wakeFilter!==false && loudV>(cfg.wakeLoudMax||8000)){ dbg("wake-filtered", how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
+    // Over music, his own call stands far above the room: 11 to 37 times louder in twelve real calls on 12 December. Twice
+    // that day, in the car, the song itself was taken for his name and stopped in the middle, at 1.2 times. Such a wake is
+    // dropped before the music is touched. cfg.songRatio=0 turns it off.
+    var roomM=/room=(\d+)/.exec(how), roomV=roomM ? Number(roomM[1]) : 0, least=cfg.songRatio===undefined ? 2 : Number(cfg.songRatio)||0;
+    if(/\+music/.test(how) && roomV>0 && loudV<roomV*least){ dbg("wake-filtered", "song "+how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
     dbg("wake-native", /^wake /.test(how) ? how : "");
     wokeAt=Date.now(); musicHush(); try{ vaultRetry(); }catch(e){}
     var flowing=false; try{ flowing=!!(window.NovaNative.wakeFlowOn && window.NovaNative.wakeFlowOn()); }catch(e){}
