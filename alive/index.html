@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v169" />
+<meta name="jervis-build" content="v170" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -3042,6 +3042,24 @@
     if(convo && cfg.auto && (asksBack ? chain<3 : (follow && chain<12))) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle"){ followOpen=follow; if(follow) dbg("follow-open"); startListening(false); } }, 800);
     else { convo=false; chain=0; rearm(1200); }
   }
+  // Plays one piece of his voice and always comes back. When another app takes the sound (Spotify starting, 12 December
+  // 17:28), the phone pauses the piece and tells nobody: no end and no error, so he stood on "speaking" for 67 seconds,
+  // deaf to his own name. The piece is watched: if it stands still it is asked to go on once, and then it is let go.
+  function playPiece(a, next){
+    var over=false, last=0, still=0, iv=null;
+    var fin=function(){ if(over) return; over=true; clearInterval(iv); next(); };
+    a.onended=fin; a.onerror=fin;
+    iv=setInterval(function(){
+      if(over) return;
+      if(elAudio!==a){ over=true; clearInterval(iv); return; }        // he was stopped: whoever stopped him goes on from there
+      var at=a.currentTime||0;
+      if(at!==last){ last=at; still=0; return; }
+      still++;
+      if(last>0 && still===2 && a.paused){ dbg("voice-held", "at="+last.toFixed(1)); try{ a.play().catch(function(){}); }catch(e){} }
+      if(still>=(last>0 ? 5 : 12)){ dbg("voice-stuck", "at="+last.toFixed(1)+" let go"); try{ a.pause(); }catch(e){} fin(); }
+    }, 500);
+    a.play().catch(fin);
+  }
   function speak(t){
     var text=cfg.speak ? clean(t) : "";
     if(!text){ if(convo) afterSpeak(); return; }
@@ -3063,9 +3081,7 @@
           if(run!==speakRun) return;
           var url=URL.createObjectURL(blob);
           var next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; play(i+1); };
-          elAudio=new Audio(url);
-          elAudio.onended=next; elAudio.onerror=next;
-          elAudio.play().catch(next);
+          elAudio=new Audio(url); playPiece(elAudio, next);
         }).catch(function(err){
           if(run!==speakRun) return;
           if(!elWarned && !/home voice|no voice|abort/i.test(String((err && err.message) || err))){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
@@ -3342,7 +3358,7 @@
       job(i).then(function(blob){
         if(run!==speakRun) return;
         var url=URL.createObjectURL(blob), next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; done(); };
-        elAudio=new Audio(url); elAudio.onended=next; elAudio.onerror=next; elAudio.onplaying=function(){ markAudio(); try{ introCue(cueText); }catch(e){} }; elAudio.play().catch(next);
+        elAudio=new Audio(url); elAudio.onplaying=function(){ markAudio(); try{ introCue(cueText); }catch(e){} }; playPiece(elAudio, next);
       }).catch(function(err){
         if(run!==speakRun) return;
         if(!elWarned && !/home voice|no voice|abort/i.test(String((err && err.message) || err))){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
@@ -3673,7 +3689,7 @@
               setTimeout(function(){
                 if(streamed || fast || over || core.getAttribute("data-state")!=="thinking") return;
                 dbg("ack", "late "+uses[0].name); markText(); voice.push("רגע."); voice.flush();
-              }, Math.max(500, 3000-(performance.now()-turnT0)));
+              }, Math.max(500, (uses[0].name==="music" ? 5000 : 3000)-(performance.now()-turnT0)));
             }
             var one=function(b){
               return Promise.resolve(runTool(b.name, b.input)).then(function(out){
