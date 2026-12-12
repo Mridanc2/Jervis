@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v165" />
+<meta name="jervis-build" content="v166" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1264,6 +1264,8 @@
   var PHONE_TOOLS=[
     { name:"phone_open", description:"Open another app on his phone by the name on its icon, then get back what its screen shows: the text, and a numbered list of what can be pressed or filled. Money, banking and security apps are refused.",
       input_schema:{ type:"object", properties:{ app:strProp("The app's name, e.g. Wolt, Waze, Spotify, YouTube") }, required:["app"] } },
+    { name:"phone_close", description:"Close an app on his phone completely, in one step: it is pushed out of the recent apps. Use it whenever he asks to close, shut or kill an app. Stopping what plays inside it is not closing it. One app at a time, by its name; not for money or security apps. Say it is closed only when this says closed. If it fails, tell him in a few words that it did not close; never go through the phone's settings for it.",
+      input_schema:{ type:"object", properties:{ app:strProp("The app's name, e.g. YouTube, Spotify, Waze") }, required:["app"] } },
     { name:"waze_find", description:"Open Waze directly on a destination, without typing in Waze: give the address and Waze comes up showing that place, with its buttons to drive now or to leave later. Returns what the screen shows. This is the way to begin planning a drive in Waze.",
       input_schema:{ type:"object", properties:{ address:strProp("The full destination: street, number and town") }, required:["address"] } },
     { name:"phone_read", description:"Read the screen that is in front on his phone right now.",
@@ -1365,6 +1367,21 @@
       });
     }
     if(!on) return { error:"Phone control is switched off. He has to switch on 'Atlas' under Accessibility in Android's settings, once. Tell him that in one sentence, and offer to open that screen for him (phone_setup)." };
+    if(name==="phone_close"){
+      if(!N.handsClose) return { error:"Closing an app needs the newer Atlas app on his phone (3.24). Say so in a few words; do not try it through the settings." };
+      N.handsClose(String(inp.app||""));
+      var c0=Date.now();
+      return pause(700).then(function wait(){
+        var t=""; try{ t=String(N.handsClosed()||""); }catch(e){}
+        if(!t && Date.now()-c0<20000) return pause(200).then(wait);
+        try{ N.comeBack(); }catch(e){}
+        var c=t ? J(t) : { error:"The phone did not answer, so it is not known whether it closed." };
+        dbg("phone", "close "+(c.closed ? "ok" : "FAILED")+" ms="+(Date.now()-c0)+" how="+(c.how||"-")+" cards="+(c.cards===undefined ? "?" : c.cards)+" pkg="+String(c["package"]||"?").slice(0,48)+(c.error ? " why="+String(c.error).slice(0,60) : ""));
+        // the music that stepped aside for this talk was in the app that has just been closed: it must not come back
+        if(c.closed && hush && hush.app===c["package"]) hush=null;
+        return c.closed ? { ok:true, closed:String(c.app||"") } : { error:c.error||"It did not close." };
+      });
+    }
     // The screen used to be read a fixed 1.3 seconds after every press, ready or not. Now it is looked at every quarter
     // of a second, and read as soon as it has changed and then stood still with something on it. A screen that did not
     // change, or is nearly empty (still loading), gets the whole time it always had.
@@ -1998,12 +2015,13 @@
   var hasTunes=false; try{ hasTunes=!!(window.NovaNative && window.NovaNative.mediaKey && window.NovaNative.musicPlay); }catch(e){}
   var MUSIC_TOOLS=[
     { name:"music", description:"The music on his phone, directly, in one step, without opening Spotify or pressing its screen. do: next (the next song), previous, pause, play (go on with what was playing), find (start something by name: a song, an artist, an album or a playlist; put the name in what, as he said it, in the language it is written in), or what (which song is playing now). Use this for anything he asks about the music, also when he says to put music on or to open Spotify and play, never phone_open on Spotify. When he names nothing in particular (a random song, just some music), use play, or next if something is already playing, and name the song that came up; never find with an invented name. When it answers unverified, say only that you pressed, not that it is playing. Go to phone_open only when this tool says it failed, or for something it cannot do (saving a song, choosing a speaker). Name a song only when the tool gave you its title. Except for what, say one short line before you call it; that line is the whole reply.",
-      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["next","previous","pause","play","find","what"] }, what:strProp("For find: what to play, by name. For play: spotify, when he named Spotify") }, required:["do"] } }
+      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["next","previous","pause","play","find","what"] }, what:strProp("For find: what to play, by name. For play or next: spotify, when he named Spotify") }, required:["do"] } }
   ];
   // ---- the music steps aside while he talks to Atlas (v163) ----
   // 12 December 2026: he called over Spotify on the phone's own speaker, Atlas woke, and the song went on into the
   // microphone until the listening gave up. So a wake-up over music pauses the player, and when the conversation is over
   // it goes on from the same place. Only a player that was really playing is touched. cfg.hush=false turns it off.
+  var heSaid="";
   var hush=null;
   function musicHush(){
     try{
@@ -2079,7 +2097,8 @@
       });
     }
     if(d==="what"){
-      var w=nowPlaying(); if(hush && w.known) w.playing=true;      // it only stepped aside for this conversation dbg("music", "what known="+(w.known ? 1 : 0));
+      var w=nowPlaying(); if(hush && w.known) w.playing=true;      // it only stepped aside for this conversation
+      dbg("music", "what known="+(w.known ? 1 : 0));
       if(!w.known) return { error:"You cannot see what is playing from here (no player is open, or message access is off). Say so in a few words." };
       return { playing:!!w.playing, title:w.title||"", artist:w.artist||"" };
     }
@@ -2087,6 +2106,11 @@
     // A press that is only sent proves nothing: v157 said "playing" while the phone stayed silent. So the player is
     // read before and after, and he is told it worked only when the player itself shows it.
     var SP="com.spotify.music", aside=!!hush;
+    // "a random song on Spotify" moved YouTube to its next video on 12 December (15:50): when Spotify is named, by him or
+    // in the request, and another player is the one open, it is Spotify that is started
+    var asked=/spotify|\u05e1\u05e4\u05d5\u05d8\u05d9/i.test(String(inp.what||"")+" "+heSaid), np0=nowPlaying();
+    var toSpotify=(d==="play" || d==="next") && !!N.musicStart && asked && np0.known && !!np0.app && np0.app!==SP;
+    if(toSpotify) hush=null;
     if(hush && d!=="find"){ hush=null; if(d==="next" || d==="previous"){ try{ N.mediaKey("play"); }catch(e){} } }     // he took the music into his own hands
     var before=nowPlaying(), slow="Do it through phone_open on Spotify this once, or tell him in a few words that it did not work.";
     function song(){ var np=nowPlaying(); return np.title ? { ok:true, now_playing:{ title:np.title, artist:np.artist||"" } } : { ok:true }; }
@@ -2103,7 +2127,8 @@
       });
     }
     // "put Spotify on" started YouTube on 12 December, because YouTube was the last player open
-    if(d==="play" && N.musicStart && before.known && before.app && before.app!==SP && (/spotify|\u05e1\u05e4\u05d5\u05d8\u05d9/i.test(String(inp.what||"")) || (!aside && !before.playing))) return start();
+    if(toSpotify) return start();
+    if(d==="play" && N.musicStart && before.known && before.app && before.app!==SP && !aside && !before.playing) return start();
     if(d==="play" && !before.known && N.musicStart) return start();      // no player is open at all: a button would reach nobody
     var ok=false; try{ ok=!!N.mediaKey(d); }catch(e){}
     if(!ok){ dbg("music", d+" ok=false"); return { error:"The phone did not take the button. "+slow }; }
@@ -2477,6 +2502,7 @@
     if(name==="watch_remove") return ["web","STOP WATCHING",["#"+inp.id]];
     if(name==="waze_find") return ["web","OPENING WAZE ON",[String(inp.address||"").slice(0,50)]];
     if(name==="phone_open") return ["web","OPENING APP",[inp.app]];
+    if(name==="phone_close") return ["web","CLOSING APP",[inp.app]];
     if(name==="phone_read") return ["web","READING SCREEN",[]];
     if(name==="phone_tap") return ["web","PRESSING",["#"+inp.id]];
     if(name==="phone_quick") return ["task",String(inp.what||"PHONE").toUpperCase(),[String(inp.level!==undefined ? inp.level+"%" : inp.step||inp.mode||(inp.seconds ? inp.seconds+"s" : inp.on===undefined ? "" : inp.on ? "ON" : "OFF"))]];
@@ -3194,6 +3220,7 @@
       if(inp.what==="timer"){ var q=+inp.seconds||0; return q===60 ? "טיימר לדקה." : q%60===0 && q<3600 ? "טיימר ל-"+(q/60)+" דקות." : q<60 ? "טיימר ל-"+q+" שניות." : ""; }
     }
     if(n==="music") return ({ next:"עברתי הלאה.", previous:"חזרתי אחורה.", pause:"עצרתי.", play:"ממשיך." })[inp["do"]]||"";
+    if(n==="phone_close") return "סגרתי.";
     if(n==="pc_volume") return inp.mute===true ? "המחשב מושתק." : inp.mute===undefined && inp.level>=0 ? inp.level+" אחוז במחשב." : "";
     if(n==="alarm_set") return /^\d{1,2}:\d\d$/.test(String(inp.time||"")) ? "שעון מעורר ל-"+inp.time+"." : "";
     return "";
@@ -3452,6 +3479,7 @@
       // first, or that brings back something to tell, still goes back to the brain.
       if(name==="pc_open") return out.ok===true;
       if(name==="music") return out.ok===true && !out.unverified;
+      if(name==="phone_close") return out.ok===true;
       if(name==="phone_quick"){ var qi=inpOf[name]||{}; return out.ok===true && !(qi.what==="volume" && qi.level===undefined && !qi.step); }
       if(name==="pc_volume") return out.ok===true && ((inpOf[name]||{}).level!==undefined || (inpOf[name]||{}).mute!==undefined);
       if(name==="pc_power") return out.ok===true && !out.ask_first && !out.confirm_code && (inpOf[name]||{}).action==="lock";
@@ -4073,7 +4101,7 @@
       setTimeout(function(){ if(!listening && !starting && core.getAttribute("data-state")==="idle") startListening(false); }, 150);
       return;
     }
-    silent=0; quickFails=0; inputEl.value=""; dbg("send", "words="+f.split(/\s+/).length);
+    silent=0; quickFails=0; inputEl.value=""; heSaid=f; dbg("send", "words="+f.split(/\s+/).length);
     // the quiet comparison: the same sound goes to the hearing model on his own computer, with what the phone understood
     var gate=nameGate && !named && cfg.nameCheck!==false && stationOn() && window.NovaNative && window.NovaNative.earsCheck;
     nameGate=false;
