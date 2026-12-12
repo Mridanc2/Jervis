@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v166" />
+<meta name="jervis-build" content="v167" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -569,7 +569,7 @@
   var BUILD=(document.querySelector('meta[name="jervis-build"]')||{}).content||"?";
   var KEY="jervis_cfg_v1";
   function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ return {}; } }
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(e){} }
+  function save(){ cfg.rev=(+cfg.rev||0)+1; try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(e){} safeKeep(); }
   var cfg = Object.assign({
     apiKey:"", model:"claude-sonnet-5-5", lang:"he-IL",
     name:"Commander", speak:true, auto:true,
@@ -700,7 +700,46 @@
   var mem=Object.assign({ facts:[], tasks:[], mood:null, lastSeen:0, sessions:0, last:[], lists:{} }, bRead(MEM_KEY)||{});
   var prevSeen=mem.lastSeen, prevLast=mem.last.slice();   // how the previous session ended
   mem.sessions++;
-  function memSave(){ try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){} renderHud(); }
+  function memSave(){ mem.rev=(+mem.rev||0)+1; try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){} safeKeep(); renderHud(); }
+  // ---- a second copy that survives the app being closed (v167) ----
+  // The browser writes localStorage to the phone's disk only now and then. On 11 December a task he had been told was
+  // added was gone two minutes later, because the app was closed in between; in a test a killed browser lost its last
+  // 34 to 54 seconds. So every save also goes, at once, to the browser's own database on the same phone, and when the page starts
+  // the newer of the two is used. Keys and tokens are left out of this copy. cfg.safeCopy=false turns it off.
+  var safeDb=null, safeReady=false, safeT=0, safeRev0={ mem:+mem.rev||0, cfg:+cfg.rev||0 };
+  function safeBare(o){ var b={}; Object.keys(o).forEach(function(k){ if(!/key|token|secret|pass/i.test(k)) b[k]=o[k]; }); return b; }
+  function safeKeep(){ if(!safeReady || safeT) return; safeT=setTimeout(safeNow, 60); }
+  function safeNow(){
+    clearTimeout(safeT); safeT=0;
+    if(!safeDb || cfg.safeCopy===false) return;
+    try{
+      var tx; try{ tx=safeDb.transaction("s", "readwrite", { durability:"strict" }); }catch(e){ return; }
+      tx.objectStore("s").put(JSON.stringify(mem), "mem"); tx.objectStore("s").put(JSON.stringify(safeBare(cfg)), "cfg");
+    }catch(e){}
+  }
+  function safeTake(m, s){
+    var back=[];
+    if(cfg.safeCopy!==false && m && Array.isArray(m.tasks) && Array.isArray(m.facts) && +m.rev>safeRev0.mem){
+      var ses=mem.sessions, gap=+m.rev-safeRev0.mem;
+      Object.keys(mem).forEach(function(k){ delete mem[k]; }); Object.assign(mem, m); mem.sessions=Math.max(+m.sessions||0, ses||0); back.push("mem behind="+gap);
+    }
+    if(cfg.safeCopy!==false && s && +s.rev>safeRev0.cfg){ back.push("settings behind="+(+s.rev-safeRev0.cfg)); Object.assign(cfg, safeBare(s)); }
+    safeReady=true;
+    if(back.length){ dbg("restored", back.join(" ")); save(); memSave(); }
+    safeNow();
+  }
+  (function(){
+    try{
+      var q=indexedDB.open("atlas_safe", 1);
+      q.onupgradeneeded=function(){ q.result.createObjectStore("s"); };
+      q.onsuccess=function(){
+        safeDb=q.result; safeDb.onversionchange=function(){ safeDb.close(); safeDb=null; };
+        var st=safeDb.transaction("s").objectStore("s"), a=st.get("mem"), b=st.get("cfg");
+        b.onsuccess=function(){ var m=null, s=null; try{ m=JSON.parse(a.result||"null"); s=JSON.parse(b.result||"null"); }catch(e){} safeTake(m, s); };
+        b.onerror=function(){ safeTake(null, null); };
+      };
+    }catch(e){}
+  })();
   function today(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
   function ago(ts){
     var m=Math.round((Date.now()-ts)/60000);
@@ -2249,10 +2288,18 @@
   var vaultTriedAt=0;
   // without a paid key nothing asked the home computer at start, so for the first 40 seconds he spoke in the phone's
   // backup voice and believed home was off. Now it is asked at once, and again after 3 and 8 seconds if it did not answer.
-  function homeFirst(n){ vaultTriedAt=Date.now(); vaultRefresh().then(function(){ if(vaultUp) dbg("home-first", "try="+(n+1)); else if(n<2) setTimeout(function(){ homeFirst(n+1); }, n ? 5000 : 3000); else dbg("home-first", "no answer"); }); }
-  function vaultRetry(){ if(vaultUp || !stationOn() || Date.now()-vaultTriedAt<30000) return; vaultTriedAt=Date.now(); vaultRefresh(); }
+  // named homeFirst until v167: v162 gave a second function that name, and from then on this one was never reached at page start
+  function homeHello(n){ vaultTriedAt=Date.now(); vaultRefresh().then(function(){ if(vaultUp) dbg("home-first", "try="+(n+1)); else if(n<2) setTimeout(function(){ homeHello(n+1); }, n ? 5000 : 3000); else dbg("home-first", "no answer"); }); }
+  // One missed hello at page start left him on the phone's backup voice for 40 seconds (12 December, 16:02). The first
+  // tries now come every few seconds; a computer that is really off is asked once in 40 seconds, as before.
+  var vaultTries=0;
+  function vaultRetry(){
+    if(vaultUp){ vaultTries=0; return; }
+    if(!stationOn() || Date.now()-vaultTriedAt<(vaultTries<6 ? 4000 : 30000)) return;
+    vaultTries++; vaultTriedAt=Date.now(); vaultRefresh();
+  }
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) vaultRetry(); });
-  setInterval(function(){ if(!vaultUp && stationOn()){ var was=vaultUp; vaultRetry(); setTimeout(function(){ if(vaultUp && !was) dbg("home-back"); }, 8000); } }, 40000);
+  setInterval(function(){ if(!vaultUp && stationOn()){ var was=vaultUp; vaultRetry(); setTimeout(function(){ if(vaultUp && !was) dbg("home-back"); }, 4000); } else if(vaultUp) vaultTries=0; }, 5000);
   setInterval(function(){
     try{
       if(!nativeWake || !cfg.always || listening || starting || convo || (meet && meet.on) || onCall()) return;
@@ -4190,7 +4237,7 @@
     }
     if(listening || starting){ closeMic(); listening=false; }                                    // a tap during background listening: straight to you
     if(core.getAttribute("data-state")==="speaking"){ stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK"); }
-    convo=true; musicHush(); silent=0; chain=0; setTimeout(function(){ startListening(false); }, 250);      // a tap while he talks cuts in
+    convo=true; musicHush(); try{ vaultRetry(); }catch(e){} silent=0; chain=0; setTimeout(function(){ startListening(false); }, 250);      // a tap while he talks cuts in
   }
   // the screen has to stay on for him to keep hearing you
   var wakeLock=null;
@@ -4727,8 +4774,9 @@
       var go=document.getElementById("recBtn"); if(!go) return;
       go.classList.add("show"); go.setAttribute("aria-label", L("Record a meeting","הקלט פגישה")); go.title=L("Record a meeting","הקלט פגישה");
       go.onclick=function(){
-        var r=meetStart("");
-        if(r && r.error) meetNote("⚠ "+(/home computer/.test(r.error) ? L("The home computer cannot be reached. Nothing is being recorded.","המחשב בבית לא זמין. לא מקליט.") : L("Could not start recording.","לא הצלחתי להתחיל להקליט.")), "", null);
+        Promise.resolve(meetStart("")).then(function(r){
+          if(r && r.error) meetNote("⚠ "+(/home computer/.test(r.error) ? L("The home computer cannot be reached. Nothing is being recorded.","המחשב בבית לא זמין. לא מקליט.") : L("Could not start recording.","לא הצלחתי להתחיל להקליט.")), "", null);
+        });
       };
       return;
     }
@@ -4738,10 +4786,12 @@
     var sp=document.createElement("span"); sp.textContent= text || (L("Recording the meeting · ","מקליט את הפגישה · ")+meetClock()); meetBar.appendChild(sp);
     if(meet.on){ var b=document.createElement("button"); b.type="button"; b.textContent=L("Stop","עצור"); b.onclick=function(){ meetStop(); }; meetBar.appendChild(b); }
   }
-  function meetStart(title){
+  function meetStart(title, again){
     if(!hasMeet) return { error:"Recording a meeting needs the Android app, version 3.4 or newer." };
-    if(!stationOn() || !vaultUp) return { error:"His home computer cannot be reached, and the recording is written there. Nothing is being recorded." };
     if(meet.on) return { already:true };
+    // not known to be up is not the same as off: it is asked once more before he is refused
+    if(stationOn() && !vaultUp && !again) return vaultRefresh().then(function(){ return meetStart(title, true); });
+    if(!stationOn() || !vaultUp) return { error:"His home computer cannot be reached, and the recording is written there. Nothing is being recorded." };
     var ok=false; try{ ok=!!window.NovaNative.meetingStart(cfg.stationUrl, cfg.stationToken, String(title||"").slice(0,60)); }catch(e){}
     if(!ok) return { error:"The phone could not start recording. Nothing is being recorded." };
     meet.on=true; meet.title=String(title||"").slice(0,60); meet.t0=Date.now(); meet.note=""; waking=false;
@@ -6267,7 +6317,7 @@
         try{ JSON.parse(window.NovaNative.pendingMessages()).forEach(function(m){ window.NovaBridge.onMessage(m); }); }catch(e){}
       }
     }
-    if(cfg.apiKey) vaultRefresh().then(wake, wake); else { greet(); if(stationOn()) homeFirst(0); }   // with a brain, Jervis opens the conversation himself
+    if(cfg.apiKey) vaultRefresh().then(wake, wake); else { greet(); if(stationOn()) homeHello(0); }   // with a brain, Jervis opens the conversation himself
     if(/[?#&]demo\b/.test(location.search+location.hash)) setTimeout(holoDemo, 600);
   }, 1700);
 
