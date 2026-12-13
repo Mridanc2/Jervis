@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v178" />
+<meta name="jervis-build" content="v179" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1804,13 +1804,20 @@
   // A small server on his own computer keeps a folder of notes (an Obsidian vault). When it is paired,
   // she reads who he is at the start of every conversation, looks things up, and writes what she learns.
   function stationOn(){ return !!(cfg.stationUrl && cfg.stationToken); }
+  // A long request goes out squeezed, about a third of its size, once home has said it can open it: on a weak line
+  // outside the house the sending itself is most of the wait.
+  var homePacks=false;
+  function squeeze(text){
+    if(!homePacks || cfg.packs===false || text.length<4000 || !window.CompressionStream) return Promise.resolve(text);
+    try{ return new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer().catch(function(){ return text; }); }catch(e){ return Promise.resolve(text); }
+  }
   function station(route, body, waitMs){
     var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, waitMs||8000);     // never hang on a computer that is off
-    return fetch(cfg.stationUrl.replace(/\/+$/,"")+route, {
+    return squeeze(body ? JSON.stringify(body) : "").then(function(out){ return fetch(cfg.stationUrl.replace(/\/+$/,"")+route, {
       method: body ? "POST" : "GET",
       headers:{ "content-type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" },
-      body: body ? JSON.stringify(body) : undefined, signal:ctl.signal
-    }).then(function(r){ return r.json(); }).then(function(d){ clearTimeout(timer); return d; }, function(e){ clearTimeout(timer); throw e; });
+      body: body ? out : undefined, signal:ctl.signal
+    }); }).then(function(r){ return r.json(); }).then(function(d){ clearTimeout(timer); return d; }, function(e){ clearTimeout(timer); throw e; });
   }
   // The trial: when the home computer says so, his words go to the brain there (Claude Code on his own
   // subscription) and nothing at all is sent to the paid key. The computer's last word on it is kept, so a
@@ -1841,7 +1848,7 @@
   function vaultRefresh(){
     if(!stationOn()){ vaultCtx=""; vaultUp=false; return Promise.resolve(); }
     return station("/context").then(function(d){
-      vaultCtx=String(d.context||""); vaultUp=!d.error;
+      vaultCtx=String(d.context||""); vaultUp=!d.error; homePacks=d.packs===true;
       if(!d.error){ var bh=(d.brain==="home"); if(cfg.brainHome!==bh){ cfg.brainHome=bh; save(); dbg("brain", bh ? "home" : "paid"); } }
       if(vaultUp && !cfg.vaultSeeded){
         cfg.vaultSeeded=true; save();
@@ -3788,7 +3795,8 @@
     if(backup && body.tools){ var seenT={}; body.tools=body.tools.filter(function(x){ if(seenT[x.name]) return false; seenT[x.name]=1; return true; }); }      // a name given twice is refused by the service
     var home=brainHome() && !backup, addUp= backup ? backupAdd : spendAdd;
     if(home) dbg("brain-home", "ask tools="+((body.tools||[]).length)+" msgs="+((body.messages||[]).length));
-    return fetch(home ? cfg.stationUrl.replace(/[/]+$/,"")+"/brain/messages" : "https://api.anthropic.com/v1/messages",{
+    var bodyText=JSON.stringify(home ? Object.assign({}, body, { home_strong: homeStrong }) : body);
+    return (home ? squeeze(bodyText) : Promise.resolve(bodyText)).then(function(out){ return fetch(home ? cfg.stationUrl.replace(/[/]+$/,"")+"/brain/messages" : "https://api.anthropic.com/v1/messages",{
       method:"POST", backupBrain: backup===true,
       headers: home ? { "Content-Type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" } : {
         "Content-Type":"application/json",
@@ -3796,8 +3804,8 @@
         "anthropic-version":"2023-06-01",
         "anthropic-dangerous-direct-browser-access":"true"
       },
-      body:JSON.stringify(home ? Object.assign({}, body, { home_strong: homeStrong }) : body)
-    }).then(function(r){
+      body:out
+    }); }).then(function(r){
       if(home && !r.ok) return r.json().then(function(j){ return { error:{ message:String((j && j.error) || "The brain at home did not answer.") } }; }, function(){ return { error:{ message:"The brain at home did not answer." } }; });
       if(!r.ok || !r.body || !r.body.getReader) return r.json();
       var reader=r.body.getReader(), dec=new TextDecoder(), buf="", data={ content:[], stop_reason:null }, parts={};
@@ -4457,6 +4465,26 @@
     overMusic=/\+(echo|music)/.test(how);
     nameGate=flowing && !/\+music/.test(how);      // app 3.22 is sure of the name over music, and hands on only what came after it
     startListening(false);
+    lateWatch(how);
+  }
+  // Home's answer about his name can come a moment after he woke (a weak line outside the house). When it says that other
+  // words were spoken, he closes without a sound instead of listening to somebody else's talk and sending it to the brain.
+  var lateT=0, lateNo=0, lateSlow=false;
+  function lateWatch(how){
+    clearInterval(lateT); lateNo=0; lateSlow=/home=late/.test(how);
+    if(!lateSlow || !window.NovaNative || !window.NovaNative.wakeLate) return;
+    var mine=wokeAt, n=0;
+    lateT=setInterval(function(){
+      var v=0; try{ v=Number(window.NovaNative.wakeLate())||0; }catch(e){}
+      if(!v && ++n<28 && wokeAt===mine) return;
+      clearInterval(lateT);
+      if(v!==2 || wokeAt!==mine) return;
+      lateNo=mine;
+      for(var k in earsWait){ var f=earsWait[k]; if(f && f.drop) f.drop(); }      // his words are waiting for the second check: the answer is here
+      if(core.getAttribute("data-state")!=="listening" && core.getAttribute("data-state")!=="idle") return;
+      dbg("wake-late-no", "ms="+(Date.now()-mine));
+      wokeAt=0; convo=false; chain=0; heard=""; inputEl.value=""; closeMic(); setState("idle","TAP THE CORE TO SPEAK"); rearm(600);
+    }, 250);
   }
   // What woke him is checked against the hearing on the home computer, which hears Hebrew far better than the small
   // listener on the phone: when the name is not in what was really said, it was talk in the room, and nothing is answered.
@@ -4682,11 +4710,15 @@
         if(!hadBeep) blip();
         ask(f);
       };
+      settle.drop=function(){
+        if(settled) return; settled=true; delete earsWait[tag];
+        dbg("not-for-me", "late ms="+(Date.now()-t0)); wokeAt=0; convo=false; chain=0; setState("idle","TAP THE CORE TO SPEAK"); rearm(600);
+      };
       var sentOk=false;
       try{ earsWait[tag]=settle; sentOk=!!window.NovaNative.earsCheck(cfg.stationUrl, cfg.stationToken, f, tag); }catch(e){}
       if(!sentOk){ settle(null); return; }
       closeMic(); setState("thinking","…");
-      setTimeout(function(){ settle(null); }, 1600);
+      setTimeout(function(){ settle(null); }, lateSlow ? 4500 : 1600);       // a line known to be slow gets the time it needs
       return;
     }
     try{ if(cfg.earsShadow!==false && stationOn() && window.NovaNative && window.NovaNative.earsSend && window.NovaNative.earsSend(cfg.stationUrl, cfg.stationToken, f)) dbg("ears", "sent"); }catch(e){}
