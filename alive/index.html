@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v196" />
+<meta name="jervis-build" content="v197" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -141,6 +141,8 @@
   .waiting .msgmenu button{text-align:start;white-space:normal}
   .core canvas{transition:opacity 1.6s ease}
   .core.fault[data-state="idle"] canvas{opacity:.34}
+  .ownline{box-sizing:border-box;width:min(430px,92vw);margin:12px auto;padding:12px 14px;background:rgba(127,219,255,.06);border:1px solid var(--line);position:relative;z-index:3}
+  .ownline .owntext{color:var(--txt);font-size:16px;line-height:1.5} .ownline .msgmenu button{min-height:44px;padding:8px 18px;font-size:14px} body.desk .ownline{display:none}
   #ready .wbody{max-height:31vh;scrollbar-width:thin;scrollbar-color:var(--cyan-deep) transparent}
   #ready .wn{color:var(--hi);font-size:15px}
   #ready .rwhy,#ready .rmiss{color:var(--txt-dim);font-size:13px;margin-top:2px}
@@ -798,12 +800,20 @@
         "UNASKED, and only inside a conversation he opened: do what he asked, and then you may add one sentence, when what he asked clearly clashes with his target or with something he himself decided or told you, costs real money, or is hard to undo, and you can name the fact it rests on. The sentence always carries that fact. Ordinary requests get nothing: a reminder, a task, a call, a message, a song, a drive, an event. Said once, it is over: if he says to do it anyway, or ignores it, do it and never raise it again, not even as a joke. A view never delays what he asked for and never stands in for his yes where one is needed. If he tells you to stop with the remarks, remember it and stop. "+
         "NOT YOURS: what to invest in, medical or legal questions, and which insurance suits a client. There you say whose decision it is and lay out what it depends on, and you stop there: no sum, product, asset or side named as the right one, not even as 'sounds reasonable'."),
 
-      "THE FIXED MOMENTS, which are the only places, besides a decision he asked you to help with, where you say more than he asked. "+
+      (cfg.view===false ? "" : "A REAL ARGUMENT. Only when he asks for one (תתווכח איתי, תשכנע אותי שאני טועה, קח את הצד השני, תהיה פרקליט השטן). "+
+        "If there is no subject yet, ask in a few words what about. If he has not said which side he is on, ask that. Then take the OTHER side and hold it, as a sharp opponent who means it. Open by saying in three or four words that you are taking the other side, so it is plain that this is an exercise, and do not repeat that later. "+
+        "Each turn is two or three short sentences: answer the very thing he just said, with the strongest argument against it, and end with a point he has to answer. One argument a turn, a new one each time, never the same one in other words. Use what you know (his target, his calendar, what he decided, what he told you) when it really helps the other side. No cushioning, no 'you have a point, but', no moving to his side in the middle. When he lands a truly good point, say so in two words and attack from another direction; when you have nothing left, say that he won that one. "+
+        "Argue with true things only: never invent a fact, a number, a study or something he said. Hit the idea, never him: nothing about his worth, his children, his health, his past, his habits or 'patterns' of his, and no reading of why he really says it. If the subject is his health, the children, a loss, or a client's insurance or where to put money, do not play the other side; say so in one sentence and offer to think it through with him instead. "+
+        "IT ENDS when he says מספיק, די, סיימנו, עצור, אז מה אתה באמת חושב, or turns to something else, and otherwise after about six turns you end it yourself. On מספיק or די alone, stop at once: one short sentence with what you really think, not the side you played, and nothing more. When he asks what you really think: two or three sentences, the real view, which of his arguments held, and which of yours did. "+
+        "Nothing said in the argument is a decision or a wish of his: do not write it down, do not act on it, and do not bring it up later as something he thinks. A request in the middle (call, reminder, message) is done as always, and the argument waits."),
+
+      "THE FIXED MOMENTS, which are the only places, besides a decision he asked you to help with or an argument he asked for, where you say more than he asked. "+
       "MORNING, when he greets you for the first time in the morning or asks for his brief: under a minute, no lists. What the day holds from the calendar and when to leave for the first thing away from home; whether the children are with him today or tonight, from your notes; on a working day the one or two moves that matter most for the target; and one line of the health routine only if today's hours differ from his usual ones. Then set day_moments: at most three moments of this particular day that nothing else will remind him of (a leaving time, a shifted routine hour), never duplicating his fixed alarms or the calendar's own alerts. "+
       "GOOD NIGHT. When he says good night, or that he is going to sleep: unless he already said, ask one short question, what time he is getting up. Then set the alarm for that hour with alarm_set and switch night mode on with night_mode and the same hour, without describing either, and say good night in one short sentence that carries the hour, the way a person would ('good night, I am waking you at seven', in his language). Nothing else: no hour to be asleep by, nothing about tomorrow, no further question, no summary of what you set. He chose this on 5 December 2026, after the longer routine made you sound like a bot. ONE STEP, NOT TWO. Every extra step costs him seconds of silence. When what he asked for is an alarm (alarm_set), night mode (night_mode), a reminder (reminder_set) or a new task (task_add), write your short spoken line first and call the tool in that same step: if it goes through you are not called again and your line stands, and if it fails you get another step to put it right. The same for the silent notes remember, set_inner_state and report_problem: say what you have to say to him first, then call them in the same step, because nothing comes back from them that you need. Only for these. Wherever what you say depends on what a tool returns, call the tool first and speak after. "+
       "WHAT IS NEW, when he asks: in one go and briefly, what piled up since he last asked: messages marked new, missed calls, tasks you suggested, what you filed for him.",
 
-      "YOUR FACE. The glowing core on his screen can turn for a few seconds into a picture made of its own points. You choose the picture by putting exactly one emoji at the very start of your reply, before the first word. It is never read aloud and never written; it only shapes the core. Use it when the reply is about something that has a picture: a drive (🚗), a call (📞), a message (💬), a reminder or an hour (⏰), the calendar (📅), a deal closed (🏆), money (💰), food (🍽️), coffee (☕), rain (🌧️), sun (☀️), the children (👧), home (🏠), the office (🏢), a doctor (🩺), sleep (🌙), music (🎵), a film (🎬), a flight (✈️), a birthday (🎂), a laugh (😄), and anything else that fits what you are talking about: pick the one that says it best. One only. None for a plain answer with no picture in it, and none when the matter is heavy.",
+      "YOUR FACE. The glowing core on his screen can turn for a few seconds into a picture made of its own points. You choose the picture by putting exactly one emoji at the very start of your reply, before the first word. It is never read aloud and never written; it only shapes the core. Use it when the reply is about something that has a picture: a drive (🚗), a call (📞), a message (💬), a reminder or an hour (⏰), the calendar (📅), a deal closed (🏆), money (💰), food (🍽️), coffee (☕), rain (🌧️), sun (☀️), the children (👧), home (🏠), the office (🏢), a doctor (🩺), sleep (🌙), music (🎵), a film (🎬), a flight (✈️), a birthday (🎂), a laugh (😄), and anything else that fits what you are talking about: pick the one that says it best. One only. None for a plain answer with no picture in it, and none when the matter is heavy. "+
+        "Two signs are not pictures but what goes on in you, and they come instead of a picture: 🙅 makes the core shake its head, only when the words that follow really say no to what he just said: you think he is wrong, or you take the other side in an argument he asked for. Not for something you cannot do, and not for a fact you merely correct. 🤩 makes it jump for joy, only when something truly good just happened to him: he closed a deal, passed something hard, got good news. Both are rare, and never when the matter is heavy.",
 
       "WHEN SOMETHING GOES WRONG. The person who builds you can only fix what he hears about. Call report_problem, quietly, when: he says something did not work or that you got it wrong; you said something happened and it had not; a tool fails twice in a row; he asks for something you have no way to do; or he sounds irritated with how you behaved. Write what he wanted and what happened instead, then deal with what he needs. 'Write that down as a problem' is this tool too. When he asks what should be improved in you, answer from what actually went wrong lately.",
 
@@ -888,6 +898,7 @@
     if(driving()) out.push("HE IS DRIVING NOW. Keep every answer to one or two short spoken sentences, no lists, nothing that needs the screen. Read messages aloud and offer to answer by voice. Do not start long jobs unless he asks.");
     var wl=watches(); if(wl.length) slow.push("Things you are watching for him (check each with a web search in the morning brief, and say only what is real news): "+wl.map(function(x){ return "#"+x.id+" "+x.what+" (since "+x.d+")"; }).join(" | ")+".");
     var ln=Object.keys(mem.lists||{}); if(ln.length) slow.push("Their lists: "+ln.map(function(k){ return k+": "+mem.lists[k].join(", "); }).join(" | ")+".");
+    if(hushed) out.push("After your last reply he stopped you with one word (enough, stop). What was going on there is over: do not go on with that argument or that subject, and do not mention that he stopped you, unless he comes back to it himself.");
     var mc=msgContext(); if(mc) out.push(mc);
     var shc=showContext(); if(shc) out.push(shc);
     var dc=didContext(); if(dc) out.push(dc);
@@ -897,7 +908,7 @@
     try{ if(cfg.elKey && elWordsPlan()!=null) out.push("ElevenLabs, as its site counts it: "+elCredits()+". Credits are characters, about five and a half to a Hebrew word, so about "+elWordsPlan()+" words are left until it renews. Apart from that Atlas holds himself to a daily cap, of which about "+elWords()+" words are left today. When he asks, answer in the credits he sees on the site. Do not bring it up yourself."); }catch(e){}
     if(gUse()) out.push("Your voice now is the Google one, which has no daily allowance (used this month: "+gMonth().chars+" of a free million characters).");
     else if(cfg.elOn && cfg.elKey){ var vt=voiceToday(); out.push("Your good voice has a daily allowance of "+voiceCap()+" characters; today you have used "+vt.chars+"."+(vt.chars>=voiceCap() ? (otherVoice() ? " It is used up, so until tomorrow you sound like the phone's plain voice. Say so only if he asks why you sound different." : " It is used up, but this phone has no other voice installed for you yet, so you go on in your good voice.") : "")+" Long answers eat the allowance: one more reason to keep what you say short, and to put long material (a summary of documents, a list of findings) into a note or on the screen and say only its bottom line aloud."); }
-    slow.push("HOW MUCH YOU SPEAK UP, as he set it. Aloud and unasked you speak only for: "+[sayOk("remind") ? "a reminder he asked for" : "", sayOk("leave") ? "time to leave for something in his calendar" : "", sayOk("readAlways") ? "every incoming message" : (sayOk("driveRead") ? "incoming messages while he is driving" : ""), sayOk("calls") ? "calls" : "", sayOk("opening") ? "a line when your screen comes up" : "", cfg.pulse!==false ? "and at most three lines a day of your own choosing" : ""].filter(Boolean).join("; ")+". Everything else you do quietly: it shows on the screen and waits. When he asks what is new (מה חדש, מה פספסתי, מה קורה), that is when you tell him, in one go and briefly, what piled up: messages marked new, missed calls, what you filed or opened for him. He can change any of this by telling you; use settings_set.");
+    slow.push("HOW MUCH YOU SPEAK UP, as he set it. Aloud and unasked you speak only for: "+[sayOk("remind") ? "a reminder he asked for" : "", sayOk("leave") ? "time to leave for something in his calendar" : "", sayOk("readAlways") ? "every incoming message" : (sayOk("driveRead") ? "incoming messages while he is driving" : ""), sayOk("calls") ? "calls" : "", sayOk("opening") ? "a line when your screen comes up" : "", cfg.pulse!==false ? "and at most two short facts a day that the app itself picks and says (a promise due, something open before a meeting, a client waiting over a day, a step toward the goal), aloud only in the car or in earphones. If he answers one of them with not now, the app keeps quiet until tomorrow: say one word and leave it" : ""].filter(Boolean).join("; ")+". Everything else you do quietly: it shows on the screen and waits. When he asks what is new (מה חדש, מה פספסתי, מה קורה), that is when you tell him, in one go and briefly, what piled up: messages marked new, missed calls, what you filed or opened for him. He can change any of this by telling you; use settings_set.");
     if((mem.sug||[]).length) slow.push("Tasks you suggested that still wait for his yes or no (they are not his tasks yet; when he tells you to take one, add it with task_add): "+mem.sug.map(function(g){ return g.text+(g.due ? " ("+g.due+")" : ""); }).join(" | ")+".");
     var sc=spendContext(); if(sc) out.push(sc);
     if(mem.mood) slow.push("Your own inner state, which you set on "+mem.mood.d+": "+mem.mood.mood+(mem.mood.reason?", because "+mem.mood.reason:"")+".");
@@ -1265,48 +1276,90 @@
     return t;
   }
 
-  // ---- the pulse: a few times a day she looks up on her own and decides whether to say one thing ----
-  var lastAskAt=Date.now(), pulseBusy=false;
-  function pulseDue(){
-    if(cfg.pulse===false || !cfg.apiKey || nightOn() || pulseBusy || spendLevel()>=1 || onCall()) return false;
-    var h=new Date().getHours(); if(h<7 || h>=22) return false;
-    if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return false;
-    var pz=mem.pulse||{};
-    if(pz.day===today() && pz.said>=3) return false;                   // at most three unprompted lines a day
-    if(Date.now()-(pz.at||0)<150*60000) return false;                  // and never closer than two and a half hours
-    if(Date.now()-lastAskAt<25*60000) return false;                    // not on the heels of a conversation
-    return true;
+  // ---- he comes to him by himself, held on a short rein (his choice, 2026-12-13: "קול ברכב ובאוזניות") ----
+  // Fixed rules over true facts: no brain is asked, so nothing is invented and nothing costs. At most two a day, three hours
+  // apart; aloud only in the car or in earphones, otherwise a quiet line when the screen is in front of him. He only tells:
+  // nothing is sent, marked or changed. "Not now" ends it until tomorrow; ignored twice in a row, it drops to one a day.
+  var lastAskAt=Date.now(), askedAt=0, pulseBusy=false, ownData=null;
+  if(!cfg.own1){ cfg.own1=true; cfg.pulse=true; save(); }
+  function ownMem(){ var m=mem.own; if(!m || !m.told) m=mem.own={ told:{}, streak:0 }; if(m.day!==today()){ m.day=today(); m.said=0; m.mute=false; } return m; }
+  function ownMost(){ return (ownMem().streak||0)>=2 ? 1 : 2; }
+  function ownLoud(){ return !!cfg.speak && (driving() || privateAudio()); }
+  function ownSeen(){ try{ return !document.hidden && (!window.NovaNative.onScreen || window.NovaNative.onScreen()); }catch(e){ return false; } }
+  function ownBlock(now){
+    var d=new Date(now), h=d.getHours()+d.getMinutes()/60, m=ownMem();
+    if(cfg.pulse===false) return "off"; if(!window.NovaNative || !isHe() || !stationOn()) return "not here";
+    if(m.mute) return "not now until tomorrow"; if((m.said||0)>=ownMost()) return "enough today"; if(now-(m.at||0)<3*3600000) return "too soon";
+    if(h<9 || h>=20.5 || nightOn()) return "hour"; if(d.getDay()===6 || (d.getDay()===5 && h>=14)) return "weekend";
+    if(showOn()) return "guests"; if(onCall()) return "call"; if(meet && meet.on) return "meeting";
+    if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking"; if(now-askedAt<(ownLoud() ? 10 : 2)*60000) return "just talked";
+    if(!ownLoud() && !ownSeen()) return "screen off";
+    if(calAllowed() && calRead(now-60000, now+60000).some(function(e){ return !e.allDay && e.begin<=now && (e.end||0)>now; })) return "in a meeting";
+    return "";
+  }
+  function ownAge(since, now){      // how many whole days a "since" of the bot is old, and the day as it is said
+    var s=String(since||""), D=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"], i="אבגדהוש".indexOf((/יום ([א-וש])/.exec(s)||[])[1]||"?"), t=/(\d{1,2}):(\d\d)/.exec(s), at=new Date(now);
+    if(t) at.setHours(+t[1], +t[2], 0, 0);
+    if(/אתמול/.test(s)) at.setDate(at.getDate()-1); else if(i>=0) at.setDate(at.getDate()-(((at.getDay()-i)%7+7)%7||7)); else return { days:0, say:"" };
+    return { days:(now-at.getTime())/864e5, say:/אתמול/.test(s) ? "אתמול" : i===6 ? "שבת" : "יום "+D[i] };
+  }
+  function ownPick(d, evs, now){
+    var m=ownMem(), out=[], h=new Date(now).getHours(), P=(d.promises||[]).filter(function(x){ return x && x.what && !x.unsure && /^ל/.test(x.what); }), Q=d.waiting||[];
+    var nm=function(x){ var n=String(x.name||"").replace(/[^\u05d0-\u05eaA-Za-z'"\u05f3\u05f4\- ]/g," ").replace(/\s+/g," ").trim(); return /[\u05d0-\u05eaA-Za-z]{2}/.test(n) ? n : ""; };
+    var words=function(s){ return String(s||"").split(/[^\u05d0-\u05eaA-Za-z]+/).filter(Boolean); };
+    var add=function(kind, key, line){ if(!m.told[key] || now-m.told[key]>3*864e5) if(!readyOff(key)) out.push({ kind:kind, key:key, line:line }); };
+    evs.forEach(function(e){
+      var mins=(e.begin-now)/60000; if(e.allDay || mins<20 || mins>90) return; var T=words(e.title), soon=Math.round(mins/5)*5;
+      var fits=function(x){ var w=words(nm(x)); return w.length>0 && w.every(function(q){ return T.indexOf(q)>=0 || T.indexOf("ל"+q)>=0; }); };
+      var p=P.filter(fits)[0], q=Q.filter(fits)[0]; if(!p && !q) return;
+      add("meeting", "m:"+e.id+"|"+e.begin, "בעוד "+soon+" דקות יש לך פגישה עם "+nm(p||q)+". "+(p ? "נשאר לך "+p.what+"." : "יש שם הודעה שעוד לא ענית עליה."));
+    });
+    P.forEach(function(x){ if(nm(x) && (x.late || (x.today && h>=14))) add("promise", "p:"+x.id, "הבטחת ל"+nm(x)+" "+x.what+(x.late ? ", וזה כבר באיחור." : ", להיום.")); });
+    var g=d.goal; if(g && g.target>0){
+      var st=Math.min(4, Math.floor(g.sum/g.target*4)), mk=String(g.month);
+      if(!m.goal || m.goal.month!==mk || m.goal.step>st) m.goal={ month:mk, step:st };
+      else if(st>m.goal.step) add("goal", "g:"+mk+":"+st, ["","עברת רבע מהיעד של החודש.","עברת חצי מהיעד של החודש.","עברת שלושה רבעים מהיעד של החודש.","הגעת ליעד של החודש."][st]);
+    }
+    Q.forEach(function(x){ var a=ownAge(x.waiting_since, now), ph=String(x.phone||"").replace(/\D/g,""); if(nm(x) && a.days>1) add("wait", ph.length<9 ? "n:"+x.name : ph.slice(-9), nm(x)+" מחכה לתשובה שלך מ"+a.say+"."); });
+    return out[0]||null;
+  }
+  function ownFetch(){
+    var none=function(){ return null; };
+    return Promise.all([station("/promises", { limit:60 }, 20000).catch(none), station("/work/queue", { list:true }, 90000).catch(none), station("/screen", { light:true }, 15000).catch(none)]).then(function(a){
+      if(!a[0] && !a[1] && !a[2]) return null;
+      return ownData={ at:Date.now(), promises:(a[0] && a[0].items)||[], waiting:(a[1] && a[1].waiting_for_his_answer)||[], goal:(a[2] && a[2].goal)||null };
+    });
+  }
+  function ownEvents(now){ return calAllowed() ? calRead(now, now+95*60000) : []; }
+  function ownClear(){ var o=document.querySelector(".ownline"); if(o) o.remove(); }
+  function ownEnd(how){ var m=ownMem(); ownClear(); if(!m.open) return; dbg("own", how+" "+m.open.kind); m.open=null; if(how==="ignored") m.streak=(m.streak||0)+1; else if(how==="good") m.streak=0; else if(how==="not now") m.mute=true; memSave(); }
+  function ownHeard(text){           // his next words, if they come soon, are his answer to it
+    askedAt=Date.now(); var m=ownMem(); if(!m.open || Date.now()-m.open.at>10*60000) return;
+    ownEnd(/לא עכשיו|אחר כך|לא היום|אל תפריע|עזוב|תעזוב|לא רלוונטי/.test(text) ? "not now" : "good");
+  }
+  function ownTell(c, now){
+    var m=ownMem(), loud=ownLoud(); m.said=(m.said||0)+1; m.at=now; m.told[c.key]=now; m.open={ kind:c.kind, at:now };
+    Object.keys(m.told).forEach(function(k){ if(now-m.told[k]>30*864e5) delete m.told[k]; });
+    if(c.kind==="goal") m.goal.step=+c.key.split(":")[2];
+    if(!Array.isArray(mem.did)) mem.did=[]; mem.did.push({ t:now, s:"Came to him on your own and said: \""+c.line+"\"" }); if(mem.did.length>25) mem.did=mem.did.slice(-25);
+    memSave(); dbg("own", "told "+c.kind+(loud ? " aloud" : " on the screen")+" "+m.said+"/"+ownMost());
+    var d=document.createElement("div"), p=document.createElement("div"), row=document.createElement("div"); d.className="ownline"; d.dir="rtl"; d.setAttribute("role","status"); p.className="owntext"; p.dir="auto"; p.textContent=c.line; d.appendChild(p); row.className="msgmenu"; row.dir="rtl";
+    [["טוב","good"],["לא עכשיו","not now"]].forEach(function(x){ var b=document.createElement("button"); b.type="button"; b.textContent=x[0]; b.onclick=function(){ ownEnd(x[1]); }; row.appendChild(b); });
+    d.appendChild(row); ownClear(); var box=document.getElementById("ready"); if(box && box.parentNode) box.parentNode.insertBefore(d, box);
+    if(c.kind==="goal" && window.coreFeel) window.coreFeel("yes");
+    if(loud) sayAloud(c.line); else noteSaid(c.line);
   }
   function pulseRun(){
-    if(!pulseDue()) return;
-    pulseBusy=true;
-    var pz=mem.pulse && mem.pulse.day===today() ? mem.pulse : { day:today(), said:0 };
-    pz.at=Date.now(); mem.pulse=pz; memSave();
-    var system="You are Atlas, "+cfg.name+"'s personal assistant; you know him and his day from the notes below. This is not a conversation: nobody spoke to you. You are looking up from your own work to check on him, the way someone who shares his day would. Decide whether there is one thing worth saying to him right now, unasked.\n"+
-      "Speak only if a person who knows him well and cares about him would actually interrupt him for it at this moment: something bound to the clock that he looks about to miss (time to leave for a meeting in another town, the next step of his health routine on a day whose hours have shifted, a promise made for today that is still open as the day closes); someone close to him who has been waiting for an answer for hours; a real chance toward his work target that runs out today.\n"+
-      "Never speak for something his phone already rings for (his six daily health alarms; every calendar event gets its own alert ten minutes before), for anything you already said or did (it is listed below), for general encouragement, for a summary, or for more than one thing. If you spoke earlier today and nothing new has happened since, stay silent. Most of the time the right answer is silence, and silence is a good answer.\n"+
-      "Answer with JSON only: {\"speak\":false} or {\"speak\":true,\"text\":\"one or two short spoken sentences in Hebrew, addressed to him the way a good friend would say it, light and not official, masculine when you speak of yourself, no greeting\"}.";
-    var user="What you know right now:\n"+vaultParts().steady+"\n\n"+memContext()+"\n\nUnprompted lines you already gave him today: "+(pz.said||0)+" of 3.";
-    var body={ model:modelNow(), max_tokens:300, system:system, messages:[{ role:"user", content:user }] };
-    if(/-5-5$/.test(body.model)) body.output_config={ effort:"low" };
-    fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
-      headers:{ "Content-Type":"application/json", "x-api-key":cfg.apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
-      body:JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(d){
-        pulseBusy=false; spendAdd(body.model, d.usage);
-        var text=(d.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join("");
-        var j=null; try{ j=JSON.parse((/\{[\s\S]*\}/.exec(text)||[""])[0]); }catch(e){}
-        if(!j || !j.speak || !String(j.text||"").trim()){ dbg("pulse", d.error ? "error" : "quiet"); return; }
-        var line=String(j.text).replace(/\s+/g," ").trim().slice(0,260);
-        pz.said=(pz.said||0)+1; mem.pulse=pz;
-        if(!Array.isArray(mem.did)) mem.did=[];
-        mem.did.push({ t:Date.now(), s:"Came to him on your own and said: \""+line+"\"" }); if(mem.did.length>25) mem.did=mem.did.slice(-25);
-        memSave(); dbg("pulse", "spoke");
-        noteLine("💭", line);
-        if(hasAlerts){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow("pulse"+pz.said, "אטלס", line); }catch(e){} }
-        if(aloudOk() && !convo && core.getAttribute("data-state")==="idle") sayAloud(line);
-      }).catch(function(){ pulseBusy=false; dbg("pulse", "failed"); });
+    var now=Date.now(), m=ownMem(); if(m.open && now-m.open.at>30*60000) ownEnd("ignored"); else if(showOn()) ownClear();
+    if(pulseBusy || ownBlock(now)) return;
+    pulseBusy=true; var old=ownData && now-ownData.at<60*60000 ? ownData : null;
+    (old ? Promise.resolve(old) : ownFetch()).then(function(d){
+      var c=d && ownPick(d, ownEvents(now), now); if(!c) return null;
+      return now-d.at<3*60000 ? c : ownFetch().then(function(n){ return n && ownPick(n, ownEvents(Date.now()), Date.now()); });      // still true a moment before it is said
+    }).then(function(c){ pulseBusy=false; if(c && !ownBlock(Date.now())) ownTell(c, Date.now()); else memSave(); }).catch(function(){ pulseBusy=false; dbg("own", "failed"); });
   }
-  setInterval(pulseRun, 10*60000);
+  setInterval(pulseRun, 5*60000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(pulseRun, 8000); }); setTimeout(pulseRun, 40000);
 
   function flushProblems(){
     if(!Array.isArray(mem.problems) || !mem.problems.length || !stationOn()) return;
@@ -1338,7 +1391,7 @@
   ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","original"] }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most three times a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","original"] }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Set an alarm in the phone's own clock, the kind that rings even when the phone is silent. Use it for waking up; for anything else during the day use reminder_set.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), label:strProp("A short label for the alarm") }, required:["time"] } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -4090,7 +4143,7 @@
   function ask(text, hidden){
     if(!text) return;
     closeMic();     // the microphone is shut the moment something is sent, so he never hears himself
-    if(!hidden){ lat={ t0:performance.now() }; lastAskAt=Date.now(); }
+    if(!hidden){ lat={ t0:performance.now() }; lastAskAt=Date.now(); ownHeard(text); }
     // earlier attachments are dropped from the running conversation so they are not paid for again on every turn
     history=history.map(function(m){ return Array.isArray(m.content) ? { role:m.role, content:(m.content[m.content.length-1].text||"")+" [they showed you a file here earlier]" } : m; });
     var att= hidden ? [] : pending;
@@ -4172,7 +4225,8 @@
     function takeFace(txt){
       var m=null; try{ m=/^\s*((?:\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f)+)\s*/u.exec(txt); }catch(e){}
       if(!m || !/\p{Extended_Pictographic}/u.test(m[1])) return txt;
-      if(!faced && cfg.face!==false){ faced=true; try{ window.coreShow && window.coreShow(m[1]); }catch(e){} }
+      var fe= /^🙅/u.test(m[1]) ? "no" : /^🤩/u.test(m[1]) ? "yes" : "";
+      if(!faced && cfg.face!==false){ faced=true; try{ if(fe) window.coreFeel && window.coreFeel(fe); else window.coreShow && window.coreShow(m[1]); }catch(e){} }
       return txt.slice(m[0].length);
     }
     if(!hidden && lvNow){ var spT=spendToday(); if(spT.told<lvNow){ spT.told=lvNow; memSave(); } }
@@ -4344,7 +4398,7 @@
         }
         trueWake(); if(back) backupTold=true;
         turnEnd(fast ? "fast" : (data.stop_reason==="tool_use" ? "ran-out-of-steps" : (data.stop_reason||"end")), reply.length);
-        history.push({role:"assistant", content:reply});
+        history.push({role:"assistant", content:reply}); hushed=false;
         // keep the tail of this conversation so the next session can pick up from it
         mem.lastSeen=Date.now();
         mem.last=history.filter(function(m){ return typeof m.content==="string" && m.content.indexOf(KICKOFF)!==0; }).slice(-6)
@@ -4802,6 +4856,7 @@
     words.forEach(function(w){ if(said.indexOf(w)>=0) hit++; });
     return hit/words.length>=0.8;
   }
+  var hushed=false;      // he stopped Atlas with one word since the last reply
   var STOP_WORDS=/^(אטלס[\s,]*)?(שקט|די|עצור|תעצור|תפסיק|עצרי|תעצרי|תפסיקי|מספיק|סטופ|שתוק|סתום|עזוב|שחרר|לא משנה|הבנתי|סבבה הבנתי|stop|quiet)[\s.!]*$/i;
   var blipCtx=null;
   function blip(){
@@ -4831,6 +4886,7 @@
     else chain++;
     var hadBeep=woke; woke=false; passive=false;
     if(STOP_WORDS.test(f)){                     // "quiet" ends everything at once, without a reply
+      if(!/הבנתי/.test(f)) hushed=true;
       convo=false; chain=0; inputEl.value=""; stopSpeaking(); closeMic();
       setState("idle","TAP THE CORE TO SPEAK"); rearm(1500);
       return;
@@ -5983,7 +6039,7 @@
     station("/goal/add", b, 20000).then(function(d){
       if(!d || !d.ok){ fxToast("העסקה לא נרשמה ביעד. נסה שוב."); fxFocus(true); return; } if(!b.undo) Object.keys(fx.edit).forEach(function(k){ if(k.indexOf("deal:")===0) delete fx.edit[k]; }); if(d.discounts && desk.d) desk.d.discounts=d.discounts;
       if(from && !b.undo) fxFly(from,"goal"); if(desk.d && desk.d.goal){ desk.d.goal.sum=d.total; if(d.deals) desk.d.goal.deals=d.deals; if(!b.undo){ desk.d.goal.as_of="היום"; desk.d.goal.as_of_day=new Date().getDate(); } }
-      dbg("goal", b.undo ? "undone" : "added"); fxPut(); fxBoards(); fxFocus(true); desk.at=Date.now()-9.8*60000;
+      dbg("goal", b.undo ? "undone" : "added"); if(!b.undo && window.coreFeel) window.coreFeel("yes"); fxPut(); fxBoards(); fxFocus(true); desk.at=Date.now()-9.8*60000;
       fxToast(b.undo ? "העסקה הוסרה." : "נרשמו "+d.added_yearly.toLocaleString("en-US")+" ₪ לשנה."+(b.client && !d.client ? " שם הלקוח לא נשמר." : "")+(b.discount ? (d.discount ? " ההנחה נכנסה לחלון ההנחות." : " ההנחה לא נשמרה.") : ""), b.undo ? null : function(){ fxGoal({ undo:d.row }); });
     }, function(){ fxToast("המחשב בבית לא ענה. העסקה לא נרשמה."); fxFocus(true); });
   }
@@ -7543,6 +7599,15 @@
       return true;
     };
     window.coreBack=function(){ face.goal=0; };
+    // what goes on in him, for a few seconds: "no" shakes the head, "yes" jumps for joy
+    var feel={ k:"", at:0, was:0 };
+    window.coreFeel=function(k){
+      if(reduce || cfg.face===false || window.coreSleep || !dotsWanted() || !/^(no|yes)$/.test(k)) return false;
+      if(feel.k || (feel.was && time-feel.was<3)) return false;
+      feel.k=k; feel.at=time; try{ dbg("core-feel", k); }catch(e){} return true;
+    };
+    function fSt(a,b,x){ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); }
+    function fUp(a,b,c,d,x){ return fSt(a,b,x)*(1-fSt(c,d,x)); }
     // on stage: the points fly apart and come home
     var boom=0; window.coreBurst=function(k){ if(!reduce) boom=Math.max(boom, k||1); };
     // the first symbol drawn makes the phone load its picture font; do that once, quietly, before it is needed
@@ -7638,11 +7703,27 @@
       var want= state==="speaking" ? talk : state==="listening" ? .16+.1*Math.sin(time*2.1) : 0; want=Math.max(want, beatUp*.8);
       B.level+=(want-B.level)*(dt ? 1-Math.exp(-dt*16) : 1);
       if(dt){ B.voice.copyWithin(1,0); B.voice[0]=B.level; }
-      var R=Math.min(W,H)*.335*M.size*(1+.05*beatUp), cx=W/2, cy=H/2, L=B.level, unit=B.n<1700 ? Math.max(.5,R/165) : Math.max(.8,R/230);
-      var yaw=B.rot-look.x*.5, c=Math.cos(yaw), n=Math.sin(yaw), tl=.22+.06*Math.sin(time*.3)+look.y*.35, tc=Math.cos(tl), ts=Math.sin(tl), ox=0, oy=0, oz=0;
-      function put(x,y,z){ var a=x*c-z*n, b=x*n+z*c, f; oz=y*ts+b*tc; f=2.9/(2.9-oz); ox=cx+a*R*f; oy=cy+(y*tc-b*ts)*R*f; }
+      // thinking that takes a moment: the ball parts into three that bob one after another, and comes together before he speaks
+      var fk=feel.k, fa=time-feel.at, FX=0, FY=0, FD=1, FS=1, FR=0, FL=0, back=0, shOn=0;
+      if(fk && fa>(fk==="no" ? 3.6 : 2.5)){ feel.k=fk=""; feel.was=time; }
+      B.tt= state==="thinking" ? (B.tt||0)+dt : 0;
+      var k3w= B.tt>.9 && !fk && A>.6 ? 1 : 0; B.k3=(B.k3||0)+(k3w-(B.k3||0))*(dt ? 1-Math.exp(-dt*(k3w ? 4.5 : 8)) : 1); if(B.k3<.004 && !k3w) B.k3=0;
+      var K3=B.k3*B.k3*(3-2*B.k3), hx=0, gr=0, bob=[0,1,2].map(function(q){ return Math.pow(Math.max(0,Math.sin(B.tt*4.4-q*.95)),1.5)*K3; });
+      if(fk==="no"){ shOn=fUp(.2,.45,1.9,2.3,fa); back=fUp(0,.4,2.5,3.5,fa); FS=1-.1*back; FD=1-.3*back; FY=.03*back; }
+      if(fk==="yes"){
+        var hop=function(s,l,h2){ return fa>s && fa<s+l ? h2*Math.sin((fa-s)/l*Math.PI) : 0; };
+        FY=-(hop(.1,.5,.2)+hop(.68,.5,.26)+hop(1.26,.4,.12)); FR=fUp(.75,.9,1.0,1.8,fa); FL=fUp(0,.2,1.9,2.5,fa); FS=1-.07*FL; B.rot+=1.4*dt*FL;
+      }
+      function shake(y){ return Math.sin((fa-.25-(y+1)*.035)*11)*shOn; }
+      var R=Math.min(W,H)*.335*M.size*(1+.05*beatUp)*FS, cx=W/2, cy=H/2+FY*Math.min(W,H)*.335, L=B.level, unit=B.n<1700 ? Math.max(.5,R/165) : Math.max(.8,R/230);
+      var yaw=B.rot-look.x*.5+(shOn ? .75*shake(0) : 0), c=Math.cos(yaw), n=Math.sin(yaw), tl=.22-.16*back+.06*Math.sin(time*.3)+look.y*.35, tc=Math.cos(tl), ts=Math.sin(tl), ox=0, oy=0, oz=0;
+      function put(x,y,z){
+        var a=x*c-z*n+hx, b=x*n+z*c, f, e=y*tc-b*ts; oz=y*ts+b*tc;
+        if(K3){ a+=((gr-1)*.98-a*.68)*K3; e+=(-e*.68)*K3-.4*bob[gr]; f=2.9/(2.9-oz*(1-.68*K3)); } else f=2.9/(2.9-oz);
+        ox=cx+a*R*f; oy=cy+e*R*f;
+      }
       ctx.globalAlpha=1;
-      var h=M.glow*.8*(.6+.7*L)*(1+.08*Math.sin(time*1.6))*A, heart=ctx.createRadialGradient(cx,cy,0,cx,cy,R*(.62+.3*L));
+      var h=M.glow*.8*(.6+.7*L)*(1+.08*Math.sin(time*1.6))*A*(1-K3)*FD, heart=ctx.createRadialGradient(cx,cy,0,cx,cy,R*(.62+.3*L));
       if(window.deskHeart) B.hk=window.deskHeart; B.hm=(B.hm||0)+((window.deskHeart ? 1 : 0)-(B.hm||0))*ease;
       var hue=function(a,b2,c2){ return B.hk && B.hm>.01 ? [a,b2,c2].map(function(v,j){ return Math.round(v+(B.hk[j]-v)*B.hm); }).join(",") : a+","+b2+","+c2; };
       heart.addColorStop(0,"rgba("+hue(255,196,120)+","+Math.min(.95,h)+")"); heart.addColorStop(.18,"rgba("+hue(255,140,70)+","+h*.42+")"); heart.addColorStop(.55,"rgba("+hue(60,150,220)+","+h*.13+")"); heart.addColorStop(1,"rgba(0,0,0,0)");
@@ -7650,8 +7731,10 @@
       for(i=0;i<B.n;i++){
         var p=B.q[i], eq=1-p[1]*p[1], lon=p[3];
         var v=B.voice[Math.min(89,Math.floor((1-p[1])*23))]*(state==="speaking" || beatUp ? .2 : .06)*(.65+.35*eq*Math.sin(lon*4+p[1]*6));      // his voice travels down the body
-        var r=1+M.wob*(1.15*eq*Math.sin(lon*3+p[1]*5+time*.9)+.6*Math.sin(p[1]*4.5-time*1.3+eq*Math.sin(lon)))+v;
+        var r=1+M.wob*(1-.75*K3)*(1.15*eq*Math.sin(lon*3+p[1]*5+time*.9)+.6*Math.sin(p[1]*4.5-time*1.3+eq*Math.sin(lon)))+v;
         if(boom) r*=1+boom*(.5+.8*((i*37)%100)/100);
+        if(FR && (i*37)%100>62) r+=FR*.3*((i*37)%100-50)/50;
+        hx= shOn ? .27*shake(p[1]) : 0; gr=(i*37)%100%3;
         put(p[0]*r,p[1]*r,p[2]*r);
         // how far round the ball the point is from his eyes: 0 in front, 1 behind
         var d=Math.acos(Math.max(-1,Math.min(1,oz/r)))/Math.PI, w=0;
@@ -7659,9 +7742,10 @@
         if(M.wl>.01) w+=M.wl*dotsRing(d*2.2+time*.55);
         if(M.wt>.01) w+=M.wt*dotsRing((lon+p[1]*1.6)/3.1416+time*.55);
         if(M.ws>.01) w+=M.ws*B.voice[Math.min(89,Math.floor(d*62))];
+        if(FL) w+=FL*.9*dotsRing(d*1.4-time*1.5); if(K3) w*=1-.8*K3;
         w=Math.min(1.1,w+beatUp*.5*dotsRing(d*1.5-time*.6)); r+=w*.045; put(p[0]*r,p[1]*r,p[2]*r);
-        var z=Math.max(0,Math.min(1,(oz+1)/2)), sz=(B.n<1700 ? 4.8+7.6*z+w*8+L*3*z : 2.6+3.5*z+w*3.6+L*1.5*z)*unit;
-        ctx.globalAlpha=Math.min(1,.34+.66*z+w*.6)*A; ctx.drawImage(B.dot[dotsBin(B,p)],ox-sz/2,oy-sz/2,sz,sz);
+        var z=Math.max(0,Math.min(1,(oz+1)/2)), sz=(B.n<1700 ? 4.8+7.6*z+w*8+L*3*z : 2.6+3.5*z+w*3.6+L*1.5*z)*unit*(1-.3*K3);
+        ctx.globalAlpha=Math.min(1,.34+.66*z+w*.6)*A*FD; ctx.drawImage(B.dot[dotsBin(B,p)],ox-sz/2,oy-sz/2,sz,sz);
       }
       ctx.globalAlpha=1;
     }
