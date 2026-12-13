@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v188" />
+<meta name="jervis-build" content="v189" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
@@ -329,18 +329,20 @@
   body.desk #deskNames,body.desk #deskHouse{display:flex;direction:rtl;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:rgba(255,255,255,.07);color:#eef6fb;font-size:15px;letter-spacing:0;cursor:pointer;white-space:nowrap}
   body.desk #deskNames:hover,body.desk #deskHouse:hover{background:rgba(255,255,255,.15)}
   #deskHouse i{width:8px;height:8px;border-radius:50%;background:#6fe3a5;box-shadow:0 0 10px #6fe3a5} body.desk #deskHouse.bad{background:rgba(255,178,74,.16);color:#ffd08a} #deskHouse.bad i{background:#ffb24a;box-shadow:0 0 10px #ffb24a}
-  body.desk .center{margin:0 max(25.5vw,312px);transition:margin .6s var(--move)} body.desk .stage{padding:calc(var(--core) * .25) 0 0;--core:clamp(190px,min(50vh,30vw),700px)} body.desk .core{transition:width .7s var(--move)} body.desk.fxtalk .stage{--core:clamp(170px,min(27vh,18vw),380px)} body.desk .status{position:relative;z-index:2}
+  body.desk .center{margin:0 max(25.5vw,312px);transition:margin .6s var(--move)} body.desk .stage{padding:calc(var(--core) * .3) 0 0;--core:clamp(180px,min(41vh,25vw),600px)} body.desk .core{transition:width .7s var(--move)} body.desk.fxtalk .stage{--core:clamp(170px,min(27vh,18vw),380px)} body.desk .status{position:relative;z-index:2}
   body.desk .log{font-family:var(--fx);width:100%;max-width:820px;text-shadow:0 1px 8px #020910} body.desk .log .msg{font-size:clamp(18px,1vw,25px);color:#fff;text-shadow:none} body.desk .log .msg.you{color:#d5e4ee;border-color:rgb(255 255 255/.4)} body.desk .status{font:500 17px/1.2 var(--fx);letter-spacing:0;color:var(--soft)} body.desk .status::before,body.desk .status::after{display:none}
   body.desk .bar{width:var(--bw);padding:0 0 26px;min-height:54px;box-sizing:content-box} body.desk .bar input{font:400 17px/1.3 var(--fx);min-height:54px;padding:0 22px;border:0;border-radius:27px;clip-path:none;background:rgb(255 255 255/.085);color:#eef6fb} body.desk .bar input:placeholder-shown{direction:rtl} body.desk .bar input::placeholder{color:var(--soft)} body.desk .bar input:focus{background:rgb(255 255 255/.12);box-shadow:0 0 0 2px rgb(var(--sky)),0 0 40px rgb(var(--sky)/.3)}
   body.desk .bar .mic,body.desk .bar .send{width:54px;height:54px;flex:none;border:0;border-radius:50%;clip-path:none;background:rgb(255 255 255/.085)} body.desk .bar .mic:hover,body.desk .bar .send:hover{background:rgb(var(--sky)/.28)} body.desk .bar .send.full{background:rgb(var(--sky));color:#02202b}
   body.desk .panel{position:absolute;z-index:3;pointer-events:none;top:0;bottom:118px;width:23.5vw;min-width:270px;padding:0;gap:0;overflow:visible;animation:none;transition:opacity .35s} body.desk .panel:first-child{left:28px} body.desk .panel:last-child{right:28px}
   body.desk .fxside{display:flex;flex-direction:column;justify-content:center;--gp:16px;gap:var(--gp);height:100%;direction:rtl;font:400 clamp(16px,.9vw,24px)/1.35 var(--fx);color:#effaff}
   .fb{position:relative;flex:0 1 auto;width:100%;min-height:44px;box-sizing:border-box;overflow:hidden;pointer-events:auto;border-radius:16px;padding:10px 18px 13px;background:linear-gradient(150deg,rgb(120 215 250/var(--a)),rgb(40 120 165/calc(var(--a)*.55)));box-shadow:inset 0 0 0 1px rgb(140 225 255/.2),inset 0 1px 0 rgb(200 240 255/.3);text-shadow:0 1px 6px rgb(1 12 20/.8);transition:background-color .3s} .fb:hover{background-color:rgb(84 224 255/.07)}
+  body.desk #fxF{display:block;position:fixed;inset:0;height:auto;z-index:5;pointer-events:none;transition:opacity .35s} #fxF .fb{position:absolute;isolation:isolate;z-index:0;width:max(23.5vw,270px)} body.desk.fxf #fxF{opacity:0;visibility:hidden} body.desk.fxf #fxF *{pointer-events:none!important} #fxF .onball{backdrop-filter:blur(9px);background-color:rgb(5 24 38/.45)} #fxF .over,#fxF .moving{background-color:rgb(6 27 42/.93)} body.desk #deskTidy{min-height:40px;padding:0 16px;border:0;border-radius:20px;background:rgb(255 255 255/.1);color:#effaff;font-size:15px;white-space:nowrap;cursor:pointer} body.desk #deskTidy:hover{background:rgb(255 255 255/.2)} body.desk #deskTidy[hidden]{display:none}
   .fb .fopen{position:absolute;inset:0;z-index:1;background:none;border:0;border-radius:16px;cursor:pointer} .fb>*:not(.fopen){position:relative;z-index:2;pointer-events:none} .fb .fact,.fb>.fx-x{pointer-events:auto!important} body.desk .fopen:focus-visible{outline:2px solid var(--cy);outline-offset:-3px}
   .fb h2{display:flex;align-items:center;gap:10px;margin:0;padding-inline-end:34px;min-height:38px;font-size:1.06em;font-weight:600} .fb h2 span{font-weight:400;font-size:.88em;color:var(--soft);margin-inline-start:auto;white-space:nowrap} .wi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block} .fb h2 .wi{color:var(--cy)}
   body.desk .fb>.fx-z{position:absolute;z-index:3;pointer-events:auto;bottom:0;left:0;width:34px;height:34px;display:grid;place-items:center;border:0;background:none;color:var(--soft);opacity:.75;cursor:nesw-resize;touch-action:none;transition:opacity .2s} .fx-z .wi{width:17px;height:17px} body.desk #fxL .fb>.fx-z{left:auto;right:0;cursor:nwse-resize} #fxL .fx-z .wi{transform:scaleX(-1)} body.desk .fb:hover>.fx-z,body.desk .fb>.fx-z:focus-visible,.sizing>.fx-z{opacity:1!important;color:var(--cy)} .fb .fopen{touch-action:none} .fb.moving{z-index:5;cursor:grabbing;box-shadow:inset 0 0 0 1px var(--cy),0 18px 50px rgb(0 0 0/.5);background-color:rgb(8 40 60/.8)} .fb.sizing{box-shadow:inset 0 0 0 1px var(--cy)} #fxR{align-items:flex-start} #fxL{align-items:flex-end}
   body.desk .fb>.fx-x{position:absolute;top:7px;left:5px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--soft);cursor:pointer} body.desk .fb>.fx-x:hover{color:#fff;background:rgb(255 255 255/.12)} .fx-x .wi{width:17px;height:17px} .fx-x:focus-visible,.fxdock button:focus-visible{outline:2px solid var(--cy);outline-offset:-2px}
   .fig{font-weight:400;color:#fff;font-size:clamp(38px,3.5vw,66px);line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .fb>.fmore{position:absolute!important;bottom:7px;left:0;right:0;text-align:center;color:var(--soft);font-size:.8em} .rich .fit{align-items:start} .rich .fit>i{margin-top:.45em} .rich .fit b,.rich .fit span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere} .fb h4{margin:8px 0 2px;font-size:.92em;font-weight:600;color:var(--cy);text-align:right}
   .fb p,#fxFocus p{margin:0} .fnote{color:var(--soft);font-size:.94em} .fnote b{color:var(--am);font-weight:500} .fwarn{color:var(--warn);font-size:.94em;font-weight:500}
   .fit{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0;line-height:1.28} .fit>i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)} .fit b,.fit span{display:block;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .fit b{font-weight:500} .fit span{font-size:.88em;color:var(--soft)} .fit em{font-style:normal;font-size:.88em;color:var(--c);white-space:nowrap}
   .fbig{font-weight:500;font-size:2.5em;line-height:1.1;font-variant-numeric:tabular-nums;direction:rtl} .ftrk{position:relative;height:7px;border-radius:4px;background:rgb(150 225 250/.22);margin:12px 0 11px} .ftrk u{position:absolute;inset:0 0 0 auto;border-radius:4px;background:var(--cy)} .ftrk s{position:absolute;top:-5px;width:3px;height:17px;background:var(--am)}
@@ -419,7 +421,7 @@
   <canvas id="dkFx" aria-hidden="true"></canvas>
   <header>
     <div class="brand">A&middot;T&middot;<b>L</b>&middot;A&middot;S<span id="brandVer" style="display:block;margin-top:4px;font-size:8px;font-weight:400;letter-spacing:.2em;color:var(--txt-dim);text-shadow:none"></span></div>
-    <div id="deskTools"><button type="button" id="deskAll"></button><label><span>שקיפות</span><input type="range" id="deskAlpha" min="0" max="100" aria-label="שקיפות החלונות"></label></div>
+    <div id="deskTools"><button type="button" id="deskAll"></button><button type="button" id="deskTidy" hidden title="להחזיר את החלונות לשני הצדדים">סדר חלונות</button><label><span>שקיפות</span><input type="range" id="deskAlpha" min="0" max="100" aria-label="שקיפות החלונות"></label></div>
     <div id="deskClock"><span id="deskTime"></span></div>
     <div class="telemetry">
       <button type="button" id="deskHouse"></button>
@@ -5251,7 +5253,7 @@
   }
   function fxCliLoad(){
     if(!stationOn() || Date.now()-fx.cliAt<60000) return; fx.cliAt=Date.now();
-    station("/leads/read", { query:"" }, 30000).then(function(d){ fx.cliFail=!(d && Array.isArray(d.open_leads)); if(!fx.cliFail) fx.cli=d.open_leads; else fx.cliAt=0; fxFocus(); }, function(){ fx.cliFail=true; fx.cliAt=0; fxFocus(); });
+    station("/leads/read", { query:"" }, 30000).then(function(d){ fx.cliFail=!(d && Array.isArray(d.open_leads)); if(!fx.cliFail) fx.cli=d.open_leads; else fx.cliAt=0; fxFocus(); fxBoards(); }, function(){ fx.cliFail=true; fx.cliAt=0; fxFocus(); });
   }
   function fxLate(l){ return l.filter(function(x){ return x.late; }).concat(l.filter(function(x){ return !x.late; })); }      // the number on the board counts the late ones, so they come first
   function fxMsgs(){ return desk.d && desk.d.queue ? readyPick(desk.d.queue, true) : null; }
@@ -5420,9 +5422,9 @@
   var phoneJobs={ busy:false, deny:0 };
   function phoneJob(j){
     if(j.kind==="contact"){
-      if(!window.NovaNative.contactSave || Date.now()-phoneJobs.deny<6*3600000) return null;                          // an older app: it waits for the new one
+      if(!window.NovaNative.contactSave || Date.now()<phoneJobs.deny) return null;                          // an older app: it waits for the new one
       var r=null; try{ r=JSON.parse(window.NovaNative.contactSave(String(j.name||""), String(j.phone||""), j.replace===true)); }catch(e){ return { state:"failed" }; }
-      if(r.state==="permission"){ phoneJobs.deny=Date.now(); return null; } return { state:r.state, out:{ name:r.name, same:r.same } };
+      if(r.state==="permission"){ phoneJobs.asks=(phoneJobs.asks||0)+1; phoneJobs.deny=Date.now()+(phoneJobs.asks<4 ? 15000 : 6*3600000); dbg("phone-job","contact asks permission"); if(phoneJobs.asks<4){ clearTimeout(phoneJobs.t); phoneJobs.t=setTimeout(phoneTake, 20000); } return null; } return { state:r.state, out:{ name:r.name, same:r.same } };
     }
     if(j.kind!=="task") return { state:"failed" }; taskIds(); var flat=function(v){ return String(v||"").replace(/\s+/g," ").trim().slice(0,200); }, t=mem.tasks.filter(function(x){ return x.id===Number(j.id); })[0];
     if(j.op==="add"){ t={ id:mem.taskSeq=(mem.taskSeq||0)+1, d:today(), text:flat(j.text), due:String(j.due||"").slice(0,60), done:false }; mem.tasks.push(t); return { state:"done", out:{ id:t.id } }; }
@@ -5448,14 +5450,19 @@
   // corner, and the place and the size are kept on this computer. A window that is put away crumbles into the ball, letter by letter, and one that is called comes out of it.
   var FXK=["prom","day","msg","cli","goal","bot","shop","home"], FXS={ prom:"R", day:"R", msg:"R", cli:"L", goal:"L", bot:"L", shop:"L", home:"L" };
   var FXI={ prom:"M12 4 2.5 20h19zM12 10v5M12 17.5v.1", day:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", msg:"M4 5h16v11H9l-5 4z", cli:"M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3.5 5.5", goal:"M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9M12 12v.1", bot:"M7 8h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zM12 8V4M9 13v2M15 13v2", shop:"M4 9h16l-1-5H5zM5 9v11h14V9M10 20v-6h4v6", home:"m3 11 9-8 9 8M6 9v11h12V9", x:"M5 5l14 14M19 5 5 19", size:"M5 12v7h7M5 19l6-6" };
-  var win={ key:"atlas-desk-1", order:["prom","goal","day"], kept:[], alpha:70, side:{}, size:{}, hold:"", els:{}, busy:{}, jobs:[], cv:null, g:null };
+  var win={ key:"atlas-desk-1", order:["prom","goal","day"], kept:[], alpha:70, side:{}, size:{}, pos:{}, free:false, hold:"", els:{}, busy:{}, jobs:[], cv:null, g:null };
   function winLim(v, a, b){ return Math.max(a,Math.min(b,v)); }
-  function winRead(){ try{ var s=JSON.parse(localStorage.getItem(win.key)); if(s && Array.isArray(s.o)){ win.order=s.o.filter(function(k,i,a){ return FXK.indexOf(k)>=0 && a.indexOf(k)===i; }); win.kept=(Array.isArray(s.k) ? s.k : []).filter(function(k){ return FXK.indexOf(k)>=0; }); FXK.forEach(function(k){ var z=s.z && s.z[k]; if(s.s && /^[RL]$/.test(s.s[k])) win.side[k]=s.s[k]; if(z) win.size[k]={ w:z.w>0 ? winLim(z.w,.13,.46) : 0, h:z.h>0 ? winLim(z.h,.05,.9) : 0 }; }); if(s.a>=0 && s.a<=100) win.alpha=+s.a; } }catch(e){} }
-  function winSave(){ try{ localStorage.setItem(win.key, JSON.stringify({ o:win.order, k:win.kept, a:win.alpha, s:win.side, z:win.size })); }catch(e){} }
+  function winRead(){ try{ var s=JSON.parse(localStorage.getItem(win.key)); if(s && Array.isArray(s.o)){ win.order=s.o.filter(function(k,i,a){ return FXK.indexOf(k)>=0 && a.indexOf(k)===i; }); win.kept=(Array.isArray(s.k) ? s.k : []).filter(function(k){ return FXK.indexOf(k)>=0; }); FXK.forEach(function(k){ var z=s.z && s.z[k]; if(s.s && /^[RL]$/.test(s.s[k])) win.side[k]=s.s[k]; if(z) win.size[k]={ w:z.w>0 ? winLim(z.w,.13,.46) : 0, h:z.h>0 ? winLim(z.h,.05,.9) : 0 }; }); win.free=s.f===true; FXK.forEach(function(k){ var p=s.p && s.p[k]; if(p && p.x>=0 && p.x<=1 && p.y>=0 && p.y<=1) win.pos[k]={ x:+p.x, y:+p.y, h:p.h>0 && p.h<1 ? +p.h : 0 }; }); if(s.a>=0 && s.a<=100) win.alpha=+s.a; } }catch(e){} }
+  function winSave(){ try{ localStorage.setItem(win.key, JSON.stringify({ o:win.order, k:win.kept, a:win.alpha, s:win.side, z:win.size, f:win.free, p:win.pos })); }catch(e){} }
   function winGlass(){ document.body.style.setProperty("--a",(.42-.0037*win.alpha).toFixed(3)); }
   function fxIcon(k){ var s=document.createElementNS("http://www.w3.org/2000/svg","svg"), p=document.createElementNS("http://www.w3.org/2000/svg","path"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("class","wi"); s.setAttribute("aria-hidden","true"); p.setAttribute("d",FXI[k]); s.appendChild(p); return s; }
   function fxRow(b, name, text, end, tone, orb){ var r=deskEl("div","fit"), p=deskEl("div"), n=deskEl("b","",name); r.style.setProperty("--c","var(--"+(tone||"cy")+")"); r.appendChild(orb||deskEl("i")); n.dir="auto"; p.appendChild(n); if(text){ var t=deskEl("span","",text); t.dir="auto"; p.appendChild(t); } r.appendChild(p); if(end) r.appendChild(deskEl("em","",end)); b.appendChild(r); return r; }
-  function fxFit(b){ var r=Array.prototype.filter.call(b.children,function(x){ return !/^(H2|BUTTON)$/.test(x.tagName); }), i=r.length; while(i>0 && b.scrollHeight>b.clientHeight+1) r[--i].remove(); }      // a row that has no room is left out, never cut in half
+  // a row that has no room is left out, never cut in half; a large window says how many are left out
+  function fxFit(b){
+    var r=Array.prototype.filter.call(b.children,function(x){ return !/^(H2|BUTTON)$/.test(x.tagName); }), i=r.length, n=0, drop=function(){ var x=r[--i]; if(x.classList.contains("fit")) n++; x.remove(); }, rich=b.classList.contains("rich"), lim=b.clientHeight-(rich ? 26 : 4);
+    if(b.scrollHeight>b.clientHeight+1){ var at=r.map(function(x){ return x.offsetTop+x.offsetHeight; }); while(i>0 && at[i-1]>lim) drop(); while(i>0 && b.scrollHeight>b.clientHeight+1) drop(); while(i>0 && r[i-1].tagName==="H4") drop(); }
+    if(n && rich) b.appendChild(deskEl("small","fmore","עוד "+n+" כשמגדילים"));
+  }
   function fxGoalDots(G){
     var now=new Date(), on=Math.round(Math.max(0,Math.min(1,G.sum/G.target))*150), pace=Math.min(149,Math.round(now.getDate()/new Date(now.getFullYear(), now.getMonth()+1, 0).getDate()*150)), w=deskEl("div","fdots"), i;
     for(i=0;i<150;i++) w.appendChild(deskEl("i", i===pace ? "pace" : i<on ? "on" : "")); w.setAttribute("role","img"); w.setAttribute("aria-label", Math.round(G.sum/G.target*100)+" אחוז מהיעד. הנקודה הלבנה היא המקום שבו צריך להיות היום."); return w;
@@ -5476,7 +5483,46 @@
     if(k==="home") return fxHouse().some(function(x){ return !x[1]; }) ? "משהו בבית לא עובד" : "";
     return "";
   }
-  function fxFill(k, b){
+  // A window he made larger tells more, in this order, until it is full (his request, 2026-12-13). Names stay hidden here too.
+  function fxSec(b, t){ b.appendChild(deskEl("h4","",t)); }
+  function fxFull(k, b){
+    var d=desk.d||{}, open=desk.show, nis=function(v){ return Math.round(v).toLocaleString("en-US")+" ₪"; }, add=function(r, t, c){ if(t){ var s=deskEl("span",c||"",t); s.dir="auto"; r.children[1].appendChild(s); } }, Ph=d.phone;
+    if(k==="prom" && fx.p){
+      var U=fxUrgent(), rest=fx.p.items.filter(function(x){ return U.indexOf(x)<0; }), A=fx.p.aside||[]; if(rest.length) fxSec(b,"עוד הבטחות פתוחות");
+      rest.forEach(function(x){ add(fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.what : "הבטחה פתוחה", fxDue(x)||"בלי תאריך", "cy"), open && x.said ? "כתבת ב-"+x.said_at+": ״"+x.said+"״" : ""); });
+      if(A.length) b.appendChild(deskEl("p","fnote", A.length===1 ? "אחת נדחתה או סומנה." : A.length+" נדחו או סומנו."));
+    }
+    if(k==="day"){
+      var all=(Ph && Ph.events || []).filter(function(e){ return e.allDay; }), T=d.tasks||Ph && Ph.tasks||[], L=d.leads && d.leads.today||[], z=new Date(); z.setHours(0,0,0,0); var did=(Ph && Ph.did||[]).concat(deskDid()).filter(function(x){ return x.t>=z.getTime(); }).sort(function(p,q){ return q.t-p.t; });
+      if(T.length && open){ fxSec(b,"משימות"); T.forEach(function(t){ fxRow(b, t.text, "", t.due ? fxDay(t.due)||t.due : "", /^\d{4}-/.test(t.due||"") && t.due<today() ? "rd" : "cy"); }); }
+      if(L.length){ fxSec(b,"מעקבים להיום"); L.forEach(function(x){ fxRow(b, open ? x.name||x.text||"מעקב" : "לקוח", open && x.name ? x.text : "", "", "cy"); }); }
+      if(all.length){ fxSec(b,"כל היום"); all.forEach(function(e){ fxRow(b, open ? e.title||"אירוע" : "אירוע", "", "", "cy"); }); }
+      if(did.length && open){ fxSec(b,"מה אטלס עשה היום"); did.slice(0,12).forEach(function(x){ fxRow(b, x.h, x.d, hm(new Date(x.t)), "gr"); }); }
+      if(!open && (T.length || did.length)) b.appendChild(deskEl("p","fnote","המשימות עצמן יופיעו אחרי ״הצג שמות״."));
+    }
+    if(k==="goal" && d.goal && d.goal.target){
+      var G=d.goal, t=new Date(), days=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(), left=days-t.getDate(), miss=G.target-G.sum, D=G.deals||[]; if(miss>0 && left) fxRow(b,"כדי להגיע ליעד", "עוד "+nis(miss)+" ב-"+(left===1 ? "יום אחד" : left+" ימים"), nis(miss/left)+" ליום","am");
+      if(G.sum) fxRow(b,"בקצב הזה","סוף החודש", nis(G.sum/t.getDate()*days),"cy"); if(D.length) fxSec(b, D.length===1 ? "עסקה אחת החודש" : D.length+" עסקאות החודש");
+      D.slice().reverse().forEach(function(x){ fxRow(b, open && x.what ? x.what : "עסקה", x.day+(x.monthly ? ", "+nis(x.monthly)+" לחודש" : ""), nis(x.yearly),"gr"); });
+    }
+    if(k==="cli"){
+      if(stationOn() && Date.now()-(fx.cliTry||0)>(fx.cli && fx.cliAt ? 600000 : 60000)){ fx.cliTry=Date.now(); if(fx.cli) fx.cliAt=0; fxCliLoad(); } if(!fx.cli){ if(!fx.cliFail && stationOn()) b.appendChild(deskEl("p","fnote","טוען את הרשימה…")); return; }
+      var of=function(x){ return fx.moved[x.id]||x.status; }, key=function(x){ return x.task && x.deadline || "9999"; }, l=fx.cli.slice().sort(function(p,q){ return key(p)<key(q) ? -1 : key(p)>key(q) ? 1 : 0; });
+      l.forEach(function(x){ var late=!!(x.task && x.deadline && x.deadline<today()); add(fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.task||"אין צעד הבא רשום" : of(x), x.task && x.deadline ? (late ? "באיחור" : fxDay(x.deadline)) : "", late ? "rd" : "cy"), open ? [of(x),x.type,x.name && x.phone].filter(Boolean).join(", ") : ""); });
+    }
+    var S=shops.d; if((k==="bot" || k==="shop") && (!S || shops.fail)) return;
+    if(k==="bot" && S.starnet) S.rooms.forEach(function(r, i){
+      if(!r.agents.length) return; fxSec(b,"חנות "+(i+1)); if(r.last_job && r.last_job.at) b.appendChild(deskEl("p","fnote","עבודה אחרונה ב-"+(new Date(r.last_job.at).toDateString()===new Date().toDateString() ? hm(new Date(r.last_job.at)) : new Date(r.last_job.at).getDate()+"."+(new Date(r.last_job.at).getMonth()+1))+(r.last_job.state==="done" ? ", הסתיימה" : "")));
+      r.agents.filter(function(a){ return a.status==="idle"; }).forEach(function(a){ fxRow(b, a.name, a.manager ? "מנהל החנות" : "", "פנוי","vi"); });
+    });
+    if(k==="shop" && S.shop && S.shop.ok){ fxSec(b, S.shop.listings.length+" מוצרים בחנות 1"); S.shop.listings.slice().sort(function(p,q){ return q.views-p.views; }).forEach(function(x){ fxRow(b, x.title, x.views+" צפיות"+(x.favorites ? ", "+x.favorites+" שמרו" : ""), "$"+Number(x.price).toFixed(2),"cy"); }); var sh=S.shop.shop; b.appendChild(deskEl("p","fnote",(sh.favorites||0)+" עוקבים, "+(sh.reviews||0)+" ביקורות")); }
+    if(k==="home"){
+      var N={ tunnel:"הדרך מהטלפון לבית", "whatsapp link":"חיבור לוואטסאפ", "whatsapp tasks":"הבוט של המשימות", ears:"השמיעה", voice:"הקול", backup:"גיבוי הלילה" }, P=(d.health||[]).filter(function(x){ return N[x.name]; }); if(P.length) fxSec(b,"נראה עובד לאחרונה");
+      P.forEach(function(x){ var w=x.last_up ? new Date(x.last_up) : null; fxRow(b, N[x.name], "", w ? (w.toDateString()===new Date().toDateString() ? "" : w.getDate()+"."+(w.getMonth()+1)+" ")+hm(w) : x.up ? "עובד" : "עוד לא", x.up ? "gr" : "rd"); });
+    }
+  }
+  function fxFill(k, b){ var big=!!(win.size[k]||{}).h; b.classList.toggle("rich",big); fxFill0(k, b, big); if(big) fxFull(k, b); }
+  function fxFill0(k, b, big){
     var d=desk.d||{}, open=desk.show, head=function(x){ b.querySelector("h2 span").textContent=x; }, note=function(x, c){ b.appendChild(deskEl("p",c||"fnote",x)); }, nis=function(v){ return Math.round(v).toLocaleString("en-US")+" ₪"; };
     Array.prototype.slice.call(b.children).forEach(function(x){ if(!/^(H2|BUTTON)$/.test(x.tagName)) x.remove(); }); head("");
     if(k==="prom"){
@@ -5487,11 +5533,11 @@
       M.forEach(function(x){ fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : "הודעה", "am"); });
       if(!all) note(P.reading_now ? "קורא עכשיו את השיחות." : P.items.length ? "אין משהו דחוף. "+(P.items.length===1 ? "הבטחה אחת פתוחה." : P.items.length+" הבטחות פתוחות.") : "אין שום דבר שמחכה לך.");
     }
-    if(k==="msg"){ var live=fxLive(); if(!live){ note(fxWait("הבוט של הוואטסאפ לא ענה.")); return; } if(!live.length){ note("אין הודעות שמחכות."); return; } head(String(live.length)); live.slice(0,5).forEach(function(x){ fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : "", "am"); }); }
+    if(k==="msg"){ var live=fxLive(); if(!live){ note(fxWait("הבוט של הוואטסאפ לא ענה.")); return; } if(!live.length){ note("אין הודעות שמחכות."); return; } head(String(live.length)); live.slice(0,big ? 50 : 5).forEach(function(x){ var r=fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : "", "am"); if(big && open) [x.text ? "טיוטה: "+x.text : "", x.miss ? "חסר: "+x.miss : ""].forEach(function(v){ if(v){ var s=deskEl("span","",v); s.dir="auto"; r.children[1].appendChild(s); } }); }); }
     if(k==="day"){
       var Ph=d.phone, N=fxNext(), now=Date.now(), whole=(Ph && Ph.events || []).filter(function(e){ return e.allDay; }).length, T=d.tasks || Ph && Ph.tasks || [], open1=function(){ if(T.length) note(T.length===1 ? "משימה אחת פתוחה" : T.length+" משימות פתוחות"); }; if(!Ph || !Ph.calendar){ note(Ph ? "היומן לא מחובר בטלפון." : fxWait("היומן יופיע כשאטלס ייפתח היום בטלפון.")); open1(); return; }
       head(N.length ? "עוד "+N.length : whole ? (whole===1 ? "אירוע אחד לכל היום" : whole+" אירועים לכל היום") : "");
-      N.slice(0,4).forEach(function(e){ var m=Math.round((e.begin-now)/60000); fxRow(b, hm(new Date(e.begin))+" "+(open ? e.title||"אירוע" : "אירוע"), "", m<=0 ? "עכשיו" : m<60 ? "בעוד "+m+" דק'" : m<300 ? "בעוד "+Math.floor(m/60)+":"+("0"+m%60).slice(-2) : "", m<60 ? "am" : "cy"); });
+      N.slice(0,big ? 12 : 4).forEach(function(e){ var m=Math.round((e.begin-now)/60000); fxRow(b, hm(new Date(e.begin))+" "+(open ? e.title||"אירוע" : "אירוע"), big ? "עד "+hm(new Date(e.end)) : "", m<=0 ? "עכשיו" : m<60 ? "בעוד "+m+" דק'" : m<300 ? "בעוד "+Math.floor(m/60)+":"+("0"+m%60).slice(-2) : "", m<60 ? "am" : "cy"); });
       if(!N.length) note("אין עוד פגישות היום."); open1();
     }
     if(k==="goal"){
@@ -5504,7 +5550,7 @@
       var z=shops.d; if(!z || shops.fail){ note(!stationOn() ? fxWait("") : shops.fail ? "המחשב בבית לא ענה." : "טוען…"); return; }
       if(k==="bot"){
         if(!z.starnet){ note("StarNet סגור במחשב."); return; } var run=0; fxReqs().forEach(function(q){ fxRow(b, q.agent, "מחכה לאישור שלך", "לאישור","am"); });
-        z.rooms.forEach(function(r, i){ if(!r.agents.length) return; var on=r.agents.filter(function(a){ return a.status!=="idle"; }); run+=on.length; if(!on.length) fxRow(b, r.agents[0].name, "חנות "+(i+1), "פנויים","vi"); on.forEach(function(a){ fxRow(b, a.name, "חנות "+(i+1), a.status==="working" ? "עובד" : "מחכה", a.status==="working" ? "gr" : "am"); }); });
+        z.rooms.forEach(function(r, i){ if(!r.agents.length) return; var on=r.agents.filter(function(a){ return a.status!=="idle"; }); run+=on.length; if(!on.length && !big) fxRow(b, r.agents[0].name, "חנות "+(i+1), "פנויים","vi"); on.forEach(function(a){ fxRow(b, a.name, "חנות "+(i+1), a.status==="working" ? "עובד" : "מחכה", a.status==="working" ? "gr" : "am"); }); });
         head(run ? (run===1 ? "אחד עובד" : run+" עובדים") : "נבדק ב-"+hm(new Date(shops.at)));
       } else {
         var E=z.shop && z.shop.ok ? z.shop : null, v=E ? E.listings.reduce(function(m,x){ return m+x.views; },0) : 0; if(E) fxRow(b, "חנות 1", v+" צפיות", E.shop.sales ? (E.shop.sales===1 ? "מכירה אחת" : E.shop.sales+" מכירות") : "עוד אין מכירה", E.shop.sales ? "gr" : "cy"); else note("Etsy לא ענתה.");
@@ -5518,7 +5564,7 @@
     h.appendChild(fxIcon(k)); h.appendChild(document.createTextNode(FXN[k])); h.appendChild(deskEl("span")); b.appendChild(h); x.appendChild(fxIcon("x")); b.appendChild(x);
     var z=fxBtn("","fx-z",function(){}, "לשנות גודל: "+FXN[k]+". גוררים, או חצים במקלדת"); z.title="גוררים כדי לשנות גודל. לחיצה כפולה מחזירה לגודל הרגיל"; z.appendChild(fxIcon("size")); b.appendChild(z); winHands(k, b, z); winSized(k, b); win.els[k]=b; return b;
   }
-  function winSized(k, b){ var z=win.size[k]||{}; b.style.width= z.w ? (z.w*100).toFixed(2)+"vw" : ""; b.style.height= z.h ? (z.h*100).toFixed(2)+"vh" : ""; b.style.maxHeight="none"; b.style.fontSize= z.w ? winLim(z.w/.235,.86,1.7).toFixed(2)+"em" : ""; }
+  function winSized(k, b){ var z=win.size[k]||{}; b.style.width= z.w ? (z.w*100).toFixed(2)+"vw" : ""; b.style.height= z.h ? (z.h*100).toFixed(2)+"vh" : ""; b.style.maxHeight="none"; b.style.fontSize= z.w ? winLim(1+(z.w/.235-1)*.22,.9,1.18).toFixed(2)+"em" : ""; }
   // Every window is as tall as its words, until the side is full: then the tall ones give first. One he sized himself keeps
   // his size, and only what is left is shared between the others.
   function winAgain(){
@@ -5529,7 +5575,10 @@
       var h=auto.map(function(b){ return { b:b, h:Math.min(b.offsetHeight, e.clientHeight*.42) }; }).sort(function(a,b){ return a.h-b.h; });
       h.forEach(function(x, n){ x.h=Math.max(44,Math.min(x.h, room/(h.length-n))); room-=x.h; x.b.style.maxHeight=Math.floor(x.h)+"px"; }); auto.forEach(function(b){ b.style.flexShrink=""; });
     });
-    Object.keys(win.els).forEach(function(k){ if(!win.busy[k]) fxFit(win.els[k]); });
+    if(win.free && win.order.length){ var A=winArea(); Object.keys(win.els).forEach(function(k){
+      var b=win.els[k]; if(!b.isConnected) return; b.style.maxHeight= (win.size[k]||{}).h ? Math.floor(A.b-A.t)+"px" : Math.ceil(Math.min(A.b-A.t, win.pos[k] && win.pos[k].h ? win.pos[k].h*window.innerHeight+1 : (A.b-A.t)*.42))+"px"; winSpot(k, b); winPut(k, b); if(win.hold===k) return;
+      var t=b.getBoundingClientRect(), p=winKeep(win.pos[k].x*window.innerWidth, win.pos[k].y*window.innerHeight, t.width, t.height); b.style.left=(p.x*100).toFixed(3)+"vw"; b.style.top=(p.y*100).toFixed(3)+"vh"; }); }
+    Object.keys(win.els).forEach(function(k){ if(!win.busy[k]) fxFit(win.els[k]); }); winOver();
   }
   function winHands(k, b, z){
     var body=b.querySelector(".fopen"), drag=function(el, start, move, end){
@@ -5540,22 +5589,47 @@
         e.preventDefault(); window.addEventListener("pointermove",go); window.addEventListener("pointerup",off); window.addEventListener("pointercancel",off); window.addEventListener("blur",off);
       });
     };
-    var r, dir; drag(z, function(){ r=b.getBoundingClientRect(); dir=b.parentNode.id==="fxR" ? -1 : 1; b.classList.add("sizing"); }, function(dx, dy){
-      win.size[k]={ w:winLim((r.width+dir*dx)/window.innerWidth,.13,.46), h:winLim((r.height+dy*(b.parentNode.childElementCount>1 ? 1 : 2))/window.innerHeight,.05,.9) }; winSized(k,b); winAgain();
+    var r, dir; drag(z, function(){ r=b.getBoundingClientRect(); dir=b.parentNode.id==="fxL" ? 1 : -1; winTop(k); b.classList.add("sizing"); }, function(dx, dy){
+      win.size[k]={ w:winLim((r.width+dir*dx)/window.innerWidth,.13,.46), h:winLim((r.height+dy*(win.free || b.parentNode.childElementCount>1 ? 1 : 2))/window.innerHeight,.05,.9) }; winSized(k,b); if(win.free) win.pos[k]={ x:winLim((r.right-win.size[k].w*window.innerWidth)/window.innerWidth,0,1), y:r.top/window.innerHeight, h:(win.pos[k]||{}).h }; winAgain();
     }, function(){ b.classList.remove("sizing"); dbg("desk","size "+k); });
     z.ondblclick=function(){ delete win.size[k]; winSized(k,b); winSave(); fxBoards(); };
-    z.onkeydown=function(e){ var d={ ArrowUp:[0,-.03], ArrowDown:[0,.03], ArrowLeft:[b.parentNode.id==="fxR" ? .02 : -.02,0], ArrowRight:[b.parentNode.id==="fxR" ? -.02 : .02,0] }[e.key]; if(!d) return; e.preventDefault(); var t=b.getBoundingClientRect(); win.size[k]={ w:winLim(t.width/window.innerWidth+d[0],.13,.46), h:winLim(t.height/window.innerHeight+d[1],.05,.9) }; winSized(k,b); winSave(); fxBoards(); };
-    // dragging the window itself: it follows the hand, and the others make room where it would land
-    var gx, gy; drag(body, function(x, y){ var t=b.getBoundingClientRect(); gx=x-t.left; gy=y-t.top; win.moved=true; b.classList.add("moving"); }, function(dx, dy, e){
-      var s=e.clientX>window.innerWidth/2 ? "R" : "L", col=fxId("fx"+s), kin=Array.prototype.filter.call(col.children,function(x){ return x!==b; }), next=kin.filter(function(x){ var t=x.getBoundingClientRect(); return e.clientY<t.top+t.height/2; })[0]||null;
-      b.style.transform=""; if(b.parentNode!==col || b.nextElementSibling!==next){ winFlip(function(){ col.insertBefore(b,next); win.side[k]=s; winAgain(); }, b); }
-      var t=b.getBoundingClientRect(); b.style.transform="translate("+(e.clientX-gx-t.left)+"px,"+(e.clientY-gy-t.top)+"px)";
-    }, function(){
-      var t=b.getBoundingClientRect(); b.style.transform=""; b.classList.remove("moving"); var n=b.getBoundingClientRect(); if(b.animate) b.animate([{ transform:"translate("+(t.left-n.left)+"px,"+(t.top-n.top)+"px)" },{ transform:"none" }],{ duration:320, easing:"cubic-bezier(.2,.8,.2,1)" });
-      var l=[]; ["R","L"].forEach(function(s){ Array.prototype.forEach.call(fxId("fx"+s).children,function(x){ var q=x.id.slice(3); if(win.order.indexOf(q)>=0) l.push(q); }); }); win.order=l; setTimeout(function(){ win.moved=false; }, 60); dbg("desk","moved "+k);
-    });
+    z.onkeydown=function(e){ var d={ ArrowUp:[0,-.03], ArrowDown:[0,.03], ArrowLeft:[b.parentNode.id!=="fxL" ? .02 : -.02,0], ArrowRight:[b.parentNode.id!=="fxL" ? -.02 : .02,0] }[e.key]; if(!d) return; e.preventDefault(); var t=b.getBoundingClientRect(); win.size[k]={ w:winLim(t.width/window.innerWidth+d[0],.13,.46), h:winLim(t.height/window.innerHeight+d[1],.05,.9) }; winSized(k,b); winSave(); fxBoards(); };
+    // dragging the window itself: it stays exactly where he lets go. With the first drag all the windows become free, and the
+    // others stay where they were; "סדר חלונות" gives the two sides back.
+    var gx, gy, gw, gh; drag(body, function(x, y){ var t=b.getBoundingClientRect(); gx=x-t.left; gy=y-t.top; gw=t.width; gh=t.height; win.moved=true; winLoose(); winTop(k); b.classList.add("moving"); }, function(dx, dy, e){
+      var h0=win.pos[k].h; win.pos[k]=winKeep(e.clientX-gx, e.clientY-gy, gw, gh); win.pos[k].h=h0; winPut(k, b);
+    }, function(){ b.classList.remove("moving"); setTimeout(function(){ win.moved=false; }, 60); dbg("desk","moved "+k); });
+    body.onkeydown=function(e){ var d={ ArrowUp:[0,-24], ArrowDown:[0,24], ArrowLeft:[-24,0], ArrowRight:[24,0] }[e.key]; if(!d || win.busy[k]) return; e.preventDefault(); winLoose(); winTop(k); var t=b.getBoundingClientRect(); var h0=win.pos[k].h; win.pos[k]=winKeep(t.left+d[0], t.top+d[1], t.width, t.height); win.pos[k].h=h0; winPut(k, b); winSave(); winMarks(); };
   }
-  function winSide(k){ return fxId("fx"+(win.side[k]||FXS[k])); }
+  function winArea(){ var h=fxId("deskTools").getBoundingClientRect(), d=document.querySelector(".fxdock").getBoundingClientRect(), W=window.innerWidth, H=window.innerHeight; return { l:8, t:Math.max(8,h.bottom+6), r:W-8, b: d.height ? d.top-6 : H-110 }; }
+  // never out of reach: the whole window stays between the top line and the bottom buttons
+  function winKeep(x, y, w, h){ var A=winArea(); return { x:Math.max(A.l,Math.min(x,A.r-w))/window.innerWidth, y:Math.max(A.t,Math.min(y,A.b-Math.min(h,A.b-A.t)))/window.innerHeight }; }
+  function winPut(k, b){ var p=win.pos[k]; b.style.left=(p.x*100).toFixed(3)+"vw"; b.style.top=(p.y*100).toFixed(3)+"vh"; }
+  function winTop(k){ if(!win.free) return; win.z=(win.z||0)+1; win.els[k].style.zIndex=win.z; if(win.order.indexOf(k)>=0) win.order=win.order.filter(function(x){ return x!==k; }).concat(k); }
+  // what lies on another window is no longer see-through, and what lies on the ball blurs it, so the words stay clear
+  function winOver(){
+    var o=fxId("core").getBoundingClientRect(), l=Object.keys(win.els).filter(function(k){ return win.els[k].isConnected; }).map(function(k){ return [win.els[k],win.els[k].getBoundingClientRect(),+win.els[k].style.zIndex||0]; }), hit=function(a,b){ return a.left<b.right-2 && b.left<a.right-2 && a.top<b.bottom-2 && b.top<a.bottom-2; };
+    l.forEach(function(x, i){ x[0].classList.toggle("over", win.free && l.some(function(y, n){ return y!==x && hit(x[1],y[1]) && (y[2]<x[2] || (y[2]===x[2] && n<i)); })); x[0].classList.toggle("onball", win.free && hit(x[1],o)); });
+  }
+  function winLoose(){
+    if(win.free) return; var l=Object.keys(win.els).filter(function(k){ return win.els[k].isConnected; }).map(function(k){ var t=win.els[k].getBoundingClientRect(); return [k,t]; });
+    win.free=true; l.forEach(function(x){ win.pos[x[0]]={ x:x[1].left/window.innerWidth, y:x[1].top/window.innerHeight, h:x[1].height/window.innerHeight }; fxId("fxF").appendChild(win.els[x[0]]); winPut(x[0], win.els[x[0]]); }); winAgain(); winMarks();
+  }
+  // back to the two sides, each window to the side it is nearer to, from the top down. The sizes he gave stay.
+  function winTidy(){
+    if(!win.free || Object.keys(win.busy).length) return; var W=window.innerWidth, was=win.order.map(function(k){ return [k,win.els[k].getBoundingClientRect()]; });
+    was.forEach(function(x){ win.side[x[0]]=x[1].left+x[1].width/2>W/2 ? "R" : "L"; }); win.order=was.sort(function(p,q){ return p[1].top-q[1].top; }).map(function(x){ return x[0]; }); win.free=false; win.pos={};
+    win.order.forEach(function(k){ var b=win.els[k]; b.style.left=b.style.top=b.style.zIndex=""; winSide(k).appendChild(b); }); winSave(); fxBoards(); dbg("desk","tidy");
+    was.forEach(function(x){ var b=win.els[x[0]], n=b.getBoundingClientRect(); if(b.animate) b.animate([{ transform:"translate("+(x[1].left-n.left)+"px,"+(x[1].top-n.top)+"px)" },{ transform:"none" }],{ duration:520, easing:"cubic-bezier(.2,.8,.2,1)" }); });
+  }
+  // a window opened while the others are free takes the emptiest place, its own side first and the ball last
+  function winSpot(k, b){
+    if(win.pos[k]) return; var A=winArea(), w=b.offsetWidth, h=Math.min(b.offsetHeight,(A.b-A.t)*.42), o=fxId("core").getBoundingClientRect(), R=(win.side[k]||FXS[k])==="R", best=null, all=Object.keys(win.els).filter(function(q){ return q!==k && win.pos[q]; }).map(function(q){ return win.els[q].getBoundingClientRect(); }), x, y, i;
+    var hit=function(t, x, y){ return Math.max(0,Math.min(x+w,t.right)-Math.max(x,t.left))*Math.max(0,Math.min(y+h,t.bottom)-Math.max(y,t.top)); };
+    for(i=0;i<=8;i++){ x=R ? A.r-20-w-(A.r-A.l-40-w)*i/8 : A.l+20+(A.r-A.l-40-w)*i/8; for(y=A.t;y<=A.b-h;y+=24){ var c=all.reduce(function(m,t){ return m+hit(t,x,y); },0)+hit(o,x,y)*.5+i*40+(y-A.t)*.05; if(best===null || c<best[0]) best=[c,x,y]; } }
+    win.pos[k]= best ? winKeep(best[1],best[2],w,h) : winKeep(R ? A.r-w : A.l, A.t, w, h);
+  }
+  function winSide(k){ return fxId(win.free ? "fxF" : "fx"+(win.side[k]||FXS[k]) ); }
   // a neighbour glides to its new place instead of jumping
   function winFlip(fn, but){
     var old=Object.keys(win.els).map(function(k){ return win.els[k]; }).filter(function(e){ return e.isConnected && e!==but; }).map(function(e){ return [e,e.getBoundingClientRect().top]; }); fn();
@@ -5569,7 +5643,7 @@
   }
   function winMarks(){
     FXK.forEach(function(k){ var b=fxId("dock-"+k), on=win.order.indexOf(k)>=0, c=on ? "" : fxCall(k); b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("call", !!c); b.title= on ? "להחזיר לליבה" : c||"להוציא מהליבה"; b.setAttribute("aria-label", FXN[k]+(c ? ", "+c : "")); });
-    fxId("deskAll").textContent= win.order.length ? "רק הליבה" : "להחזיר חלונות";
+    fxId("deskTidy").hidden=!win.free || !win.order.length; fxId("deskAll").textContent= win.order.length ? "רק הליבה" : "להחזיר חלונות";
   }
   function winShow(k){
     if(win.busy[k] || win.order.indexOf(k)>=0) return;
@@ -5622,7 +5696,7 @@
   }
   function winStart(){
     winRead(); winGlass(); [["dockR",["prom","day","msg","cli"]],["dockL",["goal","bot","shop","home"]]].forEach(function(s){ s[1].forEach(function(k){ var b=fxBtn("","",function(){ if(win.order.indexOf(k)>=0) winShut(k); else winShow(k); }); b.id="dock-"+k; b.appendChild(fxIcon(k)); b.appendChild(document.createTextNode(FXN[k])); fxId(s[0]).appendChild(b); }); });
-    fxId("deskAll").onclick=winAll; var a=fxId("deskAlpha"); a.value=win.alpha; a.oninput=function(){ win.alpha=+a.value; winGlass(); }; a.onchange=winSave;
+    var fr=deskEl("div","fxside"); fr.id="fxF"; document.body.appendChild(fr); fxId("deskTidy").onclick=winTidy; fxId("deskAll").onclick=winAll; var a=fxId("deskAlpha"); a.value=win.alpha; a.oninput=function(){ win.alpha=+a.value; winGlass(); }; a.onchange=winSave;
   }
 
   // ---- a board opened to the front ----
@@ -7314,7 +7388,7 @@
     }
     function size(){
       var r=cv.getBoundingClientRect();
-      DPR=Math.min(window.devicePixelRatio||1, 2); W=Math.max(1,r.width); H=Math.max(1,r.height);
+      DPR=Math.min(window.devicePixelRatio||1, 2); if(window.innerWidth>=1021) DPR=2; W=Math.max(1,r.width); H=Math.max(1,r.height);
       cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
     }
 
@@ -7337,16 +7411,16 @@
     function dotsLite(){ return window.innerWidth<700; }      // a phone: fewer points and at most 60 pictures a second, for the battery
     var dots={ m:-1, B:null };
     function dotsMake(){
-      var n=dotsLite() ? 1000 : 1700, q=[], a;
+      var lite=dotsLite(), n=lite ? 1000 : 2000, q=[], a;
       for(a=0;a<n;a++){ var y=1-2*(a+.5)/n, r=Math.sqrt(1-y*y), t=a*2.399963; q.push([Math.cos(t)*r, y, Math.sin(t)*r, Math.atan2(Math.sin(t),Math.cos(t))]); }
       var stops=[[244,206,104],[84,220,206],[92,208,248],[244,126,104],[216,100,172],[92,140,246]], bins=36, dot=[];
       for(a=0;a<bins;a++){
         var u=a/bins*stops.length, s0=Math.floor(u), f=u-s0, A=stops[s0], Z=stops[(s0+1)%stops.length];
         var rgb=A.map(function(v,k2){ return Math.round(v+(Z[k2]-v)*f); }).join(",");
-        var cv2=document.createElement("canvas"); cv2.width=cv2.height=32;
+        var cv2=document.createElement("canvas"); cv2.width=cv2.height=lite ? 32 : 16;
         var g=cv2.getContext("2d"), rg=g.createRadialGradient(16,16,0,16,16,16);
-        rg.addColorStop(0,"rgba(255,255,255,1)"); rg.addColorStop(.12,"rgba("+rgb+",1)"); rg.addColorStop(.36,"rgba("+rgb+",.95)"); rg.addColorStop(.56,"rgba("+rgb+",.28)"); rg.addColorStop(1,"rgba("+rgb+",0)");
-        g.fillStyle=rg; g.fillRect(0,0,32,32); dot.push(cv2);
+        if(!lite){ rg.addColorStop(0,"rgba(255,255,255,1)"); rg.addColorStop(.2,"rgba("+rgb+",1)"); rg.addColorStop(.62,"rgba("+rgb+",1)"); rg.addColorStop(.78,"rgba("+rgb+",.16)"); rg.addColorStop(1,"rgba("+rgb+",0)"); } else { rg.addColorStop(0,"rgba(255,255,255,1)"); rg.addColorStop(.12,"rgba("+rgb+",1)"); rg.addColorStop(.36,"rgba("+rgb+",.95)"); rg.addColorStop(.56,"rgba("+rgb+",.28)"); rg.addColorStop(1,"rgba("+rgb+",0)"); }
+        if(!lite) g.scale(.5,.5); g.fillStyle=rg; g.fillRect(0,0,32,32); dot.push(cv2);
       }
       return { n:n, q:q, bins:bins, dot:dot, voice:new Float32Array(90), level:0, rot:.6, now:null };
     }
@@ -7388,7 +7462,7 @@
         if(M.wt>.01) w+=M.wt*dotsRing((lon+p[1]*1.6)/3.1416+time*.55);
         if(M.ws>.01) w+=M.ws*B.voice[Math.min(89,Math.floor(d*62))];
         w=Math.min(1.1,w+beatUp*.5*dotsRing(d*1.5-time*.6)); r+=w*.045; put(p[0]*r,p[1]*r,p[2]*r);
-        var z=Math.max(0,Math.min(1,(oz+1)/2)), sz=(4.8+7.6*z+w*8+L*3*z)*unit;
+        var z=Math.max(0,Math.min(1,(oz+1)/2)), sz=(B.n<1700 ? 4.8+7.6*z+w*8+L*3*z : 2.6+3.5*z+w*3.6+L*1.5*z)*unit;
         ctx.globalAlpha=Math.min(1,.34+.66*z+w*.6)*A; ctx.drawImage(B.dot[dotsBin(B,p)],ox-sz/2,oy-sz/2,sz,sz);
       }
       ctx.globalAlpha=1;
