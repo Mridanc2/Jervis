@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v183" />
+<meta name="jervis-build" content="v184" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -226,6 +226,8 @@
   .bar{position:relative;z-index:5;display:flex;gap:10px;align-items:center;padding:8px 22px calc(18px + env(safe-area-inset-bottom));width:min(780px,100%);margin:0 auto}
   .bar input{flex:1;min-width:0;background:rgba(8,20,34,.55);border:1px solid var(--line);color:var(--txt);font-size:16px;padding:13px 16px;font-family:var(--body);clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
   .bar input::placeholder{color:var(--txt-dim)}
+  /* a line picked from the browser's own suggestions: the browser paints it white */
+  .bar input:-webkit-autofill,.field input:-webkit-autofill{-webkit-text-fill-color:var(--txt);caret-color:var(--txt);transition:background-color 99999s}
   .bar input:focus{outline:none;border-color:var(--cyan);background:rgba(8,26,44,.7)}
   .send,.mic{border:none;width:48px;height:48px;cursor:pointer;display:grid;place-items:center;font-size:18px;transition:.18s;flex:0 0 auto;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
   .send{background:var(--cyan);color:#04222c;font-weight:900}
@@ -341,7 +343,7 @@
   #deskFoot .ok::before{content:"✓";color:#5fe0a0;margin-left:7px} #deskFoot .no{color:#ffb24a} #deskFoot .no::before{content:"✗";margin-left:7px} #deskFoot small{margin-inline-start:auto;font-size:13px}
   body.deskhide #log{filter:blur(9px)}
   .core{transition:width .6s ease}
-  @media(min-width:1021px){.stage{--core:clamp(220px,44vh,460px)}}
+  @media(min-width:1021px){.stage{--core:clamp(190px,35vh,390px)}}
   @media(max-width:760px){
     .stage{--core:clamp(160px,min(52vw,25vh),250px)}
     body.chat .stage{--core:clamp(124px,min(42vw,20vh),210px);padding:0}
@@ -554,12 +556,12 @@
         <div class="hint" style="margin:0 0 12px">נשמר על המכשיר הזה בלבד. אין סיבה לגעת כאן כשהכול עובד.</div>
         <div class="field">
           <label>קוד החיבור למחשב בבית</label>
-          <input id="cfgPair" type="text" placeholder="station name and code" autocomplete="off" autocapitalize="off" dir="ltr" />
+          <input id="cfgPair" type="text" placeholder="קוד החיבור" autocomplete="off" autocapitalize="off" dir="ltr" />
           <div class="hint" id="pairInfo"></div>
         </div>
         <div class="field">
           <label>מפתח ElevenLabs (הקול בתשלום)</label>
-          <input id="cfgElKey" type="password" placeholder="paste your ElevenLabs key" dir="ltr" />
+          <input id="cfgElKey" type="password" placeholder="המפתח של ElevenLabs" autocomplete="new-password" dir="ltr" />
         </div>
         <div class="field">
           <label>מזהה הקול ב-ElevenLabs</label>
@@ -567,12 +569,12 @@
         </div>
         <div class="field">
           <label>מפתח העוזר בענן (ג'ימייל ודרייב)</label>
-          <input id="cfgBrainKey" type="password" placeholder="the key you set in Cloudflare" autocomplete="off" dir="ltr" />
+          <input id="cfgBrainKey" type="password" placeholder="מפתח העוזר בענן" autocomplete="new-password" dir="ltr" />
           <div class="hint" id="brainInfo"></div>
         </div>
         <div class="field">
           <label>מפתח קול של גוגל (לא בשימוש)</label>
-          <input id="cfgGKey" type="password" placeholder="paste your Google Cloud API key" autocomplete="off" dir="ltr" />
+          <input id="cfgGKey" type="password" placeholder="המפתח של גוגל" autocomplete="new-password" dir="ltr" />
         </div>
         <div class="field">
           <label>קול של גוגל</label>
@@ -586,12 +588,12 @@
         </div>
         <div class="field">
           <label>מפתח למוח הגיבוי (רק כשהמחשב בבית כבוי)</label>
-          <input id="cfgBackup" type="password" placeholder="sk-ant-…" autocomplete="off" dir="ltr" />
+          <input id="cfgBackup" type="password" placeholder="sk-ant-…" autocomplete="new-password" dir="ltr" />
           <div class="hint" id="backupInfo"></div>
         </div>
         <div class="field">
           <label>מפתח Anthropic (סגור, המוח רץ מהבית)</label>
-          <input id="cfgKey" type="password" placeholder="sk-ant-…" dir="ltr" />
+          <input id="cfgKey" type="password" placeholder="sk-ant-…" autocomplete="new-password" dir="ltr" />
         </div>
         <div class="field">
           <label>מוח</label>
@@ -1973,6 +1975,7 @@
     { name:"leads_lead_add", description:"Open a new lead or client in his leads app (שווה בדיקה), when he asks to. It needs a name, and a phone if he gave one; never guess a phone. If a lead with that phone is already open you are told, and then you update that one instead. It shows in the app the next time he opens it.",
       input_schema:{ type:"object", properties:{ name:strProp("The person's full name as he said it"), phone:strProp("The phone number, if he gave it"), type:{ type:"string", enum:LEAD_TYPES, description:"The kind of insurance, if he said" }, note:strProp("What it is about, short, in Hebrew") }, required:["name"] } },
     { name:"self_check", description:"Check for real, right now, whether you yourself are working: the home computer, your voice and hearing there, his WhatsApp link, and the Google connection. Call it when he asks how you are doing or whether everything works: 'אטלס, מה המצב?', 'מה המצב שלך?', 'הכול עובד?', 'אתה תקין?', 'יש תקלה?', 'למה אתה לא שומע/מדבר כרגיל?'. Not for 'מה המצב' about something else (a client, the traffic, the tasks, the battery). Answer from the result alone, in one short spoken sentence: all_good true = say that everything works, with your usual dry touch, and do not read out a list. Otherwise say what is broken, since when, what it means for him, and whether it comes back by itself or needs him; what could not be checked is said as not checked, never as working. Never call it on your own.", input_schema:{ type:"object", properties:{} } },
+    { name:"promises", description:"What HE promised people in WhatsApp and did not do yet (\"מחר אני אטפל\"): to whom, what, by which day, his own words, and a message he could send now. Read at home from the chats of the last 14 days and checked twice. Use it when he asks what he promised, who he owes an answer or a thing, what may have slipped, or to look for tasks in his WhatsApp (מה הבטחתי, למי אני חייב תשובה, מה נופל לי בין הכיסאות). Without do it returns the open ones, late work ones first. Say how many there are and how many are late, then the first two or three, one short line each, and ask which to handle. unsure:true means it may already be done outside the chat: ask him, never state it as owed. If reading_now is true a fresh reading is running and the newest chats may be missing for a minute or two; if items is empty then, say you are reading and will know shortly. Voice recordings are not read. Mark only when he says so: do=done (he did it), later (with until, a day), drop (not relevant), back (undo). To write to the person: offer_action with kind whatsapp, the phone and the draft text; HE presses send, so never say it was sent, and mark done only when he says it is done.", input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["done","later","drop","back"] }, id:{ type:"string", description:"The id of the promise, exactly as listed. Needed with do." }, until:{ type:"string", description:"YYYY-MM-DD, with later. Tomorrow when he names no day." } } } },
     { name:"work_queue", description:"What waits for his decision in his insurance work, prepared on his home computer from his WhatsApp and his leads app: clients waiting for his answer, each with a draft reply; follow-ups planned for today, each with a ready message; leads that cooled, each with a check-in message; and suggested lead updates (a client sent papers, fixed a meeting, said no). Use it when he asks what is waiting for him, who waits, what there is to send, or to go over the suggestions (מה מחכה לי). The first call of a day can take up to a minute. Go through it one item at a time, clients who wait first: say who, read the draft as written, and ask yes or no. He may change the wording by voice. On yes for a message: offer_action with kind whatsapp, the phone and the text; that opens the chat with the text ready and HE presses send, so never say it was sent. On yes for a lead update: leads_update with the leadId or phone, the status and the note, then work_queue again with done set to that id. On no to a suggestion: also mark it done. A draft marked as leaving something out needs that detail from him first. Nothing here is ever sent or written by itself.", input_schema:{ type:"object", properties:{ done:{ type:"array", items:{type:"string"}, description:"ids of suggested lead updates that were handled (written or declined)" } } } },
     { name:"leads_update", description:"Update an open lead in his leads app (שווה בדיקה) after a call or a meeting: add a note, and if he said so change the status, the next step and its date, or the kind of insurance. First find the lead with leads_read and pass its id (or its phone). Change only what he said. It is applied the next time he opens the app.",
       input_schema:{ type:"object", properties:{ leadId:strProp("The lead's id from leads_read"), name:strProp("The lead's name"), phone:strProp("The lead's phone from leads_read"), note:strProp("A short Hebrew summary of what was said or agreed"), status:{ type:"string", enum:LEAD_STATUSES, description:"The new status, only if it changed" }, task:strProp("The next step, short Hebrew starting with a verb"), deadline:strProp("The date of the next step, YYYY-MM-DD"), type:{ type:"string", enum:LEAD_TYPES } }, required:["name"] } }
@@ -2126,6 +2129,10 @@
     if(name==="meeting_prep") return meetingPrep(inp||{});
     if(name==="call_summary") return callSummary(inp||{});
     if(name==="self_check") return selfCheck();
+    if(name==="promises"){
+      if(!stationOn()) return Promise.resolve({ error:"This phone is not paired with the home computer, so his promises are not known here." });
+      return station("/promises", inp && inp.do ? { do:inp.do, id:inp.id||"", until:inp.until||"" } : { limit:15 }, 20000).then(function(d){ dbg("promises", inp && inp.do ? inp.do+(d && d.ok ? " ok" : " refused") : "open="+(d && d.open)+" late="+(d && d.late)+(d && d.reading_now ? " reading" : "")); return d; }, function(){ return { error:"The home computer did not answer, so his promises are not known right now." }; });
+    }
     if(name==="work_queue"){
       if(!stationOn()) return { error:"The home station is not paired on this device." };
       var wq0=Date.now(), wqBody= inp && Array.isArray(inp.done) && inp.done.length ? { done:inp.done } : { list:true };
@@ -2955,6 +2962,7 @@
     if(name==="day_moments") return ["task","MARKING THE DAY",[(inp.moments||[]).map(function(m){ return m.at; }).join(" · ")]];
     if(name==="report_problem") return ["memory","NOTING A PROBLEM",[String(inp.what||"").slice(0,60)]];
     if(name==="self_check") return ["task","CHECKING MYSELF",[]];
+    if(name==="promises") return ["task", inp && inp.do ? L("MARKING THE PROMISE","מסמן הבטחה") : L("WHAT YOU PROMISED","מה הבטחת"),[]];
     if(name==="work_queue") return ["task", inp && inp.done ? "MARKING AS HANDLED" : "WHAT WAITS FOR YOU",[]];
     if(name==="parking_save") return ["task","KEEPING THE PARKING SPOT",[String(inp.note||"").slice(0,40)]];
     if(name==="parking_find") return ["web","FINDING THE CAR",[]];
@@ -3309,7 +3317,7 @@
 
   // ---------- UI helpers ----------
   var STATUS_HE={ "TAP THE CORE TO SPEAK":"גע בליבה כדי לדבר", "ONLINE · TAP TO SPEAK":"מחובר · גע כדי לדבר", "LISTENING…":"מקשיב…", "THINKING…":"חושב…",
-                  "SPEAKING":"מדבר", "NO NETWORK":"אין רשת", "HOME IS NOT ANSWERING":"המחשב בבית לא עונה", "ON THE BACKUP BRAIN":"מוח גיבוי · המחשב כבוי", "SAY “ATLAS”":"אמור ״אטלס״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
+                  "SPEAKING":"מדבר", "NO NETWORK":"אין רשת", "HOME IS NOT ANSWERING":"המחשב בבית לא עונה", "ON THE BACKUP BRAIN":"מוח גיבוי · המחשב כבוי", "SAY “ATLAS”":"אמור ״אטלס״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "NOT JOINED":"המסך לא מחובר לבית", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
   setInterval(function(){ try{ var i=document.getElementById("input"), b=document.getElementById("sendBtn"); b.classList.toggle("full", !!(i && i.value.trim())); }catch(e){} }, 400);
   var MUTE_ON='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>', MUTE_OFF='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   function fitTicker(){
@@ -3352,7 +3360,7 @@
   }
   var IDLE_LABEL=/^(TAP THE CORE TO SPEAK|ONLINE · TAP TO SPEAK|SAY “ATLAS”)$/;
   function showLabel(s, label){
-      if(cfg.always && rec && !micBlocked && (label==="TAP THE CORE TO SPEAK" || label==="ONLINE · TAP TO SPEAK")) label="SAY “ATLAS”";
+      if(cfg.always && rec && !micBlocked && !deskEarOff() && (label==="TAP THE CORE TO SPEAK" || label==="ONLINE · TAP TO SPEAK")) label="SAY “ATLAS”";
       if(s==="idle" && window.coreFault && IDLE_LABEL.test(label)) label= window.coreFault==="net" ? "NO NETWORK" : backupReady() ? "ON THE BACKUP BRAIN" : "HOME IS NOT ANSWERING";
       if(isHe()) label=STATUS_HE[label] || label;
       statusEl.innerHTML=label;
@@ -4018,8 +4026,8 @@
     if(!hidden && !att.length && !showOn() && checkAsked(text)){ checkAnswer(); return; }
 
     if(!cfg.apiKey && !brainHome()){
-      setState("idle","NO KEY");
-      addMsg("error", "I'm awake, but I need a brain. Open <b>⚙ Settings</b> and add your Anthropic API key — get one free at <a href='https://console.anthropic.com/settings/keys' target='_blank' rel='noopener'>console.anthropic.com</a>.");
+      setState("idle","NOT JOINED");
+      addMsg("error", L("This screen is not joined to the computer at home, so I cannot answer yet. Open ⚙ Settings and enter the pairing code. No key is needed.","המסך הזה עוד לא מחובר למחשב בבית, אז אני עדיין לא יכול לענות. פתח את ההגדרות (גלגל השיניים) והכנס קוד חיבור. לא צריך שום מפתח."));
       return;
     }
 
@@ -4152,11 +4160,11 @@
           thinking.remove(); stopSpeaking();
           setState("idle","ERROR");
           var m=data.error.message||"Unknown error.";
-          if(/credit|billing/i.test(m)) m="Your Anthropic account needs credits to run me.";
-          if(/authentication|api[- ]key|invalid x-api-key/i.test(m)) m="That API key was rejected. Check it in ⚙ Settings.";
+          if(/credit|billing/i.test(m)) m=L("Your Anthropic account needs credits to run me.","אין יתרה בחשבון של המוח.");
+          if(/authentication|api[- ]key|invalid x-api-key/i.test(m)) m=L("That API key was rejected. Check it in ⚙ Settings.","המפתח של המוח נדחה.");
           turnEnd("api-error: "+String(m).slice(0,80), 0);
           if(brainHome()){ homeDown(m==="The brain at home did not answer." ? "no answer" : "brain: "+String(m).slice(0,60)); return; }
-          addMsg("error","Brain offline: "+m+" [build "+BUILD+"]");
+          addMsg("error",L("Brain offline: ","המוח לא זמין: ")+m+" [build "+BUILD+"]");
           return;
         }
         showServerTools(data.content);
@@ -4278,7 +4286,7 @@
         turnEnd("network-error", 0);
         if(back){ backupFail("net"); return; }
         if(brainHome()){ homeDown("network"); return; }
-        addMsg("error","I couldn't reach my brain. Check your connection — and note browser ad-blockers can block the Anthropic API.");
+        addMsg("error",L("I couldn't reach my brain. Check your connection.","לא הצלחתי להגיע למוח. בדוק את החיבור לאינטרנט."));
     });
     }
     send();
@@ -4824,7 +4832,7 @@
   function startListening(asPassive){
     if(!rec || listening || starting) return;
     if(asPassive && meet && meet.on) return;
-    if(asPassive && deskOn() && cfg.deskEar!==true) return;      // the computer's screen does not wait for his name: the phone does
+    if(asPassive && deskEarOff()) return;      // the computer's screen does not wait for his name: the phone does
     var cur=core.getAttribute("data-state");
     if(cur==="thinking" || cur==="speaking") return;
     if(asPassive && nativeWake){
@@ -5156,6 +5164,8 @@
   // tasks and what Atlas did today live on the phone, so the phone leaves its day at home (screenPush). The computer is
   // shared, so names stay hidden until he shows them and hide again after ten quiet minutes. Off: cfg.desk=false.
   var deskQ=window.matchMedia ? window.matchMedia("(min-width:1021px)") : null, desk={ d:null, at:0, busy:false, fail:false, show:false, away:false, good:0, touch:Date.now() };
+  // a computer, whatever the size of its window: a mouse and no phone app
+  function deskEarOff(){ var m=false; try{ m=!window.NovaNative && window.matchMedia("(hover:hover) and (pointer:fine)").matches; }catch(e){} return cfg.deskEar!==true && cfg.desk!==false && (m || deskOn()); }
   function deskOn(){ return cfg.desk!==false && !window.NovaNative && isHe() && !!(deskQ && deskQ.matches); }
   function deskLoad(){
     if(!deskOn() || !stationOn() || desk.busy || document.hidden) return;
@@ -6546,7 +6556,7 @@
     try{ $("#cfgAdv").open=!stationOn(); }catch(e){}      // the keys stay folded away while everything is connected
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
     $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead; $("#cfgAutoTasks").checked=cfg.autoTasks;
-    $("#cfgBrainKey").value=cfg.brainToken; $("#brainInfo").textContent= cloudOn() ? "Connected to "+cfg.brainUrl.replace(/^https:\/\//,"")+"." : "Not connected."; $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? "Paired"+(vaultUp ? " and reachable." : ", but the computer is not answering right now.")+" Paste a new code to change it, or type OFF to unpair." : "Not paired."; $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
+    $("#cfgBrainKey").value=cfg.brainToken; $("#brainInfo").textContent= cloudOn() ? L("Connected.","מחובר.") : L("Not connected.","לא מחובר."); $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? (vaultUp ? L("Paired and reachable.","מחובר, והמחשב בבית עונה.") : L("Paired, but the computer is not answering right now.","מחובר, אבל המחשב בבית לא עונה כרגע."))+L(" Paste a new code to change it, or type OFF to unpair."," קוד חדש יחליף את החיבור, והמילה OFF תנתק.") : L("Not paired.","לא מחובר."); $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     try{ var bs=backupSpend(); $("#cfgBackup").value=cfg.backupKey||""; $("#backupInfo").textContent= !cfg.backupKey ? "לא מוגדר." : "היום "+bs.nis.toFixed(1)+" ₪ מתוך "+backupCap()+", החודש "+bs.mnis.toFixed(1)+" ₪ מתוך "+backupMonth()+" (הערכה)."; }catch(e){}
     $("#cfgGKey").value=cfg.gKey||""; $("#cfgGVoice").value=cfg.gVoice||"Charon";
     try{ pVoiceFill(); }catch(e){}
@@ -6560,13 +6570,14 @@
       }, function(err){ info.textContent=L("Failed: ","נכשל: ")+String((err && err.message) || err).slice(0,160); });
     };
     $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
-    $("#memInfo").textContent="Atlas remembers "+mem.facts.length+" facts and "+mem.tasks.filter(function(t){ return !t.done; }).length+" open tasks. Kept in this browser and sent to Anthropic with each message.";
+    var openN=mem.tasks.filter(function(t){ return !t.done; }).length;
+    $("#memInfo").textContent=L("Atlas remembers "+mem.facts.length+" facts and "+openN+" open tasks. Kept in this browser and sent to Anthropic with each message.","אטלס זוכר "+mem.facts.length+" דברים ו-"+openN+" משימות פתוחות. נשמר בדפדפן הזה, ונשלח ל-Anthropic עם כל הודעה.");
     try{
       var now=$("#cfgNow"); now.textContent="";
       var ver=BUILD.toUpperCase()+(window.NovaNative ? " · "+shellVer : "")+" · "+String((modelNow().match(/haiku|sonnet|opus/)||["?"])[0]);
       var l1=document.createElement("div"); l1.textContent=L("Version ","גרסה ")+ver; now.appendChild(l1);
       var l2=document.createElement("div"), wl=elWordsPlan();
-      l2.textContent= !cfg.elKey ? L("ElevenLabs voice is not set up.","הקול של ElevenLabs לא מוגדר.") : wl==null ? L("ElevenLabs: not known","ElevenLabs: לא ידוע")+(elQ.err ? " ("+elQ.err+")" : "") : "ElevenLabs: "+elCredits(isHe())+L(". Left for today: about "+elWords()+" words",". להיום נשארו בערך "+elWords().toLocaleString("en-US")+" מילים");
+      l2.textContent= !cfg.elKey ? L("ElevenLabs voice is not set up.","הקול של ElevenLabs לא מוגדר.") : wl==null ? L("ElevenLabs: not known","ElevenLabs: לא ידוע")+(elQ.err ? " ("+(/401/.test(elQ.err) ? L("the key was rejected","המפתח נדחה") : elQ.err)+")" : "") : "ElevenLabs: "+elCredits(isHe())+L(". Left for today: about "+elWords()+" words",". להיום נשארו בערך "+elWords().toLocaleString("en-US")+" מילים");
       now.appendChild(l2); try{ elQuota(false); }catch(e){}
       var l3=document.createElement("div"), a=document.createElement("a"); a.textContent=L("What Atlas remembers","מה אטלס זוכר")+" ("+mem.facts.length+")";
       a.onclick=function(){ modal.classList.remove("show"); openDetail("facts"); }; l3.appendChild(a); now.appendChild(l3);
@@ -6595,15 +6606,15 @@
   $("#memShow").onclick=function(){
     var open=mem.tasks.filter(function(t){ return !t.done; });
     var lines=mem.facts.map(function(f){ return "• "+f.text; });
-    if(open.length) lines.push("Open tasks:"); open.forEach(function(t){ lines.push("• "+t.text+(t.due?" ("+t.due+")":"")); });
-    if(mem.mood) lines.push("Inner state: "+mem.mood.mood+(mem.mood.reason?" ("+mem.mood.reason+")":""));
+    if(open.length) lines.push(L("Open tasks:","משימות פתוחות:")); open.forEach(function(t){ lines.push("• "+t.text+(t.due?" ("+t.due+")":"")); });
+    if(mem.mood) lines.push(L("Inner state: ","מצב פנימי: ")+mem.mood.mood+(mem.mood.reason?" ("+mem.mood.reason+")":""));
     modal.classList.remove("show");
-    addMsg("jervis", lines.length ? "Here is everything I remember:\n"+lines.join("\n") : "I have nothing stored yet.").lastChild.style.whiteSpace="pre-line";
+    addMsg("jervis", lines.length ? L("Here is everything I remember:","זה כל מה שאני זוכר:")+"\n"+lines.join("\n") : L("I have nothing stored yet.","עוד לא שמרתי כלום.")).lastChild.style.whiteSpace="pre-line";
   };
   $("#memErase").onclick=function(){
-    if(!window.confirm("Erase everything Atlas remembers about you? This cannot be undone.")) return;
+    if(!window.confirm(L("Erase everything Atlas remembers about you? This cannot be undone.","למחוק את כל מה שאטלס זוכר עליך? אי אפשר לבטל את זה."))) return;
     mem.facts=[]; mem.tasks=[]; mem.mood=null; mem.last=[]; prevLast=[]; prevSeen=0; memSave();
-    modal.classList.remove("show"); addMsg("jervis","Memory erased.");
+    modal.classList.remove("show"); addMsg("jervis",L("Memory erased.","הזיכרון נמחק."));
   };
 
   // ---------- clock ----------
@@ -6616,7 +6627,7 @@
   function greet(){
     var h=new Date().getHours();
     var part=h<5?L("You're up late","ער עד מאוחר"):h<12?L("Good morning","בוקר טוב"):h<18?L("Good afternoon","צהריים טובים"):L("Good evening","ערב טוב");
-    var hello= isHe() ? part+", "+heName()+". אטלס מחובר ועומד לשירותך. גע בליבה או הקלד כדי להתחיל."
+    var hello= isHe() ? part+", "+heName()+((cfg.apiKey || brainHome()) ? ". אטלס מחובר ועומד לשירותך. גע בליבה או הקלד כדי להתחיל." : ". המסך הזה עוד לא מחובר למחשב בבית. פתח את ההגדרות והכנס קוד חיבור.")
                       : part+", "+cfg.name+". Atlas online and at your service. Tap the core or type to begin.";
     addMsg("jervis", hello);
   }
@@ -6636,7 +6647,7 @@
     var ctx=cv.getContext("2d"), W=1, H=1, DPR=1, TAU=Math.PI*2;
     // Windows on his PC has its animations switched off, which froze the core there; he asked for a living one, so on
     // the computer screen it moves anyway. cfg.coreStill=true gives the still picture back.
-    var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches && (cfg.coreStill===true || !dotsWanted());
+    var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches && (cfg.coreStill===true || !(dotsWanted() || window.matchMedia("(hover:hover) and (pointer:fine)").matches));   // a computer opened in a small window stayed frozen after it was made large
     var seed=29; function rnd(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }
     function gs(){ return (rnd()+rnd()+rnd()-1.5)*1.2; }
     var i, j, k;
