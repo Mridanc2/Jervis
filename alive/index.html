@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v197" />
+<meta name="jervis-build" content="v198" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -393,6 +393,7 @@
   .fdisc{max-width:960px} .fdisc small{display:block} .fdam{color:var(--lit);font-weight:600;max-width:34%;overflow-wrap:anywhere} .fdl{flex:none!important;color:var(--soft)} .fdeal{flex-wrap:wrap} .fdeal [hidden]{display:none!important} .fdeal .fchk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
   #fxDeal{flex-wrap:nowrap} #fxDeal input{flex:1 1 0;min-width:0} .fdeal .fp.go{margin-inline-start:auto} #fxBody input[type=date]{color-scheme:dark} .fdisc>.fdam{flex:0 0 190px} .fdisc>i{flex:0 0 64px}
   body.desk :is(.fb h2,.fb h4,.ffh h2,.fc h3,#fxBody h3,#fxBody h4,#fxShop h2,#fxShop h3){font-family:var(--ft);font-weight:400} body.desk :is(.fb h2 span,#fxShop h2 small,#deskClock small){font-family:var(--fx)} body.desk :is(.fig,.fbig,.fst b,.fstages b,.dkbig b,#deskClock){font-family:var(--ft);font-weight:400}
+  body.desk .fles{padding:14px 0;border-bottom:1px solid rgba(140,225,255,.14)} body.desk .fles b{display:block;font-weight:400;font-size:17px;line-height:1.45;color:#eaf8ff} body.desk .fles span{display:block;margin-top:4px;font-size:14px;color:#a9c6d3} body.desk .fles .flb{display:flex;gap:8px;margin-top:10px}
   .core{transition:width .6s ease}
   @media(min-width:1021px){body:not(.desk) .stage{--core:clamp(190px,35vh,390px)}}
   @media(max-width:760px){
@@ -2100,6 +2101,8 @@
       input_schema:{ type:"object", properties:{ name:strProp("The person's full name as he said it"), phone:strProp("The phone number, if he gave it"), type:{ type:"string", enum:LEAD_TYPES, description:"The kind of insurance, if he said" }, note:strProp("What it is about, short, in Hebrew") }, required:["name"] } },
     { name:"self_check", description:"Check for real, right now, whether you yourself are working: the home computer, your voice and hearing there, his WhatsApp link, and the Google connection. Call it when he asks how you are doing or whether everything works: 'אטלס, מה המצב?', 'מה המצב שלך?', 'הכול עובד?', 'אתה תקין?', 'יש תקלה?', 'למה אתה לא שומע/מדבר כרגיל?'. Not for 'מה המצב' about something else (a client, the traffic, the tasks, the battery). Answer from the result alone, in one short spoken sentence: all_good true = say that everything works, with your usual dry touch, and do not read out a list. Otherwise say what is broken, since when, what it means for him, and whether it comes back by itself or needs him; what could not be checked is said as not checked, never as working. Never call it on your own.", input_schema:{ type:"object", properties:{} } },
     { name:"goal_add", description:"He closed a deal and tells you its price (סגרתי, מכרתי, הפקתי): add it to the table of this month's goal. He always says the MONTHLY price, while his goal is counted by the YEARLY sum, so give the number exactly as he said it and home multiplies by twelve: never multiply yourself. yearly:true only if he himself said the sum is for a year. Never write a deal into the goal note with vault_write; only when he says his whole total (אני עומד על) write that total there as he said it, not multiplied. Afterwards say in one short line what was added for the year and the new total. If no price was said, ask for it.", input_schema:{ type:"object", properties:{ amount:{ type:"number", description:"The price as he said it, in shekels." }, yearly:{ type:"boolean" }, what:{ type:"string", description:"What was sold, short, without the client's name." }, client:{ type:"string", description:"The client's name, only if he said it. Never ask for it." }, discount:{ type:"string", description:"Only if he said he promised this client a discount: how much, as he said it. It needs the client's name." }, discount_due:{ type:"string", description:"The day the discount has to be given, YYYY-MM-DD, only if he said when." } }, required:["amount"] } },
+    { name:"lessons", description:"What you learned from his corrections (מה למדת ממני, מה הלקחים). Each night the home computer reads what he said to you that day and proposes up to three lessons, each with his own words. Without do it returns waiting (not learned yet, they need his yes) and learned. Read him the waiting ones one at a time, in a few words, and ask if it is right. do=keep only after his clear yes to that very one, do=drop when he says it is wrong or tells you to forget one, do=back to undo. Only when he asks: never bring them up yourself.",
+      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["keep","drop","back"] }, id:strProp("The lesson's id, exactly as returned"), text:strProp("With keep: the lesson in his corrected wording, if he changed it") } } },
     { name:"promises", description:"What HE promised people in WhatsApp and did not do yet (\"מחר אני אטפל\"): to whom, what, by which day, his own words, and a message he could send now. Read at home from the chats of the last 14 days and checked twice. Use it when he asks what he promised, who he owes an answer or a thing, what may have slipped, or to look for tasks in his WhatsApp (מה הבטחתי, למי אני חייב תשובה, מה נופל לי בין הכיסאות). Without do it returns the open ones, late work ones first. Say how many there are and how many are late, then the first two or three, one short line each, and ask which to handle. unsure:true means it may already be done outside the chat: ask him, never state it as owed. If reading_now is true a fresh reading is running and the newest chats may be missing for a minute or two; if items is empty then, say you are reading and will know shortly. Voice recordings are not read. Mark only when he says so: do=done (he did it), later (with until, a day), drop (not relevant), back (undo). To write to the person: offer_action with kind whatsapp, the phone and the draft text; HE presses send, so never say it was sent, and mark done only when he says it is done.", input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["done","later","drop","back"] }, id:{ type:"string", description:"The id of the promise, exactly as listed. Needed with do." }, until:{ type:"string", description:"YYYY-MM-DD, with later. Tomorrow when he names no day." } } } },
     { name:"work_queue", description:"What waits for his decision in his insurance work, prepared on his home computer from his WhatsApp and his leads app: clients waiting for his answer, each with a draft reply; follow-ups planned for today, each with a ready message; leads that cooled, each with a check-in message; and suggested lead updates (a client sent papers, fixed a meeting, said no). Use it when he asks what is waiting for him, who waits, what there is to send, or to go over the suggestions (מה מחכה לי). The first call of a day can take up to a minute. Go through it one item at a time, clients who wait first: say who, read the draft as written, and ask yes or no. He may change the wording by voice. On yes for a message: offer_action with kind whatsapp, the phone and the text; that opens the chat with the text ready and HE presses send, so never say it was sent. On yes for a lead update: leads_update with the leadId or phone, the status and the note, then work_queue again with done set to that id. On no to a suggestion: also mark it done. A draft marked as leaving something out needs that detail from him first. Nothing here is ever sent or written by itself.", input_schema:{ type:"object", properties:{ done:{ type:"array", items:{type:"string"}, description:"ids of suggested lead updates that were handled (written or declined)" } } } },
     { name:"leads_update", description:"Update an open lead in his leads app (שווה בדיקה) after a call or a meeting: add a note, and if he said so change the status, the next step and its date, or the kind of insurance. First find the lead with leads_read and pass its id (or its phone). Change only what he said. It is applied the next time he opens the app.",
@@ -2257,6 +2260,10 @@
     if(name==="goal_add"){
       if(!stationOn()) return { error:"This phone is not paired with the home computer, so the deal was NOT written." };
       return station("/goal/add", { amount:inp && inp.amount, yearly:!!(inp && inp.yearly===true), what:(inp && inp.what)||"", client:(inp && inp.client)||"", discount:inp && inp.discount ? { amount:String(inp.discount), due:inp.discount_due||"" } : undefined }, 20000).then(function(d){ dbg("goal", d && d.ok ? "added by voice" : "refused"); return d; }, function(){ return { error:"The home computer did not answer, so the deal was NOT written." }; });
+    }
+    if(name==="lessons"){
+      if(!stationOn()) return Promise.resolve({ error:"This phone is not paired with the home computer, so the lessons are not known here." });
+      return station("/lessons", inp && inp.do ? { do:inp.do, id:inp.id||"", text:inp.text||"" } : {}, 15000).then(function(d){ dbg("lessons", inp && inp.do ? inp.do+(d && d.ok ? " ok" : " refused") : "waiting="+((d && d.waiting)||[]).length); if(inp && inp.do) vaultRefresh(); return d; }, function(){ return { error:"The home computer did not answer, so nothing was changed." }; });
     }
     if(name==="promises"){
       if(!stationOn()) return Promise.resolve({ error:"This phone is not paired with the home computer, so his promises are not known here." });
@@ -3094,6 +3101,7 @@
     if(name==="report_problem") return ["memory","NOTING A PROBLEM",[String(inp.what||"").slice(0,60)]];
     if(name==="self_check") return ["task","CHECKING MYSELF",[]];
     if(name==="goal_add") return ["task",L("ADDING TO THE GOAL","מוסיף ליעד"),[]];
+    if(name==="lessons") return ["task", L("WHAT I LEARNED","מה למדתי"),[]];
     if(name==="promises") return ["task", inp && inp.do ? L("MARKING THE PROMISE","מסמן הבטחה") : L("WHAT YOU PROMISED","מה הבטחת"),[]];
     if(name==="work_queue") return ["task", inp && inp.done ? "MARKING AS HANDLED" : "WHAT WAITS FOR YOU",[]];
     if(name==="parking_save") return ["task","KEEPING THE PARKING SPOT",[String(inp.note||"").slice(0,40)]];
@@ -5297,6 +5305,10 @@
       var c=mk("div","wp"), who=mk("div","wn",it.who); c.appendChild(who); c.appendChild(mk("div","rwhy",it.line)); if(it.text) c.appendChild(mk("div","rtext",it.text));
       if(it.miss) c.appendChild(mk("div","rmiss",L("Missing: ","חסר: ")+it.miss));
       var row=mk("div","msgmenu"), add=function(label, cls, act){ var b=mk("button",cls,label); b.type="button"; b.onclick=act; row.appendChild(b); };
+      if(it.kind==="lesson"){
+        var tell=function(act){ return function(ev){ var b=ev.currentTarget; b.disabled=true; station("/lessons", { do:act, id:it.id }, 15000).then(function(d){ if(!d || !d.ok) throw 0; readyDrop(it, act==="keep" ? "kept" : "refused"); if(act==="keep") vaultRefresh(); }).catch(function(){ b.disabled=false; b.textContent=L("Not saved. Try again","לא נשמר. נסה שוב"); }); }; };
+        add(L("Right, remember","נכון, תזכור"), "on", tell("keep")); add(L("Not right","לא נכון"), "", tell("drop")); c.appendChild(row); body.appendChild(c); return;
+      }
       if(it.text && it.phone) add(L("Open in WhatsApp","פתח בוואטסאפ"), "on", function(){ readyGo(it); });
       if(it.kind==="promise") add(L("Done","בוצע"), "", function(ev){ readyDone(it, ev.currentTarget); });
       add(L("Not now","לא עכשיו"), "", function(){ readyDrop(it, "later"); });
@@ -5312,11 +5324,11 @@
     if(!readyDue()){ if(ready.length && (mem.ready||{}).day!==today()){ ready=[]; readyOpen=false; readyDraw(); } return; }
     readyBusy=true; readyAt=Date.now();
     var none=function(){ return null; };
-    Promise.all([station("/work/queue", { list:true }, 90000).catch(none), station("/promises", { limit:60 }, 20000).catch(none)]).then(function(a){
-      var P=a[1] && a[1].ok ? a[1] : null, d=a[0] && !a[0].error ? a[0] : P ? {} : null; readyBusy=false;
+    Promise.all([station("/work/queue", { list:true }, 90000).catch(none), station("/promises", { limit:60 }, 20000).catch(none), station("/lessons", {}, 15000).catch(none)]).then(function(a){
+      var Ls=a[2] && Array.isArray(a[2].waiting) ? a[2].waiting : [], P=a[1] && a[1].ok ? a[1] : null, d=a[0] && !a[0].error ? a[0] : P ? {} : null; readyBusy=false;
       if(!d){ readyAt=Date.now()-100*60000; dbg("ready", "no answer"); return; }     // again in twenty minutes
       if(readyOpen) return;                                                                     // never change it under his finger
-      ready=readyPick(d, false, P); dbg("ready", "n="+ready.length+(ready.length ? " "+ready.map(function(x){ return x.kind; }).join(",") : "")); readyDraw();
+      ready=readyPick(d, false, P).concat(Ls.filter(function(x){ return !readyOff("l:"+x.id); }).slice(0,1).map(function(x){ return { key:"l:"+x.id, kind:"lesson", id:x.id, who:L("Learned from you","למדתי ממך"), line:L("You said: ","אמרת: ")+"«"+x.said+"»", text:x.text, phone:"", miss:"" }; })); dbg("ready", "n="+ready.length+(ready.length ? " "+ready.map(function(x){ return x.kind; }).join(",") : "")); readyDraw();
     }, function(){ readyBusy=false; readyAt=Date.now()-100*60000; dbg("ready", "no answer"); });
   }
   setTimeout(readyLook, 25000); setInterval(readyLook, 5*60000);
@@ -5348,8 +5360,21 @@
   function fxId(i){ return document.getElementById(i); }
   function fxBtn(label, cls, act, title){ var b=deskEl("button",cls,label); b.type="button"; if(title) b.setAttribute("aria-label",title); b.onclick=act; return b; }
   function fxWait(what){ return !stationOn() ? "המסך עוד לא מחובר למחשב בבית." : desk.fail ? "המחשב בבית לא עונה." : desk.d ? what : "טוען…"; }
+  function fxLesLoad(){ station("/lessons", {}, 15000).then(function(d){ if(d && Array.isArray(d.waiting) && Array.isArray(d.learned)){ var was=JSON.stringify(fx.les||0); fx.les=d; if(JSON.stringify(d)!==was){ fxBoards(); if(fx.open==="home") fxFocus(true); } } }, function(){}); }
+  function fxLesDo(x, act){
+    station("/lessons", { do:act, id:x.id }, 15000).then(function(d){
+      if(!d || !d.ok){ fxToast("זה לא נשמר. נסה שוב."); return; } dbg("lessons", act); fxLesLoad(); vaultRefresh();
+      fxToast(act==="keep" ? "נרשם. אטלס ינהג כך מהשיחה הבאה." : act==="drop" ? "נמחק, ולא יחזור." : "הוחזר לרשימה.", act==="back" ? null : function(){ fxLesDo(x,"back"); });
+    }, function(){ fxToast("המחשב בבית לא ענה."); });
+  }
+  function fxLessons(body){
+    var d=fx.les; if(!d || !(d.waiting.length || d.learned.length)) return;
+    var row=function(x, btns){ var r=deskEl("div","fles"), t=deskEl("b","",x.text), o=deskEl("div","flb"); r.appendChild(t); if(desk.show && x.said) r.appendChild(deskEl("span","","אמרת: «"+x.said+"»")); btns.forEach(function(b){ o.appendChild(b); }); r.appendChild(o); body.appendChild(r); };
+    if(d.waiting.length){ fxSec(body,"למדתי ממך, נכון?"); d.waiting.forEach(function(x){ row(x,[fxBtn("נכון, תזכור","fp go",function(){ fxLesDo(x,"keep"); }), fxBtn("לא נכון","fp",function(){ fxLesDo(x,"drop"); })]); }); }
+    if(d.learned.length){ fxSec(body,"מה שכבר למדתי"); d.learned.slice(0,8).forEach(function(x){ row(x,[fxBtn("תשכח","fp",function(){ fxLesDo(x,"drop"); })]); }); }
+  }
   function fxPromLoad(){
-    if(!deskOn() || !stationOn() || fx.pBusy) return; fx.pBusy=true; fx.pAt=Date.now();
+    if(!deskOn() || !stationOn() || fx.pBusy) return; fxLesLoad(); fx.pBusy=true; fx.pAt=Date.now();
     station("/promises", { limit:60 }, 20000).then(function(d){ fx.pBusy=false; fx.pFail=!(d && d.ok); if(d && d.ok){ fx.p=d; if(d.reading_now) fx.pAt=Date.now()-8*60000; } deskDraw(); }, function(){ fx.pBusy=false; fx.pFail=true; deskDraw(); });
   }
   function fxCliLoad(){
@@ -5778,7 +5803,7 @@
         fxRow(b, "חנות 2", z.shop2 && z.shop2.product ? "גיליון למאפיות" : "", "בהכנה","vi");
       }
     }
-    if(k==="home"){ var H=fxHouse(); if(!H.length) note("בודק את הבית"); H.slice().sort(function(x,y){ return x[1]-y[1]; }).forEach(function(x){ fxRow(b, x[0], "", x[1] ? "עובד" : "לא עובד", x[1] ? "gr" : "rd"); }); if(desk.good) head("נבדק ב-"+hm(new Date(desk.good))); }
+    if(k==="home"){ var H=fxHouse(); if(!H.length) note("בודק את הבית"); H.slice().sort(function(x,y){ return x[1]-y[1]; }).forEach(function(x){ fxRow(b, x[0], "", x[1] ? "עובד" : "לא עובד", x[1] ? "gr" : "rd"); }); if(desk.good) head("נבדק ב-"+hm(new Date(desk.good))); var lw=fx.les ? fx.les.waiting.length : 0; if(lw) fxRow(b, "למדתי ממך", "", lw===1 ? "אחד לאישור" : lw+" לאישור", "cy"); }
   }
   function winMake(k){
     var b=deskEl("section","fb"), h=deskEl("h2"), x=fxBtn("","fx-x",function(){ winShut(k); },"להחזיר לליבה: "+FXN[k]); b.id="fb-"+k; b.appendChild(fxBtn("","fopen",function(){ if(win.moved){ win.moved=false; return; } if(!win.busy[k]) fxShow(k==="bot" ? "shop" : k, b); },"לפתוח: "+FXN[k]));
@@ -6024,7 +6049,7 @@
       var Lt=d.leads && d.leads.today || []; if(Lt.length){ B.appendChild(el("h3","sec","מעקבים להיום")); Lt.forEach(function(x){ line(B,"",(x.name && x.text.indexOf(x.name)<0 ? x.name+": " : "")+(x.text||"מעקב")); }); }
       var fr=new Date(); fr.setHours(0,0,0,0); var did=(Ph && Ph.did || []).concat(deskDid()).filter(function(x){ return x.t>=fr.getTime(); }).sort(function(p,q2){ return q2.t-p.t; }).slice(0,8); B.appendChild(el("h3","sec","מה אטלס עשה היום")); did.forEach(function(x){ line(B, hm(new Date(x.t)), x.h+(x.d ? ": "+x.d : "")); }); if(!did.length) B.appendChild(el("p","fnote","עוד לא נרשמה פעולה היום."));
     }
-    if(k==="home"){ g=grid(); fxHouse().forEach(function(x){ g.appendChild(fxCard(!x[1],"",x[0],[[x[1] ? "עובד" : "לא עובד", x[1] ? "fok" : "fwarn"]])); }); if(desk.good){ var y=say("נבדק ב-"+hm(new Date(desk.good))+"."); y.style.marginTop="20px"; } }
+    if(k==="home"){ g=grid(); fxHouse().forEach(function(x){ g.appendChild(fxCard(!x[1],"",x[0],[[x[1] ? "עובד" : "לא עובד", x[1] ? "fok" : "fwarn"]])); }); if(desk.good){ var y=say("נבדק ב-"+hm(new Date(desk.good))+"."); y.style.marginTop="20px"; } fxLessons(body); }
     if(back>=0){ f.scrollTop=back; if(!force && document.activeElement===document.body) fxId("fxBack").focus({ preventScroll:true }); }
   }
   function fxUnhide(x){ delete readyMem().hide[x.key]; memSave(); if(desk.d && desk.d.queue) ready=readyPick(desk.d.queue); deskDraw(); }
