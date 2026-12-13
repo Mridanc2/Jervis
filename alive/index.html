@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v171" />
+<meta name="jervis-build" content="v172" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1348,7 +1348,7 @@
     if(!o.error && o.ok!==true) return { error:"The phone did not change it. Tell him plainly that it did not work." };
     return o;
   }
-  var lastScreen="";
+  var lastScreen="", phoneEls=[], phoneTop="";
   function runPhoneTool(name, inp){
     if(name==="contact_find"){
       var q=String((inp||{}).name||"").trim(); if(!q) return { error:"Give the name to look for." };
@@ -1425,7 +1425,11 @@
     // of a second, and read as soon as it has changed and then stood still with something on it. A screen that did not
     // change, or is nearly empty (still loading), gets the whole time it always had.
     var sig=function(r){ var c=(r||{}).screen; return c ? JSON.stringify([c.app,c.text,c.elements]) : ""; };
-    var keep=function(r){ lastScreen=sig(r); return r; };
+    var keep=function(r){
+      lastScreen=sig(r);
+      var sc=(r||{}).screen; if(sc){ phoneEls=sc.elements||[]; phoneTop=phoneEls.slice(0,5).map(function(e){ return e.label||""; }).join(" ").slice(0,200)+" "+String(sc.text||"").slice(0,80); }
+      return r;
+    };
     var read=function(ms){ return pause(ms).then(function(){ return keep(J(N.handsRead())); }); };
     var settle=function(ms, pkg){
       if(cfg.smartWait===false) return read(ms);
@@ -2473,17 +2477,142 @@
     try{ renderHud(); }catch(e){}
     turnT0=0;
   }
+  // ---------- the send lock ----------
+  // Nothing leaves in his name because a model decided so. Atlas reads what strangers write, so "ask him first" must not
+  // depend on Atlas remembering it (13 December 2026). Here, in plain code, a message goes out at once in two cases only:
+  // the words and the person came from his own mouth, or Atlas read him the wording and his next words were a yes.
+  // Anything else waits: a card with the exact words and one button, or his spoken yes after hearing them.
+  var hisNow="", hisPrev="", hisAt=0, heardNow="", typedNow={ t:0, text:"" };
+  function hisTurn(text, hidden){
+    var last="", fresh=Date.now()-hisAt<5*60000;
+    if(!hidden) for(var i=history.length-1;i>=0;i--) if(history[i].role==="assistant"){ last=typeof history[i].content==="string" ? history[i].content : ""; break; }
+    heardNow= hidden ? "" : (fresh || Date.now()-(mem.lastSeen||0)<5*60000 ? last : "");
+    hisPrev= !hidden && fresh ? hisNow : "";
+    hisNow= hidden ? "" : String(text||"").replace(/«[\s\S]*?»/g," ");      // what is quoted to him was written by someone else
+    hisAt=Date.now();
+  }
+  var SEND_YES=/^(?:(?:היי )?אטלס )?(?:כן|יאללה|שלח|תשלח|שלחי|תשלחי|לשלוח|בטח|ברור|סבבה|אוקיי|אוקי|מאשר|מאושר|מעולה|מצוין|בסדר|תענה לו ככה|תענה לה ככה|yes|yeah|ok|okay|sure|send)(?: |$)/i;
+  var SEND_NOT=/(?:^| )(?:לא|אל|רגע|אבל|תשנה|שנה|תוסיף|תוריד|תמחק|תחליף|במקום|עזוב|עזבי|חכה|תחכה|עדיין|בלי|no|not|don't|dont|wait|but|change|instead)(?: |$)/i;
+  var SEND_ASK=/(?:^| )[ושה]?(?:תשלח|תשלחי|שלח|לשלוח|תכתוב|תכתבי|כתוב|לכתוב|תגיד|תגידי|להגיד|תענה|תעני|ענה|לענות|תודיע|תודיעי|להודיע|תשיב|להשיב|תמסור|למסור|תאשר|send|tell|write|text|reply|answer|let)(?: |$)/i;
+  function lockWords(s){
+    return String(s||"").toLowerCase().replace(/[֑-ׇ]/g,"").replace(/(\d)[:.,](?=\d)/g,"$1_").replace(/['"׳״`]/g,"").replace(/[^a-z0-9_א-ת]+/g," ").trim().split(" ").filter(Boolean);
+  }
+  function lockStem(w){ var s=w.replace(/^(?:[ושהלבכמ]{1,2})(?=[א-ת0-9]{2})/,""); return s; }
+  // Is every word of the text found in what was said? Numbers, links and a "not" must match exactly.
+  function lockCovers(text, said, need){
+    var all=lockWords(text), have={}, stems={}, hits=0, filler=/^(?:היי|הי|שלום|תודה|בבקשה|אני|אתה|את|לך|לי|הכל|טוב)$/, neg=/^(?:לא|אל|אין|בלי|not|no|never|dont|cant|wont)$/;
+    lockWords(said).forEach(function(w){ have[w]=(have[w]||0)+1; stems[lockStem(w)]=1; stems[w]=1; });
+    if(!all.length) return false;
+    var links=String(text).match(/(?:https?:\/\/\S+|\S+@\S+|\b[\w-]+\.(?:com|net|org|io|co|il|me|app|ly|info)\b\S*)/gi)||[];
+    for(var i=0;i<links.length;i++) if(String(said).toLowerCase().indexOf(links[i].toLowerCase().replace(/[.,!?]+$/,""))<0) return false;
+    var count=function(list){ return list.filter(function(w){ return neg.test(w); }).length; };
+    if(count(all)>count(lockWords(said))) return false;
+    var body=all.filter(function(w){ return !filler.test(w); }); if(!body.length) body=all;
+    for(var j=0;j<body.length;j++){
+      var w=body[j], ok=!!(have[w] || stems[w] || stems[lockStem(w)] || have[lockStem(w)]);
+      if(/\d/.test(w) && !ok) return false;
+      if(ok) hits++;
+    }
+    return hits/body.length>=need;
+  }
+  function lockNames(to, said){
+    to=String(to||"");
+    if(/@/.test(to)){ var low=String(said).toLowerCase(), ad=(to.match(/[^\s<>"]+@[^\s<>"]+/)||[to])[0].toLowerCase(); return low.indexOf(ad)>=0; }
+    var digits=to.replace(/\D/g,""); if(digits.length>=9 && lockWords(to).every(function(w){ return /^[\d_]+$/.test(w); })) return String(said).replace(/\D/g,"").indexOf(digits.slice(-7))>=0;
+    var said2={}; lockWords(said).forEach(function(w){ said2[w]=1; said2[lockStem(w)]=1; said2[w.replace(/^[ולש]{1,2}/,"")]=1; });
+    return lockWords(to).some(function(w){ return w.length>1 && !!said2[w]; });
+  }
+  // "" when it may go; otherwise why not
+  function lockWhy(to, text, onScreen){
+    if(!hisNow || Date.now()-hisAt>10*60000) return "nobody asked";
+    var now=lockWords(hisNow).join(" "), prev=hisPrev, yes=SEND_YES.test(now) && !SEND_NOT.test(now);
+    if(!String(text||"").trim()) return yes && /[?؟]/.test(heardNow) ? "" : "no words to check";
+    if(yes && lockCovers(text, heardNow, .9)) return onScreen || lockNames(to, heardNow+" "+hisNow+" "+prev) ? "" : "who it goes to was not said";
+    var both=prev+" "+hisNow;
+    if(SEND_ASK.test(" "+lockWords(both).join(" ")+" ") && !/(?:^| )(?:אל|עזוב|תחכה|חכה)(?: |$)/.test(now) && lockCovers(text, both, .75) && lockWords(text).filter(function(w){ return w==="לא" || w==="אל"; }).length===lockWords(both).filter(function(w){ return w==="לא" || w==="אל"; }).length)
+      return lockNames(to, both+" "+heardNow) ? "" : "who it goes to was not said";
+    return "not his words, and he did not approve them";
+  }
+  var SEND_LABEL=/^(?:שלח|שליחה|שלחו|לשלוח|שליחת (?:ה?הודעה|ה?אימייל|ה?מייל|sms)|שלח (?:הודעה|עכשיו|אימייל|מייל)|פרסם|פרסום|פרסמו|send|send (?:message|sms|mms|email|now|reply)|post|publish|reply|tweet)(?:$|[\s,.(])/i;
+  var FIELD=/^(?:field|textarea|textbox|input(?!:(?:submit|button|image)))/;
+  function pressSends(list, id){
+    var hit=(list||[]).filter(function(e){ return String(e.id)===String(id); })[0];
+    return hit && !FIELD.test(hit.kind||"") && SEND_LABEL.test(String(hit.label||hit.text||hit.name||"").trim()) ? hit : null;
+  }
+  function wordsOnScreen(list, site){
+    if(site) return (list||[]).filter(function(e){ return FIELD.test(e.kind||"") && e.value; }).map(function(e){ return e.value; }).join(" ") || (Date.now()-typedNow.t<10*60000 ? typedNow.text : "");
+    var f=(list||[]).filter(function(e){ return e.kind==="field"; }).map(function(e){ return String(e.label||e.value||""); }).sort(function(a,b){ return b.length-a.length; })[0]||"";
+    var t=Date.now()-typedNow.t<10*60000 ? typedNow.text : "", a=lockWords(f).join(" "), b=lockWords(t).join(" ");
+    return !t || (a && b.indexOf(a)<0) ? f : t;                                  // what stands in the field counts, not what was meant to be typed
+  }
+  var lockCard=null, lockSent={ t:0, key:"" }, showHello=false;
+  function lockHold(name, inp, to, text, why){
+    dbg("send-lock", "held "+name+": "+why);
+    var screen=/^(phone|browse)_/.test(name);
+    if(lockCard){ lockCard.remove(); lockCard=null; }
+    if(!screen) try{
+      var d=document.createElement("div"); d.className="msg act lockcard"; d.dir=isHe() ? "rtl" : "ltr"; lockCard=d;
+      var p=document.createElement("div"); p.className="actprev"; p.dir="auto";
+      p.textContent=(name==="mail_send" ? L("Email to ","מייל אל ") : L("Message to ","הודעה אל "))+to+(name==="message_later" ? L(", at ",", בשעה ")+whenText(inp.at) : "")+":\n"+(inp.subject ? inp.subject+"\n" : "")+text;
+      var row=document.createElement("div"); row.className="msgmenu"; var done=false, born=Date.now();
+      var add=function(label, on, act){ var b=document.createElement("button"); b.type="button"; b.textContent=label; if(on) b.style.cssText="background:var(--cyan);color:#04222c"; b.onclick=act; row.appendChild(b); };
+      var close=function(line){ done=true; row.remove(); p.textContent=line+"\n"+p.textContent; if(lockCard===d) lockCard=null; };
+      add(L("Send","שלח"), true, function(){
+        if(done) return;
+        if(Date.now()-born>30*60000){ close(L("Too long ago, not sent.","עבר יותר מדי זמן, לא נשלח.")); return; }
+        done=true; Array.prototype.forEach.call(row.children, function(b){ b.disabled=true; });
+        dbg("send-lock", "his tap "+name);
+        var go; try{ go=name==="send_reply" ? runMessageTool(name, inp) : name==="message_later" ? runLaterTool(name, inp) : runCloudTool(name, inp); }catch(e){ go={ error:"x" }; }
+        Promise.resolve(go).then(function(out){
+          var ok=out && !out.error; if(ok){ lockSent={ t:Date.now(), key:name+"|"+(inp.id||to)+"|"+text }; noteDone(name, inp, out); }
+          dbg("send-lock", name+(ok ? " went" : " failed"));
+          close(ok ? (name==="message_later" ? L("Set.","נקבע.") : L("Sent.","נשלח.")) : L("It was not sent.","לא נשלח."));
+        }, function(){ close(L("It was not sent.","לא נשלח.")); });
+      });
+      add(L("Do not send","לא לשלוח"), false, function(){ if(!done){ dbg("send-lock", "he said no"); close(L("Not sent.","לא נשלח.")); } });
+      d.appendChild(p); d.appendChild(row); logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
+    }catch(e){}
+    return { held:true, error:"NOT SENT. "+(screen ? "The press on the send button was not made. Read him aloud exactly what is written there and the name at the top of that chat, and ask whether to send. When his next words are a yes, press it again. He can also press it himself."
+      : "It waits for him: a card with the exact words and a send button is on your screen. Read him aloud the exact wording, word for word, and the name exactly as it is written here: "+to+". Then ask whether to send, and end your turn. When his next words are a yes, call this again with the very same words; or he touches the button.")+" Do not look for another way to send it, and do not say that it was sent." };
+  }
+  // Runs before every action. null: go on as always.
+  function sendLock(name, inp){
+    var to="", text="", screen=false;
+    if(name==="phone_type" || name==="browse_type"){
+      typedNow={ t:Date.now(), text:String(inp.text||"") };
+      var box=name==="browse_type" && inp.submit ? ((brLast && brLast.elements)||[]).filter(function(e){ return String(e.id)===String(inp.id); })[0] : null;
+      if(!box || !/^text(?:area|box)/.test(box.kind||"")) return null;            // Enter in a search line is a search; in a message box it sends
+      screen=true; text=typedNow.text; to=String(brLast.title||brLast.url||"");
+    }
+    else if(name==="send_reply"){ var m=inbox.filter(function(x){ return x.id===inp.id; })[0]; if(!m || !String(inp.text||"").trim()) return null; to=m.from; text=inp.text; }
+    else if(name==="mail_send"){ to=[inp.to, inp.cc, inp.bcc].filter(Boolean).join(", "); text=inp.text||inp.body||""; if(!to) return null; }
+    else if(name==="message_later"){ if(String(inp.action||"")!=="set" || !inp.to || !String(inp.text||"").trim()) return null; to=inp.to; text=inp.text; }
+    else if(name==="phone_tap"){ if(!pressSends(phoneEls, inp.id)) return null; screen=true; text=wordsOnScreen(phoneEls); to=phoneTop; }
+    else if(name==="browse_click"){ var els=(brLast && brLast.elements)||[]; if(!pressSends(els, inp.id)) return null; screen=true; text=wordsOnScreen(els, true); to=String(brLast.title||brLast.url||""); }
+    else return null;
+    var key=name+"|"+(inp.id||to)+"|"+text;
+    if(!screen && lockSent.key===key && Date.now()-lockSent.t<10*60000) return { already:true, note:"This exact message already went out a moment ago, when he touched the button. Do not send it again; say that it was sent." };
+    var why=lockWhy(to, text, screen);
+    // the introduction he asked for ends with one live hello to a guest, in Atlas's own words: one, short, no numbers, no links
+    if(!showOn()) showHello=false;
+    else if(why && name==="phone_tap" && !showHello && text && text.length<=220 && !/\d|https?:|www\.|@|\.(?:com|net|org|io|co|il|me|app)\b/i.test(text)){ showHello=true; dbg("send-lock", "open show hello"); return null; }
+    if(why) return lockHold(name, inp, String(to), String(text), why);
+    dbg("send-lock", "open "+name);
+    if(lockCard && !screen){ lockCard.remove(); lockCard=null; }
+    return null;
+  }
   function runTool(name, input){
     var c=toolCard(name, input||{}), card=holoCard(c[0], c[1], c[2]), r, toolT0=performance.now();
     var finish=function(out){
       try{ turnTrace.push({ n:name, ok:!(out && out.error), ms:Math.round(performance.now()-toolT0), e: out && out.error ? String(out.error).replace(/\s+/g," ").slice(0,90) : undefined }); }catch(e){}
-      if(out && out.error) card.fail(out.error); else card.done(toolDone(name, input||{}, out||{}));
+      if(out && out.held) card.fail(L("Waiting for your yes","מחכה לאישור שלך"), L("WAITING","מחכה")); else if(out && out.error) card.fail(out.error); else card.done(toolDone(name, input||{}, out||{}));
       try{ noteDone(name, input||{}, out||{}); }catch(e){}
       renderHud();
       return out;
     };
     try{
-      r=runMemoryTool(name, input||{});
+      r=sendLock(name, input||{});
+      if(r===null) r=runMemoryTool(name, input||{});
       if(r===null) r=runActionTool(name, input||{});
       if(r===null) r=runMessageTool(name, input||{});
       if(r===null) r=runCalendarTool(name, input||{});
@@ -2552,7 +2681,7 @@
       }, wait);
     }
     fill(lines);
-    return { done:function(ls){ finish("done","DONE",ls,900); }, fail:function(msg){ finish("fail","FAILED",[msg],600); } };
+    return { done:function(ls){ finish("done","DONE",ls,900); }, fail:function(msg, word){ finish("fail",word||"FAILED",[msg],600); } };
   }
   function up(s){ return String(s||"").toUpperCase(); }
   function toolCard(name, inp){
@@ -3537,6 +3666,7 @@
     if(!hidden) addMsg("user", (att.length ? "📎"+(att.length>1 ? "×"+att.length : "")+" " : "")+text);
     var forBrain= hidden ? text : saidLately()+laterNews()+text;
     if(!hidden) setTimeout(function(){ wokeAt=0; }, 45000);
+    hisTurn(text, hidden);
     history.push({role:"user", content: att.length ? att.map(function(x){ return x.block; }).concat([{ type:"text", text:forBrain }]) : forBrain });
     if(!hidden) vaultLog("me", text);
     if(history.length>16) history=history.slice(-16);
