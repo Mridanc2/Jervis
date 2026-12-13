@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v170" />
+<meta name="jervis-build" content="v171" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -4140,8 +4140,39 @@
       if(e.results[e.results.length-1].isFinal){ sendHeard(); return; }
       if(passive && t.length>220 && !WAKE.test(t)){ closeMic(); return; }   // long background chatter without his name: drop it
       // With music or noise around, the phone never decides you have finished. So: no new words for a moment = send.
-      quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, inFlow() ? 1000 : (inApp ? 2000 : 1500));
+      quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, endPause(t, inFlow()));
     };
+  }
+  // How long without a new word means he has finished. One pause for everything was wrong both ways: "תכבה את המוזיקה" is
+  // whole the moment it is said, and a sentence that stops at "כי" or "של" is not over. cfg.quickEnd=false: the old pauses.
+  var WHOLE_SAID=/^(?:(?:היי |הי )?אטלס,? )?(?:(?:תכבה|תפסיק|תעצור|תמשיך|תחזיר|תדליק|תפעיל) (?:לי )?(?:את )?ה?(?:מוזיקה|שיר|פנס)|(?:תעביר |תעבור |תשים )?(?:ל|את ה)?שיר ה?(?:הבא|קודם)|תעביר שיר|(?:תגביר|תנמיך|תחליש) (?:את )?ה?(?:מוזיקה|ווליום|עוצמה|שיר)|מה השעה|כמה (?:אחוז )?סוללה (?:יש|נשאר|נשארה)(?: לי)?|מה מחכה לי|כן תודה|לא תודה|כן תשלח|אל תשלח)[\s.!?]*$/;
+  var NOT_DONE=/(?:^|\s)(?:את|של|עם|על|אל|כי|אבל|או|אם|גם|רק|בין|לפני|אחרי|כמו|בשביל|בגלל|איזה|איזו|וגם|ואז|שאני|שהוא|שהיא|תגיד|תכתוב|תרשום|תזכיר|תשלח|להגיד|תתקשר ל)$/;
+  // A number said aloud comes in groups, with a breath between them: 050, then 123, then the rest. True while a phone number,
+  // an identity number or the like has begun and is still short of its length. Hours, sums and dates are left alone.
+  var DIGIT_WORD=/^(?:אפס|אחת|אחד|שתיים|שתים|שניים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע)$/;
+  var NUMBER_OF=/(?:^|[\s"])[והלב]{0,2}(?:מספר|טלפון|פלאפון|נייד|זהות|ת"ז|תז|פוליסה)(?=\s|$)/;
+  function numberOpen(s){
+    var w=s.replace(/[.,!?]+$/,"").split(" "), i=w.length, digits="", words=0;
+    while(i>0){
+      var x=w[i-1];
+      if(/^\+?\d[\d\-]*$/.test(x)) digits=x.replace(/\D/g,"")+digits;
+      else if(DIGIT_WORD.test(x)){ digits=(x==="אפס" ? "0" : "1")+digits; words++; }
+      else break;
+      i--;
+    }
+    var before=w.slice(0,i).join(" "), told=NUMBER_OF.test(before);
+    if(!digits) return /(?:מספר|טלפון|פלאפון|נייד|זהות)(?: של\S+)? הוא$/.test(s);
+    if(!told && !(digits.charAt(0)==="0" && digits.length>1) && words<3) return false;
+    var full= /^05|^07/.test(digits) ? 10 : /^972/.test(digits) ? 12 : 9;
+    return digits.length<full;
+  }
+  function endPause(text, flow){
+    var s=String(text||"").replace(/\s+/g," ").trim();
+    if(cfg.quickEnd===false) return flow ? 1000 : (inApp ? 2000 : 1500);
+    if(WHOLE_SAID.test(s)) return 650;
+    if(NOT_DONE.test(s)) return 2200;
+    if(numberOpen(s)) return 2600;
+    return flow ? 1000 : 1500;
   }
   // stop listening and go back to waiting for her name
   var waitT=0;
@@ -4218,7 +4249,7 @@
       setTimeout(function(){ if(!listening && !starting && core.getAttribute("data-state")==="idle") startListening(false); }, 150);
       return;
     }
-    silent=0; quickFails=0; inputEl.value=""; heSaid=f; dbg("send", "words="+f.split(/\s+/).length);
+    silent=0; quickFails=0; inputEl.value=""; heSaid=f; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false));
     // the quiet comparison: the same sound goes to the hearing model on his own computer, with what the phone understood
     var gate=nameGate && !named && cfg.nameCheck!==false && stationOn() && window.NovaNative && window.NovaNative.earsCheck;
     nameGate=false;
@@ -6347,15 +6378,23 @@
 
   // ---------- keeping itself up to date ----------
   var lastBusy=Date.now();
+  // Opened right after an upload, the phone could load its kept copy of the page before and stay on it for minutes
+  // (12 December, 17:35: he tested the new version and was talking to the old one). So it is asked at once on opening,
+  // and moves over before he has said anything. Only ever to a higher number, and only once per version.
+  var openedPage=Date.now(), everBusy=false;
   function checkUpdate(){
     fetch(location.pathname+"?u="+Date.now(), { cache:"no-store" }).then(function(r){ return r.text(); }).then(function(t){
       var m=/name="jervis-build" content="([^"]+)"/.exec(t);
-      if(!m || m[1]===BUILD) return;
+      var num=function(v){ return parseInt(String(v).replace(/\D/g,""), 10)||0; };
+      if(!m || num(m[1])<=num(BUILD)) return;
       var idle=core.getAttribute("data-state")==="idle" && !convo && !(listening && !passive) && !pending.length && !modal.classList.contains("show") && !inputEl.value.trim();
-      if(idle && Date.now()-lastBusy>90000) location.replace(location.pathname+"?v="+encodeURIComponent(m[1]));   // a fresh address, so an old cached copy is not loaded again
+      var fresh=!everBusy && Date.now()-openedPage<15000;
+      if(fresh){ try{ if(sessionStorage.getItem("atlasMoved")===m[1]) fresh=false; else if(idle) sessionStorage.setItem("atlasMoved", m[1]); }catch(e){ fresh=false; } }
+      if(idle && (fresh || Date.now()-lastBusy>90000)) location.replace(location.pathname+"?v="+encodeURIComponent(m[1]));   // a fresh address, so an old cached copy is not loaded again
     }).catch(function(){});
   }
-  new MutationObserver(function(){ if(core.getAttribute("data-state")!=="idle") lastBusy=Date.now(); }).observe(core,{ attributes:true, attributeFilter:["data-state"] });
+  new MutationObserver(function(){ var ds=core.getAttribute("data-state"); if(ds!=="idle") lastBusy=Date.now(); if(ds==="listening" && convo || ds==="thinking" || ds==="speaking") everBusy=true; }).observe(core,{ attributes:true, attributeFilter:["data-state"] });
+  setTimeout(checkUpdate, 1200);
   setInterval(checkUpdate, 4*60000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(checkUpdate, 1500); });
 
