@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v174" />
+<meta name="jervis-build" content="v175" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1890,6 +1890,7 @@
       input_schema:{ type:"object", properties:{ task:strProp("The task, short, in Hebrew, starting with a verb, with the person's name if there is one"), due:strProp("The date as YYYY-MM-DD, if he gave one"), phone:strProp("The client's phone, if known, so the task is tied to that lead") }, required:["task"] } },
     { name:"leads_lead_add", description:"Open a new lead or client in his leads app (שווה בדיקה), when he asks to. It needs a name, and a phone if he gave one; never guess a phone. If a lead with that phone is already open you are told, and then you update that one instead. It shows in the app the next time he opens it.",
       input_schema:{ type:"object", properties:{ name:strProp("The person's full name as he said it"), phone:strProp("The phone number, if he gave it"), type:{ type:"string", enum:LEAD_TYPES, description:"The kind of insurance, if he said" }, note:strProp("What it is about, short, in Hebrew") }, required:["name"] } },
+    { name:"self_check", description:"Check for real, right now, whether you yourself are working: the home computer, your voice and hearing there, his WhatsApp link, and the Google connection. Call it when he asks how you are doing or whether everything works: 'אטלס, מה המצב?', 'מה המצב שלך?', 'הכול עובד?', 'אתה תקין?', 'יש תקלה?', 'למה אתה לא שומע/מדבר כרגיל?'. Not for 'מה המצב' about something else (a client, the traffic, the tasks, the battery). Answer from the result alone, in one short spoken sentence: all_good true = say that everything works, with your usual dry touch, and do not read out a list. Otherwise say what is broken, since when, what it means for him, and whether it comes back by itself or needs him; what could not be checked is said as not checked, never as working. Never call it on your own.", input_schema:{ type:"object", properties:{} } },
     { name:"work_queue", description:"What waits for his decision in his insurance work, prepared on his home computer from his WhatsApp and his leads app: clients waiting for his answer, each with a draft reply; follow-ups planned for today, each with a ready message; leads that cooled, each with a check-in message; and suggested lead updates (a client sent papers, fixed a meeting, said no). Use it when he asks what is waiting for him, who waits, what there is to send, or to go over the suggestions (מה מחכה לי). The first call of a day can take up to a minute. Go through it one item at a time, clients who wait first: say who, read the draft as written, and ask yes or no. He may change the wording by voice. On yes for a message: offer_action with kind whatsapp, the phone and the text; that opens the chat with the text ready and HE presses send, so never say it was sent. On yes for a lead update: leads_update with the leadId or phone, the status and the note, then work_queue again with done set to that id. On no to a suggestion: also mark it done. A draft marked as leaving something out needs that detail from him first. Nothing here is ever sent or written by itself.", input_schema:{ type:"object", properties:{ done:{ type:"array", items:{type:"string"}, description:"ids of suggested lead updates that were handled (written or declined)" } } } },
     { name:"leads_update", description:"Update an open lead in his leads app (שווה בדיקה) after a call or a meeting: add a note, and if he said so change the status, the next step and its date, or the kind of insurance. First find the lead with leads_read and pass its id (or its phone). Change only what he said. It is applied the next time he opens the app.",
       input_schema:{ type:"object", properties:{ leadId:strProp("The lead's id from leads_read"), name:strProp("The lead's name"), phone:strProp("The lead's phone from leads_read"), note:strProp("A short Hebrew summary of what was said or agreed"), status:{ type:"string", enum:LEAD_STATUSES, description:"The new status, only if it changed" }, task:strProp("The next step, short Hebrew starting with a verb"), deadline:strProp("The date of the next step, YYYY-MM-DD"), type:{ type:"string", enum:LEAD_TYPES } }, required:["name"] } }
@@ -1935,10 +1936,62 @@
       return d;
     }, function(){ return { error:"The home computer did not answer. It may be off." }; });
   }
+  // "Atlas, how are you?": a real check of every part, made only when he asks (13 December 2026). The page decides what is
+  // broken; he only says it. Nothing is repaired from here, the guard at home does that.
+  var HOME_PARTS={
+    "tunnel":["the way from the phone to the home computer",""],
+    "whatsapp link":["his WhatsApp copy at home","new WhatsApp messages are not read and client chats are not up to date"],
+    "whatsapp tasks":["the WhatsApp assistant at home","no new drafts, tasks or papers from WhatsApp"],
+    "whatsapp signed out":["the link to his WhatsApp","new WhatsApp messages are not read; if it does not come back, WhatsApp must be linked again from his phone"],
+    "ears":["your good hearing at home","you hear him through the phone's own, less exact hearing"],
+    "voice":["your voice at home","you speak in another voice"] };
+  function sinceWhen(ms){
+    if(!(ms>0)) return "unknown";
+    var d=new Date(ms), t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    if(d.toDateString()===new Date().toDateString()) return "today "+t;
+    if(d.toDateString()===new Date(Date.now()-86400000).toDateString()) return "yesterday "+t;
+    return d.getDate()+"/"+(d.getMonth()+1)+" "+t;
+  }
+  function healthSum(home, google, calendar){
+    var broken=[], unknown=[], fine=[];
+    if(home==="none") unknown.push("the home computer is not paired with this phone");
+    else if(!home) broken.push({ what:"the home computer does not answer", since:"unknown", means:"no long memory, no WhatsApp, and another voice", comes_back:"when the computer and its internet are on" });
+    else {
+      fine.push("the home computer");
+      if(!Array.isArray(home.parts)) unknown.push("the parts inside the home computer");
+      else home.parts.forEach(function(p){
+        var w=HOME_PARTS[p.name]||[String(p.name||""),""];
+        if(p.up){ fine.push(w[0]); return; }
+        var self= p.name!=="whatsapp signed out" && home.guard_working && !p.gave_up;
+        broken.push({ what:w[0], since:sinceWhen(p.last_up), means:w[1], comes_back: self ? "the home computer restarts it by itself within about ten minutes" : p.name==="whatsapp signed out" ? "sometimes by itself; otherwise he links it again" : "not by itself; it has to be looked at in the computer chat" });
+      });
+      if(Array.isArray(home.parts) && !home.guard_working) broken.push({ what:"the guard that restarts fallen parts at home", since:"unknown", means:"a part that falls stays down", comes_back:"it has to be looked at in the computer chat" });
+    }
+    if(google==="off") unknown.push("Google mail and files are not connected on this device");
+    else if(google==="slow") unknown.push("Google mail and files did not answer in time");
+    else if(google!=="ok") broken.push({ what:"the connection to his Google mail and files", since:"unknown", means:"you cannot search his mail or files", comes_back:"it has to be looked at in the computer chat" });
+    else fine.push("Google mail and files");
+    if(calendar===false) broken.push({ what:"the permission to read the calendar on the phone", since:"unknown", means:"you do not see his meetings", comes_back:"he allows the calendar for the app in the phone's settings" });
+    else if(calendar===true) fine.push("the phone's calendar");
+    return { all_good:!broken.length && !unknown.length, broken:broken, not_checked:unknown, working:fine };
+  }
+  function selfCheck(){
+    var t0=Date.now();
+    var home= !stationOn() ? Promise.resolve("none") : station("/health", {}, 9000).then(function(d){ return d && !d.error && Array.isArray(d.parts) ? d : station("/ping", {}, 8000).then(function(p){ return p && p.ok ? { } : null; }); }).catch(function(){ return null; });
+    var google= !cloudOn() ? Promise.resolve("off") : Promise.race([
+      Promise.resolve(runCloudTool("mail_search", { q:"newer_than:2d", max:1 })).then(function(r){ return r && !r.error ? "ok" : /No answer/.test(String(r && r.error)) ? "slow" : "bad"; }, function(){ return "bad"; }),
+      new Promise(function(res){ setTimeout(function(){ res("slow"); }, 9000); }) ]);
+    return Promise.all([home, google]).then(function(r){
+      var out=healthSum(r[0], r[1], hasCal ? calAllowed() : undefined);
+      dbg("self-check", "ms="+(Date.now()-t0)+" good="+out.all_good+" broken="+out.broken.map(function(b){ return b.what; }).join(", ").slice(0,160)+" unknown="+out.not_checked.length);
+      return out;
+    });
+  }
   function runLeadsTool(name, inp){
     var route={ leads_delete:"/leads/delete", leads_connect:"/lead/pair", compare_docs:"/compare/list", compare_make:"/compare/make", wa_brief:"/wa/brief", leads_read:"/leads/read", leads_task_add:"/leads/task", leads_lead_add:"/leads/lead", leads_update:"/leads/update" }[name];
     if(name==="meeting_prep") return meetingPrep(inp||{});
     if(name==="call_summary") return callSummary(inp||{});
+    if(name==="self_check") return selfCheck();
     if(name==="work_queue"){
       if(!stationOn()) return { error:"The home station is not paired on this device." };
       var wq0=Date.now(), wqBody= inp && Array.isArray(inp.done) && inp.done.length ? { done:inp.done } : { list:true };
@@ -2717,6 +2770,7 @@
     if(name==="travel_time") return ["web","WORKING OUT THE DRIVE",[String(inp.from||"").slice(0,30)+" → "+String(inp.to||"").slice(0,30)]];
     if(name==="day_moments") return ["task","MARKING THE DAY",[(inp.moments||[]).map(function(m){ return m.at; }).join(" · ")]];
     if(name==="report_problem") return ["memory","NOTING A PROBLEM",[String(inp.what||"").slice(0,60)]];
+    if(name==="self_check") return ["task","CHECKING MYSELF",[]];
     if(name==="work_queue") return ["task", inp && inp.done ? "MARKING AS HANDLED" : "WHAT WAITS FOR YOU",[]];
     if(name==="parking_save") return ["task","KEEPING THE PARKING SPOT",[String(inp.note||"").slice(0,40)]];
     if(name==="parking_find") return ["web","FINDING THE CAR",[]];
@@ -2796,6 +2850,7 @@
     if(name==="report_problem") return ["FOR THE BUILDER", "NOTED"];
     if(name==="alarm_set") return [inp.time, out.alarm_set ? "ALARM SET" : "NOTIFICATION ONLY"];
     if(name==="night_mode") return [out.night ? "UNTIL "+out.until : "OFF"];
+    if(name==="self_check") return [out.all_good ? "ALL WORKING" : (out.broken||[]).length+" NOT WORKING"];
     if(name==="watch_add") return [inp.what, "WATCHING"];
     if(name==="watch_remove") return [out.still_watching+" STILL WATCHED"];
     if(name==="waze_find") return [String(inp.address||"").slice(0,50), "WAZE OPEN"];
@@ -3482,7 +3537,7 @@
   function ackKind(n){
     if(/^(phone_open|waze_find|browse_open)$/.test(n)) return "open";
     if(/^(phone_read|phone_look|pc_look|pc_screen|camera_look)$/.test(n)) return "see";
-    if(/^(wa_(read|chats|search|brief)|leads_read|compare_docs|calendar_list|mail_(search|read)|contact_find|contacts_search|drive_search|vault_(search|read)|travel_time|meeting_prep|work_queue|task_list|reminder_list|pc_find|client_file)$/.test(n)) return "look";
+    if(/^(wa_(read|chats|search|brief)|leads_read|compare_docs|calendar_list|mail_(search|read)|contact_find|contacts_search|drive_search|vault_(search|read)|travel_time|meeting_prep|self_check|work_queue|task_list|reminder_list|pc_find|client_file)$/.test(n)) return "look";
     if(/^(leads_(task_add|update|lead_add)|task_edit|list_edit|note_write|vault_write|calendar_add|call_summary)$/.test(n)) return "write";
     if(/^(compare_make|message_later)$/.test(n)) return "make";
     return "";                         // for the rest silence is right: it asks him something, or it is over in a moment
