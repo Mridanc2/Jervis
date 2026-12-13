@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v192" />
+<meta name="jervis-build" content="v193" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
@@ -337,8 +337,12 @@
   body.desk .panel{position:absolute;z-index:3;pointer-events:none;top:0;bottom:118px;width:23.5vw;min-width:270px;padding:0;gap:0;overflow:visible;animation:none;transition:opacity .35s} body.desk .panel:first-child{left:28px} body.desk .panel:last-child{right:28px}
   body.desk .fxside{display:flex;flex-direction:column;justify-content:center;--gp:16px;gap:var(--gp);height:100%;direction:rtl;font:400 clamp(16px,.9vw,24px)/1.35 var(--fx);color:#effaff}
   .fb{position:relative;flex:0 1 auto;width:100%;min-height:44px;box-sizing:border-box;overflow:hidden;pointer-events:auto;border-radius:16px;padding:10px 18px 13px;background:linear-gradient(150deg,rgb(120 215 250/var(--a)),rgb(40 120 165/calc(var(--a)*.55)));box-shadow:inset 0 0 0 1px rgb(140 225 255/.2),inset 0 1px 0 rgb(200 240 255/.3);text-shadow:0 1px 6px rgb(1 12 20/.8);transition:background-color .3s} .fb:hover{background-color:rgb(84 224 255/.07)}
-  body.desk #fxF{display:block;position:fixed;inset:0;height:auto;z-index:5;pointer-events:none;transition:opacity .35s} #fxF .fb{position:absolute;isolation:isolate;z-index:0;width:max(23.5vw,270px)} body.desk.fxf #fxF{opacity:0;visibility:hidden} body.desk.fxf #fxF *{pointer-events:none!important} #fxF .onball{backdrop-filter:blur(9px);background-color:rgb(5 24 38/.45)} #fxF .over,#fxF .moving{background-color:rgb(6 27 42/.93)} body.desk #deskTidy{min-height:40px;padding:0 16px;border:0;border-radius:20px;background:rgb(255 255 255/.1);color:#effaff;font-size:15px;white-space:nowrap;cursor:pointer} body.desk #deskTidy:hover{background:rgb(255 255 255/.2)} body.desk #deskTidy[hidden]{display:none}
+  body.desk #fxF{display:block;position:fixed;inset:0;height:auto;z-index:5;pointer-events:none;transition:opacity .35s} #fxF .fb{position:absolute;isolation:isolate;z-index:0;width:max(23.5vw,270px)} body.desk.fxf #fxF{opacity:0;visibility:hidden} body.desk.fxf #fxF *{pointer-events:none!important} #fxF .onball{backdrop-filter:blur(9px);background-color:rgb(5 24 38/.45)} #fxF .over,#fxF .moving{background-color:rgb(6 27 42/.5);backdrop-filter:blur(20px)} body.desk #deskTidy{min-height:40px;padding:0 16px;border:0;border-radius:20px;background:rgb(255 255 255/.1);color:#effaff;font-size:15px;white-space:nowrap;cursor:pointer} body.desk #deskTidy:hover{background:rgb(255 255 255/.2)} body.desk #deskTidy[hidden]{display:none}
   .fxg{position:absolute;background:rgb(84 224 255/.6);pointer-events:none} .fxg[hidden]{display:none} #fxGx{top:0;bottom:0;width:1px} #fxGy{left:0;right:0;height:1px}
+  #fxBody h3.fgrp{margin:20px 0 2px;font-size:1em;font-weight:500;color:var(--soft)} #fxBody h3.fgrp:first-child{margin-top:0} #fxBody h3.fgrp.late{color:var(--warn)} #fxBody h3.fgrp.now{color:var(--lit)}
+  .fpr{border-bottom:1px solid rgb(255 255 255/.1)} .fprh{display:flex;align-items:center;gap:14px;padding:6px 0} body.desk .fprb{flex:1;min-width:0;display:grid;grid-template-columns:minmax(110px,21%) 1fr auto;gap:18px;align-items:center;min-height:46px;padding:6px 10px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:right;cursor:pointer} body.desk .fprb:hover{background:rgb(255 255 255/.07)} body.desk .fprb:focus-visible{outline:2px solid rgb(var(--h));outline-offset:-2px} .fprb b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right} .fprb span{color:#dbe8ef;text-align:right;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} .fprb small{color:var(--soft);font-size:.86em;white-space:nowrap}
+  .fpr.on{border:0;background:rgb(255 255 255/.08);border-radius:18px;margin:6px 0;padding:4px 8px 14px} .fpr.on .fprb span{-webkit-line-clamp:unset} .fprp{padding:0 10px} .fprp .q{color:var(--soft);font-size:.92em;margin:0 0 10px!important;overflow-wrap:anywhere;text-align:right} #fxFocus .fprp textarea{min-height:62px} body.desk .fmore{margin-top:14px}
+  .fit.tint>i{background:var(--ag);box-shadow:0 0 10px var(--ag)}
   .fb .fopen{position:absolute;inset:0;z-index:1;background:none;border:0;border-radius:16px;cursor:pointer} .fb>*:not(.fopen){position:relative;z-index:2;pointer-events:none} .fb .fact,.fb>.fx-x{pointer-events:auto!important} body.desk .fopen:focus-visible{outline:2px solid var(--cy);outline-offset:-3px}
   .fb h2{display:flex;align-items:center;gap:10px;margin:0;padding-inline-end:34px;min-height:38px;font-size:1.06em;font-weight:600} .fb h2 span{font-weight:400;font-size:.88em;color:var(--soft);margin-inline-start:auto;white-space:nowrap} .wi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block} .fb h2 .wi{color:var(--cy)}
   body.desk .fb>.fx-z{position:absolute;z-index:3;pointer-events:auto;bottom:0;left:0;width:34px;height:34px;display:grid;place-items:center;border:0;background:none;color:var(--soft);opacity:.75;cursor:nesw-resize;touch-action:none;transition:opacity .2s} .fx-z .wi{width:17px;height:17px} body.desk #fxL .fb>.fx-z{left:auto;right:0;cursor:nwse-resize} #fxL .fx-z .wi{transform:scaleX(-1)} body.desk .fb:hover>.fx-z,body.desk .fb>.fx-z:focus-visible,.sizing>.fx-z{opacity:1!important;color:var(--cy)} .fb .fopen{touch-action:none} .fb.moving{z-index:5;cursor:grabbing;box-shadow:inset 0 0 0 1px var(--cy),0 18px 50px rgb(0 0 0/.5);background-color:rgb(8 40 60/.8)} .fb.sizing{box-shadow:inset 0 0 0 1px var(--cy)} #fxR{align-items:flex-start} #fxL{align-items:flex-end}
@@ -353,7 +357,7 @@
   body.desk .fxdock button{position:relative;width:var(--dk);height:66px;border:0;border-radius:16px;background:none;display:grid;justify-items:center;align-content:center;gap:6px;color:#9dbccb;font-size:clamp(13px,.78vw,17px);line-height:1;white-space:nowrap;cursor:pointer;transition:color .25s,background-color .25s} body.desk .fxdock button:hover{background:rgb(84 224 255/.12);color:#fff} body.desk .fxdock [aria-pressed=true]{color:#fff} .fxdock [aria-pressed=true] .wi{color:var(--cy);filter:drop-shadow(0 0 7px var(--cy))} .fxdock .call::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--am);box-shadow:0 0 10px var(--am)}
   body.desk .orbt{width:44px;height:44px;margin:-8px -18px;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle,var(--c) 0 12%,transparent 13% 24%,var(--c) 25% 28%,transparent 30%);transition:scale .2s} .orbt:hover{scale:1.35}
   .fdots{display:grid;grid-template-columns:repeat(30,1fr);gap:clamp(2px,.28vw,5px);margin:auto 0 8px} .fdots i{aspect-ratio:1;border-radius:50%;background:rgb(var(--h)/.3)} .fdots i.on{background:rgb(var(--h));box-shadow:0 0 8px rgb(var(--h)/.8)} .fdots i.pace{background:#fff;box-shadow:0 0 10px #fff}
-  body.desk #fxFocus:not([hidden]){display:block;position:fixed;z-index:7;top:74px;bottom:22px;right:24px;width:64vw;box-sizing:border-box;padding:24px 32px;overflow:auto;direction:rtl;font:400 clamp(17px,.96vw,24px)/1.45 var(--fx);color:#fff;--lit:color-mix(in srgb,rgb(var(--h)) 62%,#fff);background:linear-gradient(150deg,rgb(17 62 86/.97),rgb(6 27 42/.97) 60%);border-radius:20px;box-shadow:inset 0 0 0 1px rgb(140 225 255/.2);scrollbar-color:rgb(var(--h)/.5) transparent}
+  body.desk #fxFocus:not([hidden]){display:block;position:fixed;z-index:7;top:74px;bottom:22px;right:24px;width:64vw;box-sizing:border-box;padding:24px 32px;overflow:auto;direction:rtl;font:400 clamp(17px,.96vw,24px)/1.45 var(--fx);color:#fff;--lit:color-mix(in srgb,rgb(var(--h)) 62%,#fff);background:linear-gradient(150deg,rgb(120 215 250/calc(var(--a)*.62)),rgb(40 120 165/calc(var(--a)*.3)) 70%);backdrop-filter:blur(5px);border-radius:20px;box-shadow:inset 0 0 0 1px rgb(140 225 255/.2);scrollbar-color:rgb(var(--h)/.5) transparent}
   .ffh{display:flex;gap:10px;align-items:center;margin-bottom:18px} .ffh h2{flex:1;margin:0;font-size:34px;font-weight:500}
   body.desk .fp{min-height:44px;padding:8px 18px;border:0;border-radius:24px;background:rgb(255 255 255/.16);color:#fff;font-size:17px;font-weight:500;cursor:pointer;transition:background-color .2s} body.desk .fp:hover{background:rgb(var(--h)/.32)} body.desk .fp.go{background:rgb(var(--h));color:#0a0d14;font-weight:600} body.desk .fp:disabled{opacity:.5;cursor:default} body.desk .fp:focus-visible,#fxFocus textarea:focus-visible,#fxFocus input:focus-visible,.orbt:focus-visible{outline:2px solid rgb(var(--h));outline-offset:2px}
   .facts{display:flex;flex-wrap:wrap;gap:9px;margin-top:auto;padding-top:13px} .fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
@@ -371,15 +375,15 @@
   @media(max-height:880px){body.desk .fxside{font-size:15px;--gp:10px} .fb{padding-block:4px 8px} .fb h2{min-height:34px} body.desk .fb>.fx-x{top:0} .fit{padding:3px 0} .fbig{font-size:2em} .ftrk{margin:8px 0} body.desk .panel{bottom:104px}}
   @media(max-width:1250px){#deskClock small,#deskTools label span{display:none} body.desk header{padding-inline:20px} .fb{padding-inline:14px}}
   /* the shops' board, opened: the same working parts as before */
-  #fxShop{display:none} body.desk #fxShop:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px;align-items:start}
+  #fxShop{display:none} body.desk #fxShop:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:22px;align-items:start} #dkReq{grid-column:1/-1} #fxShop #dkReq[hidden]{display:none} .fsh{background:rgb(255 255 255/.07);border-radius:22px;padding:20px 24px;min-width:0} #fxShop .fsh .dk{background:none;padding:0;border-radius:0} #fxShop .fsh .dk+.dk{margin-top:18px;padding-top:16px;border-top:1px solid rgb(255 255 255/.12)} #fxShop .fsh .dk:first-child h2{font-size:1.45em;color:#fff} #fxShop .fsh .dk h2 small{font-size:.66em;font-weight:400;color:var(--soft);margin-inline-start:10px}
   #fxShop .dk{display:block;background:rgb(255 255 255/.1);border-radius:4px 22px 4px 22px;padding:17px 20px} #fxShop .dk h2{margin:0 0 8px;font-size:1.15em;font-weight:600;color:var(--lit)} #fxShop .dk p{margin:7px 0 0;color:var(--soft);font-size:16px} #fxShop .dk p.dkold{color:var(--warn)}
   #fxShop .dkwarm{box-shadow:inset -3px 0 0 var(--warn)} #fxShop .dkwarm h2{color:var(--warn)} #fxShop textarea,#fxShop .dk input{margin-top:9px}
   .dktext{color:var(--soft);font-size:16px;margin-top:4px;max-height:8.8em;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
   .dkacts{display:flex;gap:8px;margin-top:11px} body.desk .dkacts button{flex:1;min-height:44px;background:rgb(255 255 255/.09);border:0;border-radius:22px;color:#eef6fb;font-size:16px;cursor:pointer} body.desk .dkacts button.on{background:rgb(var(--h));color:#0a0d14;font-weight:600} body.desk .dkacts button:hover{filter:brightness(1.2)}
   .dkag{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:16px} .dkag::before{content:"";width:9px;height:9px;border-radius:50%;background:rgb(var(--h)/.35);flex:none} .dkag.working::before{background:#fff;box-shadow:0 0 10px #fff} .dkag.waits::before{background:var(--warn);box-shadow:0 0 10px var(--warn)} .dkag b{font-weight:500} .dkag span{color:var(--soft);font-size:15px}
   body.desk .dks button.sm{margin-inline-start:auto;min-height:38px;background:rgb(255 255 255/.09);border:0;border-radius:19px;color:#eef6fb;font-size:15px;padding:4px 14px;cursor:pointer} body.desk .dks button.sm:hover{background:rgb(var(--h)/.32)}
-  .dkcrew{display:flex;flex-wrap:wrap;column-gap:20px} .dkcrew .dkag.busy{flex:1 0 100%}
-  .dkit{padding:10px 0} .dkit .t{overflow-wrap:anywhere;font-size:16px;direction:ltr;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .dkit .n{display:flex;gap:14px;align-items:center;color:var(--soft);font-size:15px;margin-top:4px} .dkit .n b{font-weight:500;font-size:17px;color:#eef6fb}
+  .dkcrew{display:flex;flex-wrap:wrap;gap:8px} .dkcrew .dkag{--ag:#bdd5e0;padding:7px 14px;border-radius:20px;background:color-mix(in srgb,var(--ag) 17%,transparent)} #fxShop .dkag::before{width:12px;height:12px;background:var(--ag)} #fxShop .dkag b{color:color-mix(in srgb,var(--ag) 78%,#fff)} #fxShop .dkag.working::before{box-shadow:0 0 12px 3px var(--ag)} #fxShop .dkag.waits{box-shadow:inset 0 0 0 2px var(--warn)} .dkcrew .dkag.busy{flex:1 0 100%;box-sizing:border-box}
+  .dkit{padding:10px 0} .dkit .t{overflow-wrap:anywhere;font-size:16px;direction:ltr;text-align:left;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden} .dkit .n button{margin-inline-start:auto} .dkit .n{display:flex;gap:14px;align-items:center;color:var(--soft);font-size:15px;margin-top:4px} .dkit .n b{font-weight:500;font-size:17px;color:#eef6fb}
   .dkbig{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap} .dkbig b{font-size:50px;font-weight:400;line-height:1} .dkbig span{color:var(--soft);font-size:16px}
   .fc .fok{color:#6fe3a5}
   body.deskhide #log{filter:blur(9px)}
@@ -509,7 +513,7 @@
   <section id="fxFocus" hidden aria-labelledby="fxTitle">
     <div class="ffh"><h2 id="fxTitle"></h2><button type="button" id="fxNames"></button><button type="button" class="fp" id="fxBack">חזרה</button></div>
     <div id="fxBody"></div>
-    <div id="fxShop" hidden><section class="dk dks" id="dkReq"></section><section class="dk dks" id="dkShop"></section><section class="dk dks" id="dkCrew1"></section><section class="dk dks" id="dkCrew2"></section><section class="dk dks" id="dkList"></section><section class="dk dks" id="dkShop2"></section></div>
+    <div id="fxShop" hidden><section class="dk dks" id="dkReq"></section><div class="fsh"><section class="dk dks" id="dkShop"></section><section class="dk dks" id="dkCrew1"></section><section class="dk dks" id="dkList"></section></div><div class="fsh"><section class="dk dks" id="dkShop2"></section><section class="dk dks" id="dkCrew2"></section></div></div>
   </section>
   <div id="fxToast" role="status" hidden></div>
 
@@ -5300,7 +5304,7 @@
     if(from && act==="done") fxFly(from,"prom");
     station("/promises", { do:act, id:x.id }, 20000).then(function(d){
       if(!d || !d.ok){ fxToast("זה לא נשמר. המחשב בבית לא קיבל את הסימון."); return; }
-      dbg("promises", "screen "+act); if(act!=="back" && fx.p){ fx.p.items=fx.p.items.filter(function(y){ return y.id!==x.id; }); fx.p.open--; if(x.late) fx.p.late--; fxPut(); }
+      dbg("promises", "screen "+act); if(fx.row===x.id) fx.row=""; if(act!=="back" && fx.p){ fx.p.items=fx.p.items.filter(function(y){ return y.id!==x.id; }); fx.p.open--; if(x.late) fx.p.late--; fxPut(); }
       deskDraw(); fxToast(T[act], act==="back" ? null : function(){ fxMark(x,"back"); }); fx.pBusy=false; fxPromLoad();
     }, function(){ fxToast("זה לא נשמר. המחשב בבית לא ענה."); });
   }
@@ -5573,6 +5577,7 @@
   }
   function fxGoalOld(G){ var old=G.as_of_day ? new Date().getDate()-G.as_of_day : 99; return old>=3 ? (G.as_of ? "עודכן לאחרונה ב-"+G.as_of : "עוד לא נרשמה מכירה") : ""; }
   // an agent's question dies after two minutes, so an old reading never shows one
+  function fxTint(a, e){ if(e && a && /^#[0-9a-f]{6}$/i.test(a.color||"")){ e.classList.add("tint"); e.style.setProperty("--ag",a.color); } return e; }      // the agent's own colour in StarNet
   function fxReqs(){ return shops.d && !shops.fail && Date.now()-shops.at<170000 ? shops.d.requests : []; }
   function fxLive(){ var M=fxMsgs(); return M ? M.filter(function(x){ return !x.hid; }) : null; }
   function fxNext(){ var P=desk.d && desk.d.phone, now=Date.now(); return (P && P.events || []).filter(function(e){ return !e.allDay && e.end>now; }).sort(function(a,b){ return a.begin-b.begin; }); }
@@ -5623,7 +5628,7 @@
     var S=shops.d; if((k==="bot" || k==="shop") && (!S || shops.fail)) return;
     if(k==="bot" && S.starnet) S.rooms.forEach(function(r, i){
       if(!r.agents.length) return; fxSec(b,"חנות "+(i+1)); if(r.last_job && r.last_job.at) b.appendChild(deskEl("p","fnote","עבודה אחרונה ב-"+(new Date(r.last_job.at).toDateString()===new Date().toDateString() ? hm(new Date(r.last_job.at)) : new Date(r.last_job.at).getDate()+"."+(new Date(r.last_job.at).getMonth()+1))+(r.last_job.state==="done" ? ", הסתיימה" : "")));
-      r.agents.filter(function(a){ return a.status==="idle"; }).forEach(function(a){ fxRow(b, a.name, a.manager ? "מנהל החנות" : "", "פנוי","vi"); });
+      r.agents.filter(function(a){ return a.status==="idle"; }).forEach(function(a){ fxTint(a, fxRow(b, a.name, a.manager ? "מנהל החנות" : "", "פנוי","vi")); });
     });
     if(k==="shop" && S.shop && S.shop.ok){ fxSec(b, S.shop.listings.length+" מוצרים בחנות 1"); S.shop.listings.slice().sort(function(p,q){ return q.views-p.views; }).forEach(function(x){ fxRow(b, x.title, x.views+" צפיות"+(x.favorites ? ", "+x.favorites+" שמרו" : ""), "$"+Number(x.price).toFixed(2),"cy"); }); var sh=S.shop.shop; b.appendChild(deskEl("p","fnote",(sh.favorites||0)+" עוקבים, "+(sh.reviews||0)+" ביקורות")); }
     if(k==="home"){
@@ -5660,7 +5665,7 @@
       var z=shops.d; if(!z || shops.fail){ note(!stationOn() ? fxWait("") : shops.fail ? "המחשב בבית לא ענה." : "טוען…"); return; }
       if(k==="bot"){
         if(!z.starnet){ note("StarNet סגור במחשב."); return; } var run=0; fxReqs().forEach(function(q){ fxRow(b, q.agent, "מחכה לאישור שלך", "לאישור","am"); });
-        z.rooms.forEach(function(r, i){ if(!r.agents.length) return; var on=r.agents.filter(function(a){ return a.status!=="idle"; }); run+=on.length; if(!on.length && !big) fxRow(b, r.agents[0].name, "חנות "+(i+1), "פנויים","vi"); on.forEach(function(a){ fxRow(b, a.name, "חנות "+(i+1), a.status==="working" ? "עובד" : "מחכה", a.status==="working" ? "gr" : "am"); }); });
+        z.rooms.forEach(function(r, i){ if(!r.agents.length) return; var on=r.agents.filter(function(a){ return a.status!=="idle"; }); run+=on.length; if(!on.length && !big) fxTint(r.agents[0], fxRow(b, r.agents[0].name, "חנות "+(i+1), "פנויים","vi")); on.forEach(function(a){ fxTint(a, fxRow(b, a.name, "חנות "+(i+1), a.status==="working" ? "עובד" : "מחכה", a.status==="working" ? "gr" : "am")); }); });
         head(run ? (run===1 ? "אחד עובד" : run+" עובדים") : "נבדק ב-"+hm(new Date(shops.at)));
       } else {
         var E=z.shop && z.shop.ok ? z.shop : null, v=E ? E.listings.reduce(function(m,x){ return m+x.views; },0) : 0; if(E) fxRow(b, "חנות 1", v+" צפיות", E.shop.sales ? (E.shop.sales===1 ? "מכירה אחת" : E.shop.sales+" מכירות") : "עוד אין מכירה", E.shop.sales ? "gr" : "cy"); else note("Etsy לא ענתה.");
@@ -5816,7 +5821,7 @@
 
   // ---- a board opened to the front ----
   function fxShow(k, from){
-    var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if(fx.form) fxFormEnd(fx.form); fx.open=k; shops.on= k==="shop"; shops.form=""; if(k==="shop"){ shops.msg={}; shopsLoad(); } if(k==="cli") fxCliLoad();
+    var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if(fx.form) fxFormEnd(fx.form); fx.row=""; fx.more=fx.all=false; fx.open=k; shops.on= k==="shop"; shops.form=""; if(k==="shop"){ shops.msg={}; shopsLoad(); } if(k==="cli") fxCliLoad();
     dbg("desk", k==="shop" ? "shops" : "open "+k); document.body.classList.add("fxf"); f.hidden=false; fxFocus(true); f.scrollTop=0;
     if(r && r.width && f.animate){ var t=f.getBoundingClientRect(); f.animate([{ transform:"translate("+(r.left-t.left)+"px,"+(r.top-t.top)+"px) scale("+r.width/t.width+","+r.height/t.height+")", transformOrigin:"0 0", opacity:.2 },{ transform:"none", transformOrigin:"0 0", opacity:1 }],{ duration:460, easing:"cubic-bezier(.2,.8,.2,1)" }); }
     fxId("fxBack").focus({ preventScroll:true });
@@ -5828,6 +5833,16 @@
   function fxCard(late, due, title, lines){ var c=deskEl("article","fc"+(late ? " late" : "")); if(due) c.appendChild(deskEl("div","fdue",due)); if(title){ var h=deskEl("h3","",title); h.dir="auto"; h.style.textAlign="right"; c.appendChild(h); } (lines||[]).forEach(function(x){ if(x[0]){ var p=deskEl("p",x[1]||"",x[0]); p.dir="auto"; p.style.textAlign="right"; c.appendChild(p); } }); return c; }
   function fxText(c, id, text, label){ var t=deskEl("textarea"); t.value= fx.edit[id]!==undefined ? fx.edit[id] : text; t.dir="auto"; t.setAttribute("aria-label",label); t.oninput=function(){ fx.edit[id]=t.value; }; c.appendChild(t); return t; }
   function fxActs(c, list){ var a=deskEl("div","facts"); list.forEach(function(x){ if(x) a.appendChild(x); }); c.appendChild(a); }
+  function fxPromRow(x, day){
+    var el=deskEl, who=fxIsName(x.name) ? x.name : x.phone||x.name, on=fx.row===x.id, r=el("article","fpr"+(on ? " on" : "")), h=el("div","fprh"), m=fxBtn("","fprb",function(){ fx.row=on ? "" : x.id; fx.more=false; fxFocus(true); var b=document.querySelector("#fxBody .fpr.on .fprb")||[].filter.call(document.querySelectorAll("#fxBody .fprb"),function(q){ return q.dataset.id===x.id; })[0]; if(b){ b.focus({ preventScroll:true }); b.closest(".fpr").scrollIntoView({ block:"nearest" }); } });
+    var b=el("b","",who), w=el("span","",x.what); b.dir=w.dir="auto"; m.dataset.id=x.id; m.setAttribute("aria-expanded", on ? "true" : "false"); m.appendChild(b); m.appendChild(w);
+    var t2=[day && !x.today && x.due ? (x.late ? "היה ל-"+(+x.due.split("-")[2])+"."+(+x.due.split("-")[1]) : fxDay(x.due)) : "", x.unsure && (x.late || x.today) ? "אולי טופל" : ""].filter(Boolean).join(", "); if(t2) m.appendChild(el("small","",t2));
+    h.appendChild(m); var done=fxBtn("בוצע","fp",function(){ fxMark(x,"done",r); },"בוצע: "+x.what); if(!on) h.appendChild(done); r.appendChild(h); if(!on) return r;
+    var p=el("div","fprp"), at=String(x.said_at||"").match(/^(\d{4})-(\d\d)-(\d\d) (יום \S+)/), q=el("p","q","כתבת ב"+(at ? at[4]+", "+(+at[3])+"."+(+at[2]) : "-"+x.said_at)+": ״"+x.said+"״"); q.dir="auto"; p.appendChild(q);
+    var t=fxText(p,"p"+x.id,x.draft||"","הודעה ל"+who); t.rows=2;
+    fxActs(p,[ x.phone ? fxBtn("פתח בוואטסאפ","fp go",function(){ if(fxWa(x.phone,t.value)) fxToast("ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח. אחרי ששלחת סמן כאן בוצע."); }) : null, done, fxBtn("דחה למחר","fp",function(){ fxMark(x,"later"); }) ].concat(fx.more ? [ fxBtn("ערוך","fp",function(){ fxFormGo("p"+x.id); },"ערוך: "+x.what), fxBtn("הסר","fp",function(){ fxMark(x,"drop"); },"להסיר מהרשימה, לא רלוונטי") ] : [ fxBtn("עוד","fp",function(){ fx.more=true; fxPut(); fxFocus(true); }) ]));
+    r.appendChild(p); return r;
+  }
   function fxFocus(force){
     var k=fx.open; if(!k) return;
     var f=fxId("fxFocus"), body=fxId("fxBody"), a=document.activeElement, d=desk.d||{}, open=desk.show, el=deskEl;
@@ -5843,12 +5858,14 @@
     if(k==="prom"){
       var P=fx.p; if(!P){ say(!stationOn() ? fxWait("") : fx.pFail ? "המחשב בבית לא ענה." : "טוען…"); return; }
       var Rq=fxReqs(), Lm=fxLive()||[]; if(Rq.length || Lm.length){ [[Rq.length, Rq.length===1 ? "סוכן מחכה לאישור שלך" : Rq.length+" סוכנים מחכים לאישור שלך","shop"],[Lm.length, Lm.length===1 ? "הודעה אחת מחכה לתשובה" : Lm.length+" הודעות מחכות לתשובה","msg"]].forEach(function(v){ if(!v[0]) return; var r=el("div","frow"); r.appendChild(el("span","",v[1])); r.appendChild(fxBtn("לפתוח","fp",function(){ fxShow(v[2]); },"לפתוח: "+v[1])); body.appendChild(r); }); sec("הבטחות"); }
-      if(!P.items.length) say(P.reading_now ? "קורא עכשיו את השיחות. תוך דקה או שתיים תופיע כאן הרשימה." : "אין הבטחות פתוחות."); g=grid();
-      fxLate(P.items).forEach(function(x){
-        if(fx.form==="p"+x.id){ g.appendChild(fxPromForm(x)); return; }
-        var c=fxCard(x.late, fxDue(x), x.name||x.phone, [[x.name && x.phone && fxIsName(x.name) ? x.phone : "","q"],[x.what],["כתבת ב-"+x.said_at+": ״"+x.said+"״","q"]]), t=fxText(c,"p"+x.id,x.draft||"","הודעה ל"+(x.name||x.phone));
-        fxActs(c,[ fxBtn("בוצע","fp go",function(){ fxMark(x,"done",c); }), x.phone ? fxBtn("וואטסאפ","fp",function(){ if(fxWa(x.phone,t.value)) fxToast("ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח. אחרי ששלחת סמן כאן בוצע."); }) : null, fxBtn("ערוך","fp",function(){ fxFormGo("p"+x.id); },"ערוך: "+x.what), fxBtn("מחר","fp",function(){ fxMark(x,"later"); }), fxBtn("הסר","fp",function(){ fxMark(x,"drop"); },"להסיר מהרשימה, לא רלוונטי") ]); g.appendChild(c);
+      if(!P.items.length) say(P.reading_now ? "קורא עכשיו את השיחות. תוך דקה או שתיים תופיע כאן הרשימה." : "אין הבטחות פתוחות.");
+      var grp=[["באיחור","late"],["להיום","now"],["בהמשך",""],["בלי תאריך",""],["אולי כבר טופל",""]].map(function(x){ return { n:x[0], c:x[1], l:[] }; }), free=0;
+      P.items.forEach(function(x){ grp[x.late ? 0 : x.today ? 1 : x.unsure ? 4 : x.due ? 2 : 3].l.push(x); });
+      var left=0; grp.forEach(function(G, i){
+        if(!G.l.length) return; var sh=G.l.filter(function(x){ return i<2 || fx.all || free++<6 || fx.row===x.id || fx.form==="p"+x.id; }); left+=G.l.length-sh.length; if(!sh.length) return;
+        body.appendChild(el("h3","fgrp "+G.c,G.n)); sh.forEach(function(x){ if(fx.form==="p"+x.id) body.appendChild(fxPromForm(x)); else body.appendChild(fxPromRow(x, i<2 || i===2)); });
       });
+      if(left || fx.all) body.appendChild(fxBtn(left ? "עוד "+left : "הצג פחות","fp fmore",function(){ fx.all=!fx.all; fxFocus(true); }));
       var Z=P.aside||[]; if(Z.length){ sec("נדחו וסומנו"); Z.forEach(function(x){ var r=el("div","frow"); r.appendChild(el("span","",(x.name||x.phone)+": "+x.what+" ("+({ done:"בוצע", drop:"לא רלוונטי" }[x.do]||"נדחה ל-"+fxDay(x.until).replace(/^היום$/,"להיום"))+")")); r.appendChild(fxBtn("החזר","fp",function(){ fxMark(x,"back"); },"החזר: "+x.what)); body.appendChild(r); }); }
       var e=say("נקרא "+(P.read_at ? "ב-"+P.read_at : "עוד לא")+" מהשיחות הפרטיות של 14 הימים האחרונים. הקלטות וקבוצות לא נקראות."); e.style.marginTop="22px";
     }
@@ -5928,7 +5945,7 @@
   // ---- the picture behind: far dust, and points that fly into the ball ----
   var sky={ on:false, cv:null, g:null, W:1, H:1, t:0, last:0, dot:null, dust:[], sp:[], mx:0, my:0, ms:0, talk:0, n:-1 };
   function skyDot(c){ var o=document.createElement("canvas"), g, z, s=c.join(","); o.width=o.height=32; g=o.getContext("2d"); z=g.createRadialGradient(16,16,0,16,16,16); z.addColorStop(0,"#fff"); z.addColorStop(.22,"rgba("+s+",.95)"); z.addColorStop(.5,"rgba("+s+",.22)"); z.addColorStop(1,"rgba("+s+",0)"); g.fillStyle=z; g.fillRect(0,0,32,32); return o; }
-  function fxFly(from, k){ if(!sky.on || !from || !from.getBoundingClientRect) return; var r=(from.closest(".fit,.fc")||from).getBoundingClientRect(), i; for(i=0;i<120;i++) sky.sp.push({ x:r.left+Math.random()*r.width, y:r.top+Math.random()*r.height, t:-Math.random()*.35, b:(Math.random()-.5)*260, s:3+Math.random()*6 }); }
+  function fxFly(from, k){ if(!sky.on || !from || !from.getBoundingClientRect) return; var r=(from.closest(".fit,.fc,.fpr")||from).getBoundingClientRect(), i; for(i=0;i<120;i++) sky.sp.push({ x:r.left+Math.random()*r.width, y:r.top+Math.random()*r.height, t:-Math.random()*.35, b:(Math.random()-.5)*260, s:3+Math.random()*6 }); }
   function skyStart(){
     if(sky.on) return; sky.cv=fxId("dkSky"); sky.g=sky.cv.getContext("2d"); if(!sky.g) return;
     if(!sky.dot){ sky.dot={}; for(var k in FXC) sky.dot[k]=skyDot(FXC[k]); for(var i=0;i<90;i++) sky.dust.push([Math.random(),Math.random(),.2+Math.random()*.8,"abc".charAt(i%3)]); }
@@ -5975,7 +5992,7 @@
     var press=function(label, cls, act){ var x=el("button",cls,label); x.type="button"; x.onclick=function(ev){ if(ev && ev.isTrusted!==false) act(x); }; return x; };
     var tell=function(k, r){ shops.msg[k]=r && r.error ? shopsHe(r.error) : ""; shops.form=""; shopsDraw(); shopsLoad(true); };
     var away=function(k){ return function(){ shops.msg[k]="המחשב בבית לא ענה. לא ידוע אם זה בוצע."; shops.form=""; shopsDraw(); shopsLoad(true); }; };
-    var b=box("dkReq", "סוכן מחכה לאישור שלך", n ? "dkwarm" : "");
+    var b=box("dkReq", "סוכן מחכה לאישור שלך", n ? "dkwarm" : ""); b.hidden=!!d && !shops.fail && d.starnet && !n && !shops.msg.req;
     if(!d || shops.fail) none(b,""); else if(!d.starnet) say(b, "StarNet סגור במחשב. פתח אותו כדי לראות את הסוכנים."); else if(!n) say(b, "אין בקשה פתוחה.");
     else {
       var q=d.requests[0]; b.appendChild(el("div","dkwho",q.agent+(q.question ? " שואל" : " מבקש: "+q.tool)));
@@ -5990,10 +6007,10 @@
     }
     if(shops.msg.req) say(b, shops.msg.req, "dkold");
     [0,1].forEach(function(i){
-      var r=d && d.rooms[i], key="crew"+(i+1), b=box("dkCrew"+(i+1), i ? "חדר 2 · חנות 2" : "חדר 1 · TidyRentalSheets"); if(!r || shops.fail){ none(b,""); return; }
+      var r=d && d.rooms[i], key="crew"+(i+1), b=box("dkCrew"+(i+1), "הסוכנים של החנות"); if(!r || shops.fail){ none(b,""); return; }
       if(!r.agents.length){ say(b, "אין מידע על הסוכנים כרגע."); return; }
       var w=el("div","dkcrew"); r.agents.forEach(function(a){
-        var x=el("div","dkag "+a.status+(a.status!=="idle" ? " busy" : "")); x.appendChild(el("b","",a.name)); var s=[]; if(a.manager) s.push("מנהל"); if(a.status==="working") s.push("עובד"+(a.minutes ? " "+a.minutes+" דק׳" : "")); if(a.status==="waits") s.push("מחכה לך"); if(s.length) x.appendChild(el("span","",s.join(" · ")));
+        var x=fxTint(a, el("div","dkag "+a.status+(a.status!=="idle" ? " busy" : ""))); x.appendChild(el("b","",a.name)); var s=[]; if(a.manager) s.push("מנהל"); if(a.status==="working") s.push("עובד"+(a.minutes ? " "+a.minutes+" דק׳" : "")); if(a.status==="waits") s.push("מחכה לך"); if(s.length) x.appendChild(el("span","",s.join(" · ")));
         if(a.status!=="idle") x.appendChild(press("עצור","sm",function(y){ y.disabled=true; dbg("shops","screen stop"); station("/shops/stop", { agent:a.id }, 30000).then(function(r){ tell(key, r); }, away(key)); })); w.appendChild(x); });
       b.appendChild(w); var J=r.last_job; if(J) say(b, "עבודה אחרונה: "+({ running:"בעבודה", done:"הסתיימה", stopped:"נעצרה", failed:"נכשלה" }[J.state])+", "+new Date(J.at).toLocaleDateString("he-IL",{ day:"numeric", month:"numeric" })+" "+hm(new Date(J.at)));
       if(J && J.answer){ var A=el("div","dktext",J.answer); A.dir="auto"; A.style.maxHeight="16em"; A.hidden=!shops["a"+key]; var tg=press(A.hidden ? "הצג תשובה" : "הסתר תשובה","sm",function(){ shops["a"+key]=!shops["a"+key]; shopsDraw(); }); b.lastChild.appendChild(document.createTextNode(" ")); b.lastChild.appendChild(tg); b.appendChild(A); }
@@ -6005,14 +6022,14 @@
           acts.appendChild(press("שלח","on",function(x){ if(ta.value.trim().length<15){ ta.focus(); return; } x.disabled=true; dbg("shops","screen job"); station("/shops/job", { shop:i+1, text:ta.value }, 60000).then(function(o){ if(o && o.ok) shops.until=Date.now()+40*60000; tell(key, o); }, away(key)); }));
           acts.appendChild(press("בטל","",function(){ shops.form=""; shopsDraw(); })); })); b.appendChild(acts); }
     });
-    var S=d && d.shop, ok=S && S.ok; b=box("dkShop", "חנות 1 · TidyRentalSheets");
+    var S=d && d.shop, ok=S && S.ok; b=box("dkShop", "TidyRentalSheets"); b.firstChild.appendChild(el("small","","חנות 1"));
     if(!ok || shops.fail) none(b, "Etsy לא ענה."); else {
       var views=S.listings.reduce(function(m,x){ return m+x.views; },0), big=el("div","dkbig"); big.appendChild(el("b","",String(S.shop.sales))); big.appendChild(el("span","",(S.shop.sales===1 ? "מכירה" : "מכירות")+" · "+views+" צפיות · "+(S.shop.favorites+S.listings.reduce(function(m,x){ return m+x.favorites; },0))+" לבבות")); b.appendChild(big);
       say(b, (S.shop.closed ? "החנות במצב חופשה. " : "")+"נכון ל-"+hm(new Date(S.at))+(S.old ? ", Etsy לא ענה מאז" : "")+".");
     }
-    b=box("dkList", "המוצרים בחנות"); if(!ok || shops.fail) none(b, "Etsy לא ענה."); else {
+    b=box("dkList", "המוצרים"+(ok && !shops.fail ? " · "+S.listings.length : "")); if(!ok || shops.fail) none(b, "Etsy לא ענה."); else {
       S.listings.forEach(function(x){
-        var r=el("div","dkit"), t=el("div","t",x.title), n1=el("div","n"); t.title=x.title; n1.appendChild(el("b","","$"+x.price.toFixed(2))); n1.appendChild(el("span","",x.views+" צפיות")); n1.appendChild(el("span","",x.favorites+" לבבות")); r.appendChild(t); r.appendChild(n1);
+        var r=el("div","dkit"), t=el("div","t",x.title.split(",")[0]), n1=el("div","n"); t.title=x.title; n1.appendChild(el("b","","$"+x.price.toFixed(2))); n1.appendChild(el("span","",x.views+" צפיות")); n1.appendChild(el("span","",x.favorites+" לבבות")); r.appendChild(t); r.appendChild(n1);
         n1.appendChild(press("שנה מחיר","sm",function(){
           shops.form="price"; var f=el("div"), inp=el("input"), acts=el("div","dkacts"); inp.type="number"; inp.step="0.01"; inp.min="1"; inp.max="200"; inp.value=x.price.toFixed(2); inp.setAttribute("aria-label","מחיר חדש בדולרים"); f.appendChild(inp); f.appendChild(acts); r.appendChild(f); inp.focus(); inp.select();
           var close=function(){ shops.form=""; shopsDraw(); };
