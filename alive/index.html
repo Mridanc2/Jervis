@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v190" />
+<meta name="jervis-build" content="v191" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
@@ -145,6 +145,7 @@
   #ready .wn{color:var(--hi);font-size:15px}
   #ready .rwhy,#ready .rmiss{color:var(--txt-dim);font-size:13px;margin-top:2px}
   #ready .rmiss{color:#ffb347}
+  #ready .rund{display:flex;align-items:center;gap:12px;padding:8px 12px;color:var(--txt);font-size:14px} #ready .rund button{min-height:40px;padding:6px 16px;border:1px solid var(--line);background:rgba(127,219,255,.07);color:var(--cyan-soft);font:inherit;cursor:pointer}
   #ready .rtext{color:var(--txt);font-size:14.5px;line-height:1.5;margin-top:6px;white-space:pre-wrap}
   .waiting .msgmenu button.on{color:#04222c;background:var(--cyan);border-color:var(--cyan)}
   .msgmenu{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
@@ -360,7 +361,7 @@
   #fxFocus textarea,#fxFocus input{width:100%;box-sizing:border-box;background:rgb(0 0 0/.5);border:0;border-radius:12px;padding:11px 15px;min-height:46px;color:#eef6fb;font:inherit} #fxFocus textarea{min-height:96px;resize:vertical;display:block}
   .fstages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px} body.desk .fstages button{padding:12px 18px;border:0;text-align:start;cursor:pointer;color:#fff;font-size:17px;background:rgb(255 255 255/.1);border-radius:4px 20px 4px 20px} .fstages b{display:block;font-weight:400;font-size:46px;line-height:1} body.desk .fstages [aria-pressed=true]{background:rgb(var(--h)/.34)}
   .fform{display:grid!important;gap:12px;align-content:start;box-shadow:inset 0 0 0 1px rgb(var(--h)/.7);scroll-margin:20px} .fform label{display:grid;gap:5px} .fform label>span{color:var(--soft);font-size:.9em} .fform small,.frow small{color:var(--soft);font-size:.86em} .frow small{display:block} .fform textarea{min-height:70px!important} .frow>b{font-weight:500;white-space:nowrap} .frow>.fwarn{font-size:1em} .ftwo .fform{margin:10px 0} #fxBody>.fform{max-width:520px;margin:14px 0}
-  #fxFocus select{width:100%;min-height:46px;border:0;border-radius:12px;padding:8px 14px;background:rgb(0 0 0/.5);color:#eef6fb;font:inherit} #fxFocus select option{background:#0b2233;color:#eef6fb} #fxFocus select:focus-visible{outline:2px solid rgb(var(--h));outline-offset:2px} #fxFocus .fform input[type=tel]{direction:ltr;text-align:right} #fxFocus .fform input[type=date]{color-scheme:dark} #fxFocus .fform input:disabled{opacity:.65}
+  #fxFocus select{width:100%;min-height:46px;border:0;border-radius:12px;padding:8px 14px;background:rgb(0 0 0/.5);color:#eef6fb;font:inherit} #fxFocus select option{background:#0b2233;color:#eef6fb} #fxFocus select:focus-visible{outline:2px solid rgb(var(--h));outline-offset:2px} #fxFocus .fform input[type=tel]{direction:ltr;text-align:right} #fxFocus .fform input[type=date],#fxFocus .fform input[type=time]{color-scheme:dark} .fform label[hidden]{display:none!important} #fxBody .fday{margin:16px 0 2px;color:var(--lit);font-weight:500;font-size:1em} .fev+.fev{border-top:1px solid rgb(255 255 255/.07)} #fxFocus .fform input:disabled{opacity:.65}
   .fcards:has(.fform){align-items:start} body.desk.fxf #fxToast{left:17vw!important;max-width:27vw;width:max-content;bottom:104px!important}
   .fform .fchk{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer} .fform .fchk>span{color:inherit;font-size:1em} #fxFocus .fchk input{width:22px;height:22px;min-height:0;flex:none;accent-color:rgb(var(--h))} body.desk .fnew{margin-top:14px}
   .ftwo{display:grid;grid-template-columns:1.25fr 1fr;gap:34px} .frow{display:flex;gap:10px;align-items:center;padding:8px 0} .frow>span{flex:1;min-width:0;overflow-wrap:anywhere} .frow i{font-style:normal;color:var(--lit);font-weight:500;font-variant-numeric:tabular-nums;min-width:46px}
@@ -5155,23 +5156,38 @@
   // from here: the button opens WhatsApp with the words ready and he presses send. cfg.readyCard=false turns it off.
   var ready=[], readyOpen=false, readyAt=0, readyBusy=false;
   function readyMem(){ var r=mem.ready; if(!r || r.day!==today()) r=mem.ready={ day:today(), hide:{} }; return r; }
-  function readyPick(d, all){
+  // "Not now" twice for the same thing puts it away for three days, and three in a row end the card for the day.
+  function readyOff(key){ var l=(mem.readyLater||{})[key]; return !!(readyMem().hide[key] || (l && l.till>Date.now())); }
+  function readyRest(){ return (readyMem().no||0)>=3; }
+  function readyPick(d, all, P){
     var hide=readyMem().hide, seen={}, out=[];
+    // what he himself promised comes first: today it was on the computer's screen only, and there he closed five in a minute
+    var mine=function(fit, most){
+      var n=0; (all || !P || !Array.isArray(P.items) ? [] : P.items).forEach(function(x){
+        var k="p:"+x.id, ph=String(x.phone||"").replace(/\D/g,"").slice(-9), who=ph||"n:"+x.name; if(out.length>=3 || n>=most || seen[who] || !x.what || !fit(x) || readyOff(k)) return;
+        seen[who]=1; n++; out.push({ key:k, kind:"promise", id:x.id, who:String(x.name||x.phone||L("someone","מישהו")), phone:ph.length<9 ? "" : x.phone, text:String(x.draft||"").trim(), miss:"",
+          line:L("You promised: ","הבטחת: ")+x.what+" ("+(x.unsure ? L("maybe done already","אולי כבר טופל") : x.late ? L("late","באיחור") : x.today ? L("for today","להיום") : L("said on ","כתבת ב-")+x.said_at)+")" });
+      });
+    };
+    mine(function(x){ return x.late || x.today; }, 2);
     var take=function(list, kind, most, line){
       var n=0;
       (Array.isArray(list) ? list : []).forEach(function(x){
         var text=String(x.draft_reply||x.draft_message||"").trim(), ph=String(x.phone||"").replace(/\D/g,""), key=ph.length<9 && all ? "n:"+x.name : ph.slice(-9);
-        if(seen[key] || (!all && (out.length>=3 || n>=most || !text || ph.length<9 || hide[key]))) return;
+        if(seen[key] || (!all && (out.length>=3 || n>=most || !text || ph.length<9 || readyOff(key)))) return;
         seen[key]=1; n++; out.push({ key:key, kind:kind, who:String(x.name||x.phone), phone:ph.length<9 ? "" : x.phone, hk:x.key||"", hid:hide[key]||"", text:text, line:line(x), miss:String(x.draft_leaves_out||"").trim() });
       });
     };
     take(d.waiting_for_his_answer, "wait", 3, function(x){ return L("waiting since ","מחכה לתשובה מאז ")+String(x.waiting_since||""); });
     take(d.follow_ups_today, "follow", 2, function(x){ return L("planned for today: ","תכננת להיום: ")+String(x.planned_step||""); });
     take(d.cooled_leads, "cool", 1, function(x){ return x.days_without_progress ? L(x.days_without_progress+" days without progress","כבר "+x.days_without_progress+" ימים בלי התקדמות") : L("no progress lately","בלי התקדמות לאחרונה"); });
+    mine(function(x){ return !x.due && x.kind==="work" && x.ts && Date.now()-x.ts*1000>2*864e5; }, 1);
     return out;
   }
   function readyDrop(it, how){
-    readyMem().hide[it.key]=how; memSave(); dbg("ready", how+" "+it.kind);
+    var r=readyMem(), l=mem.readyLater=mem.readyLater||{}; r.hide[it.key]=how; Object.keys(l).forEach(function(k){ if(Date.now()-l[k].at>14*864e5) delete l[k]; });
+    if(how==="later"){ r.no=(r.no||0)+1; var o=l[it.key]||{ n:0 }; o.n++; o.at=Date.now(); o.till=o.n>1 ? Date.now()+3*864e5 : 0; l[it.key]=o; } else { r.no=0; delete l[it.key]; }
+    memSave(); dbg("ready", how+" "+it.kind); if(readyRest()){ ready=[]; dbg("ready", "rests until tomorrow"); }
     ready=ready.filter(function(x){ return x.key!==it.key; }); if(!ready.length) readyOpen=false;
     readyDraw();
   }
@@ -5181,14 +5197,25 @@
     if(!went) try{ went=!!window.open(url, "_blank"); }catch(e){}
     if(went) readyDrop(it, "opened"); else dbg("ready", "could not open");
   }
+  // a promise he kept is closed from the card, and the line that stays for ten seconds takes it back
+  var readyUndo=null, readyUndoT=0;
+  function readyDone(it, b){
+    b.disabled=true; station("/promises", { do:"done", id:it.id }, 20000).then(function(d){
+      if(!d || !d.ok) throw new Error("no"); readyUndo=it; clearTimeout(readyUndoT); readyUndoT=setTimeout(function(){ readyUndo=null; readyDraw(); }, 10000); readyDrop(it, "done");
+    }).catch(function(){ b.disabled=false; b.textContent=L("Not saved. Try again","לא נשמר. נסה שוב"); });
+  }
+  function readyBack(){
+    var it=readyUndo; if(!it) return; station("/promises", { do:"back", id:it.id }, 20000).then(function(d){ if(!d || !d.ok) return; clearTimeout(readyUndoT); readyUndo=null; delete readyMem().hide[it.key]; memSave(); ready.unshift(it); dbg("ready","back promise"); readyDraw(); }, function(){});
+  }
   function readyDraw(){
     if(typeof desk!=="undefined" && desk && deskOn()){ deskDraw(); return; }
     var box=document.getElementById("ready"); if(!box) return;
     box.textContent="";
-    var on=ready.length>0 && cfg.readyCard!==false && !showOn();
+    var on=(ready.length>0 || !!readyUndo) && cfg.readyCard!==false && !showOn();
     box.classList.toggle("has", on); if(!on) return;
     var mk=function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined){ e.textContent=text; e.dir="auto"; } return e; };
     var head=mk("button","whead"); head.type="button"; head.dir=isHe() ? "rtl" : "ltr";
+    if(readyUndo){ var u=mk("div","rund"), ub=mk("button","",L("Undo","בטל")); u.dir=isHe() ? "rtl" : "ltr"; u.setAttribute("role","status"); ub.type="button"; ub.onclick=readyBack; u.appendChild(mk("span","",L("Marked done.","סומן בוצע."))); u.appendChild(ub); box.appendChild(u); if(!ready.length) return; }
     var n=ready.length; head.appendChild(mk("b","",L("Prepared for you","הכנתי לך")));
     head.appendChild(mk("span","", n===1 ? L("one thing is ready","דבר אחד מוכן") : L(n+" things are ready",n+" דברים מוכנים")));
     head.appendChild(mk("em","",readyOpen ? "▴" : "▾"));
@@ -5196,10 +5223,11 @@
     box.appendChild(head); if(!readyOpen) return;
     var body=mk("div","wbody"); body.dir=isHe() ? "rtl" : "ltr";
     ready.forEach(function(it){
-      var c=mk("div","wp"), who=mk("div","wn",it.who); c.appendChild(who); c.appendChild(mk("div","rwhy",it.line)); c.appendChild(mk("div","rtext",it.text));
+      var c=mk("div","wp"), who=mk("div","wn",it.who); c.appendChild(who); c.appendChild(mk("div","rwhy",it.line)); if(it.text) c.appendChild(mk("div","rtext",it.text));
       if(it.miss) c.appendChild(mk("div","rmiss",L("Missing: ","חסר: ")+it.miss));
       var row=mk("div","msgmenu"), add=function(label, cls, act){ var b=mk("button",cls,label); b.type="button"; b.onclick=act; row.appendChild(b); };
-      add(L("Open in WhatsApp","פתח בוואטסאפ"), "on", function(){ readyGo(it); });
+      if(it.text && it.phone) add(L("Open in WhatsApp","פתח בוואטסאפ"), "on", function(){ readyGo(it); });
+      if(it.kind==="promise") add(L("Done","בוצע"), "", function(ev){ readyDone(it, ev.currentTarget); });
       add(L("Not now","לא עכשיו"), "", function(){ readyDrop(it, "later"); });
       c.appendChild(row); body.appendChild(c);
     });
@@ -5207,16 +5235,17 @@
   }
   function readyDue(){
     var h=new Date().getHours();
-    return !deskOn() && cfg.readyCard!==false && stationOn() && !readyBusy && !document.hidden && h>=8 && h<21 && !nightOn() && !convo && !readyOpen && Date.now()-readyAt>2*3600000;
+    return !deskOn() && cfg.readyCard!==false && stationOn() && !readyBusy && !document.hidden && h>=8 && h<21 && !nightOn() && !convo && !readyOpen && !readyRest() && Date.now()-readyAt>2*3600000;
   }
   function readyLook(){
     if(!readyDue()){ if(ready.length && (mem.ready||{}).day!==today()){ ready=[]; readyOpen=false; readyDraw(); } return; }
     readyBusy=true; readyAt=Date.now();
-    station("/work/queue", { list:true }, 90000).then(function(d){
-      readyBusy=false;
-      if(!d || d.error){ readyAt=Date.now()-100*60000; dbg("ready", "no answer"); return; }     // again in twenty minutes
+    var none=function(){ return null; };
+    Promise.all([station("/work/queue", { list:true }, 90000).catch(none), station("/promises", { limit:60 }, 20000).catch(none)]).then(function(a){
+      var P=a[1] && a[1].ok ? a[1] : null, d=a[0] && !a[0].error ? a[0] : P ? {} : null; readyBusy=false;
+      if(!d){ readyAt=Date.now()-100*60000; dbg("ready", "no answer"); return; }     // again in twenty minutes
       if(readyOpen) return;                                                                     // never change it under his finger
-      ready=readyPick(d); dbg("ready", "n="+ready.length+(ready.length ? " "+ready.map(function(x){ return x.kind; }).join(",") : "")); readyDraw();
+      ready=readyPick(d, false, P); dbg("ready", "n="+ready.length+(ready.length ? " "+ready.map(function(x){ return x.kind; }).join(",") : "")); readyDraw();
     }, function(){ readyBusy=false; readyAt=Date.now()-100*60000; dbg("ready", "no answer"); });
   }
   setTimeout(readyLook, 25000); setInterval(readyLook, 5*60000);
@@ -5292,7 +5321,7 @@
     fields.forEach(function(x){
       var l=deskEl("label",x.type==="check" ? "fchk" : ""), e=deskEl(x.type==="area" ? "textarea" : x.type==="select" ? "select" : "input"), v=get(x);
       if(x.type==="select") x.list.forEach(function(o){ var p=deskEl("option","",o[1]); p.value=o[0]; e.appendChild(p); });
-      if(x.type==="check"){ e.type="checkbox"; e.checked=!!v; } else { if(x.type==="tel" || x.type==="date") e.type=x.type; if(x.type==="num") e.inputMode="decimal"; if(x.ph) e.placeholder=x.ph; e.value=v; if(x.max) e.maxLength=x.max; if(x.type!=="tel" && x.type!=="date" && x.type!=="select") e.dir="auto"; }
+      if(x.type==="check"){ e.type="checkbox"; e.checked=!!v; } else { if(x.type==="tel" || x.type==="date" || x.type==="time") e.type=x.type; if(x.type==="num") e.inputMode="decimal"; if(x.ph) e.placeholder=x.ph; e.value=v; if(x.max) e.maxLength=x.max; if(x.type!=="tel" && x.type!=="date" && x.type!=="time" && x.type!=="select") e.dir="auto"; }
       if(x.dis) e.disabled=true; e.name=x.k; V[x.k]=e; e.oninput=e.onchange=function(){ fx.edit[K(x.k)]= x.type==="check" ? e.checked : e.value; if(x.on) x.on(V, K); };
       l.appendChild(deskEl("span","",x.label)); if(x.type==="check") l.insertBefore(e,l.firstChild); else l.appendChild(e); if(x.hint) l.appendChild(deskEl("small","",x.hint)); f.appendChild(l);
     });
@@ -5384,6 +5413,72 @@
       then({ add:"המשימה נוספה.", edit:"נשמר.", done:"סומן בוצע.", remove:"המשימה הוסרה." }[b.op], d.before ? function(){ fxTask({ op:"edit", id:b.id, text:d.before.text, due:d.before.due }, function(){ fxFocus(true); fxBoards(); }); } : function(){ station("/phone/jobs", { undo:d.job }, 15000).then(function(){ deskLight(); }, function(){ fxToast(FXNO); }); });
     }, function(){ if(bad) bad(FXNO); else fxToast(FXNO); });
   }
+  // ---- the calendar (his request, 2026-12-13) ----
+  // It lives on the phone. What he changes here is shown changed at once, says that it waits, and the phone does it the next
+  // time Atlas is open there. A repeating meeting and one with guests are left to the phone's own calendar.
+  var FXLOCK={ repeat:"פגישה חוזרת. משנים אותה ביומן בטלפון.", guests:"יש מוזמנים. משנים אותה ביומן בטלפון, כי הם יקבלו על זה הודעה.", readonly:"יומן לקריאה בלבד." };
+  var FXWHY={ changed:"היא השתנתה בטלפון בינתיים", gone:"היא כבר לא ביומן", repeat:"היא פגישה חוזרת", guests:"יש בה מוזמנים", readonly:"היומן שלה לקריאה בלבד" };
+  function evDay(e){ var b=new Date(e.begin); return e.allDay ? b.toISOString().slice(0,10) : b.getFullYear()+"-"+("0"+(b.getMonth()+1)).slice(-2)+"-"+("0"+b.getDate()).slice(-2); }
+  function evLast(e){ return evDay({ begin:Math.max(e.begin,e.end-1), allDay:e.allDay }); }
+  function evHours(e){ if(e.allDay) return "כל היום"; var a=hm(new Date(e.begin)), z=hm(new Date(e.end)); return evLast(e)!==evDay(e) ? "מ-"+a+", עד "+fxDay(evLast(e))+" ב-"+z : a+" עד "+z; }
+  function evDayName(d){ var p=d.split("-"), n=new Date(+p[0],p[1]-1,+p[2]), q=fxDay(d), w="יום "+["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][n.getDay()]; return (q==="מחר" ? "מחר, " : "")+w.replace("יום שבת","שבת")+", "+(+p[2])+"."+(+p[1]); }
+  function evAll(){ var P=desk.d && desk.d.phone; return P ? (P.events||[]).concat(P.ahead||[]) : []; }
+  function evWas(e){ return { title:e.title, begin:e.begin, end:e.end, allDay:!!e.allDay, loc:e.loc||"" }; }
+  function evSend(b, then, bad){
+    var no=function(d){ return d && d.error==="busy" ? "הטלפון מטפל בזה ברגע זה. נסה שוב בעוד דקה." : "הפגישה השתנתה בינתיים. שום דבר לא נשמר."; };
+    station("/phone/jobs", { event:b }, 15000).then(function(d){
+      if(!d || !d.ok || !d.job){ if(bad) bad(no(d)); else fxToast(no(d)); deskLight(); return; } dbg("desk","event "+b.op);
+      var P=desk.d.phone, l=evAll().filter(function(x){ return x.id!==b.id; }), t=today();
+      if(b.op!=="remove"){ var e=evWas(b); e.id=b.id||"j:"+d.job; e.lock=""; e.wait=true; l.push(e); }
+      if(P && P.calendar){ l.sort(function(p,q){ return p.begin-q.begin; }); P.events=l.filter(function(x){ return evDay(x)<=t && evLast(x)>=t; }); P.ahead=l.filter(function(x){ return evDay(x)>t; }); }
+      then({ add:"נרשם. ייכנס ליומן כשאטלס פתוח בטלפון.", edit:"נשמר. ישתנה ביומן כשאטלס פתוח בטלפון.", remove:"תוסר מהיומן כשאטלס פתוח בטלפון." }[b.op], d.own ? null : function(){ evUndo(d.job); }); deskLight();
+    }, function(){ if(bad) bad(FXNO); else fxToast(FXNO); });
+  }
+  function evUndo(id){ station("/phone/jobs", { undo:id }, 15000).then(function(d){ fxToast(d && d.ok ? "בוטל. היומן יישאר כמו שהיה." : "זה כבר השתנה בינתיים."); deskLight(); }, function(){ fxToast(FXNO); }); }
+  function evForm(e){
+    var now=new Date(), h=new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()+1), long=!!e && !e.allDay && evLast(e)!==evDay(e), sp=e ? e.end-e.begin : 3600000, min=function(v){ return /^\d\d:\d\d/.test(v||"") ? v.slice(0,2)*60+ +v.slice(3,5) : -1; }, from=e && !e.allDay ? hm(new Date(e.begin)) : hm(h), gap=e && !e.allDay ? Math.round(sp/60000) : 60, last=min(from);
+    // the end follows the beginning, so moving a meeting keeps its length
+    var slide=function(V, K){ var a=min(V.from.value); if(a<0 || !V.to) return; var z=min(V.to.value); if(z>=0 && last>=0) gap=((z-last)%1440+1440)%1440||gap; z=(a+gap)%1440; V.to.value=fx.edit[K("to")]=("0"+Math.floor(z/60)).slice(-2)+":"+("0"+z%60).slice(-2); last=a; };
+    var off=function(V){ [V.from,V.to].forEach(function(x){ if(x) x.closest("label").hidden=V.all.checked; }); };
+    var F=[{ k:"title", label:"מה", v:e ? e.title : "", ph:"לדוגמה: פגישה עם דנה", max:90 },{ k:"day", label:"באיזה יום", type:"date", v:e ? evDay(e) : evDay({ begin:h.getTime() }) },{ k:"from", label:"משעה", type:"time", v:from, on:slide }];
+    if(long) F[2].hint="הפגישה נמשכת אל תוך יום אחר. האורך שלה נשמר."; else F.push({ k:"to", label:"עד שעה", type:"time", v:e && !e.allDay ? hm(new Date(e.end)) : hm(new Date(h.getTime()+3600000)) });
+    F.push({ k:"all", label:"כל היום", type:"check", v:!!(e && e.allDay), on:off },{ k:"loc", label:"איפה (לא חובה)", v:e ? e.loc||"" : "", max:120 });
+    var id=e ? "e"+e.id : "event", f=fxForm(id, e ? "עריכת פגישה" : "פגישה חדשה", F, function(o, bad, ok){
+      if(!o.title){ bad("חסר מה הפגישה.","title"); return; } var p=o.day.split("-"); if(p.length!==3 || +p[0]<2000){ bad("חסר יום.","day"); return; } var b, z;
+      if(o.all){ b=Date.UTC(+p[0],p[1]-1,+p[2]); z=b+(e && e.allDay ? sp : 864e5); if(z<=Date.now()-864e5){ bad("היום הזה כבר עבר.","day"); return; } }
+      else {
+        var a=min(o.from), y=min(o.to); if(a<0){ bad("חסרה שעת התחלה.","from"); return; } b=new Date(+p[0],p[1]-1,+p[2],Math.floor(a/60),a%60).getTime();
+        if(long) z=b+sp; else if(y<0) z=b+3600000; else if(y>a || y===0) z=new Date(+p[0],p[1]-1,+p[2]+(y===0 ? 1 : 0),Math.floor(y/60),y%60).getTime(); else { bad("שעת הסיום לפני ההתחלה.","to"); return; }
+        if(z<=Date.now()){ bad("השעה הזאת כבר עברה.","from"); return; }
+      }
+      var n={ op:e ? "edit" : "add", title:o.title, begin:b, end:z, allDay:o.all, loc:o.loc }; if(e){ if(JSON.stringify(evWas(n))===JSON.stringify(evWas(e))){ ok(""); return; } n.id=e.id; n.was=evWas(e); }
+      var hit=o.all ? null : evAll().filter(function(x){ return !x.allDay && !(e && x.id===e.id) && x.begin<z && b<x.end; })[0]; evSend(n, function(text, undo){ ok(text+(hit ? " שים לב: באותו זמן יש גם "+hit.title+"." : ""), undo); }, bad);
+    });
+    var ck=f.querySelector("[name=all]"); ["from","to"].forEach(function(k){ var x=f.querySelector("[name="+k+"]"); if(x) x.closest("label").hidden=ck.checked; }); return f;
+  }
+  function evActs(e, P){ if(e.lock || !P.edit || (!e.allDay && e.end<Date.now()) || !e.id) return []; return [ fxBtn("ערוך","fp",function(){ fxFormGo("e"+e.id); },"ערוך: "+e.title), fxBtn("הסר","fp",function(x){ fxFly(x.currentTarget,"day"); evSend({ op:"remove", id:e.id, was:evWas(e) }, function(text, undo){ fxFocus(true); fxBoards(); fxToast(text, undo); }); },"הסר מהיומן: "+e.title) ]; }
+  function evToday(A, P){
+    var J=desk.d && desk.d.events || [], n0=Date.now(), el=deskEl;
+    A.appendChild(el("h3","","היומן")); if(!P) A.appendChild(el("p","fnote",fxWait("היומן יופיע כשאטלס ייפתח היום בטלפון."))); else if(!P.calendar) A.appendChild(el("p","fnote","היומן לא מחובר בטלפון.")); else if(!(P.events||[]).length) A.appendChild(el("p","fnote","אין אירועים היום."));
+    if(!P || P.calendar) A.appendChild(fx.form==="event" ? evForm(null) : fxBtn("פגישה חדשה","fp fnew",function(){ fxFormGo("event"); }));
+    J.filter(function(x){ return x.state==="failed"; }).forEach(function(x){
+      var r=el("div","frow"), s=el("span","fwarn",({ add:"הטלפון לא הצליח להוסיף: ", edit:"הפגישה לא השתנתה ביומן: ", remove:"הפגישה לא הוסרה מהיומן: " })[x.op]+x.title+"."+(FXWHY[x.why] && x.op!=="add" ? " הסיבה: "+FXWHY[x.why]+"." : "")); s.dir="auto"; s.style.textAlign="right"; r.appendChild(s);
+      r.appendChild(fxBtn("הבנתי","fp",function(){ station("/phone/jobs", { seen:x.id }, 15000).then(function(){ desk.d.events=J.filter(function(y){ return y!==x; }); fxFocus(true); }, function(){ fxToast(FXNO); }); })); A.appendChild(r);
+    });
+    (P && P.events || []).slice().sort(function(p,q){ return (q.allDay ? 1 : 0)-(p.allDay ? 1 : 0) || p.begin-q.begin; }).forEach(function(e){
+      if(fx.form==="e"+e.id){ A.appendChild(evForm(e)); return; } var past=!e.allDay && e.end<n0, c=fxCard(false, evHours(e)+(past ? ", עבר" : ""), e.title||"בלי שם", [[e.loc||"","q"],[e.wait ? "עוד לא ביומן. מחכה שאטלס ייפתח בטלפון." : !past && FXLOCK[e.lock] || "","q"]]); c.style.marginTop="12px";
+      var a=(past || e.allDay ? [] : [ fxBtn("הכן אותי","fp go",function(){ fxAsk("תכין אותי לפגישה: "+e.title+", בשעה "+hm(new Date(e.begin))); }) ]).concat(evActs(e,P)); if(a.length) fxActs(c,a); A.appendChild(c);
+    });
+    if(P && P.calendar){
+      var D={}, days=[]; (P.ahead||[]).forEach(function(e){ var k=evDay(e); if(!D[k]){ D[k]=[]; days.push(k); } D[k].push(e); }); days.sort(); if(days.length) A.appendChild(el("h3","sec","הימים הקרובים"));
+      days.forEach(function(k){ A.appendChild(el("h4","fday",evDayName(k))); D[k].sort(function(p,q){ return (q.allDay ? 1 : 0)-(p.allDay ? 1 : 0) || p.begin-q.begin; }).forEach(function(e){
+        if(fx.form==="e"+e.id){ A.appendChild(evForm(e)); return; } var r=el("div","frow fev"), s=el("span","",e.title||"בלי שם"), sub=[e.loc, e.wait ? "עוד לא ביומן, מחכה לטלפון" : FXLOCK[e.lock]].filter(Boolean).join(". "); s.dir="auto"; s.style.textAlign="right"; s.appendChild(el("small","",evHours(e))); if(sub) s.appendChild(el("small","",sub)); r.appendChild(s); evActs(e,P).forEach(function(b){ r.appendChild(b); }); A.appendChild(r);
+      }); });
+      if(!P.edit) A.appendChild(el("p","fnote","כדי לשנות ולהסיר פגישות מכאן צריך להתקין בטלפון את אטלס 3.29."));
+    }
+    var W=J.filter(function(x){ return x.state==="wait"; }); if(W.length){ A.appendChild(el("h3","sec","מחכה לטלפון")); W.forEach(function(x){
+      var r=el("div","frow"), s=el("span","",({ add:"להוסיף: ", edit:"לשנות: ", remove:"להסיר: " })[x.op]+(x.title||"בלי שם")); s.style.textAlign="right"; s.appendChild(el("small","",evDayName(evDay(x))+(x.allDay ? "" : ", "+hm(new Date(x.begin))))); r.appendChild(s); r.appendChild(fxBtn("בטל","fp",function(){ evUndo(x.id); },"לבטל את השינוי: "+x.title)); A.appendChild(r); }); }
+  }
   function fxTaskForm(t){
     var free=!!(t && t.due && !/^\d{4}-\d\d-\d\d$/.test(t.due));
     return fxForm(t ? "t"+t.id : "task", t ? "עריכת משימה" : "משימה חדשה", [{ k:"text", label:"מה צריך לעשות", v:t ? t.text : "", max:200 },{ k:"due", label:"מתי", type:free ? "" : "date", v:t ? t.due||"" : "", max:60 }], function(o, bad, ok){
@@ -5426,6 +5521,12 @@
       if(!window.NovaNative.contactSave || Date.now()<phoneJobs.deny) return null;                          // an older app: it waits for the new one
       var r=null; try{ r=JSON.parse(window.NovaNative.contactSave(String(j.name||""), String(j.phone||""), j.replace===true)); }catch(e){ return { state:"failed" }; }
       if(r.state==="permission"){ phoneJobs.asks=(phoneJobs.asks||0)+1; phoneJobs.deny=Date.now()+(phoneJobs.asks<4 ? 15000 : 6*3600000); dbg("phone-job","contact asks permission"); if(phoneJobs.asks<4){ clearTimeout(phoneJobs.t); phoneJobs.t=setTimeout(phoneTake, 20000); } return null; } return { state:r.state, out:{ name:r.name, same:r.same } };
+    }
+    if(j.kind==="event"){
+      if(!calAllowed() || (j.op!=="add" && !window.NovaNative.calendarChange)) return null;                           // no permission yet, or an older app: it waits
+      if(j.op==="add"){ var ne=""; try{ ne=window.NovaNative.calendarAdd(String(j.title), String(j.begin), String(j.end), String(j.loc||""), String(j.notes||""), j.allDay===true); }catch(e){} return ne ? { state:"done", out:{ id:ne } } : { state:"failed", out:{ why:"phone" } }; }
+      var c=null; try{ c=JSON.parse(window.NovaNative.calendarChange(JSON.stringify({ op:j.op, id:String(j.id), title:j.title||"", begin:j.begin||0, end:j.end||0, allDay:j.allDay===true, loc:j.loc||"", was:j.was||{} }))); }catch(e){} 
+      if(c && c.state==="permission") return null; return c && c.state==="done" ? { state:"done", out:{ id:Number(j.id), notes:c.notes||"" } } : { state:"failed", out:{ why:(c && c.why)||"phone" } };
     }
     if(j.kind!=="task") return { state:"failed" }; taskIds(); var flat=function(v){ return String(v||"").replace(/\s+/g," ").trim().slice(0,200); }, t=mem.tasks.filter(function(x){ return x.id===Number(j.id); })[0];
     if(j.op==="add"){ t={ id:mem.taskSeq=(mem.taskSeq||0)+1, d:today(), text:flat(j.text), due:String(j.due||"").slice(0,60), done:false }; mem.tasks.push(t); return { state:"done", out:{ id:t.id } }; }
@@ -5783,8 +5884,7 @@
     }
     if(k==="day"){
       var Ph=d.phone, two=el("div","ftwo"), A=el("div"), B=el("div"), n0=Date.now(), line=function(to, a1, text){ var r=el("div","frow"); if(a1) r.appendChild(el("i","",a1)); var s=el("span","",text); s.dir="auto"; s.style.textAlign="right"; r.appendChild(s); to.appendChild(r); }; two.appendChild(A); two.appendChild(B); body.appendChild(two);
-      A.appendChild(el("h3","","היומן")); if(!Ph) A.appendChild(el("p","fnote",fxWait("היומן יופיע כשאטלס ייפתח היום בטלפון."))); else if(!Ph.calendar) A.appendChild(el("p","fnote","היומן לא מחובר בטלפון.")); else if(!Ph.events.length) A.appendChild(el("p","fnote","אין אירועים היום."));
-      (Ph && Ph.events || []).slice().sort(function(p,q1){ return p.begin-q1.begin; }).forEach(function(ev){ var past=!ev.allDay && ev.end<n0, c=fxCard(false, ev.allDay ? "כל היום" : hm(new Date(ev.begin))+" עד "+hm(new Date(ev.end))+(past ? ", עבר" : ""), ev.title, []); c.style.marginTop="12px"; if(!past && !ev.allDay) fxActs(c,[ fxBtn("הכן אותי","fp go",function(){ fxAsk("תכין אותי לפגישה: "+ev.title+", בשעה "+hm(new Date(ev.begin))); }) ]); A.appendChild(c); });
+      evToday(A, Ph);
       B.appendChild(el("h3","","משימות")); fxTasks(B);
       var Lt=d.leads && d.leads.today || []; if(Lt.length){ B.appendChild(el("h3","sec","מעקבים להיום")); Lt.forEach(function(x){ line(B,"",(x.name && x.text.indexOf(x.name)<0 ? x.name+": " : "")+(x.text||"מעקב")); }); }
       var fr=new Date(); fr.setHours(0,0,0,0); var did=(Ph && Ph.did || []).concat(deskDid()).filter(function(x){ return x.t>=fr.getTime(); }).sort(function(p,q2){ return q2.t-p.t; }).slice(0,8); B.appendChild(el("h3","sec","מה אטלס עשה היום")); did.forEach(function(x){ line(B, hm(new Date(x.t)), x.h+(x.d ? ": "+x.d : "")); }); if(!did.length) B.appendChild(el("p","fnote","עוד לא נרשמה פעולה היום."));
@@ -5813,7 +5913,7 @@
   function deskLight(){
     if(!deskOn() || !stationOn() || !desk.d || desk.lightBusy || document.hidden) return; desk.lightBusy=true; desk.lightAt=Date.now();
     station("/screen", { light:true }, 15000).then(function(d){
-      desk.lightBusy=false; if(!d || !d.ok || !desk.d) return; var was=JSON.stringify([desk.d.goal,desk.d.phone,desk.d.tasks,desk.d.contacts]), g0=desk.d.goal && desk.d.goal.sum, up=!!(d.goal && g0 && d.goal.sum>g0); desk.d.goal=d.goal; desk.d.phone=d.phone; desk.d.tasks=d.tasks; desk.d.contacts=d.contacts; if(JSON.stringify([d.goal,d.phone,d.tasks,d.contacts])===was) return;
+      desk.lightBusy=false; if(!d || !d.ok || !desk.d) return; var was=JSON.stringify([desk.d.goal,desk.d.phone,desk.d.tasks,desk.d.contacts,desk.d.events]), g0=desk.d.goal && desk.d.goal.sum, up=!!(d.goal && g0 && d.goal.sum>g0); desk.d.goal=d.goal; desk.d.phone=d.phone; desk.d.tasks=d.tasks; desk.d.contacts=d.contacts; desk.d.events=d.events; if(JSON.stringify([d.goal,d.phone,d.tasks,d.contacts,d.events])===was) return;
       dbg("desk","changed by itself"+(up ? ", goal up" : "")); deskDraw(); if(up) fxFly(fx.open==="goal" ? document.querySelector("#fxBody .fig") : fxId("fb-goal"),"goal");
     }, function(){ desk.lightBusy=false; });
   }
@@ -5961,11 +6061,14 @@
   })();
   // The phone leaves its day at home for that screen: only when something changed, only while nobody is talking.
   var pushLast="", pushAt=0, pushBusy=false;
+  function dayEv(e){ var o={ id:e.id, begin:e.begin, end:e.end, allDay:!!e.allDay, title:e.title||"", loc:e.location||"" }; if(e.lock!==undefined) o.lock=e.lock; return o; }
+  // the event of a whole day is written in world time, so yesterday's would otherwise still show this morning
+  function dayHas(e){ return !e.allDay || (new Date(e.begin).toISOString().slice(0,10)<=today() && new Date(Math.max(e.begin,e.end-1)).toISOString().slice(0,10)>=today()); }
   function screenPush(){
     if(!window.NovaNative || cfg.desk===false || !stationOn() || !vaultUp || pushBusy || convo || core.getAttribute("data-state")!=="idle" || Date.now()-pushAt<3*60000) return;
     var a=new Date(); a.setHours(0,0,0,0); var z0=a.getTime()+24*3600000, cal=calAllowed(), opened=mem.tasks.filter(function(t){ return !t.done; });
     var p={ day:today(), calendar:cal, open:opened.length, tasks:(taskIds(), opened).slice(-60).map(function(t){ return { id:t.id, text:t.text, due:t.due||"" }; }),
-      events: cal ? calRead(a.getTime(), z0-1).slice(0,12).map(function(e){ return { begin:e.begin, end:e.end, allDay:!!e.allDay, title:e.title||"" }; }) : [],
+      events: cal ? calRead(a.getTime(), z0-1).filter(function(e){ return dayHas(e); }).slice(0,20).map(dayEv) : [], ahead: cal ? calRead(z0, z0+14*24*3600000).filter(function(e){ return e.allDay ? new Date(e.begin).toISOString().slice(0,10)>today() : e.begin>=z0; }).slice(0,40).map(dayEv) : [], edit:!!window.NovaNative.calendarChange,
       did: deskDid().filter(function(x){ return x.t>=a.getTime(); }).slice(-12) };
     var s=JSON.stringify(p); if(s===pushLast) return;
     pushBusy=true; pushAt=Date.now();
