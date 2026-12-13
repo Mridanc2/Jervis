@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v191" />
+<meta name="jervis-build" content="v192" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
@@ -4914,7 +4914,7 @@
     waking=false;                               // the app frees the microphone itself before it opens it
     starting=true; openedAt=0; clearTimeout(startT); startT=setTimeout(function(){ starting=false; dbg("open-timeout"); }, 6000);
     dbg("ask-open", asPassive ? "passive" : "active");
-    if(!asPassive) homeWarm();
+    if(!asPassive){ homeWarm(); phoneSoon(); }
     passive=!!asPassive;
     try{ if(!passive) stopSpeaking(); rec.lang=cfg.lang; rec.start(); }catch(e){ starting=false; }
   }
@@ -5535,6 +5535,8 @@
     if(j.op==="edit"){ t.text=flat(j.text); t.due=String(j.due||"").slice(0,60); } else if(j.op==="done") t.done=true; else if(j.op==="remove") mem.tasks=mem.tasks.filter(function(x){ return x!==t; }); else return { state:"failed" };
     return { state:"done", out:{ id:t.id } };
   }
+  // he calls Atlas right after a change on the computer (19:54, 2026-12-13: forty seconds too early), so a call takes it in at once
+  function phoneSoon(){ if(!window.NovaNative || Date.now()-(phoneJobs.soon||0)<15000) return; phoneJobs.soon=Date.now(); phoneTake(); }
   function phoneTake(){
     if(!window.NovaNative || !stationOn() || phoneJobs.busy) return; phoneJobs.busy=true; var free=function(){ phoneJobs.busy=false; };
     station("/phone/jobs", { take:true }, 15000).then(function(d){
