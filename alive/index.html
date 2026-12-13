@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v182" />
+<meta name="jervis-build" content="v183" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -6788,66 +6788,35 @@
     }, { passive:true });
 
     // ---- the computer's body: an even ball of points that reads as a presence (his choice, 2026-12-13) ----
-    // All of it is drawn here, no picture. Streams of light say what he is doing: listening draws them in to the
-    // heart, thinking sends them across from side to side, speaking sends them out with his real voice.
+    // All of it is drawn here, no picture and no lines (he disliked the streams from the middle and chose the wave of light,
+    // 2026-12-13). Light passing over the points says what he is doing: listening draws it in, thinking sends it round,
+    // speaking sends it out with his real voice.
     // Only on a wide screen outside the phone app. cfg.coreDots=false brings the old body back, true forces this one.
     var wideQ;
     function dotsWanted(){ if(wideQ===undefined) wideQ=window.matchMedia ? window.matchMedia("(min-width:1021px)") : null; return cfg.coreDots===true || (cfg.coreDots!==false && !window.NovaNative && !!(wideQ && wideQ.matches)); }
     var dots={ m:-1, B:null };
     function dotsMake(){
-      var n=1700, q=[], near=[], edge=[], a,b,c;
+      var n=1700, q=[], a;
       for(a=0;a<n;a++){ var y=1-2*(a+.5)/n, r=Math.sqrt(1-y*y), t=a*2.399963; q.push([Math.cos(t)*r, y, Math.sin(t)*r, Math.atan2(Math.sin(t),Math.cos(t))]); }
-      for(a=0;a<n;a++){                                                          // the five nearest, nearest first
-        var bi=[-1,-1,-1,-1,-1], bd=[9,9,9,9,9];
-        for(b=0;b<n;b++){
-          if(b===a) continue;
-          var dy=q[a][1]-q[b][1]; if(dy>.2) break; if(dy<-.2) continue;          // points come ordered from top to bottom
-          var dx=q[a][0]-q[b][0], dz=q[a][2]-q[b][2], d=dx*dx+dy*dy+dz*dz;
-          if(d>=bd[4]) continue;
-          for(c=4;c>0 && bd[c-1]>d;c--){ bd[c]=bd[c-1]; bi[c]=bi[c-1]; }
-          bd[c]=d; bi[c]=b;
-        }
-        near.push(bi.filter(function(v){ return v>=0; }));
-      }
-      for(a=0;a<n;a++) for(c=0;c<Math.min(4,near[a].length);c++){ b=near[a][c]; if(a<b || near[b].slice(0,4).indexOf(a)<0) edge.push(a,b); }
-      var stops=[[255,214,92],[72,226,208],[88,214,255],[255,120,96],[226,92,178],[84,138,255]], bins=36, col=[], dot=[];
+      var stops=[[255,214,92],[72,226,208],[88,214,255],[255,120,96],[226,92,178],[84,138,255]], bins=36, dot=[];
       for(a=0;a<bins;a++){
         var u=a/bins*stops.length, s0=Math.floor(u), f=u-s0, A=stops[s0], Z=stops[(s0+1)%stops.length];
-        var rgb=A.map(function(v,k2){ return Math.round(v+(Z[k2]-v)*f); }).join(","); col.push(rgb);
+        var rgb=A.map(function(v,k2){ return Math.round(v+(Z[k2]-v)*f); }).join(",");
         var cv2=document.createElement("canvas"); cv2.width=cv2.height=32;
         var g=cv2.getContext("2d"), rg=g.createRadialGradient(16,16,0,16,16,16);
         rg.addColorStop(0,"rgba(255,255,255,1)"); rg.addColorStop(.22,"rgba("+rgb+",.95)"); rg.addColorStop(.5,"rgba("+rgb+",.22)"); rg.addColorStop(1,"rgba("+rgb+",0)");
         g.fillStyle=rg; g.fillRect(0,0,32,32); dot.push(cv2);
       }
-      return { n:n, q:q, near:near, edge:edge, bins:bins, col:col, dot:dot, X:new Float32Array(n), Y:new Float32Array(n), Z:new Float32Array(n), C:new Uint8Array(n),
-               flash:new Float32Array(n), voice:new Float32Array(90), level:0, rot:.6, streams:[], now:null };
+      return { n:n, q:q, bins:bins, dot:dot, voice:new Float32Array(90), level:0, rot:.6, now:null };
     }
-    var DOTS={ idle:{ spin:.10, wob:.055, n:8, sp:.28, edge:.045, glow:.30, size:1 }, listening:{ spin:.06, wob:.035, n:34, sp:.60, edge:.06, glow:.45, size:.96 },
-               thinking:{ spin:.34, wob:.075, n:70, sp:.85, edge:.10, glow:.62, size:1 }, speaking:{ spin:.15, wob:.045, n:54, sp:.95, edge:.08, glow:.75, size:1.03 },
-               sleep:{ spin:.03, wob:.03, n:0, sp:.2, edge:.02, glow:.10, size:.95 } };
+    // wi, wl, wt, ws: how much of each wave is seen (resting, listening, thinking, speaking)
+    var DOTS={ idle:{ spin:.10, wob:.055, glow:.30, size:1, wi:.35, wl:0, wt:0, ws:0 }, listening:{ spin:.06, wob:.035, glow:.45, size:.96, wi:0, wl:.8, wt:0, ws:0 },
+               thinking:{ spin:.34, wob:.075, glow:.62, size:1, wi:0, wl:0, wt:.9, ws:0 }, speaking:{ spin:.15, wob:.045, glow:.75, size:1.03, wi:0, wl:0, wt:0, ws:1.5 },
+               sleep:{ spin:.03, wob:.03, glow:.10, size:.95, wi:.08, wl:0, wt:0, ws:0 } };
+    function dotsRing(x){ x=(x-Math.floor(x)-.5)*7; return Math.exp(-x*x); }
     function dotsBin(B,p){ var u=(p[1]+1)/2*.92+.09*Math.sin(p[3]*2+time*.12)+time*.006; return ((Math.floor(u*B.bins)%B.bins)+B.bins)%B.bins; }
-    function dotsStream(B, kind){
-      var a=Math.floor(Math.random()*B.n), s={ k:"walk", a:a, u:0, v:.5+Math.random()*.5, hue:dotsBin(B,B.q[a]), done:false };
-      if(kind==="listening"){ s.k="in"; s.w=.18; s.v=.7+Math.random()*.6; return s; }
-      if(kind==="speaking"){ s.k="out"; s.w=Math.random()*.5-.25; s.v=.7+Math.random()*.7; return s; }
-      if(kind==="thinking" && Math.random()<.72){
-        s.k="cross"; s.b=Math.floor(Math.random()*B.n); s.hue=Math.floor(Math.random()*B.bins); s.v=.5+Math.random()*.7;
-        s.mid=[(Math.random()-.5)*.7,(Math.random()-.5)*.7,(Math.random()-.5)*.7]; return s;
-      }
-      s.path=[a];
-      for(var h=0;h<16;h++){ var l=B.near[s.path[s.path.length-1]].filter(function(v){ return s.path.indexOf(v)<0; }); if(!l.length) break; s.path.push(l[Math.floor(Math.random()*l.length)]); }
-      if(s.path.length<2) s.k="out", s.w=0;
-      return s;
-    }
-    function dotsAt(B, s, u){
-      u=Math.max(0,Math.min(1,u)); var p=B.q[s.a], h;
-      if(s.k==="walk"){ var f=u*(s.path.length-1), i0=Math.min(s.path.length-2,Math.floor(f)), A=B.q[s.path[i0]], Z=B.q[s.path[i0+1]]; h=f-i0; return [(A[0]+(Z[0]-A[0])*h)*1.01,(A[1]+(Z[1]-A[1])*h)*1.01,(A[2]+(Z[2]-A[2])*h)*1.01]; }
-      if(s.k==="cross"){ var e=B.q[s.b], g=1-u, w0=g*g, w1=2*g*u, w2=u*u; return [w0*p[0]+w1*s.mid[0]+w2*e[0], w0*p[1]+w1*s.mid[1]+w2*e[1], w0*p[2]+w1*s.mid[2]+w2*e[2]]; }
-      var r= s.k==="in" ? 1.2*(1-u)+.08 : .08+u*1.06, tw=s.w*(1-u)*2.2, c=Math.cos(tw), n=Math.sin(tw);
-      return [(p[0]*c-p[2]*n)*r, p[1]*r, (p[0]*n+p[2]*c)*r];
-    }
     function dotsDraw(dt, state, talk, A, beatUp){
-      var B=dots.B, i, k, key, stage=!!(window.coreStage && Date.now()<window.coreStage);
+      var B=dots.B, i, key, stage=!!(window.coreStage && Date.now()<window.coreStage);
       var mood= stage && state==="idle" ? "thinking" : state==="idle" && window.coreSleep ? "sleep" : DOTS[state] ? state : "idle", to=DOTS[mood];
       if(!B.now){ B.now={}; for(key in to) B.now[key]=to[key]; }
       var ease= dt ? 1-Math.exp(-dt*3.2) : 1; for(key in to) B.now[key]+=(to[key]-B.now[key])*ease;
@@ -6855,56 +6824,30 @@
       var want= state==="speaking" ? talk : state==="listening" ? .16+.1*Math.sin(time*2.1) : 0; want=Math.max(want, beatUp*.8);
       B.level+=(want-B.level)*(dt ? 1-Math.exp(-dt*16) : 1);
       if(dt){ B.voice.copyWithin(1,0); B.voice[0]=B.level; }
-      var fd=Math.exp(-dt*3); for(i=0;i<B.n;i++) B.flash[i]*=fd;
-      for(i=B.streams.length-1;i>=0;i--){
-        var s=B.streams[i]; s.u+=dt*M.sp*s.v;
-        if(s.u>=1 && !s.done){
-          s.done=true; var end= s.k==="walk" ? s.path[s.path.length-1] : s.k==="cross" ? s.b : s.k==="out" ? s.a : -1;
-          if(end>=0){ B.flash[end]=1; B.near[end].forEach(function(v){ B.flash[v]=Math.max(B.flash[v],.6); }); }
-        }
-        if(s.u>=1.42) B.streams.splice(i,1);
-      }
-      for(var room=Math.round(M.n)-B.streams.length; room>0; room--){ var ns=dotsStream(B,mood); ns.u= dt ? -Math.random()*.5 : Math.random(); B.streams.push(ns); }
-
       var R=Math.min(W,H)*.335*M.size*(1+.05*beatUp), cx=W/2, cy=H/2, L=B.level, unit=Math.max(.8,R/230);
       var yaw=B.rot-look.x*.5, c=Math.cos(yaw), n=Math.sin(yaw), tl=.22+.06*Math.sin(time*.3)+look.y*.35, tc=Math.cos(tl), ts=Math.sin(tl), ox=0, oy=0, oz=0;
       function put(x,y,z){ var a=x*c-z*n, b=x*n+z*c, f; oz=y*ts+b*tc; f=2.9/(2.9-oz); ox=cx+a*R*f; oy=cy+(y*tc-b*ts)*R*f; }
       ctx.globalAlpha=1;
-      var h=M.glow*(.6+.7*L)*(1+.08*Math.sin(time*1.6))*A, heart=ctx.createRadialGradient(cx,cy,0,cx,cy,R*(.62+.3*L));
+      var h=M.glow*.8*(.6+.7*L)*(1+.08*Math.sin(time*1.6))*A, heart=ctx.createRadialGradient(cx,cy,0,cx,cy,R*(.62+.3*L));
       heart.addColorStop(0,"rgba(255,196,120,"+Math.min(.95,h)+")"); heart.addColorStop(.18,"rgba(255,140,70,"+h*.42+")"); heart.addColorStop(.55,"rgba(60,150,220,"+h*.13+")"); heart.addColorStop(1,"rgba(0,0,0,0)");
       ctx.fillStyle=heart; ctx.fillRect(0,0,W,H);
       for(i=0;i<B.n;i++){
         var p=B.q[i], eq=1-p[1]*p[1], lon=p[3];
         var v=B.voice[Math.min(89,Math.floor((1-p[1])*23))]*(state==="speaking" || beatUp ? .2 : .06)*(.65+.35*eq*Math.sin(lon*4+p[1]*6));      // his voice travels down the body
-        var r=1+M.wob*(1.15*eq*Math.sin(lon*3+p[1]*5+time*.9)+.6*Math.sin(p[1]*4.5-time*1.3+eq*Math.sin(lon)))+v+B.flash[i]*.035;
+        var r=1+M.wob*(1.15*eq*Math.sin(lon*3+p[1]*5+time*.9)+.6*Math.sin(p[1]*4.5-time*1.3+eq*Math.sin(lon)))+v;
         if(boom) r*=1+boom*(.5+.8*((i*37)%100)/100);
-        put(p[0]*r,p[1]*r,p[2]*r); B.X[i]=ox; B.Y[i]=oy; B.Z[i]=oz; B.C[i]=dotsBin(B,p);
-      }
-      // the faint net between the points, lit where a stream has just arrived; drawn in groups of one colour and depth
-      var groups={};
-      for(i=0;i<B.edge.length;i+=2){
-        var e0=B.edge[i], e1=B.edge[i+1], zz=(B.Z[e0]+B.Z[e1])/2, id=B.C[e0]*6+(zz>.35?2:zz>-.3?1:0)*2+(B.flash[e0]+B.flash[e1]>.5?1:0), pa=groups[id];
-        if(!pa) pa=groups[id]=new Path2D(); pa.moveTo(B.X[e0],B.Y[e0]); pa.lineTo(B.X[e1],B.Y[e1]);
-      }
-      for(key in groups){
-        var hot=key%2, dp=Math.floor(key%6/2);
-        ctx.strokeStyle="rgba("+B.col[Math.floor(key/6)]+","+Math.min(.9,M.edge*[.35,.75,1.5][dp]*(1+L*.7)+hot*.38)*A+")"; ctx.lineWidth=hot ? 1.3 : .75; ctx.stroke(groups[key]);
-      }
-      for(i=0;i<B.n;i++){
-        var z=Math.max(0,Math.min(1,(B.Z[i]+1)/2)), sz=(4.2+7*z+B.flash[i]*11+L*3*z)*unit;
-        ctx.globalAlpha=Math.min(1,.22+.72*z+B.flash[i]*.5)*A; ctx.drawImage(B.dot[B.C[i]],B.X[i]-sz/2,B.Y[i]-sz/2,sz,sz);
+        put(p[0]*r,p[1]*r,p[2]*r);
+        // how far round the ball the point is from his eyes: 0 in front, 1 behind
+        var d=Math.acos(Math.max(-1,Math.min(1,oz/r)))/Math.PI, w=0;
+        if(M.wi>.01) w+=M.wi*dotsRing(p[1]*.5+time*.1);
+        if(M.wl>.01) w+=M.wl*dotsRing(d*2.2+time*.55);
+        if(M.wt>.01) w+=M.wt*dotsRing((lon+p[1]*1.6)/3.1416+time*.55);
+        if(M.ws>.01) w+=M.ws*B.voice[Math.min(89,Math.floor(d*62))];
+        w=Math.min(1.1,w+beatUp*.5*dotsRing(d*1.5-time*.6)); r+=w*.045; put(p[0]*r,p[1]*r,p[2]*r);
+        var z=Math.max(0,Math.min(1,(oz+1)/2)), sz=(4.2+7*z+w*8+L*3*z)*unit;
+        ctx.globalAlpha=Math.min(1,.22+.68*z+w*.6)*A; ctx.drawImage(B.dot[dotsBin(B,p)],ox-sz/2,oy-sz/2,sz,sz);
       }
       ctx.globalAlpha=1;
-      for(i=0;i<B.streams.length;i++){
-        var st=B.streams[i], at; if(st.u<=0) continue;
-        at=dotsAt(B,st,st.u); put(at[0],at[1],at[2]); var px=ox, py=oy, pz=oz, hx0=ox, hy0=oy;
-        for(k=1;k<=20;k++){
-          var u=st.u-k*.02; if(u<0) break; at=dotsAt(B,st,u); put(at[0],at[1],at[2]);
-          ctx.strokeStyle="rgba("+B.col[st.hue]+","+Math.max(0,(1-k/20)*(.35+.65*(pz+1)/2)*.9*A)+")"; ctx.lineWidth=(.6+2.7*(1-k/20))*unit;
-          ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(ox,oy); ctx.stroke(); px=ox; py=oy; pz=oz;
-        }
-        if(st.u<1){ var hs=19*unit; ctx.globalAlpha=A; ctx.drawImage(B.dot[st.hue],hx0-hs/2,hy0-hs/2,hs,hs); ctx.globalAlpha=1; }
-      }
     }
 
     function draw(dt){
