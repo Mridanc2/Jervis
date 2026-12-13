@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v195" />
+<meta name="jervis-build" content="v196" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
 <style>
   :root{
     --bg:#02060c; --line:rgba(88,214,255,.2); --line2:rgba(88,214,255,.08);
@@ -315,7 +315,7 @@
   /* ---- the computer's screen (his choice, 2026-12-13, the third look): a large ball, as many see-through windows as he likes that
      come out of it and crumble back into it, and a sign for each at the bottom. A window opens to the front. ---- */
   .dk,#dkSky,#dkFx,#deskTools,.fxdock,#deskNames,#deskHouse,#deskClock,#fxFocus,.fxside,#fxToast{display:none}
-  body.desk{--coral:84 224 255;--pink:84 224 255;--teal:84 224 255;--sky:84 224 255;--blue:84 224 255;--sun:232 242 250;--warn:#ffbf47;--cy:#54e0ff;--gr:#55efaa;--am:#ffbf47;--rd:#ff8f88;--vi:#bd95ff;--a:.16;--bw:clamp(280px,28vw,600px);--dk:clamp(58px,4.5vw,92px);--h:var(--sky);--soft:#bdd5e0;--lit:color-mix(in srgb,rgb(var(--h)) 62%,#fff);--fx:Heebo,"Segoe UI",Arial,sans-serif;--move:cubic-bezier(.2,.8,.2,1);background:radial-gradient(48% 58% at 50% 45%,#0a3a55,#051a2a 52%,#020910)}
+  body.desk{--coral:84 224 255;--pink:84 224 255;--teal:84 224 255;--sky:84 224 255;--blue:84 224 255;--sun:232 242 250;--warn:#ffbf47;--cy:#54e0ff;--gr:#55efaa;--am:#ffbf47;--rd:#ff8f88;--vi:#bd95ff;--a:.16;--bw:clamp(280px,28vw,600px);--dk:clamp(58px,4.5vw,92px);--h:var(--sky);--soft:#bdd5e0;--lit:color-mix(in srgb,rgb(var(--h)) 62%,#fff);--ft:"Secular One","Varela Round",Heebo,sans-serif;--fx:"Varela Round",Heebo,"Segoe UI",Arial,sans-serif;--move:cubic-bezier(.2,.8,.2,1);background:radial-gradient(48% 58% at 50% 45%,#0a3a55,#051a2a 52%,#020910)}
   body.desk #dkFx{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
   body.desk #deskTools{display:flex;direction:rtl;align-items:center;gap:16px;margin-inline-end:26px;color:var(--soft);font:400 15px/1 var(--fx)} #deskTools label{display:flex;align-items:center;gap:10px} #deskTools input{width:104px;height:30px;accent-color:var(--cy)} body.desk #deskAll{min-height:40px;padding:0 16px;border:0;border-radius:20px;background:rgb(84 224 255/.13);color:#effaff;font-size:15px;white-space:nowrap;cursor:pointer} body.desk #deskAll:hover{background:rgb(84 224 255/.26)} body.desk #deskTools :focus-visible{outline:2px solid var(--cy);outline-offset:2px}
   body.desk .hud-frame,body.desk .scan{display:none}
@@ -390,6 +390,7 @@
   body.desk .fb>.fx-g{position:absolute;z-index:3;pointer-events:auto;touch-action:none} .g-n,.g-s{left:14px;right:14px;height:9px;cursor:ns-resize} .g-e,.g-w{top:14px;bottom:14px;width:9px;cursor:ew-resize} .g-n{top:0} .g-s{bottom:0} .g-e{right:0} .g-w{left:0} .g-ne,.g-nw,.g-se,.g-sw{width:16px;height:16px} .g-ne,.g-nw{top:0} .g-se,.g-sw{bottom:0} .g-ne,.g-se{right:0} .g-nw,.g-sw{left:0} .g-ne,.g-sw{cursor:nesw-resize} .g-nw,.g-se{cursor:nwse-resize} body.desk .fb>.fx-z,body.desk .fb>.fx-x{z-index:4}
   .fdisc{max-width:960px} .fdisc small{display:block} .fdam{color:var(--lit);font-weight:600;max-width:34%;overflow-wrap:anywhere} .fdl{flex:none!important;color:var(--soft)} .fdeal{flex-wrap:wrap} .fdeal [hidden]{display:none!important} .fdeal .fchk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
   #fxDeal{flex-wrap:nowrap} #fxDeal input{flex:1 1 0;min-width:0} .fdeal .fp.go{margin-inline-start:auto} #fxBody input[type=date]{color-scheme:dark} .fdisc>.fdam{flex:0 0 190px} .fdisc>i{flex:0 0 64px}
+  body.desk :is(.fb h2,.fb h4,.ffh h2,.fc h3,#fxBody h3,#fxBody h4,#fxShop h2,#fxShop h3){font-family:var(--ft);font-weight:400} body.desk :is(.fb h2 span,#fxShop h2 small,#deskClock small){font-family:var(--fx)} body.desk :is(.fig,.fbig,.fst b,.fstages b,.dkbig b,#deskClock){font-family:var(--ft);font-weight:400}
   .core{transition:width .6s ease}
   @media(min-width:1021px){body:not(.desk) .stage{--core:clamp(190px,35vh,390px)}}
   @media(max-width:760px){
