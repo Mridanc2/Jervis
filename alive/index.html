@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v184" />
+<meta name="jervis-build" content="v185" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root{
     --bg:#02060c; --line:rgba(88,214,255,.2); --line2:rgba(88,214,255,.08);
@@ -311,39 +311,66 @@
   .he .status{letter-spacing:.14em;font-family:Inter,system-ui,sans-serif;font-size:12px}
   .he .chips{direction:rtl}
   @media(max-width:1020px){.panel{display:none}.ticker{display:flex}}
-  /* ---- the computer's screen: Hebrew panels around the core ---- */
-  .dk,#deskNames,#deskFoot{display:none}
-  body.desk .panel{flex:0 0 clamp(270px,24vw,370px);gap:26px;padding:10px 28px 16px;direction:rtl;animation:none}
-  body.desk .panel>.p-block{display:none} body.desk .panel .dk{display:block}
-  body.desk #ready,body.desk .telemetry .stat{display:none}
-  body.desk.shops .panel .dkd,body.desk:not(.shops) .panel .dks{display:none}
-  #deskShops{display:none} body.desk #deskShops{display:block;background:none;border:1px solid var(--line);color:var(--cyan-soft);font:400 14.5px/1 var(--body);padding:10px 14px;cursor:pointer}
-  body.desk #deskShops:hover{border-color:var(--cyan);color:var(--cyan)} body.desk #deskShops.call{border-color:#ffb24a;color:#ffb24a} body.desk.shops #deskNames{display:none}
-  .dks textarea,.dks input{width:100%;box-sizing:border-box;margin-top:9px;background:rgba(4,16,24,.85);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:14.5px;padding:8px 10px} .dks textarea{min-height:96px;resize:vertical}
-  .dkag{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:15px} .dkag::before{content:"";width:8px;height:8px;border-radius:50%;background:rgba(140,170,185,.4);flex:none} .dkag.working::before{background:#5fe0a0} .dkag.waits::before{background:#ffb24a}
-  .dkag b{font-weight:600} .dkag span{color:var(--txt-dim);font-size:13.5px} .dks button.sm{margin-inline-start:auto;background:none;border:1px solid var(--line);color:var(--cyan-soft);font:inherit;font-size:13.5px;padding:4px 10px;cursor:pointer} .dks button.sm:hover{border-color:var(--cyan)}
+  /* ---- the computer's screen (his choice, 2026-12-13): everything is points of light. The ball in the middle, the day as a
+     ring around it, five glass boards beside it, each in its own hue; a board opens to the front. ---- */
+  .dk,#dkSky,#deskNames,#deskHouse,#deskClock,#fxEv,#fxFocus,.fxside,#fxToast{display:none}
+  body.desk{--coral:255 124 98;--pink:238 112 190;--teal:72 226 208;--sky:88 214 255;--blue:122 156 255;--sun:255 209 92;--h:var(--sky);--soft:#a3b7c6;--fx:Heebo,"Segoe UI",Arial,sans-serif;--move:cubic-bezier(.2,.8,.2,1);background:#03060c}
+  body.desk::before,body.desk .hud-frame,body.desk .scan{display:none}
+  body.desk button{font-family:var(--fx)}
+  body.desk #dkSky{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+  body.desk header{padding:14px 28px 8px;align-items:center} body.desk .brand{font-size:15px;flex:1} body.desk .telemetry{flex:1;justify-content:flex-end;letter-spacing:0}
+  body.desk #ready,body.desk #waiting,body.desk .telemetry .stat,body.desk .panel>.p-block,body.desk .ticker{display:none}
+  body.desk #deskClock{display:block;direction:rtl;text-align:center;font:200 34px/1 var(--fx);color:#eef6fb;font-variant-numeric:tabular-nums} #deskClock small{font-size:16px;font-weight:400;color:var(--soft);margin-inline-start:12px}
+  body.desk #deskNames,body.desk #deskHouse{display:flex;direction:rtl;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:rgba(255,255,255,.07);color:#eef6fb;font-size:15px;letter-spacing:0;cursor:pointer;white-space:nowrap}
+  body.desk #deskNames:hover,body.desk #deskHouse:hover{background:rgba(255,255,255,.15)}
+  #deskHouse i{width:8px;height:8px;border-radius:50%;background:#6fe3a5;box-shadow:0 0 10px #6fe3a5} body.desk #deskHouse.bad{background:rgba(255,178,74,.16);color:#ffd08a} #deskHouse.bad i{background:#ffb24a;box-shadow:0 0 10px #ffb24a}
+  body.desk .center{margin:0 27vw;transition:margin .6s var(--move)} body.desk .stage{padding:calc(var(--core) * .26) 0 0;--core:clamp(170px,min(31vh,17vw),350px)}
+  body.desk .log{font-family:var(--fx)} body.desk .log .msg{font-size:17.5px} body.desk .status{font:400 16px/1.2 var(--fx);letter-spacing:0;color:var(--soft)} body.desk .status::before,body.desk .status::after{display:none}
+  body.desk .bar{padding-bottom:22px} body.desk .bar input{font:400 17px/1.3 var(--fx);min-height:54px;padding:0 22px;border:0;border-radius:27px;clip-path:none;background:rgb(255 255 255/.085);color:#eef6fb} body.desk .bar input:placeholder-shown{direction:rtl} body.desk .bar input::placeholder{color:var(--soft)} body.desk .bar input:focus{background:rgb(255 255 255/.12);box-shadow:0 0 0 2px rgb(var(--sky)),0 0 40px rgb(var(--sky)/.3)}
+  body.desk .bar .mic,body.desk .bar .send{width:54px;height:54px;flex:none;border:0;border-radius:50%;clip-path:none;background:rgb(255 255 255/.085)} body.desk .bar .mic:hover,body.desk .bar .send:hover{background:rgb(var(--sky)/.28)} body.desk .bar .send.full{background:rgb(var(--sky));color:#02202b}
+  body.desk .panel{position:absolute;top:4px;bottom:22px;width:25.5vw;padding:0;gap:0;overflow:visible;animation:none;transition:translate .6s var(--move),opacity .35s} body.desk .panel:first-child{left:24px} body.desk .panel:last-child{right:24px}
+  body.desk .fxside{display:flex;flex-direction:column;gap:16px;height:100%;direction:rtl;perspective:1300px;font:400 17px/1.4 var(--fx);color:#eef6fb}
+  .fb{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:15px 22px 15px;overflow:hidden;transition:transform .45s var(--move),background-color .3s;background:linear-gradient(200deg,rgb(var(--h)/.2),rgb(var(--h)/.045) 46%,rgb(255 255 255/.025));clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
+  #fxR .fb{transform:rotateY(-8deg)} #fxL .fb{transform:rotateY(8deg)} .fb::before,#fxFocus::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(270deg,rgb(var(--h)),rgb(var(--h)/.15) 70%,transparent)}
+  #fxR .fb:hover,#fxL .fb:hover,.fb:focus-within{transform:rotateY(0) translateZ(24px);background-color:rgb(var(--h)/.1)}
+  .fb .fopen{position:absolute;inset:0;background:none;border:0;cursor:pointer} .fb>*:not(.fopen){position:relative;pointer-events:none} .fb .fact{pointer-events:auto} body.desk .fopen:focus-visible{outline:2px solid rgb(var(--h));outline-offset:-5px}
+  .fh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:6px;flex:none} .fh h2{margin:0;font-size:21px;font-weight:500;color:rgb(var(--h))}
+  .fig{font-weight:200;font-size:clamp(38px,3.5vw,66px);line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap} .fig small{font-size:16px;font-weight:400;color:var(--soft);margin-inline-start:8px}
+  .fb p,#fxFocus p{margin:0} .fnote{color:var(--soft);font-size:16px} .fwarn{color:#ffc27a;font-size:16px} .fnote+.fwarn,.fwarn+.fnote{margin-top:4px}
+  .fit{display:flex;gap:13px;align-items:center;padding:7px 0;flex:none} .fit>div{flex:1;min-width:0;line-height:1.3} .fit b{font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .fit span{color:var(--soft);font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .fit em{flex:none;font-style:normal;font-size:15px;color:rgb(var(--h))}
+  body.desk .orbt{flex:none;width:44px;height:44px;margin:-4px;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle,rgb(var(--h)) 0 17%,rgb(var(--h)/.28) 19% 34%,transparent 36%);transition:scale .2s} .orbt:hover{scale:1.35}
+  .fdots{display:grid;grid-template-columns:repeat(30,1fr);gap:clamp(2px,.28vw,5px);margin:auto 0 8px} .fdots i{aspect-ratio:1;border-radius:50%;background:rgb(var(--h)/.18)} .fdots i.on{background:rgb(var(--h));box-shadow:0 0 8px rgb(var(--h)/.8)} .fdots i.pace{background:#fff;box-shadow:0 0 10px #fff}
+  .fflow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:auto} .fflow>div{display:flex;flex-direction:column;justify-content:flex-end;gap:4px} .fflow p{display:flex;flex-wrap:wrap;gap:5px;min-height:13px} .fflow i{width:12px;height:12px;border-radius:50%;background:rgb(var(--h));box-shadow:0 0 12px rgb(var(--h)/.8)} .fflow b{font-weight:300;font-size:29px;line-height:1} .fflow span{font-size:15px;color:var(--soft);line-height:1.2}
+  .fcrew{display:flex;gap:22px;margin-top:auto;flex-wrap:wrap} .fcrew>div{display:flex;gap:10px;align-items:center;line-height:1.25} .fcrew b{font-weight:500;display:block} .fcrew span{color:var(--soft);font-size:15px} .fcrew i{width:12px;height:12px;border-radius:50%;background:rgb(var(--h)/.4)} .fcrew .w i{background:rgb(var(--h));box-shadow:0 0 14px rgb(var(--h))}
+  body.desk #fxEv{display:block} body.desk #fxEv button{position:fixed;z-index:6;translate:-50% -50%;min-height:44px;max-width:200px;background:none;border:0;cursor:pointer;direction:rtl;text-align:center;color:#eef6fb;font-size:15.5px;line-height:1.2;transition:opacity .3s} #fxEv b{display:block;font-weight:500;font-size:18px;color:rgb(var(--sun))} #fxEv span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #fxEv .past{opacity:.5}
+  body.desk #fxFocus:not([hidden]){display:block;position:fixed;z-index:7;top:74px;bottom:22px;right:24px;width:64vw;padding:24px 32px;overflow:auto;direction:rtl;font:400 17px/1.45 var(--fx);color:#eef6fb;background:linear-gradient(205deg,rgb(var(--h)/.24),rgb(7 13 22/.94) 42%);clip-path:polygon(34px 0,100% 0,100% calc(100% - 34px),calc(100% - 34px) 100%,0 100%,0 34px);scrollbar-color:rgb(var(--h)/.5) transparent}
+  .ffh{display:flex;gap:10px;align-items:center;margin-bottom:18px} .ffh h2{flex:1;margin:0;font-size:32px;font-weight:300}
+  body.desk .fp{min-height:44px;padding:8px 18px;border:0;border-radius:24px;background:rgb(255 255 255/.09);color:#eef6fb;font-size:16px;cursor:pointer;transition:background-color .2s} body.desk .fp:hover{background:rgb(var(--h)/.32)} body.desk .fp.go{background:rgb(var(--h));color:#0a0d14;font-weight:600} body.desk .fp:disabled{opacity:.5;cursor:default} body.desk .fp:focus-visible,#fxFocus textarea:focus-visible,#fxFocus input:focus-visible,.orbt:focus-visible{outline:2px solid rgb(var(--h));outline-offset:2px}
+  .facts{display:flex;flex-wrap:wrap;gap:9px;margin-top:auto;padding-top:13px} .fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
+  .fc{background:rgb(255 255 255/.055);border-radius:4px 22px 4px 22px;padding:17px 20px;display:flex;flex-direction:column;min-width:0} .fc.late{background:rgb(var(--h)/.17)} .fc h3,#fxBody h3{margin:0;font-size:20px;font-weight:500;overflow-wrap:anywhere} #fxBody h3.sec{margin:26px 0 8px;font-weight:400;font-size:21px;color:rgb(var(--h))} .fc p{overflow-wrap:anywhere} .fc .q{color:var(--soft);margin:6px 0 10px;font-size:16px} .fdue{color:rgb(var(--h));font-size:15.5px}
+  #fxFocus textarea,#fxFocus input{width:100%;box-sizing:border-box;background:rgb(0 0 0/.38);border:0;border-radius:12px;padding:11px 15px;min-height:46px;color:#eef6fb;font:inherit} #fxFocus textarea{min-height:96px;resize:vertical;display:block}
+  .fstages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px} body.desk .fstages button{padding:12px 18px;border:0;text-align:start;cursor:pointer;color:#eef6fb;font-size:16px;background:rgb(255 255 255/.055);border-radius:4px 20px 4px 20px} .fstages b{display:block;font-weight:200;font-size:48px;line-height:1} body.desk .fstages [aria-pressed=true]{background:rgb(var(--h)/.34)}
+  .ftwo{display:grid;grid-template-columns:1.25fr 1fr;gap:34px} .frow{display:flex;gap:10px;align-items:center;padding:8px 0} .frow>span{flex:1;min-width:0;overflow-wrap:anywhere} .frow i{font-style:normal;color:rgb(var(--h));font-variant-numeric:tabular-nums;min-width:46px}
+  body.desk #fxToast:not([hidden]){display:flex;position:fixed;z-index:9;bottom:104px;left:50%;translate:-50% 0;direction:rtl;gap:16px;align-items:center;padding:10px 24px;border-radius:30px;background:#13202c;box-shadow:0 8px 40px rgb(0 0 0/.6);color:#eef6fb;font:400 17px/1.3 var(--fx)}
+  body.desk #fxToast:has(button){padding-block:8px;padding-inline-end:10px} #fxFocus input:placeholder-shown{direction:rtl} .frow .fp{white-space:nowrap;flex:none}
+  body.desk.fxf .panel{opacity:0;visibility:hidden;pointer-events:none} body.desk.fxf .panel:last-child{translate:70px 0} body.desk.fxf .panel:first-child{translate:-70px 0} body.desk.fxf .center{margin:0 67vw 0 1vw} body.desk.fxf .stage{--core:clamp(150px,min(27vh,15vw),300px)} body.desk.fxf #fxEv button{opacity:0;visibility:hidden}
+  @media(max-height:800px){.fb{padding:10px 20px 10px} .fig{font-size:36px} .fflow i{width:8px;height:8px} .fflow p{gap:4px;min-height:8px} .fflow b{font-size:24px} .fit{padding:4px 0} body.desk .fxside{gap:12px}}
+  @media(max-width:1250px){.fb{padding-inline:16px} .fig{font-size:34px} .fig small{font-size:14px;margin-inline-start:5px} .fflow span{font-size:13.5px}}
+  /* the shops' board, opened: the same working parts as before */
+  #fxShop{display:none} body.desk #fxShop:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px;align-items:start}
+  #fxShop .dk{display:block;background:rgb(255 255 255/.055);border-radius:4px 22px 4px 22px;padding:17px 20px} #fxShop .dk h2{margin:0 0 8px;font-size:19px;font-weight:500;color:rgb(var(--h))} #fxShop .dk p{margin:7px 0 0;color:var(--soft);font-size:16px} #fxShop .dk p.dkold{color:#ffc27a}
+  #fxShop .dkwarm{background:rgb(255 178 74/.14)} #fxShop .dkwarm h2{color:#ffc27a} #fxShop textarea,#fxShop .dk input{margin-top:9px}
+  .dktext{color:var(--soft);font-size:16px;margin-top:4px;max-height:8.8em;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+  .dkacts{display:flex;gap:8px;margin-top:11px} body.desk .dkacts button{flex:1;min-height:44px;background:rgb(255 255 255/.09);border:0;border-radius:22px;color:#eef6fb;font-size:16px;cursor:pointer} body.desk .dkacts button.on{background:rgb(var(--h));color:#0a0d14;font-weight:600} body.desk .dkacts button:hover{filter:brightness(1.2)}
+  .dkag{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:16px} .dkag::before{content:"";width:9px;height:9px;border-radius:50%;background:rgb(var(--h)/.35);flex:none} .dkag.working::before{background:#6fe3a5;box-shadow:0 0 10px #6fe3a5} .dkag.waits::before{background:#ffb24a;box-shadow:0 0 10px #ffb24a} .dkag b{font-weight:500} .dkag span{color:var(--soft);font-size:15px}
+  body.desk .dks button.sm{margin-inline-start:auto;min-height:38px;background:rgb(255 255 255/.09);border:0;border-radius:19px;color:#eef6fb;font-size:15px;padding:4px 14px;cursor:pointer} body.desk .dks button.sm:hover{background:rgb(var(--h)/.32)}
   .dkcrew{display:flex;flex-wrap:wrap;column-gap:20px} .dkcrew .dkag.busy{flex:1 0 100%}
-  .dkit{padding:9px 0;border-bottom:1px solid var(--line2)} .dkit .t{overflow-wrap:anywhere;font-size:14.5px;direction:ltr;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .dkit .n{display:flex;gap:14px;align-items:center;color:var(--txt-dim);font-size:13.5px;margin-top:4px} .dkit .n b{color:var(--hi);font-weight:600;font-size:15px}
-  body.desk #deskNames{display:block;background:none;border:1px solid var(--line);color:var(--cyan-soft);font:400 14.5px/1 var(--body);letter-spacing:0;padding:10px 14px;cursor:pointer}
-  body.desk #deskNames:hover{border-color:var(--cyan);color:var(--cyan)}
-  .dk{font:400 15.5px/1.45 "Segoe UI",var(--body);color:var(--txt)}
-  .dk h2{font:600 15px/1.3 "Segoe UI",var(--body);color:var(--cyan);margin:0 0 6px;letter-spacing:0;text-transform:none}
-  .dk p{margin:7px 0 0;color:var(--txt-dim);font-size:14px} .dk p.dkold{color:#ffc27a}
-  .dkwarm{border:1px solid rgba(255,178,74,.5);background:rgba(255,178,74,.05);padding:13px 15px} .dkwarm h2{color:#ffb24a}
-  .dktext{color:var(--txt-dim);font-size:14.5px;margin-top:4px;max-height:8.8em;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-  .dkacts{display:flex;gap:8px;margin-top:11px} .dkacts button{flex:1;min-height:38px;background:none;border:1px solid var(--line);color:var(--cyan-soft);font:inherit;font-size:14.5px;cursor:pointer}
-  .dkacts button.on{background:var(--cyan);border-color:var(--cyan);color:#04222c;font-weight:600} .dkacts button:hover{border-color:var(--cyan)}
-  .dkr{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line2);align-items:baseline}
-  .dkr i{font-style:normal;color:var(--cyan-soft);min-width:42px;font-variant-numeric:tabular-nums} .dkr span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .dkr em{font-style:normal;color:var(--txt-dim);font-size:13.5px;margin-inline-start:auto;white-space:nowrap}
-  .dkbig{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap} .dkbig b{font-size:32px;font-weight:600;line-height:1.15;color:var(--hi)} .dkbig span{color:var(--txt-dim);font-size:14.5px}
-  .dkbar{height:10px;background:rgba(88,214,255,.14);border-radius:4px;margin:11px 0 9px;position:relative} .dkbar u{position:absolute;right:0;top:0;bottom:0;background:#3aa8d8;border-radius:4px 0 0 4px} .dkbar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--hi)}
-  .dkl{display:grid;grid-template-columns:112px 1fr 24px;gap:10px;align-items:center;padding:4px 0;font-size:14.5px} .dkl u{display:block;height:12px;background:#3aa8d8;border-radius:4px 0 0 4px} .dkl b{font-weight:600;text-align:left}
-  body.desk #deskFoot{display:flex;direction:rtl;gap:24px;align-items:center;position:relative;z-index:5;flex:none;padding:11px 30px;border-top:1px solid var(--line2);font:400 14px/1.4 "Segoe UI",var(--body);color:var(--txt-dim)}
-  #deskFoot .ok::before{content:"✓";color:#5fe0a0;margin-left:7px} #deskFoot .no{color:#ffb24a} #deskFoot .no::before{content:"✗";margin-left:7px} #deskFoot small{margin-inline-start:auto;font-size:13px}
+  .dkit{padding:10px 0} .dkit .t{overflow-wrap:anywhere;font-size:16px;direction:ltr;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .dkit .n{display:flex;gap:14px;align-items:center;color:var(--soft);font-size:15px;margin-top:4px} .dkit .n b{font-weight:500;font-size:17px;color:#eef6fb}
+  .dkbig{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap} .dkbig b{font-size:52px;font-weight:200;line-height:1} .dkbig span{color:var(--soft);font-size:16px}
+  .fc .fok{color:#6fe3a5}
   body.deskhide #log{filter:blur(9px)}
   .core{transition:width .6s ease}
-  @media(min-width:1021px){.stage{--core:clamp(190px,35vh,390px)}}
+  @media(min-width:1021px){body:not(.desk) .stage{--core:clamp(190px,35vh,390px)}}
   @media(max-width:760px){
     .stage{--core:clamp(160px,min(52vw,25vh),250px)}
     body.chat .stage{--core:clamp(124px,min(42vw,20vh),210px);padding:0}
@@ -378,13 +405,15 @@
   <div class="scan" aria-hidden="true"></div>
   <div class="hud-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
+  <canvas id="dkSky" aria-hidden="true"></canvas>
   <header>
     <div class="brand">A&middot;T&middot;<b>L</b>&middot;A&middot;S<span id="brandVer" style="display:block;margin-top:4px;font-size:8px;font-weight:400;letter-spacing:.2em;color:var(--txt-dim);text-shadow:none"></span></div>
+    <div id="deskClock"></div>
     <div class="telemetry">
+      <button type="button" id="deskHouse"></button>
       <div class="stat hideS">SYS <b id="tSys">ONLINE</b></div>
       <div class="stat" id="tClock">--:--</div>
       <button type="button" id="deskNames"></button>
-      <button type="button" id="deskShops"></button>
       <button class="iconbtn" id="muteBtn" title="Voice output" aria-label="Toggle voice output"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
       <button class="iconbtn" id="setBtn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button>
     </div>
@@ -392,8 +421,7 @@
 
   <main>
     <aside class="panel" aria-label="System read-outs">
-      <section class="dk dkd" id="dkGoal"></section><section class="dk dkd" id="dkLeads"></section><section class="dk dkd" id="dkWait"></section>
-      <section class="dk dks" id="dkShop"></section><section class="dk dks" id="dkList"></section><section class="dk dks" id="dkShop2"></section>
+      <div class="fxside" id="fxL"></div>
       <div class="p-block">
         <div class="p-title">LOCAL TIME</div>
         <div class="big" id="hudClock">--:--</div>
@@ -444,8 +472,7 @@
     </section>
 
     <aside class="panel" aria-label="Your read-outs">
-      <section class="dk dkd" id="dkAsk"></section><section class="dk dkd" id="dkDay"></section><section class="dk dkd" id="dkDid"></section>
-      <section class="dk dks" id="dkReq"></section><section class="dk dks" id="dkCrew1"></section><section class="dk dks" id="dkCrew2"></section>
+      <div class="fxside" id="fxR"></div>
       <div class="p-block">
         <div class="p-title">OPEN TASKS</div>
         <ul class="list" id="hudTasks"></ul>
@@ -462,7 +489,13 @@
       </div>
     </aside>
   </main>
-  <div id="deskFoot" aria-label="מה עובד בבית"></div>
+  <div id="fxEv"></div>
+  <section id="fxFocus" hidden aria-labelledby="fxTitle">
+    <div class="ffh"><h2 id="fxTitle"></h2><button type="button" id="fxNames"></button><button type="button" class="fp" id="fxBack">חזרה</button></div>
+    <div id="fxBody"></div>
+    <div id="fxShop" hidden><section class="dk dks" id="dkReq"></section><section class="dk dks" id="dkShop"></section><section class="dk dks" id="dkCrew1"></section><section class="dk dks" id="dkCrew2"></section><section class="dk dks" id="dkList"></section><section class="dk dks" id="dkShop2"></section></div>
+  </section>
+  <div id="fxToast" role="status" hidden></div>
 
   <!-- Settings -->
   <div class="modal" id="modal">
@@ -2131,7 +2164,7 @@
     if(name==="self_check") return selfCheck();
     if(name==="promises"){
       if(!stationOn()) return Promise.resolve({ error:"This phone is not paired with the home computer, so his promises are not known here." });
-      return station("/promises", inp && inp.do ? { do:inp.do, id:inp.id||"", until:inp.until||"" } : { limit:15 }, 20000).then(function(d){ dbg("promises", inp && inp.do ? inp.do+(d && d.ok ? " ok" : " refused") : "open="+(d && d.open)+" late="+(d && d.late)+(d && d.reading_now ? " reading" : "")); return d; }, function(){ return { error:"The home computer did not answer, so his promises are not known right now." }; });
+      return station("/promises", inp && inp.do ? { do:inp.do, id:inp.id||"", until:inp.until||"" } : { limit:15 }, 20000).then(function(d){ dbg("promises", inp && inp.do ? inp.do+(d && d.ok ? " ok" : " refused") : "open="+(d && d.open)+" late="+(d && d.late)+(d && d.reading_now ? " reading" : "")); if(inp && inp.do && typeof fxPromLoad==="function") fxPromLoad(); return d; }, function(){ return { error:"The home computer did not answer, so his promises are not known right now." }; });
     }
     if(name==="work_queue"){
       if(!stationOn()) return { error:"The home station is not paired on this device." };
@@ -5092,14 +5125,14 @@
   // from here: the button opens WhatsApp with the words ready and he presses send. cfg.readyCard=false turns it off.
   var ready=[], readyOpen=false, readyAt=0, readyBusy=false;
   function readyMem(){ var r=mem.ready; if(!r || r.day!==today()) r=mem.ready={ day:today(), hide:{} }; return r; }
-  function readyPick(d){
+  function readyPick(d, all){
     var hide=readyMem().hide, seen={}, out=[];
     var take=function(list, kind, most, line){
       var n=0;
       (Array.isArray(list) ? list : []).forEach(function(x){
-        var text=String(x.draft_reply||x.draft_message||"").trim(), ph=String(x.phone||"").replace(/\D/g,""), key=ph.slice(-9);
-        if(out.length>=3 || n>=most || !text || ph.length<9 || seen[key] || hide[key]) return;
-        seen[key]=1; n++; out.push({ key:key, kind:kind, who:String(x.name||x.phone), phone:x.phone, text:text, line:line(x), miss:String(x.draft_leaves_out||"").trim() });
+        var text=String(x.draft_reply||x.draft_message||"").trim(), ph=String(x.phone||"").replace(/\D/g,""), key=ph.length<9 && all ? "n:"+x.name : ph.slice(-9);
+        if(seen[key] || (!all && (out.length>=3 || n>=most || !text || ph.length<9 || hide[key]))) return;
+        seen[key]=1; n++; out.push({ key:key, kind:kind, who:String(x.name||x.phone), phone:ph.length<9 ? "" : x.phone, hid:hide[key]||"", text:text, line:line(x), miss:String(x.draft_leaves_out||"").trim() });
       });
     };
     take(d.waiting_for_his_answer, "wait", 3, function(x){ return L("waiting since ","מחכה לתשובה מאז ")+String(x.waiting_since||""); });
@@ -5176,89 +5209,224 @@
     }, function(){ desk.busy=false; desk.fail=true; dbg("desk", "no answer"); deskDraw(); });
   }
   function deskEl(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+  // The look he chose on 2026-12-13: five boards of light around the ball and his day as a ring around it. A board opens to the
+  // front. Every mark can be undone from the line at the bottom, and what he put aside stays in a list inside its board.
+  var fx={ open:"", p:null, pAt:0, pFail:false, pBusy:false, cli:null, cliFail:false, cliAt:0, stage:-1, moved:{}, edit:{}, toastT:0, hover:"", ev:[] };
+  var FXN={ prom:"הבטחות", msg:"הודעות", goal:"היעד", cli:"לקוחות", shop:"החנויות", day:"היום שלך", home:"הבית והמחשב" };
+  var FXH={ prom:"coral", msg:"pink", goal:"teal", cli:"sky", shop:"blue", day:"sun", home:"teal" };
+  var FXC={ prom:[255,124,98], msg:[238,112,190], goal:[72,226,208], cli:[88,214,255], shop:[122,156,255], day:[255,209,92], home:[72,226,208] };
+  function fxId(i){ return document.getElementById(i); }
+  function fxBtn(label, cls, act, title){ var b=deskEl("button",cls,label); b.type="button"; if(title) b.setAttribute("aria-label",title); b.onclick=act; return b; }
+  function fxWait(what){ return !stationOn() ? "המסך עוד לא מחובר למחשב בבית." : desk.fail ? "המחשב בבית לא עונה." : desk.d ? what : "טוען…"; }
+  function fxPromLoad(){
+    if(!deskOn() || !stationOn() || fx.pBusy) return; fx.pBusy=true; fx.pAt=Date.now();
+    station("/promises", { limit:60 }, 20000).then(function(d){ fx.pBusy=false; fx.pFail=!(d && d.ok); if(d && d.ok){ fx.p=d; if(d.reading_now) fx.pAt=Date.now()-8*60000; } deskDraw(); }, function(){ fx.pBusy=false; fx.pFail=true; deskDraw(); });
+  }
+  function fxCliLoad(){
+    if(!stationOn() || Date.now()-fx.cliAt<60000) return; fx.cliAt=Date.now();
+    station("/leads/read", { query:"" }, 30000).then(function(d){ fx.cliFail=!(d && Array.isArray(d.open_leads)); if(!fx.cliFail) fx.cli=d.open_leads; else fx.cliAt=0; fxFocus(); }, function(){ fx.cliFail=true; fx.cliAt=0; fxFocus(); });
+  }
+  function fxMsgs(){ return desk.d && desk.d.queue ? readyPick(desk.d.queue, true) : null; }
+  function fxDay(d){ var t=new Date(), p=String(d||"").split("-"), q; if(p.length!==3) return ""; q=Math.round((new Date(+p[0],p[1]-1,+p[2])-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5); return q===0 ? "היום" : q===1 ? "מחר" : q===-1 ? "מאתמול" : (+p[2])+"."+(+p[1]); }
+  function fxDue(x){ return (x.late ? "באיחור" : x.today ? "היום" : x.due ? fxDay(x.due) : "")+(x.unsure ? (x.due ? ", " : "")+"אולי טופל" : ""); }
+  function fxToast(text, undo){
+    var t=fxId("fxToast"); clearTimeout(fx.toastT); t.textContent=""; t.hidden=!text; if(!text) return;
+    t.appendChild(deskEl("span","",text)); if(undo) t.appendChild(fxBtn("בטל","fp go",function(){ fxToast(""); undo(); }));
+    fx.toastT=setTimeout(function(){ t.hidden=true; }, undo ? 12000 : 6000);
+  }
+  // his marks on a promise go home at once; the line at the bottom takes them back
+  function fxMark(x, act, from){
+    var T={ done:"סומן בוצע.", later:"נדחה למחר.", drop:"הוסר מהרשימה.", back:"הוחזר לרשימה." };
+    if(from && act==="done") fxFly(from,"prom");
+    station("/promises", { do:act, id:x.id }, 20000).then(function(d){
+      if(!d || !d.ok){ fxToast("זה לא נשמר. המחשב בבית לא קיבל את הסימון."); return; }
+      dbg("promises", "screen "+act); if(act!=="back" && fx.p){ fx.p.items=fx.p.items.filter(function(y){ return y.id!==x.id; }); fx.p.open--; if(x.late) fx.p.late--; fxPut(); }
+      deskDraw(); fxToast(T[act], act==="back" ? null : function(){ fxMark(x,"back"); }); fx.pBusy=false; fxPromLoad();
+    }, function(){ fxToast("זה לא נשמר. המחשב בבית לא ענה."); });
+  }
+  function fxPut(){ var a=document.activeElement; if(a && a.blur && fxId("fxFocus").contains(a)) a.blur(); }      // a finished card may be redrawn even if he typed in it
+  function fxWa(phone, text){
+    var w=null; try{ w=window.open(actionLink("whatsapp", phone, text), "_blank"); }catch(e){}
+    if(!w) fxToast("הדפדפן חסם את החלון של וואטסאפ."); return !!w;
+  }
+  function fxAsk(text){ ask(text); }
+
+  // ---- the boards ----
+  function fxBoard(k, flex, fig, small){
+    var b=deskEl("section","fb"), o=fxBtn("","fopen",function(){ fxShow(k,b); },"לפתוח: "+FXN[k]), h=deskEl("div","fh"), f=deskEl("div","fig",fig);
+    b.id="fb-"+k; b.style.flex=flex+" 1 0"; b.style.setProperty("--h","var(--"+FXH[k]+")"); b.appendChild(o); h.appendChild(deskEl("h2","",k==="goal" && desk.d && desk.d.goal ? "יעד "+desk.d.goal.month : FXN[k])); if(small) f.appendChild(deskEl("small","",small)); h.appendChild(f); b.appendChild(h);
+    b.onpointerenter=function(){ fx.hover=k; }; b.onpointerleave=function(){ fx.hover=""; }; return b;
+  }
+  function fxRow(b, name, text, end, orb){ var r=deskEl("div","fit"), p=deskEl("div"); if(orb) r.appendChild(orb); var n=deskEl("b","",name), t=deskEl("span","",text); n.dir=t.dir="auto"; n.style.textAlign=t.style.textAlign="right"; p.appendChild(n); p.appendChild(t); r.appendChild(p); if(end) r.appendChild(deskEl("em","",end)); b.appendChild(r); return r; }
+  function fxFit(b){ var r=b.querySelectorAll(".fit"), i=r.length; while(i>1 && b.scrollHeight>b.clientHeight+1) r[--i].remove(); }
+  function fxGoalDots(G){
+    var now=new Date(), on=Math.round(Math.max(0,Math.min(1,G.sum/G.target))*150), pace=Math.min(149,Math.round(now.getDate()/new Date(now.getFullYear(), now.getMonth()+1, 0).getDate()*150)), w=deskEl("div","fdots"), i;
+    for(i=0;i<150;i++) w.appendChild(deskEl("i", i===pace ? "pace" : i<on ? "on" : "")); w.setAttribute("role","img"); w.setAttribute("aria-label", Math.round(G.sum/G.target*100)+" אחוז מהיעד. הנקודה הלבנה היא המקום שבו צריך להיות היום."); return w;
+  }
+  function fxGoalOld(G){ var old=G.as_of_day ? new Date().getDate()-G.as_of_day : 99; return old>=3 ? (G.as_of ? "עודכן לאחרונה ב-"+G.as_of : "עוד לא נרשמה מכירה") : ""; }
+  function fxBoards(){
+    var R=fxId("fxR"), Lf=fxId("fxL"), d=desk.d||{}, open=desk.show, P=fx.p, b, had=document.activeElement, keep=had && had.closest && had.closest(".fb") ? had.closest(".fb").id : ""; R.textContent=Lf.textContent="";
+    b=fxBoard("prom", 1.6, P ? String(P.late||P.open) : "–", P ? (P.late ? "באיחור" : "פתוחות") : ""); R.appendChild(b);
+    if(!P) b.appendChild(deskEl("p","fnote", !stationOn() ? fxWait("") : fx.pFail ? "המחשב בבית לא ענה." : "טוען…"));
+    else if(!P.items.length) b.appendChild(deskEl("p","fnote", P.reading_now ? "קורא עכשיו את השיחות." : "אין הבטחות פתוחות."));
+    else P.items.slice(0,8).forEach(function(x){ fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.what : "הבטחה פתוחה", fxDue(x), open ? fxBtn("","orbt fact",function(ev){ fxMark(x,"done",ev.currentTarget); },"בוצע: "+x.what) : null); });
+    var M=fxMsgs(), live=M && M.filter(function(x){ return !x.hid; }); b=fxBoard("msg", 1, M ? String(live.length) : "–", M ? "מחכות לך" : ""); R.appendChild(b);
+    if(!M) b.appendChild(deskEl("p","fnote",fxWait("הבוט של הוואטסאפ לא ענה."))); else if(!live.length) b.appendChild(deskEl("p","fnote","אין הודעות שמחכות."));
+    else live.slice(0,5).forEach(function(x){ fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : ""); });
+
+    var G=d.goal; b=fxBoard("goal", 1, G ? String(Math.round(G.sum/100)/10) : "–", G ? "אלף מתוך "+Math.round(G.target/1000) : ""); Lf.appendChild(b);
+    if(G && G.target){ var old=fxGoalOld(G); b.appendChild(fxGoalDots(G)); b.appendChild(deskEl("p", old ? "fwarn" : "fnote", old || "הנקודה הלבנה: איפה צריך להיות היום.")); } else b.appendChild(deskEl("p","fnote",fxWait("אין יעד רשום לחודש הזה.")));
+    var S=d.leads && d.leads.by_status; b=fxBoard("cli", 1.05, S ? String(S.reduce(function(m,x){ return m+x[1]; },0)) : "–", S ? "פתוחים" : ""); Lf.appendChild(b);
+    if(S){ var w=deskEl("div","fflow"); S.forEach(function(x){ var c=deskEl("div"), q=deskEl("p"), i; for(i=0;i<Math.min(12,x[1]);i++) q.appendChild(deskEl("i")); c.appendChild(q); c.appendChild(deskEl("b","",String(x[1]))); c.appendChild(deskEl("span","",x[0])); w.appendChild(c); }); b.appendChild(w); if(d.leads.late) b.appendChild(deskEl("p","fwarn",d.leads.late===1 ? "משימה אחת שעבר זמנה" : d.leads.late+" משימות שעבר זמנן")); }
+    else b.appendChild(deskEl("p","fnote",fxWait("גיליון הלידים לא ענה.")));
+    var s=shops.d, E=s && s.shop && s.shop.ok ? s.shop : null, views=E ? E.listings.reduce(function(m,x){ return m+x.views; },0) : 0, n=s ? s.requests.length : 0;
+    b=fxBoard("shop", .85, E ? String(E.shop.sales||views) : "–", E ? (E.shop.sales ? "מכירות" : "צפיות") : ""); Lf.appendChild(b);
+    if(n) b.appendChild(deskEl("p","fwarn", n===1 ? "סוכן מחכה לאישור שלך" : n+" סוכנים מחכים לאישור שלך"));
+    if(!s) b.appendChild(deskEl("p","fnote",!stationOn() ? fxWait("") : shops.fail ? "המחשב בבית לא ענה." : "טוען…")); else if(!s.starnet) b.appendChild(deskEl("p","fnote","StarNet סגור במחשב."));
+    else { var cr=deskEl("div","fcrew"); s.rooms.forEach(function(r){ if(!r.agents.length) return; var busy=r.agents.filter(function(a){ return a.status!=="idle"; }).length, c=deskEl("div",busy ? "w" : ""), t=deskEl("div"); c.appendChild(deskEl("i")); t.appendChild(deskEl("b","",r.agents[0].name)); t.appendChild(deskEl("span","", busy ? (busy===1 ? "סוכן אחד עובד" : busy+" סוכנים עובדים") : "פנויים")); c.appendChild(t); cr.appendChild(c); }); b.appendChild(cr); }
+    [R,Lf].forEach(function(z){ z.querySelectorAll(".fb").forEach(fxFit); }); if(keep) document.querySelector("#"+keep+" .fopen").focus({ preventScroll:true });
+  }
+
+  // ---- a board opened to the front ----
+  function fxShow(k, from){
+    var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; fx.open=k; fx.hover=""; shops.on= k==="shop"; shops.form=""; if(k==="shop"){ shops.msg={}; shopsLoad(); } if(k==="cli") fxCliLoad();
+    dbg("desk", k==="shop" ? "shops" : "open "+k); document.body.classList.add("fxf"); f.hidden=false; fxFocus(true); f.scrollTop=0;
+    if(r && r.width && f.animate){ var t=f.getBoundingClientRect(); f.animate([{ transform:"translate("+(r.left-t.left)+"px,"+(r.top-t.top)+"px) scale("+r.width/t.width+","+r.height/t.height+")", transformOrigin:"0 0", opacity:.2 },{ transform:"none", transformOrigin:"0 0", opacity:1 }],{ duration:460, easing:"cubic-bezier(.2,.8,.2,1)" }); }
+    fxId("fxBack").focus({ preventScroll:true });
+  }
+  function fxHide(){
+    var k=fx.open; if(!k) return; fx.open=""; shops.on=false; shops.form=""; document.body.classList.remove("fxf"); fxId("fxFocus").hidden=true; deskDraw();
+    var o=document.querySelector("#fb-"+k+" .fopen")||fxId("input"); if(o && k!=="day" && k!=="home") o.focus({ preventScroll:true });
+  }
+  function fxCard(late, due, title, lines){ var c=deskEl("article","fc"+(late ? " late" : "")); if(due) c.appendChild(deskEl("div","fdue",due)); if(title){ var h=deskEl("h3","",title); h.dir="auto"; h.style.textAlign="right"; c.appendChild(h); } (lines||[]).forEach(function(x){ if(x[0]){ var p=deskEl("p",x[1]||"",x[0]); p.dir="auto"; p.style.textAlign="right"; c.appendChild(p); } }); return c; }
+  function fxText(c, id, text, label){ var t=deskEl("textarea"); t.value= fx.edit[id]!==undefined ? fx.edit[id] : text; t.dir="auto"; t.setAttribute("aria-label",label); t.oninput=function(){ fx.edit[id]=t.value; }; c.appendChild(t); return t; }
+  function fxActs(c, list){ var a=deskEl("div","facts"); list.forEach(function(x){ if(x) a.appendChild(x); }); c.appendChild(a); }
+  function fxFocus(force){
+    var k=fx.open; if(!k) return;
+    var f=fxId("fxFocus"), body=fxId("fxBody"), a=document.activeElement, d=desk.d||{}, open=desk.show, el=deskEl;
+    if(!force && a && body.contains(a) && /^(TEXTAREA|INPUT)$/.test(a.tagName)) return;             // what he is writing is never wiped
+    var back=body.contains(a) ? f.scrollTop : -1;
+    f.style.setProperty("--h","var(--"+FXH[k]+")"); fxId("fxTitle").textContent= k==="goal" && d.goal ? "יעד "+d.goal.month : FXN[k]; fxId("fxShop").hidden= k!=="shop"; body.textContent="";
+    var nm=fxId("fxNames"); nm.hidden= k==="goal" || k==="shop" || k==="home"; nm.textContent= open ? "הסתר שמות" : "הצג שמות"; nm.className= open ? "fp" : "fp go";
+    if(k==="shop"){ shopsDraw(); return; }
+    var say=function(x, cls){ var p=el("p",cls||"fnote",x); body.appendChild(p); return p; }, grid=function(){ var g=el("div","fcards"); body.appendChild(g); return g; }, sec=function(x){ body.appendChild(el("h3","sec",x)); }, g;
+    if(!nm.hidden && !open){ say("השמות והתוכן מוסתרים, כי המחשב משותף."); return; }
+
+    if(k==="prom"){
+      var P=fx.p; if(!P){ say(!stationOn() ? fxWait("") : fx.pFail ? "המחשב בבית לא ענה." : "טוען…"); return; }
+      if(!P.items.length) say(P.reading_now ? "קורא עכשיו את השיחות. תוך דקה או שתיים תופיע כאן הרשימה." : "אין הבטחות פתוחות."); g=grid();
+      P.items.forEach(function(x){
+        var c=fxCard(x.late, fxDue(x), x.name||x.phone, [[x.what],["כתבת ב-"+x.said_at+": ״"+x.said+"״","q"]]), t=fxText(c,"p"+x.id,x.draft||"","הודעה ל"+(x.name||x.phone));
+        fxActs(c,[ fxBtn("בוצע","fp go",function(){ fxMark(x,"done",c); }), x.phone ? fxBtn("וואטסאפ","fp",function(){ if(fxWa(x.phone,t.value)) fxToast("ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח. אחרי ששלחת סמן כאן בוצע."); }) : null, fxBtn("מחר","fp",function(){ fxMark(x,"later"); }), fxBtn("הסר","fp",function(){ fxMark(x,"drop"); },"להסיר מהרשימה, לא רלוונטי") ]); g.appendChild(c);
+      });
+      var Z=P.aside||[]; if(Z.length){ sec("נדחו וסומנו"); Z.forEach(function(x){ var r=el("div","frow"); r.appendChild(el("span","",(x.name||x.phone)+": "+x.what+" ("+({ done:"בוצע", drop:"לא רלוונטי" }[x.do]||"נדחה ל-"+fxDay(x.until).replace(/^היום$/,"להיום"))+")")); r.appendChild(fxBtn("החזר","fp",function(){ fxMark(x,"back"); },"החזר: "+x.what)); body.appendChild(r); }); }
+      var e=say("נקרא "+(P.read_at ? "ב-"+P.read_at : "עוד לא")+" מהשיחות הפרטיות של 14 הימים האחרונים. הקלטות וקבוצות לא נקראות."); e.style.marginTop="22px";
+    }
+    if(k==="msg"){
+      var M=fxMsgs(); if(!M){ say(fxWait("הבוט של הוואטסאפ לא ענה.")); return; } var live=M.filter(function(x){ return !x.hid; }), off=M.filter(function(x){ return x.hid; });
+      if(!live.length) say("אין הודעות שמחכות."); g=grid();
+      live.forEach(function(x){
+        var c=fxCard(false, x.line, x.who, [[x.miss ? "חסר: "+x.miss : "","fwarn"]]), t=fxText(c,"m"+x.key,x.text,"תשובה ל"+x.who); if(!x.text) t.placeholder="אין טיוטה. אפשר לכתוב כאן.";
+        fxActs(c,[ x.phone ? fxBtn("פתח בוואטסאפ","fp go",function(){ if(!fxWa(x.phone,t.value)) return; fxPut(); fxFly(c,"msg"); readyDrop(x,"opened"); fxToast("ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח.", function(){ fxUnhide(x); }); }) : null, fxBtn("לא עכשיו","fp",function(){ fxPut(); readyDrop(x,"later"); fxToast("נדחה עד מחר.", function(){ fxUnhide(x); }); }) ]); g.appendChild(c);
+      });
+      if(off.length){ sec("נדחו ונפתחו היום"); off.forEach(function(x){ var r=el("div","frow"); r.appendChild(el("span","",x.who+(x.hid==="opened" ? " (נפתח בוואטסאפ)" : " (לא עכשיו)"))); r.appendChild(fxBtn("החזר","fp",function(){ fxUnhide(x); },"החזר: "+x.who)); body.appendChild(r); }); }
+    }
+    if(k==="goal"){
+      var G=d.goal; if(!G || !G.target){ say(fxWait("אין יעד רשום לחודש הזה.")); return; }
+      var now=new Date(), left=new Date(now.getFullYear(), now.getMonth()+1, 0).getDate()-now.getDate(), nis=function(v){ return Math.round(v).toLocaleString("en-US")+" ₪"; }, rest=Math.max(0,G.target-G.sum), big=el("div","fig",nis(G.sum)); big.style.fontSize="clamp(54px,5.6vw,100px)"; body.appendChild(big);
+      var q=say(rest ? "נשארו "+nis(rest)+(left ? " ועוד "+left+" ימים, כלומר "+nis(rest/left)+" ליום." : ". היום הוא היום האחרון של החודש.") : "הגעת ליעד."); q.style.margin="14px 0 4px"; if(fxGoalOld(G)) say(fxGoalOld(G)+". הוסף כאן מה סגרת מאז.","fwarn");
+      var w=el("div"); w.style.cssText="max-width:820px;margin:22px 0"; w.appendChild(fxGoalDots(G)); w.appendChild(el("p","fnote","כל נקודה היא "+nis(G.target/150)+". הנקודה הלבנה: איפה צריך להיות היום.")); body.appendChild(w);
+      var fm=el("form","frow"), inp=el("input"); fm.style.maxWidth="620px"; inp.placeholder="לדוגמה: 1,200 שקל, ביטוח רכב"; inp.setAttribute("aria-label","מה סגרת"); inp.dir="auto"; fm.appendChild(inp); var go=el("button","fp go","סגרתי עסקה"); fm.appendChild(go);
+      fm.onsubmit=function(ev){ ev.preventDefault(); var v=inp.value.trim(); if(!/\d/.test(v)){ inp.focus(); return; } inp.value=""; fxFly(fm,"goal"); desk.at=Date.now()-9.3*60000; fxAsk("סגרתי עסקה: "+v+". תוסיף אותה לטבלה של יעד "+G.month+" ותעדכן את הסכום."); fxToast("מסרתי לאטלס. הוא מעדכן את היעד."); }; body.appendChild(fm);
+    }
+    if(k==="cli"){
+      var C=fx.cli; if(!C){ say(fx.cliFail ? "גיליון הלידים לא ענה." : fxWait("טוען…")); return; }
+      var ST=["חדש","בטיפול","פגישה נקבעה","ממתין למסמכים"], of=function(x){ return fx.moved[x.id]||x.status; }, cnt=ST.map(function(s){ return C.filter(function(x){ return of(x)===s; }).length; }); if(fx.stage<0){ fx.stage=0; cnt.some(function(n,i){ if(n){ fx.stage=i; return true; } return false; }); }
+      var tabs=el("div","fstages"); ST.forEach(function(s,i){ var t=fxBtn("","",function(){ fx.stage=i; fxFocus(true); }); t.appendChild(el("b","",String(cnt[i]))); t.appendChild(document.createTextNode(s)); t.setAttribute("aria-pressed", i===fx.stage ? "true" : "false"); tabs.appendChild(t); }); body.appendChild(tabs); g=grid();
+      C.filter(function(x){ return of(x)===ST[fx.stage]; }).forEach(function(x){
+        var due=x.deadline ? fxDay(x.deadline) : "", late=!!x.deadline && x.deadline<today(), nx=ST[fx.stage+1], c=fxCard(late, x.task && due ? (late ? "באיחור, " : "")+due : "", x.name||x.phone, [[x.task ? "הצעד הבא: "+x.task : "אין צעד הבא רשום."],[String(x.type||""),"q"]]);
+        fxActs(c,[ fxBtn("הכן הודעה","fp go",function(){ fxAsk("תכין לי הודעת וואטסאפ ל"+(x.name||x.phone)+" שמקדמת את הטיפול, לפי מה שרשום בליד."); }), x.phone ? fxBtn("פתח שיחה","fp",function(){ fxWa(x.phone,""); }) : null, nx ? fxBtn("העבר: "+nx,"fp",function(){ fxMove(x,of(x),nx,c); }) : null ]); g.appendChild(c); });
+      if(!cnt[fx.stage]) say("אין לקוחות בשלב הזה."); var z=say("לפי הפעם האחרונה שפתחת את אפליקציית הלידים."); z.style.marginTop="22px";
+    }
+    if(k==="day"){
+      var Ph=d.phone, two=el("div","ftwo"), A=el("div"), B=el("div"), n0=Date.now(), line=function(to, a1, text){ var r=el("div","frow"); if(a1) r.appendChild(el("i","",a1)); var s=el("span","",text); s.dir="auto"; s.style.textAlign="right"; r.appendChild(s); to.appendChild(r); }; two.appendChild(A); two.appendChild(B); body.appendChild(two);
+      A.appendChild(el("h3","","היומן")); if(!Ph) A.appendChild(el("p","fnote",fxWait("היומן יופיע כשאטלס ייפתח היום בטלפון."))); else if(!Ph.calendar) A.appendChild(el("p","fnote","היומן לא מחובר בטלפון.")); else if(!Ph.events.length) A.appendChild(el("p","fnote","אין אירועים היום."));
+      (Ph && Ph.events || []).slice().sort(function(p,q1){ return p.begin-q1.begin; }).forEach(function(ev){ var past=!ev.allDay && ev.end<n0, c=fxCard(false, ev.allDay ? "כל היום" : hm(new Date(ev.begin))+" עד "+hm(new Date(ev.end))+(past ? ", עבר" : ""), ev.title, []); c.style.marginTop="12px"; if(!past && !ev.allDay) fxActs(c,[ fxBtn("הכן אותי","fp go",function(){ fxAsk("תכין אותי לפגישה: "+ev.title+", בשעה "+hm(new Date(ev.begin))); }) ]); A.appendChild(c); });
+      B.appendChild(el("h3","","משימות")); var Ta=Ph && Ph.tasks || []; Ta.forEach(function(t){ line(B, t.due ? fxDay(t.due) : "", t.text); }); if(!Ta.length) B.appendChild(el("p","fnote", Ph ? "אין משימות פתוחות." : "המשימות מגיעות מהטלפון.")); else B.appendChild(el("p","fnote","מסמנים ומוסיפים דרך אטלס בטלפון."));
+      var Lt=d.leads && d.leads.today || []; if(Lt.length){ B.appendChild(el("h3","sec","מעקבים להיום")); Lt.forEach(function(x){ line(B,"",(x.name && x.text.indexOf(x.name)<0 ? x.name+": " : "")+(x.text||"מעקב")); }); }
+      var fr=new Date(); fr.setHours(0,0,0,0); var did=(Ph && Ph.did || []).concat(deskDid()).filter(function(x){ return x.t>=fr.getTime(); }).sort(function(p,q2){ return q2.t-p.t; }).slice(0,8); B.appendChild(el("h3","sec","מה אטלס עשה היום")); did.forEach(function(x){ line(B, hm(new Date(x.t)), x.h+(x.d ? ": "+x.d : "")); }); if(!did.length) B.appendChild(el("p","fnote","עוד לא נרשמה פעולה היום."));
+    }
+    if(k==="home"){ g=grid(); fxHouse().forEach(function(x){ g.appendChild(fxCard(!x[1],"",x[0],[[x[1] ? "עובד" : "לא עובד", x[1] ? "fok" : "fwarn"]])); }); if(desk.good){ var y=say("נבדק ב-"+hm(new Date(desk.good))+"."); y.style.marginTop="20px"; } }
+    if(back>=0){ f.scrollTop=back; if(!force && document.activeElement===document.body) fxId("fxBack").focus({ preventScroll:true }); }
+  }
+  function fxUnhide(x){ delete readyMem().hide[x.key]; memSave(); if(desk.d && desk.d.queue) ready=readyPick(desk.d.queue); deskDraw(); }
+  function fxMove(x, was, to, from){
+    station("/leads/update", { leadId:x.id, name:x.name, phone:x.phone, status:to }, 30000).then(function(d){
+      if(!d || d.error){ fxToast("זה לא נרשם. גיליון הלידים לא קיבל את השינוי."); return; }
+      if(from) fxFly(from,"cli"); fx.moved[x.id]=to; dbg("desk","lead status"); fxFocus(true); fxToast("נרשם: "+to+". זה ייכנס לאפליקציה כשתפתח אותה.", from ? function(){ fxMove(x,to,was,null); } : null);
+    }, function(){ fxToast("המחשב בבית לא ענה. לא ידוע אם זה נרשם."); });
+  }
+  function fxHouse(){
+    if(!stationOn()) return [["חיבור לבית",false]]; if(desk.fail) return [["המחשב בבית",false]]; if(!desk.d) return [];
+    var H={}; (desk.d.health||[]).forEach(function(x){ H[x.name]=x.up; });
+    var o=[["המחשב בבית",true],["וואטסאפ",!!H["whatsapp link"] && !!H["whatsapp tasks"] && H["whatsapp signed out"]===undefined],["השמיעה",!!H.ears],["הקול",!!H.voice]]; if(H.backup!==undefined) o.push(["גיבוי הלילה",!!H.backup]); return o;
+  }
+
+  // ---- the picture behind: far dust, the day as a ring of points around the ball, and points that fly into it ----
+  var sky={ on:false, cv:null, g:null, W:1, H:1, t:0, last:0, dot:null, dust:[], sp:[], mx:0, my:0, at0:.62, span:Math.PI+1.24, ms:0, key:"" };
+  function skyAt(h){ return sky.at0-(Math.max(7,Math.min(22,h))-7)/15*sky.span; }
+  function skyDot(c){ var o=document.createElement("canvas"), g, z, s=c.join(","); o.width=o.height=32; g=o.getContext("2d"); z=g.createRadialGradient(16,16,0,16,16,16); z.addColorStop(0,"#fff"); z.addColorStop(.22,"rgba("+s+",.95)"); z.addColorStop(.5,"rgba("+s+",.22)"); z.addColorStop(1,"rgba("+s+",0)"); g.fillStyle=z; g.fillRect(0,0,32,32); return o; }
+  function fxFly(from, k){ if(!sky.on || !from || !from.getBoundingClientRect) return; var r=(from.closest(".fit,.fc")||from).getBoundingClientRect(), i; for(i=0;i<120;i++) sky.sp.push({ x:r.left+Math.random()*r.width, y:r.top+Math.random()*r.height, t:-Math.random()*.35, k:k, b:(Math.random()-.5)*260, s:3+Math.random()*6 }); }
+  function skyStart(){
+    if(sky.on) return; sky.cv=fxId("dkSky"); sky.g=sky.cv.getContext("2d"); if(!sky.g) return;
+    if(!sky.dot){ sky.dot={}; for(var k in FXC) sky.dot[k]=skyDot(FXC[k]); for(var i=0;i<150;i++) sky.dust.push([Math.random(),Math.random(),.2+Math.random()*.8,Object.keys(FXC)[i%7]]); }
+    sky.on=true; sky.last=0; requestAnimationFrame(skyLoop);
+  }
+  function skyLoop(now){
+    if(!deskOn()){ sky.on=false; window.deskHeart=null; return; }
+    requestAnimationFrame(skyLoop); var dt=Math.min(.05, sky.last ? (now-sky.last)/1000 : .016); sky.last=now; var a0=performance.now(); skyPaint(Math.max(0,dt)); sky.ms=sky.ms*.95+(performance.now()-a0)*.05;
+  }
+  function skyPaint(dt){
+    var c=sky.g, D=Math.min(2,window.devicePixelRatio||1), W=window.innerWidth, H=window.innerHeight, i, box=core.getBoundingClientRect(), cx=box.left+box.width/2, cy=box.top+box.height/2, rr=box.width*.72, k=fx.open||fx.hover;
+    if(sky.W!==W || sky.H!==H || sky.D!==D){ sky.W=W; sky.H=H; sky.D=D; sky.cv.width=Math.round(W*D); sky.cv.height=Math.round(H*D); }
+    sky.t+=dt; window.deskHeart= k ? FXC[k] : null; c.setTransform(D,0,0,D,0,0); c.globalAlpha=1; c.globalCompositeOperation="source-over"; c.clearRect(0,0,W,H); c.globalCompositeOperation="lighter";
+    var hc=k ? FXC[k] : [255,190,120], e=1-Math.exp(-dt*3); sky.hc=sky.hc||hc.slice(); for(i=0;i<3;i++) sky.hc[i]+=(hc[i]-sky.hc[i])*e; var hs=sky.hc.map(Math.round).join(","), am=c.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.62);
+    am.addColorStop(0,"rgba("+hs+",.15)"); am.addColorStop(.35,"rgba("+hs+",.045)"); am.addColorStop(1,"rgba("+hs+",0)"); c.fillStyle=am; c.fillRect(0,0,W,H);
+    sky.dust.forEach(function(s){ var x=((s[0]*W-sky.mx*60*s[2]+sky.t*3*s[2])%W+W)%W, y=s[1]*H-sky.my*40*s[2], z=2+5*s[2]; c.globalAlpha=.1+.34*s[2]*(.6+.4*Math.sin(sky.t*.8+s[0]*40)); c.drawImage(sky.dot[s[3]],x,y,z,z); });
+    var n=new Date(), nh=n.getHours()+n.getMinutes()/60, ra=fx.open ? .3 : 1;
+    for(i=0;i<=150;i++){ var h=7+i/10, a=skyAt(h), busy=fx.ev.some(function(v){ return h>=v.a-.01 && h<=v.b+.01; }), at=Math.abs(h-nh)<.051, past=h<nh, z=at ? 20+4*Math.sin(sky.t*3) : busy ? 12 : i%10===0 ? 7 : 4.5; c.globalAlpha=ra*(at ? 1 : busy ? (past ? .5 : 1) : past ? .22 : .6); c.drawImage(busy || at ? sky.dot.day : sky.dot.cli,cx+Math.cos(a)*rr-z/2,cy+Math.sin(a)*rr-z/2,z,z); }
+    for(i=sky.sp.length-1;i>=0;i--){ var s=sky.sp[i]; s.t+=dt/1.05; if(s.t>=1){ sky.sp.splice(i,1); window.deskBump=Math.min(.9,(window.deskBump||0)+.02); continue; } var t=Math.max(0,s.t), q=t*t*(3-2*t), x1=s.x+(cx-s.x)*q, y1=s.y+(cy-s.y)*q+Math.sin(q*Math.PI)*s.b, z1=s.s*(1.5-.6*q); c.globalAlpha=Math.min(1,.3+t*3); c.drawImage(sky.dot[s.k],x1-z1,y1-z1,z1*2,z1*2); }
+    c.globalAlpha=1; var key=[cx,cy,rr,fx.evKey].map(function(v){ return typeof v==="number" ? Math.round(v) : v; }).join(); if(key!==sky.key){ sky.key=key; fxEvPlace(cx,cy,rr); }
+  }
+  function fxEvents(){
+    var box=fxId("fxEv"), P=desk.d && desk.d.phone, now=Date.now(), z=new Date(); z.setHours(0,0,0,0); z=z.getTime(); box.textContent="";
+    var all=(P && P.events || []).filter(function(e){ return !e.allDay && e.end>e.begin; }).map(function(e){ return { a:Math.max(0,(e.begin-z)/36e5), b:Math.min(24,(e.end-z)/36e5), e:e }; }).filter(function(v){ return v.b>7 && v.a<22; }); fx.ev=all;
+    var shown=all.length>6 ? all.filter(function(v){ return v.e.end>now; }).slice(0,6) : all;
+    shown.forEach(function(v){ var b=fxBtn("", v.e.end<now ? "past" : "", function(){ fxShow("day"); }); b.appendChild(deskEl("b","",hm(new Date(v.e.begin)))); b.appendChild(deskEl("span","",desk.show ? v.e.title||"אירוע" : "אירוע")); b._h=(Math.max(7,v.a)+Math.min(22,v.b))/2; box.appendChild(b); });
+    fx.evKey=shown.length+(desk.show ? "s" : "h")+now; sky.key="";
+  }
+  function fxEvPlace(cx, cy, rr){
+    var side={ l:[], r:[], t:[] }, W=window.innerWidth; Array.prototype.forEach.call(fxId("fxEv").children, function(b){ var a=skyAt(b._h), s=Math.cos(a), y=cy+Math.sin(a)*(rr+34); b.style.maxWidth=Math.max(84,Math.min(200,cx-rr-W*.265-22))+"px"; var w=b.offsetWidth/2||50; side[Math.abs(s)<.3 ? "t" : s<0 ? "l" : "r"].push({ b:b, x:cx+s*(rr+16)+(Math.abs(s)<.3 ? 0 : Math.sign(s)*(w+4)), y:y }); });
+    ["l","r","t"].forEach(function(k){ var last=-1e9; side[k].sort(function(p,q){ return p.y-q.y; }).forEach(function(v){ v.y=Math.max(v.y,last+46); last=v.y; v.b.style.left=v.x+"px"; v.b.style.top=v.y+"px"; }); });
+  }
   function deskDraw(){
     var on=deskOn(); document.body.classList.toggle("desk", on); document.body.classList.toggle("deskhide", on && !desk.show && !!desk.away);
-    if(!on) return;
-    shopsDraw();
-    var el=deskEl;
-    var box=function(id, title, cls){ var b=document.getElementById(id); b.textContent=""; b.className="dk "+(/^dk(Shop|List|Shop2|Req|Crew1|Crew2)$/.test(id) ? "dks" : "dkd")+(cls ? " "+cls : ""); b.appendChild(el("h2","",title)); return b; };
-    var row=function(b, a, text, end){ var r=el("div","dkr"); if(a) r.appendChild(el("i","",a)); var s=el("span","",text); s.dir="auto"; r.appendChild(s); if(end) r.appendChild(el("em","",end)); b.appendChild(r); return r; };
-    var say=function(b, text, cls){ b.appendChild(el("p",cls||"",text)); };
-    var d=desk.d||{}, P=d.phone, open=desk.show, wait=function(b, what){ say(b, !stationOn() ? "המסך עוד לא מחובר למחשב בבית." : desk.fail ? "המחשב בבית לא עונה." : desk.d ? what : "טוען…"); };
-    var now=new Date(), b, btn=document.getElementById("deskNames"); btn.textContent= open ? "הסתר שמות" : "הצג שמות"; btn.setAttribute("aria-pressed", open ? "true" : "false");
-
-    b=box("dkAsk", "מחכה לאישור שלך", ready.length ? "dkwarm" : "");
-    if(!ready.length) wait(b, d.queue ? "אין כרגע משהו שמחכה לך." : "הבוט של הוואטסאפ לא ענה.");
-    else {
-      var it=ready[0], more=ready.length-1, KIND={ wait:"תשובה ל", follow:"הודעת המשך ל", cool:"הודעה לחידוש קשר עם " };
-      b.appendChild(el("div","dkwho",(KIND[it.kind]||"הודעה ל")+(open ? it.who : "לקוח")));
-      if(open){ var tx=el("div","dktext",it.text); tx.dir="auto"; b.appendChild(tx); if(it.miss) say(b, "חסר: "+it.miss); }
-      var acts=el("div","dkacts"), add=function(label, cls, act){ var x=el("button",cls,label); x.type="button"; x.onclick=act; acts.appendChild(x); };
-      if(open){ add("פתח בוואטסאפ","on",function(){ readyGo(it); }); add("לא עכשיו","",function(){ readyDrop(it,"later"); }); }
-      else add("הצג שמות ותוכן","on",deskNames);
-      b.appendChild(acts);
-      if(more) say(b, more===1 ? "ועוד הודעה אחת אחריה." : "ועוד "+more+" הודעות אחריה.");
-    }
-
-    b=box("dkDay", "היום שלך");
-    var L1=d.leads||{}, n0=0, evs=(P && P.events || []).filter(function(e){ return e.allDay || e.end>now.getTime(); });
-    evs.slice(0,5).forEach(function(e){ n0++; row(b, e.allDay ? "היום" : hm(new Date(e.begin)), open ? e.title : "אירוע ביומן"); });
-    (L1.today||[]).slice(0,4).forEach(function(x){ n0++; row(b, "ליד", open ? (x.name && x.text.indexOf(x.name)<0 ? x.name+": " : "")+(x.text||"מעקב") : "מעקב אחרי לקוח"); });
-    if(!d.ok) wait(b,""); else {
-      if(!P) say(b, "היומן יופיע כשאטלס ייפתח היום בטלפון.");
-      else if(!P.calendar) say(b, "היומן לא מחובר בטלפון.");
-      else if(!n0) say(b, "אין עוד משהו רשום להיום.");
-      var bits=[]; if(P && P.open) bits.push(P.open===1 ? "משימה פתוחה אחת" : P.open+" משימות פתוחות"); if(L1.late) bits.push(L1.late===1 ? "משימת ליד אחת שעבר זמנה" : L1.late+" משימות ליד שעבר זמנן"); if(bits.length) say(b, bits.join(" · "));
-    }
-
-    b=box("dkDid", "מה אטלס עשה היום");
-    var from=new Date(); from.setHours(0,0,0,0);
-    var did=(P && P.did || []).concat(deskDid()).filter(function(x){ return x.t>=from.getTime(); }).sort(function(p,q){ return q.t-p.t; }).slice(0,5);
-    did.forEach(function(x){ row(b, hm(new Date(x.t)), x.h+(open && x.d ? ": "+x.d : "")); });
-    if(!did.length) say(b, "עוד לא נרשמה פעולה היום.");
-
-    b=box("dkGoal", d.goal ? "יעד "+d.goal.month : "יעד החודש");
-    if(d.goal && d.goal.target){
-      var G=d.goal, days=new Date(now.getFullYear(), now.getMonth()+1, 0).getDate(), pace=now.getDate()/days, part=Math.max(0,Math.min(1,G.sum/G.target)), nis=function(v){ return v.toLocaleString("en-US")+" ₪"; };
-      var big=el("div","dkbig"); big.appendChild(el("b","",nis(G.sum))); big.appendChild(el("span","","מתוך "+nis(G.target))); b.appendChild(big);
-      var m=el("div","dkbar"), u=el("u"), s=el("s"); u.style.width=(part*100).toFixed(1)+"%"; s.style.right=(pace*100).toFixed(1)+"%"; m.appendChild(u); m.appendChild(s); m.setAttribute("role","img"); m.setAttribute("aria-label", Math.round(part*100)+" אחוז מהיעד, אחרי "+Math.round(pace*100)+" אחוז מהחודש"); b.appendChild(m);
-      var old=G.as_of_day ? now.getDate()-G.as_of_day : 99;
-      if(old>=3) say(b, (G.as_of ? "עודכן לאחרונה ב-"+G.as_of : "עוד לא נרשמה מכירה")+". ספר לאטלס מה סגרת מאז, כדי שהמספר יהיה נכון.", "dkold");
-      else say(b, "הקו הלבן: איפה צריך להיות היום. נשארו "+(days-now.getDate())+" ימים.");
-    } else wait(b, "אין יעד רשום לחודש הזה.");
-
-    b=box("dkLeads", "לידים פתוחים");
-    if(d.leads){
-      var top=Math.max.apply(null, d.leads.by_status.map(function(x){ return x[1]; }).concat([1]));
-      d.leads.by_status.forEach(function(x){ var r=el("div","dkl"), c=el("div"), v=el("u"); v.style.width=(x[1]/top*100).toFixed(1)+"%"; if(!x[1]) v.style.display="none"; c.appendChild(v); r.appendChild(el("span","",x[0])); r.appendChild(c); r.appendChild(el("b","",String(x[1]))); b.appendChild(r); });
-      say(b, "לפי הפעם האחרונה שפתחת את אפליקציית הלידים.");
-    } else wait(b, "גיליון הלידים לא ענה.");
-
-    b=box("dkWait", "מי מחכה לתשובה ממך");
-    var W=d.queue && d.queue.waiting_for_his_answer;
-    if(!W) wait(b, "הבוט של הוואטסאפ לא ענה."); else if(!W.length) say(b, "אף אחד. נקי.");
-    else W.slice(0,5).forEach(function(x){ row(b, "", open ? x.name||x.phone : "לקוח", x.waiting_since ? "מאז "+x.waiting_since : ""); });
-    if(W && W.length>5) say(b, "ועוד "+(W.length-5)+".");
-
-    b=document.getElementById("deskFoot"); b.textContent="";
-    var H={}, light=function(name, up){ var s1=el("span", up ? "ok" : "no", name+(up ? "" : " לא עובד")); b.appendChild(s1); }; (d.health||[]).forEach(function(x){ H[x.name]=x.up; });
-    if(!stationOn()) light("חיבור לבית", false); else if(desk.fail) light("המחשב בבית", false);
-    else if(desk.d){ light("המחשב בבית", true); light("וואטסאפ", !!H["whatsapp link"] && !!H["whatsapp tasks"] && H["whatsapp signed out"]===undefined); light("השמיעה", !!H.ears); light("הקול", !!H.voice); if(H.backup!==undefined) light("גיבוי הלילה", H.backup); }
-    if(desk.d) b.appendChild(el("small","","עודכן "+hm(new Date(desk.good||desk.at))));
+    if(!on){ if(fx.open){ fx.open=""; shops.on=false; document.body.classList.remove("fxf"); fxId("fxFocus").hidden=true; } return; }
+    var btn=fxId("deskNames"), hs=fxHouse(), bad=hs.filter(function(x){ return !x[1]; }), hb=fxId("deskHouse"); btn.textContent= desk.show ? "הסתר שמות" : "הצג שמות"; btn.setAttribute("aria-pressed", desk.show ? "true" : "false");
+    hb.textContent=""; hb.className= bad.length ? "bad" : ""; hb.appendChild(deskEl("i")); hb.appendChild(deskEl("span","", !hs.length ? "בודק את הבית" : bad.length ? bad[0][0]+" לא עובד"+(bad.length>1 ? " ועוד "+(bad.length-1) : "") : "הבית עובד"));
+    fxBoards(); fxEvents(); fxFocus(); skyStart();
   }
   // the shops' view of the same screen: asked for only while it is open, or while a job Atlas gave is running
   var shops={ on:false, d:null, at:0, busy:false, fail:false, form:"", msg:{}, until:0 };
   function shopsLoad(fresh){
     if(!deskOn() || !stationOn() || shops.busy) return;
     shops.busy=true; shops.at=Date.now();
-    station("/shops/look", { fresh:!!fresh }, 60000).then(function(d){ shops.busy=false; shops.fail=!(d && d.ok); if(d && d.ok) shops.d=d; shopsDraw(); }, function(){ shops.busy=false; shops.fail=true; shopsDraw(); });
+    station("/shops/look", { fresh:!!fresh }, 60000).then(function(d){ shops.busy=false; shops.fail=!(d && d.ok); if(d && d.ok) shops.d=d; shopsDraw(); fxBoards(); }, function(){ shops.busy=false; shops.fail=true; shopsDraw(); fxBoards(); });
   }
   function shopsBusy(){ var d=shops.d; return !!d && (d.requests.length>0 || d.rooms.some(function(r){ return r.agents.some(function(a){ return a.status!=="idle"; }); })); }
   function shopsDraw(){
     if(!shops) return;
-    var btn=document.getElementById("deskShops"), d=shops.d, n=d ? d.requests.length : 0; if(!btn) return;
-    document.body.classList.toggle("shops", shops.on && deskOn());
-    btn.textContent= shops.on ? "היום שלי" : n ? "החנויות ("+n+" מחכה)" : "החנויות"; btn.classList.toggle("call", !shops.on && n>0);
+    var d=shops.d, n=d ? d.requests.length : 0;
     if(!shops.on || !deskOn() || shops.form) return;                    // what he is writing is never wiped
     var el=deskEl, box=function(id, title, cls){ var b=document.getElementById(id); b.textContent=""; b.className="dk dks"+(cls ? " "+cls : ""); b.appendChild(el("h2","",title)); return b; };
     var say=function(b, x, cls){ var p=el("p",cls||"",x); b.appendChild(p); return p; }, none=function(b, x){ say(b, !stationOn() ? "המסך עוד לא מחובר למחשב בבית." : shops.fail ? "המחשב בבית לא עונה." : d ? x : "טוען…"); };
@@ -5328,21 +5496,27 @@
   (function(){
     if(window.NovaNative) return;
     document.getElementById("deskNames").onclick=deskNames;
-    document.getElementById("deskShops").onclick=function(){ shops.on=!shops.on; shops.form=""; shops.msg={}; dbg("desk", shops.on ? "shops" : "day"); shopsDraw(); if(shops.on) shopsLoad(); };
+    fxId("fxNames").onclick=deskNames; fxId("fxBack").onclick=fxHide; fxId("deskHouse").onclick=function(){ fxShow("home"); };
+    document.addEventListener("keydown", function(e){ if(e.key==="Escape" && fx.open && !shops.form && !document.querySelector(".modal.show,.modal.open")) fxHide(); });
+    document.addEventListener("pointermove", function(e){ sky.mx=e.clientX/window.innerWidth-.5; sky.my=e.clientY/window.innerHeight-.5; }, { passive:true });
+    var fxSize=0; window.addEventListener("resize", function(){ clearTimeout(fxSize); fxSize=setTimeout(function(){ if(deskOn()) fxBoards(); sky.key=""; }, 250); });
+    var fxTick=function(){ var n=new Date(), c=fxId("deskClock"); c.textContent=hm(n); c.appendChild(deskEl("small","",n.toLocaleDateString("he-IL",{ weekday:"long", day:"numeric", month:"long" }))); }; fxTick(); setInterval(fxTick, 5000);
     var touched=function(){ desk.touch=Date.now(); };
     ["pointerdown","pointermove","keydown"].forEach(function(k){ document.addEventListener(k, touched, { passive:true }); });
     setInterval(function(){
       if(!deskOn()) return;
       if(!desk.away && Date.now()-desk.touch>10*60000 && !convo){ desk.show=false; desk.away=true; deskDraw(); }      // nobody here: names and the talk itself are covered
       if(Date.now()-desk.at>(desk.fail ? 3 : 10)*60000) deskLoad();
+      if(!document.hidden && Date.now()-fx.pAt>(fx.pFail ? 3 : 10)*60000) fxPromLoad();
+      if(!document.hidden && !shops.on && Date.now()-shops.at>10*60000) shopsLoad();
       var job=Date.now()<shops.until; if(job && shops.d && !shopsBusy() && shops.until-Date.now()<37*60000) shops.until=0;
       if(!document.hidden && ((shops.on && !desk.away) || job) && Date.now()-shops.at>(shopsBusy() || job ? 14000 : 120000)) shopsLoad();
     }, 15000);
     document.addEventListener("visibilitychange", function(){ if(!document.hidden && Date.now()-desk.at>2*60000) deskLoad(); });
-    if(deskQ && deskQ.addEventListener) deskQ.addEventListener("change", function(){ deskDraw(); if(!desk.d) deskLoad(); });
+    if(deskQ && deskQ.addEventListener) deskQ.addEventListener("change", function(){ deskDraw(); if(!desk.d) deskLoad(); if(!fx.p) fxPromLoad(); if(!shops.d) shopsLoad(); });
     // a new talk uncovers the talk, not the names
     try{ new MutationObserver(function(){ if(desk.away && core.getAttribute("data-state")!=="idle"){ desk.away=false; desk.touch=Date.now(); deskDraw(); } }).observe(core,{ attributes:true, attributeFilter:["data-state"] }); }catch(e){}
-    deskDraw(); setTimeout(deskLoad, 1500);
+    deskDraw(); setTimeout(deskLoad, 1500); setTimeout(fxPromLoad, 1800); setTimeout(shopsLoad, 4000);
   })();
   // The phone leaves its day at home for that screen: only when something changed, only while nobody is talking.
   var pushLast="", pushAt=0, pushBusy=false;
@@ -6827,6 +7001,7 @@
     function dotsRing(x){ x=(x-Math.floor(x)-.5)*7; return Math.exp(-x*x); }
     function dotsBin(B,p){ var u=(p[1]+1)/2*.92+.09*Math.sin(p[3]*2+time*.12)+time*.006; return ((Math.floor(u*B.bins)%B.bins)+B.bins)%B.bins; }
     function dotsDraw(dt, state, talk, A, beatUp){
+      if(window.deskBump){ beatUp=Math.max(beatUp,window.deskBump); window.deskBump*=Math.exp(-dt*3); if(window.deskBump<.01) window.deskBump=0; }
       var B=dots.B, i, key, stage=!!(window.coreStage && Date.now()<window.coreStage);
       var mood= stage && state==="idle" ? "thinking" : state==="idle" && window.coreSleep ? "sleep" : DOTS[state] ? state : "idle", to=DOTS[mood];
       if(!B.now){ B.now={}; for(key in to) B.now[key]=to[key]; }
@@ -6840,7 +7015,9 @@
       function put(x,y,z){ var a=x*c-z*n, b=x*n+z*c, f; oz=y*ts+b*tc; f=2.9/(2.9-oz); ox=cx+a*R*f; oy=cy+(y*tc-b*ts)*R*f; }
       ctx.globalAlpha=1;
       var h=M.glow*.8*(.6+.7*L)*(1+.08*Math.sin(time*1.6))*A, heart=ctx.createRadialGradient(cx,cy,0,cx,cy,R*(.62+.3*L));
-      heart.addColorStop(0,"rgba(255,196,120,"+Math.min(.95,h)+")"); heart.addColorStop(.18,"rgba(255,140,70,"+h*.42+")"); heart.addColorStop(.55,"rgba(60,150,220,"+h*.13+")"); heart.addColorStop(1,"rgba(0,0,0,0)");
+      if(window.deskHeart) B.hk=window.deskHeart; B.hm=(B.hm||0)+((window.deskHeart ? 1 : 0)-(B.hm||0))*ease;
+      var hue=function(a,b2,c2){ return B.hk && B.hm>.01 ? [a,b2,c2].map(function(v,j){ return Math.round(v+(B.hk[j]-v)*B.hm); }).join(",") : a+","+b2+","+c2; };
+      heart.addColorStop(0,"rgba("+hue(255,196,120)+","+Math.min(.95,h)+")"); heart.addColorStop(.18,"rgba("+hue(255,140,70)+","+h*.42+")"); heart.addColorStop(.55,"rgba("+hue(60,150,220)+","+h*.13+")"); heart.addColorStop(1,"rgba(0,0,0,0)");
       ctx.fillStyle=heart; ctx.fillRect(0,0,W,H);
       for(i=0;i<B.n;i++){
         var p=B.q[i], eq=1-p[1]*p[1], lon=p[3];
