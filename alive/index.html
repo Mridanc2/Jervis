@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v173" />
+<meta name="jervis-build" content="v174" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -139,6 +139,8 @@
   .waiting .wn i{font-style:normal;color:var(--txt-dim);font-size:13px}
   .waiting .wt{color:var(--txt-dim);font-size:13px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .waiting .msgmenu button{text-align:start;white-space:normal}
+  .core canvas{transition:opacity 1.6s ease}
+  .core.fault[data-state="idle"] canvas{opacity:.34}
   #ready .wbody{max-height:31vh;scrollbar-width:thin;scrollbar-color:var(--cyan-deep) transparent}
   #ready .wn{color:var(--hi);font-size:15px}
   #ready .rwhy,#ready .rmiss{color:var(--txt-dim);font-size:13px;margin-top:2px}
@@ -3068,7 +3070,7 @@
 
   // ---------- UI helpers ----------
   var STATUS_HE={ "TAP THE CORE TO SPEAK":"גע בליבה כדי לדבר", "ONLINE · TAP TO SPEAK":"מחובר · גע כדי לדבר", "LISTENING…":"מקשיב…", "THINKING…":"חושב…",
-                  "SPEAKING":"מדבר", "SAY “ATLAS”":"אמור ״אטלס״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
+                  "SPEAKING":"מדבר", "NO NETWORK":"אין רשת", "HOME IS NOT ANSWERING":"המחשב בבית לא עונה", "SAY “ATLAS”":"אמור ״אטלס״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
   setInterval(function(){ try{ var i=document.getElementById("input"), b=document.getElementById("sendBtn"); b.classList.toggle("full", !!(i && i.value.trim())); }catch(e){} }, 400);
   var MUTE_ON='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>', MUTE_OFF='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   function fitTicker(){
@@ -3107,13 +3109,29 @@
       }
       if(s!=="idle") wakeOff();
     }
-    if(label!==undefined){
+    if(label!==undefined) showLabel(s, label);
+  }
+  var IDLE_LABEL=/^(TAP THE CORE TO SPEAK|ONLINE · TAP TO SPEAK|SAY “ATLAS”)$/;
+  function showLabel(s, label){
       if(cfg.always && rec && !micBlocked && (label==="TAP THE CORE TO SPEAK" || label==="ONLINE · TAP TO SPEAK")) label="SAY “ATLAS”";
+      if(s==="idle" && window.coreFault && IDLE_LABEL.test(label)) label= window.coreFault==="net" ? "NO NETWORK" : "HOME IS NOT ANSWERING";
       if(isHe()) label=STATUS_HE[label] || label;
       statusEl.innerHTML=label;
       statusEl.classList.toggle("gold", s==="thinking");
-    }
   }
+  // What is wrong is shown where he looks anyway, silently: a dim, slow core and one line. Only after it has lasted, so a
+  // single missed answer does not frighten him. When it passes, the core wakes by itself.
+  var faultSince=0;
+  function faultLook(){
+    var now= cfg.coreReal===false ? "" : navigator.onLine===false ? "net" : (stationOn() && !vaultUp) ? "home" : "";
+    if(!now) faultSince=0; else if(!faultSince) faultSince=Date.now();
+    var show= now && Date.now()-faultSince>=15000 ? now : "";
+    if(show===(window.coreFault||"")) return;
+    window.coreFault=show; dbg("core-fault", show || "over"); core.classList.toggle("fault", !!show);
+    var sys=document.getElementById("tSys"); if(sys) sys.textContent= show ? "OFFLINE" : "ONLINE";
+    if(core.getAttribute("data-state")==="idle") showLabel("idle", "TAP THE CORE TO SPEAK");
+  }
+  setInterval(function(){ try{ faultLook(); }catch(e){} }, 3000);
   // the last two lines of the conversation are bright, the two before them softer, the rest dim
   function dimOld(){
     try{
@@ -3181,6 +3199,34 @@
   // Plays one piece of his voice and always comes back. When another app takes the sound (Spotify starting, 12 December
   // 17:28), the phone pauses the piece and tells nobody: no end and no error, so he stood on "speaking" for 67 seconds,
   // deaf to his own name. The piece is watched: if it stands still it is asked to go on once, and then it is let go.
+  // The core moves by his real voice (13 December 2026), not by a made-up rhythm. Each piece is measured on the side as it
+  // arrives and its loudness is read by the place the sound has reached. The sound itself is played as before and never passes
+  // through here, so if measuring fails only the old rhythm comes back. Off: cfg.coreReal=false.
+  var voiceEnv=null, voiceSeen=0, VSTEP=.04;
+  function voiceMeasure(d, rate){
+    var n=Math.max(1, Math.floor(rate*VSTEP)), out=[], top=0, i, j, sum, v;
+    for(i=0;i<d.length;i+=n){ sum=0; var end=Math.min(d.length, i+n), c=0; for(j=i;j<end;j+=2){ sum+=d[j]*d[j]; c++; } v=Math.sqrt(sum/(c||1)); out.push(v); if(v>top) top=v; }
+    if(top<.002) return null;                                  // silence or unreadable: the old rhythm
+    return out.map(function(x){ x=x/(top*.75); return x<.08 ? 0 : Math.min(1, x); });
+  }
+  function voiceLearn(a, blob){
+    if(cfg.coreReal===false) return;
+    try{
+    var AC=window.OfflineAudioContext || window.webkitOfflineAudioContext; if(!AC || !blob || !blob.arrayBuffer) return;
+    blob.arrayBuffer().then(function(buf){
+      var oc=new AC(1, 2, 16000);
+      return new Promise(function(res, rej){ var p=oc.decodeAudioData(buf, res, rej); if(p && p.then) p.then(res, rej); });
+    }).then(function(ab){ var e=voiceMeasure(ab.getChannelData(0), ab.sampleRate); if(e && elAudio===a) voiceEnv={ a:a, env:e }; }).catch(function(){});
+    }catch(e){}
+  }
+  // 0 to 1 while a measured piece plays, 0 in the short gap between two pieces, null when it is not known
+  window.voiceLevel=function(){
+    if(elAudio && voiceEnv && voiceEnv.a===elAudio){
+      voiceSeen=Date.now(); if(elAudio.paused) return 0;
+      return voiceEnv.env[Math.floor((elAudio.currentTime||0)/VSTEP)] || 0;
+    }
+    return Date.now()-voiceSeen<900 ? 0 : null;
+  };
   function playPiece(a, next){
     var over=false, last=0, still=0, iv=null;
     var fin=function(){ if(over) return; over=true; clearInterval(iv); next(); };
@@ -3217,7 +3263,7 @@
           if(run!==speakRun) return;
           var url=URL.createObjectURL(blob);
           var next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; play(i+1); };
-          elAudio=new Audio(url); playPiece(elAudio, next);
+          elAudio=new Audio(url); voiceLearn(elAudio, blob); playPiece(elAudio, next);
         }).catch(function(err){
           if(run!==speakRun) return;
           if(!elWarned && !/home voice|no voice|abort/i.test(String((err && err.message) || err))){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
@@ -3494,7 +3540,7 @@
       job(i).then(function(blob){
         if(run!==speakRun) return;
         var url=URL.createObjectURL(blob), next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; done(); };
-        elAudio=new Audio(url); elAudio.onplaying=function(){ markAudio(); try{ introCue(cueText); }catch(e){} }; playPiece(elAudio, next);
+        elAudio=new Audio(url); elAudio.onplaying=function(){ markAudio(); try{ introCue(cueText); }catch(e){} }; voiceLearn(elAudio, blob); playPiece(elAudio, next);
       }).catch(function(err){
         if(run!==speakRun) return;
         if(!elWarned && !/home voice|no voice|abort/i.test(String((err && err.message) || err))){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
@@ -5878,6 +5924,7 @@
   function homeDown(why){
     var t = navigator.onLine===false ? "אין לי רשת כרגע." : (/^brain:/.test(why) ? "המוח בבית לא הצליח לענות. נסה שוב." : "המחשב בבית לא עונה.");
     dbg("home-down", why); addMsg("error", t);
+    if(!/^brain:/.test(why)) vaultRefresh();                 // is it home itself, or only this answer? the core shows the truth
     try{ sayAloud(t); }catch(e){}
   }
   function sayAloud(text){ if(!cfg.speak) return; noteSaid(text); closeMic(); var v=Speaker(); v.push(text); v.end(); }
@@ -6153,6 +6200,7 @@
       return s==="thinking" ? { speed:4.2, energy:1.7, pulse:.03, heat:1, wob:2, sig:60, volt:12 }
            : s==="listening" ? { speed:1.5, energy:1.6, pulse:.05, heat:0, wob:1.35, sig:24, volt:4 }
            : s==="speaking" ? { speed:1.3, energy:1.65, pulse:.015, heat:.25, wob:1.3, sig:40, volt:22 }
+           : window.coreFault ? { speed:.3, energy:.5, pulse:.01, heat:0, wob:.5, sig:2, volt:0 }      // home or the network is gone: the body is nearly asleep
            : { speed:1, energy:1.12, pulse:.032, heat:0, wob:1, sig:12, volt:.7 };
     }
     var RIM={ idle:[120,170,255], listening:[110,225,255], thinking:[255,176,96], speaking:[190,225,255] }, rimC=[120,170,255], voiceGlow=0, hear=0;
@@ -6195,7 +6243,8 @@
       look.x+=(look.tx-look.x)*Math.min(1,dt*3); look.y+=(look.ty-look.y)*Math.min(1,dt*3);
       var beat=.6*Math.sin(time*1.1)+.3*Math.sin(time*.37+1)+.1*Math.sin(time*2.9);
       // speech comes in syllables: the discharges arrive in uneven bursts rather than a steady hum
-      var talk= state==="speaking" ? Math.max(0,(Math.sin(time*9)+Math.sin(time*14.3)*.6+Math.sin(time*23)*.3)/1.9) : .5;
+      var real= state==="speaking" && window.voiceLevel ? window.voiceLevel() : null;
+      var talk= state==="speaking" ? (real!==null ? real : Math.max(0,(Math.sin(time*9)+Math.sin(time*14.3)*.6+Math.sin(time*23)*.3)/1.9)) : .5;
       var R=Math.min(W,H)*.27*(1+S.pulse*beat), E=S.energy, heat=S.heat, wob=S.wob, unit=R/100;
       // on stage the body breathes with the music: larger and brighter on every beat
       var MB=Math.max(0, Math.min(1, window.coreBeatAmp||0)); if(MB>.01){ R*=1+.085*MB; E+=.5*MB; unit=R/100; }
