@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v176" />
+<meta name="jervis-build" content="v178" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -544,6 +544,11 @@
             <option value="Umbriel">Umbriel</option><option value="Achird">Achird</option><option value="Sadachbia">Sadachbia</option><option value="Zubenelgenubi">Zubenelgenubi</option>
           </select>
           <div class="hint"><button type="button" id="gTry" style="padding:6px 12px">▶ להשמיע</button> <span id="gTryInfo"></span></div>
+        </div>
+        <div class="field">
+          <label>מפתח למוח הגיבוי (רק כשהמחשב בבית כבוי)</label>
+          <input id="cfgBackup" type="password" placeholder="sk-ant-…" autocomplete="off" dir="ltr" />
+          <div class="hint" id="backupInfo"></div>
         </div>
         <div class="field">
           <label>מפתח Anthropic (סגור, המוח רץ מהבית)</label>
@@ -1090,12 +1095,43 @@
     return m;
   }
   function spendToday(){ var sp=mem.spend; if(!sp || sp.day!==today()){ sp=mem.spend={ day:today(), nis:0, calls:0, told:0 }; } return sp; }
-  function spendAdd(model, u){
-    if(!u) return 0;
+  function costUsd(model, u){
     var pr=PRICE[(String(model).match(/sonnet|haiku|opus/)||["sonnet"])[0]];
     var cc=u.cache_creation||{}, w1=cc.ephemeral_1h_input_tokens||0, w5=cc.ephemeral_5m_input_tokens||0, wAll=u.cache_creation_input_tokens||0;
     if(w1+w5<wAll) w1+=wAll-w1-w5;                          // an unlabelled write is counted at the dearer rate
     var usd=((u.input_tokens||0)*pr.full+(u.output_tokens||0)*pr.out+(u.cache_read_input_tokens||0)*pr.read+w5*pr.w5+w1*pr.w1)/1e6;
+    return usd;
+  }
+  // ---- the backup brain (his yes, 13 December 2026) ----
+  // Only while the home computer does not answer. It runs on the monthly API credit that comes with his plan, through a key
+  // kept apart from the old paid one, so none of the background jobs that look for that one wakes up. Two ceilings of its
+  // own, a day and a month; past them he hears that home is off, as before. Off: cfg.backupOn=false or no key.
+  var backupTold=false;
+  function backupSpend(){
+    var b=mem.backup, d=today(), m=d.slice(0,7); if(!b) b=mem.backup={ day:d, nis:0, month:m, mnis:0 };
+    if(b.day!==d){ b.day=d; b.nis=0; } if(b.month!==m){ b.month=m; b.mnis=0; }
+    return b;
+  }
+  function backupCap(){ var c=Number(cfg.backupCap); return c>0 ? c : 20; }              // shekels a day; the credit is about 24 a day
+  function backupMonth(){ var c=Number(cfg.backupMonth); return c>0 ? c : 600; }          // shekels a month, under the 200 dollars
+  function backupFull(){ var b=backupSpend(); return b.nis>=backupCap() || b.mnis>=backupMonth(); }
+  function backupSet(){ return !!cfg.backupKey && cfg.backupOn!==false; }
+  function backupReady(){ return backupSet() && brainHome() && navigator.onLine!==false && !backupFull(); }
+  function backupAdd(model, u){
+    if(!u) return 0;
+    var nis=(costUsd(model, u)+((u.server_tool_use||{}).web_search_requests||0)*.01)*NIS_PER_USD, b=backupSpend();
+    b.nis=Math.round((b.nis+nis)*10000)/10000; b.mnis=Math.round((b.mnis+nis)*10000)/10000;
+    try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){}
+    return nis;
+  }
+  function backupContext(){
+    var s="THE HOME COMPUTER IS OFF. You are running right now on your backup brain. Out of reach until it is back: his WhatsApp chats and their history, the long memory (the notes), the leads app, the insurance papers and the PC itself. The tools for them are not here. If he asks for one of these, say plainly in one sentence that it waits for the home computer; never guess what is in them and never say you did something there. Everything on the phone, his calendar and his mail work as usual. Keep answers short and do not start long jobs.";
+    if(!backupTold) s+=" He has not been told yet: begin this answer with a few words that the home computer is off and you are on the backup, then answer.";
+    return { type:"text", text:s };
+  }
+  function spendAdd(model, u){
+    if(!u) return 0;
+    var usd=costUsd(model, u);
     var sp=spendToday(); sp.nis=Math.round((sp.nis+usd*NIS_PER_USD)*10000)/10000; sp.calls++;
     var sm=spendMonth(); sm.nis=Math.round((sm.nis+usd*NIS_PER_USD)*10000)/10000;
     try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){}
@@ -1785,7 +1821,7 @@
     var realFetch=window.fetch;
     window.fetch=function(u, init){
       try{
-        if(brainHome() && String((u && u.url) || u).indexOf("https://api.anthropic.com")===0){
+        if(brainHome() && !(init && init.backupBrain===true) && String((u && u.url) || u).indexOf("https://api.anthropic.com")===0){
           // Nothing reaches the paid key while the brain is at home. What Atlas does by himself in the background
           // (a line unasked, tasks found in messages, who is waiting, a meeting's summary) asks the computer at home instead.
           var b=null; try{ b=JSON.parse(init && init.body); }catch(e){}
@@ -3176,7 +3212,7 @@
 
   // ---------- UI helpers ----------
   var STATUS_HE={ "TAP THE CORE TO SPEAK":"גע בליבה כדי לדבר", "ONLINE · TAP TO SPEAK":"מחובר · גע כדי לדבר", "LISTENING…":"מקשיב…", "THINKING…":"חושב…",
-                  "SPEAKING":"מדבר", "NO NETWORK":"אין רשת", "HOME IS NOT ANSWERING":"המחשב בבית לא עונה", "SAY “ATLAS”":"אמור ״אטלס״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
+                  "SPEAKING":"מדבר", "NO NETWORK":"אין רשת", "HOME IS NOT ANSWERING":"המחשב בבית לא עונה", "ON THE BACKUP BRAIN":"מוח גיבוי · המחשב כבוי", "SAY “ATLAS”":"אמור ״אטלס״", "ERROR":"שגיאה", "NO KEY":"חסר מפתח", "ADD A KEY IN SETTINGS":"הוסף מפתח בהגדרות" };
   setInterval(function(){ try{ var i=document.getElementById("input"), b=document.getElementById("sendBtn"); b.classList.toggle("full", !!(i && i.value.trim())); }catch(e){} }, 400);
   var MUTE_ON='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>', MUTE_OFF='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   function fitTicker(){
@@ -3220,7 +3256,7 @@
   var IDLE_LABEL=/^(TAP THE CORE TO SPEAK|ONLINE · TAP TO SPEAK|SAY “ATLAS”)$/;
   function showLabel(s, label){
       if(cfg.always && rec && !micBlocked && (label==="TAP THE CORE TO SPEAK" || label==="ONLINE · TAP TO SPEAK")) label="SAY “ATLAS”";
-      if(s==="idle" && window.coreFault && IDLE_LABEL.test(label)) label= window.coreFault==="net" ? "NO NETWORK" : "HOME IS NOT ANSWERING";
+      if(s==="idle" && window.coreFault && IDLE_LABEL.test(label)) label= window.coreFault==="net" ? "NO NETWORK" : backupReady() ? "ON THE BACKUP BRAIN" : "HOME IS NOT ANSWERING";
       if(isHe()) label=STATUS_HE[label] || label;
       statusEl.innerHTML=label;
       statusEl.classList.toggle("gold", s==="thinking");
@@ -3233,7 +3269,8 @@
     if(!now) faultSince=0; else if(!faultSince) faultSince=Date.now();
     var show= now && Date.now()-faultSince>=15000 ? now : "";
     if(show===(window.coreFault||"")) return;
-    window.coreFault=show; dbg("core-fault", show || "over"); core.classList.toggle("fault", !!show);
+    window.coreFault=show; dbg("core-fault", show || "over"); if(!show) backupTold=false;
+    window.coreSleep= !!show && !(show==="home" && backupReady()); core.classList.toggle("fault", window.coreSleep);
     var sys=document.getElementById("tSys"); if(sys) sys.textContent= show ? "OFFLINE" : "ONLINE";
     if(core.getAttribute("data-state")==="idle") showLabel("idle", "TAP THE CORE TO SPEAK");
   }
@@ -3679,8 +3716,8 @@
   // ({content, stop_reason} or {error}); onText gets every piece of text as it is written.
   // The tools a request carries. One place builds the list, so that the small request that keeps the standing
   // instructions loaded carries exactly the same list as a real one.
-  function toolsFor(turnModel, canClimb){
-    var tools=[];
+  function toolsFor(turnModel, canClimb, noHome){
+    var tools=[], stationOn=function(){ return !noHome && !!(cfg.stationUrl && cfg.stationToken); };
     // Haiku cannot run the newer search tool (it relies on programmatic tool calling), so it gets the basic one
     if(cfg.web) tools.push(/haiku/.test(turnModel) ? {type:"web_search_20250305", name:"web_search", max_uses:3} : {type:"web_search_20260209", name:"web_search"});
     tools=tools.concat(MEMORY_TOOLS, ACTION_TOOLS);
@@ -3743,18 +3780,19 @@
         .then(function(d){ dbg("brain-home", "warm "+(d && d.ok ? (d.warm ? "was open" : "opened") : "no")); }, function(){});
     }catch(e){}
   }
-  function claudeStream(body, onText, onTool){
+  function claudeStream(body, onText, onTool, backup){
     body.stream=true;
     var sentAt=performance.now();
     // With the brain at home, the same request goes to his computer (Claude Code on his subscription) and the
     // same kind of answer comes back, so every action runs here on the phone exactly as it always did.
-    var home=brainHome();
+    if(backup && body.tools){ var seenT={}; body.tools=body.tools.filter(function(x){ if(seenT[x.name]) return false; seenT[x.name]=1; return true; }); }      // a name given twice is refused by the service
+    var home=brainHome() && !backup, addUp= backup ? backupAdd : spendAdd;
     if(home) dbg("brain-home", "ask tools="+((body.tools||[]).length)+" msgs="+((body.messages||[]).length));
     return fetch(home ? cfg.stationUrl.replace(/[/]+$/,"")+"/brain/messages" : "https://api.anthropic.com/v1/messages",{
-      method:"POST",
+      method:"POST", backupBrain: backup===true,
       headers: home ? { "Content-Type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" } : {
         "Content-Type":"application/json",
-        "x-api-key":cfg.apiKey,
+        "x-api-key": backup ? cfg.backupKey : cfg.apiKey,
         "anthropic-version":"2023-06-01",
         "anthropic-dangerous-direct-browser-access":"true"
       },
@@ -3785,11 +3823,11 @@
           var u=ev.message && ev.message.usage;
           if(!turnUse.t1) turnUse.t1=Math.round(performance.now()-sentAt);               // the brain began to answer
           if(u){ turnUse.n++; turnUse.full+=u.input_tokens||0; turnUse.read+=u.cache_read_input_tokens||0; turnUse.write+=u.cache_creation_input_tokens||0; turnUse.hour=(turnUse.hour||0)+((u.cache_creation||{}).ephemeral_1h_input_tokens||0);
-            turnUse.nis=Math.round(((turnUse.nis||0)+spendAdd(body.model, u))*1000)/1000; }
+            turnUse.nis=Math.round(((turnUse.nis||0)+addUp(body.model, u))*1000)/1000; }
         } else if(ev.type==="message_delta"){
           if(ev.delta && ev.delta.stop_reason) data.stop_reason=ev.delta.stop_reason;
           if(ev.usage && ev.usage.output_tokens) turnUse.out=(turnUse.out||0)+ev.usage.output_tokens;
-          if(ev.usage && ev.usage.output_tokens) turnUse.nis=Math.round(((turnUse.nis||0)+spendAdd(body.model, { output_tokens:ev.usage.output_tokens }))*1000)/1000;
+          if(ev.usage && ev.usage.output_tokens) turnUse.nis=Math.round(((turnUse.nis||0)+addUp(body.model, { output_tokens:ev.usage.output_tokens, server_tool_use:ev.usage.server_tool_use }))*1000)/1000;
         } else if(ev.type==="error"){
           data.error=ev.error || { message:"The reply was cut off." };
         }
@@ -3814,6 +3852,50 @@
   }
 
   // ---------- the brain ----------
+  // "Atlas, how are you doing?" always means the check. Left to the brain it was sometimes heard as a question about his day
+  // (13 December, 09:20: the same two words brought him the way to his next meeting). So these exact words never reach the
+  // brain: the page checks and answers by itself, at once, and also when the home computer, and the brain with it, is off.
+  // Only the bare question counts. "How are things with Dani" or "what about the traffic" go to the brain as before.
+  function checkAsked(text){
+    var s=String(text||"").replace(/[?!.,;:"'״׳…-]/g," ").replace(/\s+/g," ").trim().replace(/^(היי |הי |אז |ו?תגיד )*(אטלס )?/,"").replace(/ (אטלס|אחי|עכשיו)$/,"").replace(/^(תגיד |אז )+/,"");
+    // "everything works" can also be his answer to a question Atlas asked, so after a question it is left to the brain
+    if(asksBack && /^(הכו?ל|אתה|כל המערכות) /.test(s)) return false;
+    return /^(מה ה?מצב( שלך| אצלך| מערכת| המערכת)?|(האם )?(הכו?ל|אתה|כל המערכות) (עובדת?|עובדות|תקינות|תקין|פועל|פועלות)( אצלך| אצלנו)?|(תעשה |תריץ )?בדיקה עצמית|תבדוק (את )?עצמך|תבדוק שהכו?ל (עובד|תקין)|יש (לך )?תקלות?|מצב מערכת|self check|status check|system status)$/i.test(s);
+  }
+  var CHECK_HE={
+    "the home computer does not answer":["המחשב בבית לא עונה","אז אין לי זיכרון ארוך ואין וואטסאפ"],
+    "the way from the phone to the home computer":["הדרך מהטלפון למחשב בבית נפלה",""],
+    "his WhatsApp copy at home":["הוואטסאפ בבית לא עובד","אז הודעות חדשות לא נקראות"],
+    "the WhatsApp assistant at home":["העוזר של הוואטסאפ לא עובד","אז אין טיוטות ומשימות חדשות"],
+    "the link to his WhatsApp":["החיבור לוואטסאפ שלך נותק","ואם הוא לא חוזר, צריך לחבר אותו שוב מהטלפון"],
+    "your good hearing at home":["השמיעה בבית לא עובדת","אז אני שומע אותך פחות טוב"],
+    "your voice at home":["הקול בבית לא עובד","אז אני מדבר בקול אחר"],
+    "the guard that restarts fallen parts at home":["השומר בבית לא עובד","אז מה שנופל לא חוזר לבד"],
+    "the connection to his Google mail and files":["החיבור למייל ולקבצים של גוגל לא עובד",""],
+    "the permission to read the calendar on the phone":["אין לי הרשאה ליומן בטלפון",""] };
+  var CHECK_FINE=["הכול עובד. בדקתי, לא ניחשתי.","הכול תקין. אין לי על מה להתלונן, וזה חבל.","הכול עובד. גם אני הופתעתי."], checkTurn=0;
+  function checkLine(o){
+    if(!isHe()) return o.all_good ? "Everything works. I checked." : o.broken.length ? "Not working: "+o.broken.map(function(b){ return b.what; }).join(", ")+"." : "What I could check works. Not checked: "+o.not_checked.join(", ")+".";
+    if(o.all_good) return CHECK_FINE[checkTurn++ % CHECK_FINE.length];
+    if(!o.broken.length) return "מה שבדקתי עובד, אבל לא הכול נבדק. מה שחסר מסומן על המסך.";
+    var b=o.broken[0], he=CHECK_HE[b.what]||[b.what,""], since=String(b.since||"").replace(/^today /,"מאז ").replace(/^yesterday /,"מאתמול ב-").replace(/^(\d+\/\d+) /,"מאז $1 בשעה ");
+    var s=he[0]+(since && since!=="unknown" ? " "+since : "")+(he[1] ? ", "+he[1] : "")+".";
+    if(b.what==="the home computer does not answer" && backupReady()) s+=" אני עונה לך ממוח הגיבוי.";
+    if(/restarts it by itself/.test(b.comes_back)) s+=" זה אמור לחזור לבד תוך עשר דקות.";
+    if(o.broken.length>1) s+=" ויש עוד "+(o.broken.length===2 ? "תקלה אחת" : (o.broken.length-1)+" תקלות")+" על המסך.";
+    return s;
+  }
+  function checkAnswer(){
+    var mine=lastAskAt; dbg("self-check", "asked plainly");
+    setState("thinking","THINKING…");
+    return selfCheck().catch(function(){ return { all_good:false, broken:[], not_checked:["the check itself"] }; }).then(function(o){
+      if(lastAskAt!==mine || core.getAttribute("data-state")!=="thinking") return;            // he went on to something else meanwhile
+      var line=checkLine(o); trueWake();
+      history.push({ role:"assistant", content:line }); addMsg("jervis", line); vaultLog("nova", line);
+      lastSpoken=line; asksBack=false;
+      if(cfg.speak) speak(line); else { setState("idle","TAP THE CORE TO SPEAK"); afterSpeak(); }
+    });
+  }
   function ask(text, hidden){
     if(!text) return;
     closeMic();     // the microphone is shut the moment something is sent, so he never hears himself
@@ -3829,6 +3911,7 @@
     history.push({role:"user", content: att.length ? att.map(function(x){ return x.block; }).concat([{ type:"text", text:forBrain }]) : forBrain });
     if(!hidden) vaultLog("me", text);
     if(history.length>16) history=history.slice(-16);
+    if(!hidden && !att.length && !showOn() && checkAsked(text)){ checkAnswer(); return; }
 
     if(!cfg.apiKey && !brainHome()){
       setState("idle","NO KEY");
@@ -3846,7 +3929,9 @@
     var overToday=overHard() && !/בכל זאת|go on anyway/i.test(String(text||""));
     var turnModel= (askedStrong && !overToday) ? cfg.model : modelNow();
     var canClimb= turnModel!==cfg.model && !overToday, triedStrong=false;
-    var tools=toolsFor(turnModel, canClimb);
+    var mineAt=lastAskAt, back= window.coreFault==="home" && backupReady();        // home is known to be off: straight to the backup
+    if(back) dbg("backup", "straight");
+    var tools=toolsFor(turnModel, canClimb, back);
     var hops=0; // guards the budget tool loop
     turnTrace=[]; turnT0=performance.now(); turnUse={ n:0, full:0, read:0, write:0 };
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
@@ -3854,7 +3939,20 @@
     var useModel=turnModel, lvNow=spendLevel(), goOn=/בכל זאת|תמשיך|go on anyway/i.test(String(text||""));
     var maxHops= (overHard() && !goOn) ? 6 : 90;   // a whole reading job inside an app takes many small steps
     try{ var mpNow=memParts(); turnUse.ctx=[mpNow.slow.length, mpNow.fast.length]; }catch(e){}
-    var sysNow=systemPrompt(), plainCache=false, headDone=false, headBuf="", faced=false, hopSaid="", fast=false, quick="", acked=false, over=false, proving=false, proved=false, firstReply="", proofSaid="";
+    var sysNow=systemPrompt(); if(back) sysNow.push(backupContext());
+    // Home failed on the first step and nothing was said or done yet. Only if the computer itself is silent too does the
+    // backup take the same words over; a computer that is on and merely stumbled is told as before. True = it is handled here.
+    function toBackup(why){
+      if(back || hops>0 || streamed || !backupReady()) return false;
+      station("/ping", {}, 4000).then(function(){ return true; }, function(){ return false; }).then(function(up){
+        if(lastAskAt!==mineAt && !hidden){ thinking.remove(); return; }                    // he has already gone on to something else
+        if(up || !backupReady()){ thinking.remove(); stopSpeaking(); setState("idle","ERROR"); homeDown(why); return; }
+        back=true; vaultUp=false; faultSince=1; faultLook(); dbg("backup", "took over: "+String(why).slice(0,40));
+        tools=toolsFor(turnModel, canClimb, true); sysNow=systemPrompt(); sysNow.push(backupContext()); live=""; send();
+      });
+      return true;
+    }
+    var plainCache=false, headDone=false, headBuf="", faced=false, hopSaid="", fast=false, quick="", acked=false, over=false, proving=false, proved=false, firstReply="", proofSaid="";
     // He already said his line and the action went through: there is nothing left to ask the brain, so the
     // second request, two or three seconds of silence, is not made. Only for notes nothing comes back from,
     // and for a few actions whose success is plain; anything else, or a failure, takes the usual second step.
@@ -3926,7 +4024,7 @@
         // an action begins: whatever he wrote before it is a finished line, so it is spoken while the action runs
         if(!headDone && headBuf){ headDone=true; var t=takeFace(headBuf); if(t){ streamed=true; live+=t; hopSaid+=t; markText(); if(voice) voice.push(t); } }
         if(voice && voice.flush && clean(hopSaid).trim()) voice.flush();
-      })
+      }, back)
       .then(function(data){
         if(data.error && useModel===LIGHT_MODEL && cfg.model!==LIGHT_MODEL && !triedStrong && !/credit|billing|authentication|api[- ]key/i.test(String(data.error.message||""))){
           triedStrong=true; dbg("brain", "light failed: "+String(data.error.message||"").slice(0,90)); climb("the light brain failed"); return;   // never leave him without an answer
@@ -3939,6 +4037,12 @@
         if(data.error && !plainCache && /cache|ttl/i.test(String(data.error.message||""))){
           plainCache=true; dbg("cache-refused", String(data.error.message||"").slice(0,120));
           send(); return;
+        }
+        if(data.error && !back && brainHome() && data.error.message==="The brain at home did not answer." && toBackup("no answer")) return;
+        if(data.error && back){
+          thinking.remove(); stopSpeaking(); setState("idle","ERROR");
+          var bm=String(data.error.message||""), bw= /credit|billing|usage limit|spend/i.test(bm) ? "credit" : /authentication|api[- ]key|permission/i.test(bm) ? "key" : "other";
+          turnEnd("backup-error: "+bw, 0); backupFail(bw); return;
         }
         if(data.error){
           thinking.remove(); stopSpeaking();
@@ -4047,7 +4151,7 @@
           try{ startListening(true); }catch(e){}
           return;
         }
-        trueWake();
+        trueWake(); if(back) backupTold=true;
         turnEnd(fast ? "fast" : (data.stop_reason==="tool_use" ? "ran-out-of-steps" : (data.stop_reason||"end")), reply.length);
         history.push({role:"assistant", content:reply});
         // keep the tail of this conversation so the next session can pick up from it
@@ -4064,9 +4168,11 @@
         }
       })
       .catch(function(){
+        if(!back && brainHome() && toBackup("network")) return;
         thinking.remove(); stopSpeaking();
         setState("idle","ERROR");
         turnEnd("network-error", 0);
+        if(back){ backupFail("net"); return; }
         if(brainHome()){ homeDown("network"); return; }
         addMsg("error","I couldn't reach my brain. Check your connection — and note browser ad-blockers can block the Anthropic API.");
     });
@@ -6028,8 +6134,13 @@
     return "(For you, not said by him. A moment ago you yourself said this to him, unasked: "+fresh.map(function(x){ return "«"+x.t+"»"; }).join(" then ")+". His words below come right after that. If they are short, such as yes, no, later, not now, a name or a time, they are his answer to what you said: act on it as such and never ask him what he is answering.)\n";
   }
   // The computer at home did not answer a turn: he hears why in one line, instead of silence.
+  function backupFail(why){
+    var t= why==="credit" ? "המחשב בבית כבוי, והקרדיט של מוח הגיבוי נגמר." : why==="key" ? "המחשב בבית כבוי, והמפתח של מוח הגיבוי לא התקבל." : why==="net" ? "אין לי רשת כרגע." : "המחשב בבית כבוי, וגם מוח הגיבוי לא ענה. נסה שוב.";
+    dbg("backup", "failed "+why); addMsg("error", t);
+    try{ sayAloud(t); }catch(e){}
+  }
   function homeDown(why){
-    var t = navigator.onLine===false ? "אין לי רשת כרגע." : (/^brain:/.test(why) ? "המוח בבית לא הצליח לענות. נסה שוב." : "המחשב בבית לא עונה.");
+    var t = navigator.onLine===false ? "אין לי רשת כרגע." : (/^brain:/.test(why) ? "המוח בבית לא הצליח לענות. נסה שוב." : backupSet() && backupFull() ? "המחשב בבית לא עונה, ומוח הגיבוי הגיע לתקרה שלו." : "המחשב בבית לא עונה.");
     dbg("home-down", why); addMsg("error", t);
     if(!/^brain:/.test(why)) vaultRefresh();                 // is it home itself, or only this answer? the core shows the truth
     try{ sayAloud(t); }catch(e){}
@@ -6106,6 +6217,7 @@
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
     $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead; $("#cfgAutoTasks").checked=cfg.autoTasks;
     $("#cfgBrainKey").value=cfg.brainToken; $("#brainInfo").textContent= cloudOn() ? "Connected to "+cfg.brainUrl.replace(/^https:\/\//,"")+"." : "Not connected."; $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? "Paired"+(vaultUp ? " and reachable." : ", but the computer is not answering right now.")+" Paste a new code to change it, or type OFF to unpair." : "Not paired."; $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
+    try{ var bs=backupSpend(); $("#cfgBackup").value=cfg.backupKey||""; $("#backupInfo").textContent= !cfg.backupKey ? "לא מוגדר." : "היום "+bs.nis.toFixed(1)+" ₪ מתוך "+backupCap()+", החודש "+bs.mnis.toFixed(1)+" ₪ מתוך "+backupMonth()+" (הערכה)."; }catch(e){}
     $("#cfgGKey").value=cfg.gKey||""; $("#cfgGVoice").value=cfg.gVoice||"Charon";
     try{ pVoiceFill(); }catch(e){}
     try{ var gm=gMonth(); $("#gTryInfo").textContent= cfg.gKey ? L("Used this month: ","נוצלו החודש: ")+gm.chars.toLocaleString()+" / 1,000,000" : ""; }catch(e){}
@@ -6140,6 +6252,7 @@
       if(!ok){ addMsg("error",L("That pairing code is wrong, used or expired.","קוד הצימוד שגוי, כבר נוצל או שפג תוקפו.")); return; }
       vaultRefresh().then(function(){ addMsg("jervis", vaultUp ? L("Paired. My long memory is connected.","צומדתי. הזיכרון הארוך שלי מחובר.") : L("Paired, but the home computer is not answering right now.","צומדתי, אבל המחשב בבית לא עונה כרגע.")); });
     }); else vaultRefresh(); cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
+    cfg.backupKey=$("#cfgBackup").value.trim();
     cfg.gKey=$("#cfgGKey").value.trim(); cfg.gVoice=$("#cfgGVoice").value||"Charon"; gDown=0;
     try{ cfg.pVoice=$("#cfgPVoice").value||""; pVoiceSet(cfg.pVoice); }catch(e){}
     cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
@@ -6307,7 +6420,7 @@
       return s==="thinking" ? { speed:4.2, energy:1.7, pulse:.03, heat:1, wob:2, sig:60, volt:12 }
            : s==="listening" ? { speed:1.5, energy:1.6, pulse:.05, heat:0, wob:1.35, sig:24, volt:4 }
            : s==="speaking" ? { speed:1.3, energy:1.65, pulse:.015, heat:.25, wob:1.3, sig:40, volt:22 }
-           : window.coreFault ? { speed:.3, energy:.5, pulse:.01, heat:0, wob:.5, sig:2, volt:0 }      // home or the network is gone: the body is nearly asleep
+           : window.coreSleep ? { speed:.3, energy:.5, pulse:.01, heat:0, wob:.5, sig:2, volt:0 }      // home or the network is gone: the body is nearly asleep
            : { speed:1, energy:1.12, pulse:.032, heat:0, wob:1, sig:12, volt:.7 };
     }
     var RIM={ idle:[120,170,255], listening:[110,225,255], thinking:[255,176,96], speaking:[190,225,255] }, rimC=[120,170,255], voiceGlow=0, hear=0;
