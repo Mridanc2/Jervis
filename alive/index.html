@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v172" />
+<meta name="jervis-build" content="v173" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -139,6 +139,11 @@
   .waiting .wn i{font-style:normal;color:var(--txt-dim);font-size:13px}
   .waiting .wt{color:var(--txt-dim);font-size:13px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .waiting .msgmenu button{text-align:start;white-space:normal}
+  #ready .wbody{max-height:31vh;scrollbar-width:thin;scrollbar-color:var(--cyan-deep) transparent}
+  #ready .wn{color:var(--hi);font-size:15px}
+  #ready .rwhy,#ready .rmiss{color:var(--txt-dim);font-size:13px;margin-top:2px}
+  #ready .rmiss{color:#ffb347}
+  #ready .rtext{color:var(--txt);font-size:14.5px;line-height:1.5;margin-top:6px;white-space:pre-wrap}
   .waiting .msgmenu button.on{color:#04222c;background:var(--cyan);border-color:var(--cyan)}
   .msgmenu{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
   .msgmenu button{background:rgba(127,219,255,.07);border:1px solid var(--line);color:var(--cyan-soft);font:inherit;font-size:13px;padding:8px 11px;cursor:pointer}
@@ -380,6 +385,7 @@
       <div class="ticker" id="ticker"></div>
 
       <div class="waiting" id="waiting"></div>
+      <div class="waiting" id="ready"></div>
       <div class="meetbar" id="meetbar"></div>
 
       <div class="log" id="log"></div>
@@ -1183,7 +1189,7 @@
   ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most three times a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+      input_schema:{ type:"object", properties:{ brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most three times a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Set an alarm in the phone's own clock, the kind that rings even when the phone is silent. Use it for waking up; for anything else during the day use reminder_set.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), label:strProp("A short label for the alarm") }, required:["time"] } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -1251,6 +1257,7 @@
       else return { error:"The time must look like 06:30, or be 'off'." };
       armBrief();
     }
+    if(inp.ready_card!==undefined){ cfg.readyCard=!!inp.ready_card; done.ready_card=cfg.readyCard; if(cfg.readyCard) readyAt=0; readyDraw(); }
     if(inp.come_to_me!==undefined){ cfg.pulse=!!inp.come_to_me; done.come_to_me=cfg.pulse; }
     if(inp.drive_music!==undefined){
       var dm=String(inp.drive_music).trim();
@@ -4683,6 +4690,80 @@
     waitQ=waitQ.filter(function(m){ return !sameWho(m.from, who); });
     if(waiting.length!==n) waitDraw();
   }
+  // ---------- "I prepared for you": one silent card ----------
+  // His WhatsApp bot at home already writes drafts for clients who wait, follow-ups and leads that cooled, but they were
+  // seen only when he asked. Now up to three of them lie ready on the screen (his yes, 13 December 2026). Silent on
+  // purpose: no voice, no sound, no notification, and closed it shows a number only, never a client's name. Nothing is sent
+  // from here: the button opens WhatsApp with the words ready and he presses send. cfg.readyCard=false turns it off.
+  var ready=[], readyOpen=false, readyAt=0, readyBusy=false;
+  function readyMem(){ var r=mem.ready; if(!r || r.day!==today()) r=mem.ready={ day:today(), hide:{} }; return r; }
+  function readyPick(d){
+    var hide=readyMem().hide, seen={}, out=[];
+    var take=function(list, kind, most, line){
+      var n=0;
+      (Array.isArray(list) ? list : []).forEach(function(x){
+        var text=String(x.draft_reply||x.draft_message||"").trim(), ph=String(x.phone||"").replace(/\D/g,""), key=ph.slice(-9);
+        if(out.length>=3 || n>=most || !text || ph.length<9 || seen[key] || hide[key]) return;
+        seen[key]=1; n++; out.push({ key:key, kind:kind, who:String(x.name||x.phone), phone:x.phone, text:text, line:line(x), miss:String(x.draft_leaves_out||"").trim() });
+      });
+    };
+    take(d.waiting_for_his_answer, "wait", 3, function(x){ return L("waiting since ","מחכה לתשובה מאז ")+String(x.waiting_since||""); });
+    take(d.follow_ups_today, "follow", 2, function(x){ return L("planned for today: ","תכננת להיום: ")+String(x.planned_step||""); });
+    take(d.cooled_leads, "cool", 1, function(x){ return x.days_without_progress ? L(x.days_without_progress+" days without progress","כבר "+x.days_without_progress+" ימים בלי התקדמות") : L("no progress lately","בלי התקדמות לאחרונה"); });
+    return out;
+  }
+  function readyDrop(it, how){
+    readyMem().hide[it.key]=how; memSave(); dbg("ready", how+" "+it.kind);
+    ready=ready.filter(function(x){ return x.key!==it.key; }); if(!ready.length) readyOpen=false;
+    readyDraw();
+  }
+  function readyDraw(){
+    var box=document.getElementById("ready"); if(!box) return;
+    box.textContent="";
+    var on=ready.length>0 && cfg.readyCard!==false && !showOn();
+    box.classList.toggle("has", on); if(!on) return;
+    var mk=function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined){ e.textContent=text; e.dir="auto"; } return e; };
+    var head=mk("button","whead"); head.type="button"; head.dir=isHe() ? "rtl" : "ltr";
+    var n=ready.length; head.appendChild(mk("b","",L("Prepared for you","הכנתי לך")));
+    head.appendChild(mk("span","", n===1 ? L("one thing is ready","דבר אחד מוכן") : L(n+" things are ready",n+" דברים מוכנים")));
+    head.appendChild(mk("em","",readyOpen ? "▴" : "▾"));
+    head.onclick=function(){ readyOpen=!readyOpen; if(readyOpen) dbg("ready", "looked n="+ready.length); readyDraw(); };
+    box.appendChild(head); if(!readyOpen) return;
+    var body=mk("div","wbody"); body.dir=isHe() ? "rtl" : "ltr";
+    ready.forEach(function(it){
+      var c=mk("div","wp"), who=mk("div","wn",it.who); c.appendChild(who); c.appendChild(mk("div","rwhy",it.line)); c.appendChild(mk("div","rtext",it.text));
+      if(it.miss) c.appendChild(mk("div","rmiss",L("Missing: ","חסר: ")+it.miss));
+      var row=mk("div","msgmenu"), add=function(label, cls, act){ var b=mk("button",cls,label); b.type="button"; b.onclick=act; row.appendChild(b); };
+      add(L("Open in WhatsApp","פתח בוואטסאפ"), "on", function(){
+        var url=actionLink("whatsapp", it.phone, it.text), went=false;
+        try{ went=canOpenNow() && window.NovaNative.openLink(url); }catch(e){}
+        if(!went) try{ went=!!window.open(url, "_blank"); }catch(e){}
+        if(went) readyDrop(it, "opened"); else dbg("ready", "could not open");
+      });
+      add(L("Not now","לא עכשיו"), "", function(){ readyDrop(it, "later"); });
+      c.appendChild(row); body.appendChild(c);
+    });
+    box.appendChild(body);
+  }
+  function readyDue(){
+    var h=new Date().getHours();
+    return cfg.readyCard!==false && stationOn() && !readyBusy && !document.hidden && h>=8 && h<21 && !nightOn() && !convo && !readyOpen && Date.now()-readyAt>2*3600000;
+  }
+  function readyLook(){
+    if(!readyDue()){ if(ready.length && (mem.ready||{}).day!==today()){ ready=[]; readyOpen=false; readyDraw(); } return; }
+    readyBusy=true; readyAt=Date.now();
+    station("/work/queue", { list:true }, 90000).then(function(d){
+      readyBusy=false;
+      if(!d || d.error){ readyAt=Date.now()-100*60000; dbg("ready", "no answer"); return; }     // again in twenty minutes
+      if(readyOpen) return;                                                                     // never change it under his finger
+      ready=readyPick(d); dbg("ready", "n="+ready.length+(ready.length ? " "+ready.map(function(x){ return x.kind; }).join(",") : "")); readyDraw();
+    }, function(){ readyBusy=false; readyAt=Date.now()-100*60000; dbg("ready", "no answer"); });
+  }
+  setTimeout(readyLook, 25000); setInterval(readyLook, 5*60000);
+  var readyHid=false;                                          // guests in the room: the card leaves the screen with the show
+  setInterval(function(){ var s=showOn(); if(s!==readyHid){ readyHid=s; if(s) readyOpen=false; readyDraw(); } }, 1500);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(readyLook, 4000); });
+
   function waitDraw(){
     var box=document.getElementById("waiting"); if(!box) return;
     box.innerHTML="";
