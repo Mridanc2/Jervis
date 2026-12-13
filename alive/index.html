@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v185" />
+<meta name="jervis-build" content="v186" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
@@ -321,6 +321,7 @@
   body.desk header{padding:14px 28px 8px;align-items:center} body.desk .brand{font-size:15px;flex:1} body.desk .telemetry{flex:1;justify-content:flex-end;letter-spacing:0}
   body.desk #ready,body.desk #waiting,body.desk .telemetry .stat,body.desk .panel>.p-block,body.desk .ticker{display:none}
   body.desk #deskClock{display:block;direction:rtl;text-align:center;font:200 34px/1 var(--fx);color:#eef6fb;font-variant-numeric:tabular-nums} #deskClock small{font-size:16px;font-weight:400;color:var(--soft);margin-inline-start:12px}
+  body.desk #deskClock{display:flex;align-items:center;justify-content:center;white-space:nowrap} body.desk #deskWhole{margin-inline-start:14px;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:rgb(var(--sun)/.13);color:rgb(var(--sun));font-size:15px;cursor:pointer} body.desk #deskWhole:hover{background:rgb(var(--sun)/.26)}
   body.desk #deskNames,body.desk #deskHouse{display:flex;direction:rtl;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:rgba(255,255,255,.07);color:#eef6fb;font-size:15px;letter-spacing:0;cursor:pointer;white-space:nowrap}
   body.desk #deskNames:hover,body.desk #deskHouse:hover{background:rgba(255,255,255,.15)}
   #deskHouse i{width:8px;height:8px;border-radius:50%;background:#6fe3a5;box-shadow:0 0 10px #6fe3a5} body.desk #deskHouse.bad{background:rgba(255,178,74,.16);color:#ffd08a} #deskHouse.bad i{background:#ffb24a;box-shadow:0 0 10px #ffb24a}
@@ -355,7 +356,7 @@
   body.desk #fxToast:has(button){padding-block:8px;padding-inline-end:10px} #fxFocus input:placeholder-shown{direction:rtl} .frow .fp{white-space:nowrap;flex:none}
   body.desk.fxf .panel{opacity:0;visibility:hidden;pointer-events:none} body.desk.fxf .panel:last-child{translate:70px 0} body.desk.fxf .panel:first-child{translate:-70px 0} body.desk.fxf .center{margin:0 67vw 0 1vw} body.desk.fxf .stage{--core:clamp(150px,min(27vh,15vw),300px)} body.desk.fxf #fxEv button{opacity:0;visibility:hidden}
   @media(max-height:800px){.fb{padding:10px 20px 10px} .fig{font-size:36px} .fflow i{width:8px;height:8px} .fflow p{gap:4px;min-height:8px} .fflow b{font-size:24px} .fit{padding:4px 0} body.desk .fxside{gap:12px}}
-  @media(max-width:1250px){.fb{padding-inline:16px} .fig{font-size:34px} .fig small{font-size:14px;margin-inline-start:5px} .fflow span{font-size:13.5px}}
+  @media(max-width:1250px){#deskClock small{display:none} .fb{padding-inline:16px} .fig{font-size:34px} .fig small{font-size:14px;margin-inline-start:5px} .fflow span{font-size:13.5px}}
   /* the shops' board, opened: the same working parts as before */
   #fxShop{display:none} body.desk #fxShop:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px;align-items:start}
   #fxShop .dk{display:block;background:rgb(255 255 255/.055);border-radius:4px 22px 4px 22px;padding:17px 20px} #fxShop .dk h2{margin:0 0 8px;font-size:19px;font-weight:500;color:rgb(var(--h))} #fxShop .dk p{margin:7px 0 0;color:var(--soft);font-size:16px} #fxShop .dk p.dkold{color:#ffc27a}
@@ -408,7 +409,7 @@
   <canvas id="dkSky" aria-hidden="true"></canvas>
   <header>
     <div class="brand">A&middot;T&middot;<b>L</b>&middot;A&middot;S<span id="brandVer" style="display:block;margin-top:4px;font-size:8px;font-weight:400;letter-spacing:.2em;color:var(--txt-dim);text-shadow:none"></span></div>
-    <div id="deskClock"></div>
+    <div id="deskClock"><span id="deskTime"></span><button type="button" id="deskWhole"></button></div>
     <div class="telemetry">
       <button type="button" id="deskHouse"></button>
       <div class="stat hideS">SYS <b id="tSys">ONLINE</b></div>
@@ -5226,6 +5227,7 @@
     if(!stationOn() || Date.now()-fx.cliAt<60000) return; fx.cliAt=Date.now();
     station("/leads/read", { query:"" }, 30000).then(function(d){ fx.cliFail=!(d && Array.isArray(d.open_leads)); if(!fx.cliFail) fx.cli=d.open_leads; else fx.cliAt=0; fxFocus(); }, function(){ fx.cliFail=true; fx.cliAt=0; fxFocus(); });
   }
+  function fxLate(l){ return l.filter(function(x){ return x.late; }).concat(l.filter(function(x){ return !x.late; })); }      // the number on the board counts the late ones, so they come first
   function fxMsgs(){ return desk.d && desk.d.queue ? readyPick(desk.d.queue, true) : null; }
   function fxDay(d){ var t=new Date(), p=String(d||"").split("-"), q; if(p.length!==3) return ""; q=Math.round((new Date(+p[0],p[1]-1,+p[2])-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5); return q===0 ? "היום" : q===1 ? "מחר" : q===-1 ? "מאתמול" : (+p[2])+"."+(+p[1]); }
   function fxDue(x){ return (x.late ? "באיחור" : x.today ? "היום" : x.due ? fxDay(x.due) : "")+(x.unsure ? (x.due ? ", " : "")+"אולי טופל" : ""); }
@@ -5269,7 +5271,7 @@
     b=fxBoard("prom", 1.6, P ? String(P.late||P.open) : "–", P ? (P.late ? "באיחור" : "פתוחות") : ""); R.appendChild(b);
     if(!P) b.appendChild(deskEl("p","fnote", !stationOn() ? fxWait("") : fx.pFail ? "המחשב בבית לא ענה." : "טוען…"));
     else if(!P.items.length) b.appendChild(deskEl("p","fnote", P.reading_now ? "קורא עכשיו את השיחות." : "אין הבטחות פתוחות."));
-    else P.items.slice(0,8).forEach(function(x){ fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.what : "הבטחה פתוחה", fxDue(x), open ? fxBtn("","orbt fact",function(ev){ fxMark(x,"done",ev.currentTarget); },"בוצע: "+x.what) : null); });
+    else fxLate(P.items).slice(0,8).forEach(function(x){ fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.what : "הבטחה פתוחה", fxDue(x), open ? fxBtn("","orbt fact",function(ev){ fxMark(x,"done",ev.currentTarget); },"בוצע: "+x.what) : null); });
     var M=fxMsgs(), live=M && M.filter(function(x){ return !x.hid; }); b=fxBoard("msg", 1, M ? String(live.length) : "–", M ? "מחכות לך" : ""); R.appendChild(b);
     if(!M) b.appendChild(deskEl("p","fnote",fxWait("הבוט של הוואטסאפ לא ענה."))); else if(!live.length) b.appendChild(deskEl("p","fnote","אין הודעות שמחכות."));
     else live.slice(0,5).forEach(function(x){ fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : ""); });
@@ -5315,7 +5317,7 @@
     if(k==="prom"){
       var P=fx.p; if(!P){ say(!stationOn() ? fxWait("") : fx.pFail ? "המחשב בבית לא ענה." : "טוען…"); return; }
       if(!P.items.length) say(P.reading_now ? "קורא עכשיו את השיחות. תוך דקה או שתיים תופיע כאן הרשימה." : "אין הבטחות פתוחות."); g=grid();
-      P.items.forEach(function(x){
+      fxLate(P.items).forEach(function(x){
         var c=fxCard(x.late, fxDue(x), x.name||x.phone, [[x.what],["כתבת ב-"+x.said_at+": ״"+x.said+"״","q"]]), t=fxText(c,"p"+x.id,x.draft||"","הודעה ל"+(x.name||x.phone));
         fxActs(c,[ fxBtn("בוצע","fp go",function(){ fxMark(x,"done",c); }), x.phone ? fxBtn("וואטסאפ","fp",function(){ if(fxWa(x.phone,t.value)) fxToast("ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח. אחרי ששלחת סמן כאן בוצע."); }) : null, fxBtn("מחר","fp",function(){ fxMark(x,"later"); }), fxBtn("הסר","fp",function(){ fxMark(x,"drop"); },"להסיר מהרשימה, לא רלוונטי") ]); g.appendChild(c);
       });
@@ -5403,6 +5405,7 @@
     var all=(P && P.events || []).filter(function(e){ return !e.allDay && e.end>e.begin; }).map(function(e){ return { a:Math.max(0,(e.begin-z)/36e5), b:Math.min(24,(e.end-z)/36e5), e:e }; }).filter(function(v){ return v.b>7 && v.a<22; }); fx.ev=all;
     var shown=all.length>6 ? all.filter(function(v){ return v.e.end>now; }).slice(0,6) : all;
     shown.forEach(function(v){ var b=fxBtn("", v.e.end<now ? "past" : "", function(){ fxShow("day"); }); b.appendChild(deskEl("b","",hm(new Date(v.e.begin)))); b.appendChild(deskEl("span","",desk.show ? v.e.title||"אירוע" : "אירוע")); b._h=(Math.max(7,v.a)+Math.min(22,v.b))/2; box.appendChild(b); });
+    var whole=(P && P.events || []).filter(function(e){ return e.allDay; }).length, w=fxId("deskWhole"); if(w) w.textContent= whole ? (whole===1 ? "אירוע אחד לכל היום" : whole+" אירועים לכל היום") : "היום שלי";
     fx.evKey=shown.length+(desk.show ? "s" : "h")+now; sky.key="";
   }
   function fxEvPlace(cx, cy, rr){
@@ -5496,11 +5499,11 @@
   (function(){
     if(window.NovaNative) return;
     document.getElementById("deskNames").onclick=deskNames;
-    fxId("fxNames").onclick=deskNames; fxId("fxBack").onclick=fxHide; fxId("deskHouse").onclick=function(){ fxShow("home"); };
+    fxId("fxNames").onclick=deskNames; fxId("fxBack").onclick=fxHide; fxId("deskHouse").onclick=function(){ fxShow("home"); }; fxId("deskWhole").onclick=function(){ fxShow("day"); };
     document.addEventListener("keydown", function(e){ if(e.key==="Escape" && fx.open && !shops.form && !document.querySelector(".modal.show,.modal.open")) fxHide(); });
     document.addEventListener("pointermove", function(e){ sky.mx=e.clientX/window.innerWidth-.5; sky.my=e.clientY/window.innerHeight-.5; }, { passive:true });
     var fxSize=0; window.addEventListener("resize", function(){ clearTimeout(fxSize); fxSize=setTimeout(function(){ if(deskOn()) fxBoards(); sky.key=""; }, 250); });
-    var fxTick=function(){ var n=new Date(), c=fxId("deskClock"); c.textContent=hm(n); c.appendChild(deskEl("small","",n.toLocaleDateString("he-IL",{ weekday:"long", day:"numeric", month:"long" }))); }; fxTick(); setInterval(fxTick, 5000);
+    var fxTick=function(){ var n=new Date(), c=fxId("deskTime"); c.textContent=hm(n); c.appendChild(deskEl("small","",n.toLocaleDateString("he-IL",{ weekday:"long", day:"numeric", month:"long" }))); }; fxTick(); setInterval(fxTick, 5000);
     var touched=function(){ desk.touch=Date.now(); };
     ["pointerdown","pointermove","keydown"].forEach(function(k){ document.addEventListener(k, touched, { passive:true }); });
     setInterval(function(){
