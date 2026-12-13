@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v175" />
+<meta name="jervis-build" content="v176" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1975,15 +1975,66 @@
     else if(calendar===true) fine.push("the phone's calendar");
     return { all_good:!broken.length && !unknown.length, broken:broken, not_checked:unknown, working:fine };
   }
+  // What he checks, on the screen, in the look of the introduction show (he asked for it on 13 December 2026). Every line waits
+  // as "checking" and turns only when its own answer is in, so a tick is never drawn before it is true. It fades by itself.
+  var CHECK_ROWS=[["home","המחשב בבית"],["voice","הקול"],["ears","השמיעה"],["wa","הוואטסאפ"],["guard","השומר"],["google","המייל והקבצים בגוגל"],["cal","היומן בטלפון"]];
+  // each row: 1 works, 0 does not, -1 could not be checked
+  function homeRows(home){
+    if(home==="none") return { home:-1, voice:-1, ears:-1, wa:-1, guard:-1 };
+    if(!home) return { home:0, voice:-1, ears:-1, wa:-1, guard:-1 };
+    if(!Array.isArray(home.parts)) return { home:1, voice:-1, ears:-1, wa:-1, guard:-1 };
+    var by={}; home.parts.forEach(function(p){ by[p.name]=!!p.up; });
+    var one=function(n){ return by[n]===undefined ? -1 : by[n] ? 1 : 0; };
+    return { home: by.tunnel===false ? 0 : 1, voice:one("voice"), ears:one("ears"), guard:home.guard_working ? 1 : 0,
+      wa: by["whatsapp link"]===undefined ? -1 : (by["whatsapp link"] && by["whatsapp tasks"] && by["whatsapp signed out"]!==false) ? 1 : 0 };
+  }
+  var checkBox=null;
+  function checkBoard(withCal){
+    if(showOn()) return { set:function(){}, end:function(){} };            // the show has its own board
+    try{ if(checkBox) checkBox.remove(); }catch(e){}
+    var box=document.createElement("div"), cells={}, waiting=[], busy=false, over=null; checkBox=box;
+    box.id="checkBoard"; box.setAttribute("aria-hidden","true"); box.style.cssText=STAGE_CSS; document.body.appendChild(box);
+    setTimeout(function(){ box.style.opacity="1"; }, 20);
+    var row=function(label, value){
+      var r=document.createElement("div"); r.style.cssText="display:flex;justify-content:space-between;gap:14px;text-shadow:0 0 12px rgba(88,214,255,.45)";
+      var a=document.createElement("span"), b=document.createElement("span"); a.textContent=label; b.textContent=value; b.style.cssText="color:#5f8ea3;transition:color .25s ease";
+      r.appendChild(a); r.appendChild(b); box.appendChild(r); return b;
+    };
+    row("ATLAS · "+BUILD, "בדיקה עצמית").style.color="#eaf8ff";
+    CHECK_ROWS.forEach(function(c){ if(c[0]!=="cal" || withCal) cells[c[0]]=row(c[1], "בודק…"); });
+    var sum=row("סיכום", "…");
+    var step=function(){                                                    // one line at a time, so the eye can follow
+      if(checkBox!==box) return;
+      if(!waiting.length){ busy=false; if(over) finish(); return; }
+      busy=true; var w=waiting.shift(), b=cells[w[0]];
+      if(b){ b.textContent= w[1]===1 ? "תקין ✓" : w[1]===0 ? "לא עובד ✗" : "לא נבדק"; b.style.color= w[1]===1 ? "#eaf8ff" : "#ffb070"; try{ window.coreBurst && window.coreBurst(.1); }catch(e){} }
+      setTimeout(step, 260);
+    };
+    var finish=function(){
+      var o=over; over=null;
+      sum.textContent= o.all_good ? "הכול תקין ✓" : o.broken.length ? (o.broken.length===1 ? "תקלה אחת" : o.broken.length+" תקלות") : "חלק לא נבדק"; sum.style.color= o.all_good ? "#eaf8ff" : "#ffb070";
+      var till=Date.now()+(o.all_good ? 6000 : 14000), iv=setInterval(function(){
+        var st=core.getAttribute("data-state");
+        if(checkBox===box && Date.now()<till+60000 && (Date.now()<till || st==="speaking" || st==="thinking")) return;      // it stays while he tells about it
+        clearInterval(iv); box.style.opacity="0"; setTimeout(function(){ try{ box.remove(); }catch(e){} if(checkBox===box) checkBox=null; }, 600);
+      }, 500);
+    };
+    return { set:function(k, v){ waiting.push([k, v]); if(!busy) step(); }, end:function(o){ over=o; if(!busy) step(); } };
+  }
   function selfCheck(){
-    var t0=Date.now();
+    var t0=Date.now(), board={ set:function(){}, end:function(){} };
+    try{ board=checkBoard(!!hasCal); }catch(e){ dbg("self-check", "no board"); }
+    if(hasCal) board.set("cal", calAllowed() ? 1 : 0);
     var home= !stationOn() ? Promise.resolve("none") : station("/health", {}, 9000).then(function(d){ return d && !d.error && Array.isArray(d.parts) ? d : station("/ping", {}, 8000).then(function(p){ return p && p.ok ? { } : null; }); }).catch(function(){ return null; });
     var google= !cloudOn() ? Promise.resolve("off") : Promise.race([
       Promise.resolve(runCloudTool("mail_search", { q:"newer_than:2d", max:1 })).then(function(r){ return r && !r.error ? "ok" : /No answer/.test(String(r && r.error)) ? "slow" : "bad"; }, function(){ return "bad"; }),
       new Promise(function(res){ setTimeout(function(){ res("slow"); }, 9000); }) ]);
+    home.then(function(h){ var m=homeRows(h); CHECK_ROWS.forEach(function(c){ if(m[c[0]]!==undefined) board.set(c[0], m[c[0]]); }); });
+    google.then(function(g){ board.set("google", g==="ok" ? 1 : g==="bad" ? 0 : -1); });
     return Promise.all([home, google]).then(function(r){
       var out=healthSum(r[0], r[1], hasCal ? calAllowed() : undefined);
       dbg("self-check", "ms="+(Date.now()-t0)+" good="+out.all_good+" broken="+out.broken.map(function(b){ return b.what; }).join(", ").slice(0,160)+" unknown="+out.not_checked.length);
+      board.end(out); out.on_screen="He sees every line and its tick on the screen, so do not list them.";
       return out;
     });
   }
@@ -5621,12 +5672,13 @@
   //    check with true numbers. 2. With his first word the points burst and write his name. 3. From then on they
   //    draw what he is talking about, sentence by sentence, and the body beats with the music. 4. At the curtain
   //    they burst once more and come home.
+  var STAGE_CSS="position:fixed;left:0;right:0;top:46%;bottom:0;z-index:54;pointer-events:none;direction:rtl;padding:26px 30px 0;font-family:var(--mono);font-size:13px;letter-spacing:.06em;line-height:2;color:#8fe2ff;background:linear-gradient(to bottom, rgba(3,7,14,0), rgba(3,7,14,.96) 16%);opacity:0;transition:opacity .5s ease";
   var stageHud=null, stageRun=0, cueLast="", cueT=null;
   function stageBoot(){
     var run=++stageRun;
     try{ if(stageHud) stageHud.remove(); }catch(e){}
     var box=document.createElement("div"); stageHud=box; box.setAttribute("aria-hidden","true");
-    box.style.cssText="position:fixed;left:0;right:0;top:46%;bottom:0;z-index:54;pointer-events:none;direction:rtl;padding:26px 30px 0;font-family:var(--mono);font-size:13px;letter-spacing:.06em;line-height:2;color:#8fe2ff;background:linear-gradient(to bottom, rgba(3,7,14,0), rgba(3,7,14,.96) 16%);opacity:0;transition:opacity .5s ease";
+    box.style.cssText=STAGE_CSS;
     document.body.appendChild(box);
     setTimeout(function(){ box.style.opacity="1"; }, 20);
     var lines=[], put=function(label, value, ok){
