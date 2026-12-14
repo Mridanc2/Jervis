@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v212" />
+<meta name="jervis-build" content="v213" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4115,7 +4115,7 @@
     if(!lat || lat.audio) return;
     lat.audio=performance.now();
     latText="⏱ "+(((lat.text||lat.audio)-lat.t0)/1000).toFixed(1)+" / "+((lat.audio-lat.t0)/1000).toFixed(1)+"s"+(elModelName==="eleven_v3_conversational" ? " F" : "");
-    dbg("speed", "text="+(((lat.text||lat.audio)-lat.t0)/1000).toFixed(1)+" voice="+((lat.audio-lat.t0)/1000).toFixed(1)+" by="+(elModelName||"phone"));
+    dbg("speed", "text="+(((lat.text||lat.audio)-lat.t0)/1000).toFixed(1)+" voice="+((lat.audio-lat.t0)/1000).toFixed(1)+" by="+(elModelName||"phone")+(lat.w ? " wait="+((lat.audio-lat.w)/1000).toFixed(1) : ""));
     renderHud();
   }
 
@@ -4460,7 +4460,7 @@
     if(!text) return;
     var born=showKill;
     closeMic();     // the microphone is shut the moment something is sent, so he never hears himself
-    if(!hidden){ lat={ t0:performance.now() }; lastAskAt=Date.now(); ownHeard(text); }
+    if(!hidden){ lat={ t0:performance.now() }; if(askWord && lat.t0-askWord<30000) lat.w=askWord; askWord=0; lastAskAt=Date.now(); ownHeard(text); }
     // earlier attachments are dropped from the running conversation so they are not paid for again on every turn
     history=history.map(function(m){ return Array.isArray(m.content) ? { role:m.role, content:(m.content[m.content.length-1].text||"")+" [they showed you a file here earlier]" } : m; });
     var att= hidden ? [] : pending;
@@ -5113,6 +5113,7 @@
       var st=core.getAttribute("data-state");
       if(passive ? st!=="idle" : st!=="listening") return;      // anything heard while she thinks or talks is her own voice
       var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
+      if(t.trim()!==heard.trim()) wordAt=performance.now();
       heard=t; clearTimeout(waitT);
       // "Atlas, wake up" is acted on the moment it is heard, not after the pause that ends a sentence: with the screen
       // off that pause could not be timed, and his screen never came up.
@@ -5179,6 +5180,7 @@
     if(rec && (listening || starting)){ dbg("close-mic"); starting=false; clearTimeout(startT); try{ rec.abort(); }catch(e){} }
   }
   // Her own voice, coming back through the microphone: most of the words just heard are words she just said.
+  var wordAt=0, askWord=0;          // when the last new word was heard, and the one that belongs to the request now being sent
   function isEcho(text){
     if(!lastSpoken || Date.now()-spokeAt>5000) return false;
     var norm=function(t){ return String(t).toLowerCase().replace(/[^֐-׿a-z0-9\s]/g," ").split(/\s+/).filter(function(w){ return w.length>1; }); };
@@ -5211,6 +5213,7 @@
     var f=heard.trim(); heard=""; clearTimeout(quietT);
     if(!f) return;
     if(isEcho(f)){ dbg("dropped-as-echo"); return; }   // she heard herself: nothing is sent
+    askWord=wordAt; wordAt=0;
     var m=WAKE.exec(f), named=!!(m && m.index<=12);
     if(passive && !named){                      // background talk that is not for her: nothing is sent
       var ws=f.split(/\s+/); if(ws.length<=3) dbg("not-name", "words="+ws.length+" first="+ws[0].slice(0,8));
