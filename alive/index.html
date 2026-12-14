@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v204" />
+<meta name="jervis-build" content="v205" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -422,6 +422,8 @@
   .fit .fhd .face{display:inline-grid!important;font-size:12.5px;color:hsl(var(--fh,196) 75% 88%);text-align:center} .frow>.face{--fs:36px}
   #fxBody .fprb .face{color:hsl(var(--fh,196) 75% 88%);text-align:center;display:inline-grid} #fxBody .fc h3 .face{--fs:46px;font-family:inherit;font-size:17px}
   body.fxph .fdisc{flex-wrap:wrap;padding-block:12px} body.fxph .fdisc>span{flex:1 1 100%!important} body.fxph .fdisc .fdam{max-width:60%;flex:0 1 auto} body.fxph .fdisc>i{flex:1 1 30%}
+
+  body.fxmini main{visibility:hidden;z-index:41} body.fxmini .core{visibility:visible;position:fixed;z-index:1;width:46px;top:calc(env(safe-area-inset-top) + 11px);left:calc(50% - 23px);transition:none;animation:fxmini .45s ease both} body.fxmini .core::after{content:"";position:absolute;inset:-8px;border-radius:50%} @keyframes fxmini{from{opacity:0;scale:.6}}
   .core{transition:width .6s ease}
   @media(min-width:1021px){body:not(.desk) .stage{--core:clamp(190px,35vh,390px)}}
   @media(max-width:760px){
@@ -4856,7 +4858,8 @@
       if(now==="thinking" || now==="speaking"){ closeMic(); return; }   // she began before the microphone finished opening
       if(passive) return;                       // background listening changes nothing on screen
       if(beepOnOpen){ beepOnOpen=false; blip(); }
-      micBtn.classList.add("live"); setState("listening","LISTENING…");
+      micBtn.classList.add("live"); setState("listening","LISTENING…"); alive.at=0;
+      setTimeout(function(){ if(listening && !passive){ alive.at=0; dbg("core-gold", "sound="+micSound()+" state="+window.micState()); } }, 700);
       clearTimeout(waitT);
       waitT=setTimeout(function(){
         if(!listening || passive || heard.trim() || core.getAttribute("data-state")!=="listening") return;
@@ -5079,6 +5082,17 @@
     if(!hadBeep) blip();
     ask(f);
   }
+  // 0 closed, 1 connecting, 2 open and hearing. The app says how long ago sound last came in; an older app or a computer says only that it opened.
+  var alive={ at:0, v:-1 };
+  function micSound(){
+    var now=Date.now(); if(now-alive.at<250) return alive.v; alive.at=now;
+    try{ alive.v=window.NovaNative && window.NovaNative.micAlive ? Number(window.NovaNative.micAlive()) : -1; }catch(e){ alive.v=-1; } if(!isFinite(alive.v)) alive.v=-1; return alive.v;
+  }
+  window.micState=function(){
+    if(cfg.coreGold===false || passive) return 0; var s=core.getAttribute("data-state");
+    if(starting && (s==="idle" || s==="listening")) return 1;
+    return listening && s==="listening" ? (micSound()>1500 ? 1 : 2) : 0;
+  };
   function startListening(asPassive){
     if(!rec || listening || starting) return;
     if(asPassive && meet && meet.on) return;
@@ -6134,8 +6148,12 @@
     var cv=fxId("dkFx"); cv.style.pointerEvents="auto";
     cv.onclick=function(ev){ phEnd(); var t=document.elementFromPoint(ev.clientX,ev.clientY), q=t && b.contains(t) && t.closest("button"); if(q) q.click(); };
   }
+  function phMini(on){
+    var b=document.body; if(!on){ if(!b.classList.contains("fxmini")) return; core.style.transition="none"; b.classList.remove("fxmini"); void core.offsetWidth; setTimeout(function(){ core.style.transition=""; }, 60); return; }
+    if(fx.ph && !showOn() && cfg.coreCorner!==false){ b.classList.add("fxmini"); dbg("board","ball in the corner"); }
+  }
   function phLite(){ return !deskOn() && cfg.crumbleLite!==false; }
-  window.coreRest=function(){ return !phLite() ? 0 : win.loop ? 1 : fx.ph && !showOn() && !win.jobs.length ? 2 : 0; };
+  window.coreRest=function(){ return !phLite() ? 0 : win.loop || document.body.classList.contains("fxmini") ? 1 : fx.ph && !showOn() && !win.jobs.length ? 2 : 0; };
   function phBurst(out, done0){      // the phone has no sky behind, so the points get their own short loop
     var bt=Date.now(), fn=0, fl=0, fw=0, fs0=0, done=function(){ dbg("board", "crumble "+(out ? "in" : "out")+" ms="+(Date.now()-bt)+(fn>1 ? " fps="+Math.round(1000*fn/(fl-fs0))+" worst="+Math.round(fw) : "")); if(done0) done0(); };
     var b=fxId("fxFocus"), clear=function(){ b.style.maskImage=b.style.webkitMaskImage=b.style.pointerEvents=b.style.clipPath=b.style.willChange=""; fxId("dkFx").style.pointerEvents=""; };
@@ -6150,10 +6168,10 @@
     if(deskOn()){ fxShow(k==="bot" ? "shop" : k); return true; } if(!isHe()) return false;
     var fresh=!fx.ph; if(fresh){ phEnd(); fx.ph=true; fx.was=desk.show; desk.show=true; document.body.classList.add("fxph"); dbg("board", "open "+(k||"all")); }
     if(Date.now()-desk.at>60000 || !desk.d) deskLoad(); else deskLight(); if(Date.now()-fx.pAt>60000) fxPromLoad(); if(Date.now()-shops.at>60000) shopsLoad();
-    fxShow(FXN[k] ? k : "all"); if(fresh) phBurst(false); return true;
+    fxShow(FXN[k] ? k : "all"); if(fresh) phBurst(false, function(){ phMini(true); }); return true;
   }
   function fxPhOff(){
-    if(!fx.ph) return; phEnd(); if(fx.form) fxFormEnd(fx.form); fx.ph=false; fx.open=""; shops.on=false; shops.form=""; desk.show=!!fx.was; fxId("fxToast").hidden=true;
+    if(!fx.ph) return; phEnd(); if(fx.form) fxFormEnd(fx.form); fx.ph=false; phMini(false); fx.open=""; shops.on=false; shops.form=""; desk.show=!!fx.was; fxId("fxToast").hidden=true;
     var end=function(){ if(fx.ph) return; document.body.classList.remove("fxph","fxf"); fxId("fxFocus").hidden=true; deskDraw(); }; if(showOn()) end(); else phBurst(true, end);
   }
   // an agent waits two minutes for his answer and then it is a no. On the phone nothing said so, and a whole job died of it.
@@ -7992,20 +8010,22 @@
       }
       var deal=0; if(fk==="deal"){ FS=1-.13*fUp(0,.3,.34,.46,fa); deal=fUp(.34,.6,.95,2.1,fa); FL=fUp(.3,.5,2.1,2.9,fa); FD=1+.1*deal; B.rot+=1.1*dt*FL; }
       function shake(y){ return Math.sin((fa-.25-(y+1)*.035)*11)*shOn; }
-      var R=Math.min(W,H)*.335*M.size*(1+.05*beatUp)*FS*(1+.035*Z*Math.sin(time*.8)), cx=W/2, cy=H/2+FY*Math.min(W,H)*.335, L=B.level, unit=B.n<1700 ? Math.max(.5,R/165) : Math.max(.8,R/230);
+      var R=Math.min(W,H)*.335*M.size*(1+.05*beatUp)*FS*(1+.035*Z*Math.sin(time*.8)), cx=W/2, cy=H/2+FY*Math.min(W,H)*.335, L=B.level, mini=R<44, unit=mini ? R/74 : B.n<1700 ? Math.max(.5,R/165) : Math.max(.8,R/230);
       var yaw=B.rot-look.x*.5+(shOn ? .75*shake(0) : 0), c=Math.cos(yaw), n=Math.sin(yaw), tl=.22-.16*back+.06*Math.sin(time*.3)+look.y*.35, tc=Math.cos(tl), ts=Math.sin(tl), ox=0, oy=0, oz=0;
       function put(x,y,z){
         var a=x*c-z*n+hx, b=x*n+z*c, f, e=y*tc-b*ts; oz=y*ts+b*tc;
         if(K3){ a+=((gr-1)*.98-a*.68)*K3; e+=(-e*.68)*K3-.4*bob[gr]; f=2.9/(2.9-oz*(1-.68*K3)); } else f=2.9/(2.9-oz);
         ox=cx+a*R*f; oy=cy+e*R*f;
       }
-      ctx.globalAlpha=1; FD*=tired;
+      var mic=window.micState ? window.micState() : 0, gw=mic===2 ? 1 : 0, dw=mic===1 ? 1 : 0;
+      B.gold=(B.gold||0)+(gw-(B.gold||0))*(dt ? 1-Math.exp(-dt*(gw ? 9 : 26)) : 1); B.dim=(B.dim||0)+(dw-(B.dim||0))*(dt ? 1-Math.exp(-dt*9) : 1); if(B.gold<.01 && !gw) B.gold=0;
+      ctx.globalAlpha=1; FD*=tired*(1-.38*B.dim);
       var h=(M.glow+.3*soft)*.8*(.6+.7*L)*(1+.08*Math.sin(time*1.6))*A*(1-K3)*FD, heart=ctx.createRadialGradient(cx,cy,0,cx,cy,R*(.62+.3*L));
       if(window.deskHeart) B.hk=window.deskHeart; B.hm=(B.hm||0)+((window.deskHeart ? 1 : 0)-(B.hm||0))*ease;
       var hue=function(a,b2,c2){ return B.hk && B.hm>.01 ? [a,b2,c2].map(function(v,j){ return Math.round(v+(B.hk[j]-v)*B.hm); }).join(",") : a+","+b2+","+c2; };
       heart.addColorStop(0,"rgba("+hue(255,196,120)+","+Math.min(.95,h)+")"); heart.addColorStop(.18,"rgba("+hue(255,140,70)+","+h*.42+")"); heart.addColorStop(.55,"rgba("+hue(60,150,220)+","+h*.13+")"); heart.addColorStop(1,"rgba(0,0,0,0)");
       ctx.fillStyle=heart; ctx.fillRect(0,0,W,H);
-      for(i=0;i<B.n;i++){
+      for(i=0;i<B.n;i+=mini ? 4 : 1){
         var p=B.q[i], eq=1-p[1]*p[1], lon=p[3];
         var v=B.voice[Math.min(89,Math.floor((1-p[1])*23))]*(state==="speaking" || beatUp ? .2 : .06)*(.65+.35*eq*Math.sin(lon*4+p[1]*6));      // his voice travels down the body
         var r=1+M.wob*(1-.75*K3)*(1-.6*soft)*(1.15*eq*Math.sin(lon*3+p[1]*5+time*.9)+.6*Math.sin(p[1]*4.5-time*1.3+eq*Math.sin(lon)))+v;
@@ -8027,6 +8047,7 @@
         var edge= deal>.01 ? Math.max(0,Math.min(1,Math.min(ox,oy,W-ox,H-oy)/(R*.3))) : 1;      // no hard line where the drawing ends
         ctx.globalAlpha=Math.min(1,.34+.66*z+w*.6)*A*FD*edge; ctx.drawImage(B.dot[dotsBin(B,p)],ox-sz/2,oy-sz/2,sz,sz);
       }
+      if(B.gold){ var gm=ctx.globalCompositeOperation; ctx.globalCompositeOperation="source-atop"; ctx.globalAlpha=.42*B.gold*A; ctx.fillStyle="rgb(255,206,112)"; ctx.fillRect(0,0,W,H); ctx.globalCompositeOperation=gm; }
       ctx.globalAlpha=1;
     }
 
