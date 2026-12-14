@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v201" />
+<meta name="jervis-build" content="v202" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -413,6 +413,15 @@
   body.fxph #dkFx{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:42;pointer-events:none}
 
   body.fxph #fxShop.only-shop .fsh:has(>#dkCrew1),body.fxph #fxShop.only-bot .fsh:has(>#dkShop){display:none}
+
+  .face{--fs:38px;flex:none;display:inline-grid;place-items:center;width:var(--fs);height:var(--fs);border-radius:50%;overflow:hidden;background:hsl(var(--fh,196) 42% 27%);color:hsl(var(--fh,196) 75% 88%);font-size:calc(var(--fs)*.37);font-weight:600;line-height:1;letter-spacing:0;vertical-align:middle;direction:rtl}
+  .face img{width:100%;height:100%;object-fit:cover;display:block} .face .wi{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .wface{display:flex!important;align-items:center;gap:10px} .wface>bdi{min-width:0;overflow-wrap:anywhere} .wface:is(b){white-space:normal!important} .lockwho{font-weight:600;margin-bottom:6px}
+  .fit.whof{grid-template-columns:auto minmax(0,1fr) auto} .fhd{display:flex!important;align-items:center;gap:8px;overflow:visible!important} .fhd .face{--fs:34px;box-shadow:0 0 0 2px var(--c)} .rich .fit.whof .fhd{display:flex!important}
+  .fhd .orbt{margin-inline-end:-8px!important}
+  .fit .fhd .face{display:inline-grid!important;font-size:12.5px;color:hsl(var(--fh,196) 75% 88%);text-align:center} .frow>.face{--fs:36px}
+  #fxBody .fprb .face{color:hsl(var(--fh,196) 75% 88%);text-align:center;display:inline-grid} #fxBody .fc h3 .face{--fs:46px;font-family:inherit;font-size:17px}
+  body.fxph .fdisc{flex-wrap:wrap;padding-block:12px} body.fxph .fdisc>span{flex:1 1 100%!important} body.fxph .fdisc .fdam{max-width:60%;flex:0 1 auto} body.fxph .fdisc>i{flex:1 1 30%}
   .core{transition:width .6s ease}
   @media(min-width:1021px){body:not(.desk) .stage{--core:clamp(190px,35vh,390px)}}
   @media(max-width:760px){
@@ -2574,10 +2583,41 @@
       var was=nowPlaying(), slowF="Now phone_open Spotify, search, and press play on the right result. Any word to him meanwhile is in his own language, never from this note.";
       startTs.splice(0).forEach(clearTimeout);       // an earlier "just play" must not start the old song now
       // the same song counts too when nothing was playing before: then it is this request that started it
-      function changed(np){ return np.playing===true && (!np.app || np.app==="com.spotify.music") && (!was.known || !was.playing || (np.title||"")!==(was.title||"")); }
+      var hands=false; try{ hands=!!(cfg.songHands!==false && N.handsRead && N.handsAct && N.handsEnabled()); }catch(e){}
+      var t0=Date.now(), bare=function(s){ return String(s||"").toLowerCase().replace(/[\u0591-\u05c7'"\u05f3\u05f4]/g,"").replace(/[^a-z0-9\u05d0-\u05ea]+/g," ").trim(); };
+      // how much of what he asked for is in this line, 0 to 1
+      var fits=function(s){ var b=" "+bare(s)+" ", w=bare(q).split(" ").filter(function(x){ return x.length>1; }); return w.length ? w.filter(function(x){ return b.indexOf(" "+x+" ")>=0; }).length/w.length : 0; };
+      // music that only stepped aside for this talk and went on is not the song he asked for
+      function changed(np){ return np.playing===true && (!np.app || np.app==="com.spotify.music") && (!was.known || (np.title||"")!==(was.title||"") || (!was.playing && !hush) || fits((np.title||"")+" "+(np.artist||""))>=0.5); }
+      function byHands(){
+        var SP="com.spotify.music", read=function(){ try{ var s=(JSON.parse(N.handsRead())||{}).screen; return s && s.app===SP ? s : null; }catch(e){ return null; } };
+        var tap=function(id){ try{ return !!(JSON.parse(N.handsAct(JSON.stringify({ action:"tap", id:id })))||{}).ok; }catch(e){ return false; } };
+        var wait=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+        var KIND=/(^|[ \u00b7\u2022,])(song|track|artist|album|playlist|single|ep|\u05e9\u05d9\u05e8|\u05d0\u05de\u05df|\u05d0\u05de\u05e0\u05d9\u05ea|\u05d0\u05dc\u05d1\u05d5\u05dd|\u05e4\u05dc\u05d9\u05d9\u05dc\u05d9\u05e1\u05d8|\u05e1\u05d9\u05e0\u05d2\u05dc)(?=$|[ \u00b7\u2022,])/i, SONG=/(^|[ \u00b7\u2022,])(song|track|\u05e9\u05d9\u05e8)(?=$|[ \u00b7\u2022,])/i;
+        var NOT=/more options|add to|remove|liked songs|download|share|\bback\b|clear|cancel|close|settings|premium|\u05d0\u05e4\u05e9\u05e8\u05d5\u05d9\u05d5\u05ea|\u05d4\u05d5\u05e1\u05e4|\u05d4\u05e1\u05e8|\u05d4\u05d5\u05e8\u05d3|\u05e9\u05d9\u05ea\u05d5\u05e3|\u05d7\u05d6\u05e8\u05d4|\u05e0\u05d9\u05e7\u05d5\u05d9|\u05e1\u05d2\u05d9\u05e8\u05d4|\u05d4\u05d2\u05d3\u05e8\u05d5\u05ea|\u05e4\u05e8\u05d9\u05de\u05d9\u05d5\u05dd/i;
+        var rows=function(s){ return (s.elements||[]).map(function(e, i){ var l=String(e.label||""), k=KIND.test(l), f=fits(l);
+          return { id:e.id, l:l, p:(e.kind!=="button" || e.disabled || NOT.test(l) || bare(l)===bare(q) && !k || bare(l).split(" ").length<2 && !k ? -1 : f*10+(k ? 3 : 0)+(SONG.test(l) ? 2 : 0)-i/100), known:k, f:f }; }).filter(function(r){ return r.p>0 && (r.known || r.f>=0.5); }).sort(function(a,b){ return b.p-a.p; }); };
+        var tries=0, last=null, seen=null;
+        var done=function(v, how){ dbg("music", "find hands verified="+v+" how="+how+" ms="+(Date.now()-t0)+(v ? "" : " saw="+((last||{}).elements||[]).slice(0,14).map(function(e){ return String(e.label||"-").slice(0,24); }).join("|").slice(0,260))); return v; };
+        return (function look(){
+          last=read()||last; var r=last ? rows(last) : [], s=r.map(function(x){ return x.l; }).join("|");
+          // pressed only when the list stood still for a moment: a row that moves under the finger is another song
+          if(!r.length || s!==seen){ seen=s; if(++tries>14) return Promise.resolve(done(false, "no row")); return wait(350).then(look); }
+          if(!tap(r[0].id)){ seen=null; if(++tries>14) return Promise.resolve(done(false, "no press")); return wait(350).then(look); }
+          return musicWait(changed, 8, true).then(function(v){
+            if(v===true) return done(true, "row");
+            // an artist, an album or a playlist opened its own page: its Play button is pressed once
+            last=read()||last; var b=((last||{}).elements||[]).filter(function(e){ return e.kind==="button" && !e.disabled && /^(shuffle )?play( |$)|^(\u05d4\u05e4\u05e2\u05dc\u05d4|\u05d4\u05e4\u05e2\u05dc|\u05e0\u05d2\u05df|\u05e0\u05d9\u05d2\u05d5\u05df)( |$)/i.test(String(e.label||"")); })[0];
+            if(!b || !tap(b.id)) return done(false, "no play button");
+            return musicWait(changed, 8, true).then(function(v2){ return done(v2===true, "page"); });
+          });
+        })();
+      }
       function named(){ var np=nowPlaying(); return np.title ? { ok:true, asked:true, now_playing:{ title:np.title, artist:np.artist||"" } } : { ok:true, asked:true }; }
       function afterOpen(){
-        return musicWait(changed, 20, true).then(function(v){
+        return musicWait(changed, hands ? 5 : 20, true).then(function(v){
+          return v===true || !hands ? v : byHands().then(function(h){ return h ? true : v; });
+        }).then(function(v){
           if(front){ try{ N.comeBack(); }catch(e){} }
           dbg("music", "find open verified="+v);
           if(v===true) return named();
@@ -2591,7 +2631,7 @@
       var a; try{ a=JSON.parse(N.musicPlay(q)); }catch(e){ a={ error:"Could not ask Spotify." }; }
       if(!a || a.error){ dbg("music", "find failed"); return { error:(a&&a.error)||"Could not ask Spotify.", note:slowF }; }
       if(!a.quiet) return afterOpen();
-      return musicWait(changed, 12).then(function(v){
+      return musicWait(changed, hands ? 5 : 12).then(function(v){
         dbg("music", "find session verified="+v);
         if(v===true) return named();
         if(!N.musicPlayOpen) return { error:"Spotify's player did not start it. "+slowF };
@@ -2995,7 +3035,7 @@
     if(!screen) try{
       var d=document.createElement("div"); d.className="msg act lockcard"; d.dir=isHe() ? "rtl" : "ltr"; lockCard=d;
       var p=document.createElement("div"); p.className="actprev"; p.dir="auto";
-      p.textContent=(name==="mail_send" ? L("Email to ","מייל אל ") : L("Message to ","הודעה אל "))+to+(name==="message_later" ? L(", at ",", בשעה ")+whenText(inp.at) : "")+":\n"+(inp.subject ? inp.subject+"\n" : "")+text;
+      p.textContent=(name==="mail_send" ? L("Email to ","מייל אל ") : L("Message to ","הודעה אל "))+to+(name==="message_later" ? L(", at ",", בשעה ")+whenText(inp.at) : "")+":\n"+(inp.subject ? inp.subject+"\n" : "")+text; if(name!=="mail_send") try{ var fw=document.createElement("div"); fw.className="lockwho"; fw.textContent=to; faceIn(fw,to,to); d.appendChild(fw); }catch(e2){}      // the card itself never depends on a picture
       var row=document.createElement("div"); row.className="msgmenu"; var done=false, born=Date.now();
       var add=function(label, on, act){ var b=document.createElement("button"); b.type="button"; b.textContent=label; if(on) b.style.cssText="background:var(--cyan);color:#04222c"; b.onclick=act; row.appendChild(b); };
       var close=function(line){ done=true; row.remove(); p.textContent=line+"\n"+p.textContent; if(lockCard===d) lockCard=null; };
@@ -4756,6 +4796,10 @@
     // dropped before the music is touched. A real call in the car, over music, came at 2.2 (16:49). cfg.songRatio=0 turns it off.
     var roomM=/room=(\d+)/.exec(how), roomV=roomM ? Number(roomM[1]) : 0, least=cfg.songRatio===undefined ? 1.6 : Number(cfg.songRatio)||0;
     if(/\+music/.test(how) && roomV>0 && loudV<roomV*least){ dbg("wake-filtered", "song "+how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
+    // Over music his name came inside three words or more 13 times in three days, and it was the song 13 times: he calls with the
+    // name alone. Two words are left alone, 5 of 13 were really him. cfg.songWords=false turns it off.
+    var wordsM=/words=(\d+)/.exec(how);
+    if(/\+(music|echo)/.test(how) && cfg.songWords!==false && wordsM && Number(wordsM[1])>=3){ dbg("wake-filtered", "song-words "+how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
     dbg("wake-native", /^wake /.test(how) ? how : "");
     wokeAt=Date.now(); musicHush(); try{ vaultRetry(); }catch(e){}
     var flowing=false; try{ flowing=!!(window.NovaNative.wakeFlowOn && window.NovaNative.wakeFlowOn()); }catch(e){}
@@ -5127,7 +5171,7 @@
     inbox.push(m); if(inbox.length>20) inbox.shift();                    // so she knows about it in conversation
     var st=missed[key]={ t:Date.now(), handled:false };
     var d=document.createElement("div"); d.className="msg act inmsg"; toSide(d);
-    var p=document.createElement("div"); p.className="actprev"; p.dir="auto"; p.textContent="📞 "+line; d.appendChild(p);
+    var p=document.createElement("div"); p.className="actprev"; p.dir="auto"; p.textContent="📞 "+line; faceIn(p,"",who); d.appendChild(p);
     var row=document.createElement("div"); row.className="msgmenu"; row.dir=isHe() ? "rtl" : "ltr";
     var add=function(label, act){ var b=document.createElement("button"); b.type="button"; b.textContent=label; b.onclick=function(){ st.handled=true; act(b); }; row.appendChild(b); };
     var canOpen=false; try{ canOpen=!!window.NovaNative.openMessage; }catch(e){}
@@ -5342,6 +5386,43 @@
   function readyBack(){
     var it=readyUndo; if(!it) return; station("/promises", { do:"back", id:it.id }, 20000).then(function(d){ if(!d || !d.ok) return; clearTimeout(readyUndoT); readyUndo=null; delete readyMem().hide[it.key]; memSave(); ready.unshift(it); dbg("ready","back promise"); readyDraw(); }, function(){});
   }
+  // ---- people's pictures (v202): from WhatsApp's own notification or his contacts, else the first letters of the name ----
+  var faces={ got:{}, q:{}, t:0, sent:0, busy:false };
+  function faceTel(p){ var d=String(p||"").replace(/\D/g,""); if(d.indexOf("00")===0) d=d.slice(2); if(d.charAt(0)==="0") d="972"+d.slice(1); else if(d.length===9 && d.charAt(0)==="5") d="972"+d; return d.length>=10 && d.length<=15 ? d : ""; }
+  function faceEl(phone, name, key){
+    var s=document.createElement("span"), n=String(name||"").trim(), tel=faceTel(phone)||(/^[+\d\s()-]+$/.test(n) ? faceTel(n) : ""), id=tel||"n:"+n, w=n.split(/\s+/).map(function(x){ return (x.match(/[a-zא-ת]/i)||[""])[0]; }).filter(Boolean), h=0, i;
+    s.className="face"; s.setAttribute("aria-hidden","true"); s.dataset.face=id; for(i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))%997; s.style.setProperty("--fh",String([196,172,148,220,262,318,28,42][h%8]));
+    if(w.length) s.textContent=(w[0]+(w.length>1 ? w[w.length-1] : "")).toUpperCase(); else s.appendChild(fxIcon("cli"));
+    if(cfg.faces===false || id==="n:") return s;
+    var g=faces.got[id]; if(g) facePut(s, g); else if(g===undefined){ faces.q[id]={ phone:tel, name:n, key:key||"" }; clearTimeout(faces.t); faces.t=setTimeout(faceAsk, 40); }
+    return s;
+  }
+  function facePut(s, b){ var i=new Image(); i.alt=""; i.draggable=false; i.onload=function(){ s.textContent=""; s.appendChild(i); s.classList.add("pic"); }; i.src="data:image/jpeg;base64,"+b; }
+  function faceIn(e, phone, name, key){ var w=document.createElement("bdi"); w.dir="auto"; while(e.firstChild) w.appendChild(e.firstChild); e.dir=isHe() ? "rtl" : "ltr"; e.appendChild(faceEl(phone,name,key)); e.appendChild(w); e.classList.add("wface"); return e; }
+  setInterval(function(){ var n=window.coreNap(); if(n!==window.napWas){ if(window.napWas!==undefined || n) dbg("core-nap", n ? "sleeps" : "woke"); window.napWas=n; } }, 60000);
+  function faceDone(ids, pics){ ids.forEach(function(id, i){ var b=pics && pics[i]; faces.got[id]= typeof b==="string" && /^[A-Za-z0-9+\/=]{200,60000}$/.test(b) ? b : ""; if(!faces.got[id]) return; document.querySelectorAll(".face:not(.pic)").forEach(function(s){ if(s.dataset.face===id) facePut(s, faces.got[id]); }); }); }
+  function faceAsk(){
+    var ids=Object.keys(faces.q).slice(0,50); if(!ids.length) return; var l=ids.map(function(id){ var x=faces.q[id]; delete faces.q[id]; return x; }); if(Object.keys(faces.q).length) faces.t=setTimeout(faceAsk, 60);
+    if(window.NovaNative && window.NovaNative.facesGet){ var p={}; try{ p=JSON.parse(window.NovaNative.facesGet(JSON.stringify(l))); }catch(e){} faceDone(ids, p); return; }
+    if(!stationOn()){ faceDone(ids, {}); return; }
+    ids.forEach(function(id){ faces.got[id]=""; }); station("/faces", { get:l }, 20000).then(function(d){ faceDone(ids, d && d.pics); }, function(){});
+  }
+  // somebody without a picture a few minutes ago may have one now
+  setInterval(function(){ Object.keys(faces.got).forEach(function(id){ if(!faces.got[id]) delete faces.got[id]; }); }, 4*60000);
+  // the phone gives the computer at home the new ones, and the ones its screen is missing
+  function facePush(){
+    if(!(window.NovaNative && window.NovaNative.facesNew) || cfg.faces===false || !stationOn() || !vaultUp || faces.busy || convo || core.getAttribute("data-state")!=="idle") return;
+    var since=0, l=[]; try{ since=Number(localStorage.getItem("jervis_faces_at"))||0; l=JSON.parse(window.NovaNative.facesNew(String(since))); }catch(e){} faces.busy=true;
+    var bad=function(){ faces.busy=false; };
+    station("/faces", { put:l }, 30000).then(function(d){
+      if(!d || !d.ok){ bad(); return; } if(l.length) try{ localStorage.setItem("jervis_faces_at", String(l[l.length-1].at)); }catch(e){}
+      var w=(d.wanted||[]).slice(0,40), p={}, back=[]; if(w.length) try{ p=JSON.parse(window.NovaNative.facesGet(JSON.stringify(w))); }catch(e){}
+      w.forEach(function(x, i){ if(p[i]) back.push({ phone:x.phone, name:x.name, jpg:p[i] }); });
+      if(l.length || w.length){ var st=""; try{ st=window.NovaNative.facesState(); }catch(e){} dbg("faces", "sent="+l.length+" asked="+w.length+" found="+back.length+" "+st); }
+      if(back.length) station("/faces", { put:back, ask:false }, 30000).then(bad, bad); else bad();
+    }, bad);
+  }
+  setTimeout(facePush, 30000); setInterval(facePush, 3*60000);
   function readyDraw(){
     if(typeof desk!=="undefined" && desk && deskOn()){ deskDraw(); return; }
     var box=document.getElementById("ready"); if(!box) return;
@@ -5358,7 +5439,7 @@
     box.appendChild(head); if(!readyOpen) return;
     var body=mk("div","wbody"); body.dir=isHe() ? "rtl" : "ltr";
     ready.forEach(function(it){
-      var c=mk("div","wp"), who=mk("div","wn",it.who); c.appendChild(who); c.appendChild(mk("div","rwhy",it.line)); if(it.text) c.appendChild(mk("div","rtext",it.text));
+      var c=mk("div","wp"), who=mk("div","wn",it.who); if(it.kind!=="lesson") faceIn(who,it.phone,it.who,it.hk); c.appendChild(who); c.appendChild(mk("div","rwhy",it.line)); if(it.text) c.appendChild(mk("div","rtext",it.text));
       if(it.miss) c.appendChild(mk("div","rmiss",L("Missing: ","חסר: ")+it.miss));
       var row=mk("div","msgmenu"), add=function(label, cls, act){ var b=mk("button",cls,label); b.type="button"; b.onclick=act; row.appendChild(b); };
       if(it.kind==="lesson"){
@@ -5555,7 +5636,7 @@
   function fxContacts(body){
     var C=desk.d && desk.d.contacts || []; if(!C.length) return; body.appendChild(deskEl("h3","sec","אנשי קשר"));
     C.forEach(function(c){
-      var r=deskEl("div","frow"), s=deskEl("span","",c.name+", "+c.phone+": "+({ wait:"מחכה שאטלס ייפתח בטלפון", done:"שמור בטלפון", failed:"הטלפון לא הצליח לשמור", differs:"כבר שמור בטלפון בשם "+c.there }[c.state]||"")); if(c.state==="differs" || c.state==="failed") s.className="fwarn"; r.appendChild(s);
+      var r=deskEl("div","frow"), s=deskEl("span","",c.name+", "+c.phone+": "+({ wait:"מחכה שאטלס ייפתח בטלפון", done:"שמור בטלפון", failed:"הטלפון לא הצליח לשמור", differs:"כבר שמור בטלפון בשם "+c.there }[c.state]||"")); if(c.state==="differs" || c.state==="failed") s.className="fwarn"; r.appendChild(faceEl(c.phone,c.name)); r.appendChild(s);
       var act=function(b, text){ station("/phone/jobs", b, 15000).then(function(d){ if(!d || !d.ok){ fxToast("זה כבר השתנה בינתיים."); deskSoon(); return; } desk.d.contacts=desk.d.contacts.filter(function(y){ return y.id!==c.id; }); fxToast(text); fxFocus(true); fxBoards(); deskSoon(); }, function(){ fxToast(FXNO); }); };
       if(c.state==="differs"){ r.appendChild(fxBtn("להחליף לשם החדש","fp go",function(){ act({ replace:c.id },"השם יוחלף כשאטלס פתוח בטלפון."); })); r.appendChild(fxBtn("להשאיר","fp",function(){ act({ drop:c.id },"נשאר כמו שהוא בטלפון."); })); }
       if(c.state==="wait") r.appendChild(fxBtn("בטל","fp",function(){ act({ undo:c.id },"לא יישמר בטלפון. אטלס עדיין מכיר את השם."); },"לבטל שמירה בטלפון: "+c.name)); body.appendChild(r);
@@ -5613,6 +5694,11 @@
     var ck=f.querySelector("[name=all]"); ["from","to"].forEach(function(k){ var x=f.querySelector("[name="+k+"]"); if(x) x.closest("label").hidden=ck.checked; }); return f;
   }
   function evActs(e, P){ if(e.lock || !P.edit || (!e.allDay && e.end<Date.now()) || !e.id) return []; return [ fxBtn("ערוך","fp",function(){ fxFormGo("e"+e.id); },"ערוך: "+e.title), fxBtn("הסר","fp",function(x){ fxFly(x.currentTarget,"day"); evSend({ op:"remove", id:e.id, was:evWas(e) }, function(text, undo){ fxFocus(true); fxBoards(); fxToast(text, undo); }); },"הסר מהיומן: "+e.title) ]; }
+  function evFace(c, title){
+    if(!desk.show) return; var l=[].concat(fx.p && fx.p.items||[], fx.cli||[], (fxMsgs()||[]).map(function(x){ return { name:x.who, phone:x.phone }; })), hit={}, t=" "+String(title||"").replace(/[^\wא-ת]+/g," ")+" ";
+    l.forEach(function(x){ var n=String(x.name||"").replace(/[^\wא-ת]+/g," ").trim(); if(n.indexOf(" ")>0 && fxIsName(n) && (t.indexOf(" "+n+" ")>=0 || t.indexOf(" ל"+n+" ")>=0)) hit[faceTel(x.phone)||"n:"+n]={ p:x.phone, n:x.name }; });
+    var k=Object.keys(hit); if(k.length===1) faceIn(c.querySelector("h3"), hit[k[0]].p, hit[k[0]].n);
+  }
   function evToday(A, P){
     var J=desk.d && desk.d.events || [], n0=Date.now(), el=deskEl;
     A.appendChild(el("h3","","היומן")); if(!P) A.appendChild(el("p","fnote",fxWait("היומן יופיע כשאטלס ייפתח היום בטלפון."))); else if(!P.calendar) A.appendChild(el("p","fnote","היומן לא מחובר בטלפון.")); else if(!(P.events||[]).length) A.appendChild(el("p","fnote","אין אירועים היום."));
@@ -5622,7 +5708,7 @@
       r.appendChild(fxBtn("הבנתי","fp",function(){ station("/phone/jobs", { seen:x.id }, 15000).then(function(){ desk.d.events=J.filter(function(y){ return y!==x; }); fxFocus(true); }, function(){ fxToast(FXNO); }); })); A.appendChild(r);
     });
     (P && P.events || []).slice().sort(function(p,q){ return (q.allDay ? 1 : 0)-(p.allDay ? 1 : 0) || p.begin-q.begin; }).forEach(function(e){
-      if(fx.form==="e"+e.id){ A.appendChild(evForm(e)); return; } var past=!e.allDay && e.end<n0, c=fxCard(false, evHours(e)+(past ? ", עבר" : ""), e.title||"בלי שם", [[e.loc||"","q"],[e.wait ? "עוד לא ביומן. מחכה שאטלס ייפתח בטלפון." : !past && FXLOCK[e.lock] || "","q"]]); c.style.marginTop="12px";
+      if(fx.form==="e"+e.id){ A.appendChild(evForm(e)); return; } var past=!e.allDay && e.end<n0, c=fxCard(false, evHours(e)+(past ? ", עבר" : ""), e.title||"בלי שם", [[e.loc||"","q"],[e.wait ? "עוד לא ביומן. מחכה שאטלס ייפתח בטלפון." : !past && FXLOCK[e.lock] || "","q"]]); evFace(c,e.title); c.style.marginTop="12px";
       var a=(past || e.allDay ? [] : [ fxBtn("הכן אותי","fp go",function(){ fxAsk("תכין אותי לפגישה: "+e.title+", בשעה "+hm(new Date(e.begin))); }) ]).concat(evActs(e,P)); if(a.length) fxActs(c,a); A.appendChild(c);
     });
     if(P && P.calendar){
@@ -5680,7 +5766,7 @@
     var g=[["באיחור","late"],["להיום","now"],["בהמשך",""],["בלי תאריך",""]].map(function(x){ return { n:x[0], c:x[1], l:[] }; });
     D.open.forEach(function(x){ g[!x.due ? 3 : x.due<today() ? 0 : x.due===today() ? 1 : 2].l.push(x); });
     var row=function(x, done){
-      var r=el("div","frow fdisc"), s=el("span"), n=el("b","",x.client), m=el("small","",[x.what, x.deal ? "מחלון היעד" : ""].filter(Boolean).join(", ")); n.dir=m.dir="auto"; s.appendChild(n); if(m.textContent) s.appendChild(m); r.appendChild(s);
+      var r=el("div","frow fdisc"), s=el("span"), n=el("b","",x.client), m=el("small","",[x.what, x.deal ? "מחלון היעד" : ""].filter(Boolean).join(", ")); n.dir=m.dir="auto"; faceIn(n,"",x.client); s.appendChild(n); if(m.textContent) s.appendChild(m); r.appendChild(s);
       var a=el("b","fdam",x.amount); a.dir="auto"; r.appendChild(a); r.appendChild(el("i","",done ? "" : x.due ? fxDay(x.due) : ""));
       if(done) r.appendChild(fxBtn("החזר","fp",function(){ fxDiscGo({ do:"back", id:x.id }, "חזר לפתוחות."); },"החזר לפתוחות: "+x.client));
       else { r.appendChild(fxBtn("ניתנה","fp",function(){ fxDiscGo({ do:"given", id:x.id }, "סומן שההנחה ניתנה.", function(){ return { do:"back", id:x.id }; }); },"ההנחה ניתנה: "+x.client)); r.appendChild(fxBtn("ערוך","fp",function(){ fxFormGo("d"+x.id); },"ערוך הנחה: "+x.client)); r.appendChild(fxBtn("הסר","fp",function(){ fxDiscGo({ do:"remove", id:x.id }, "ההנחה הוסרה.", function(){ return { do:"back", id:x.id }; }); },"הסר הנחה: "+x.client)); }
@@ -5750,6 +5836,7 @@
   function winGlass(){ document.body.style.setProperty("--a",(.42-.0037*win.alpha).toFixed(3)); }
   function fxIcon(k){ var s=document.createElementNS("http://www.w3.org/2000/svg","svg"), p=document.createElementNS("http://www.w3.org/2000/svg","path"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("class","wi"); s.setAttribute("aria-hidden","true"); p.setAttribute("d",FXI[k]); s.appendChild(p); return s; }
   function fxRow(b, name, text, end, tone, orb){ var r=deskEl("div","fit"), p=deskEl("div"), n=deskEl("b","",name); r.style.setProperty("--c","var(--"+(tone||"cy")+")"); r.appendChild(orb||deskEl("i")); n.dir="auto"; p.appendChild(n); if(text){ var t=deskEl("span","",text); t.dir="auto"; p.appendChild(t); } r.appendChild(p); if(end) r.appendChild(deskEl("em","",end)); b.appendChild(r); return r; }
+  function fxFace(r, phone, name, key){ if(!desk.show) return r; var o=r.firstChild, w=deskEl("span","fhd"), s=faceEl(phone,name,key); if(o.tagName==="I") o.remove(); else w.appendChild(o); w.appendChild(s); r.insertBefore(w, r.firstChild); r.classList.add("whof"); return r; }
   // a row that has no room is left out, never cut in half; a large window says how many are left out
   function fxFit(b){
     var r=Array.prototype.filter.call(b.children,function(x){ return !/^(H2|BUTTON)$/.test(x.tagName); }), i=r.length, n=0, drop=function(){ var x=r[--i]; if(x.classList.contains("fit")) n++; x.remove(); }, rich=b.classList.contains("rich"), lim=b.clientHeight-(rich ? 26 : 4);
@@ -5792,13 +5879,13 @@
     var d=desk.d||{}, open=desk.show, nis=function(v){ return Math.round(v).toLocaleString("en-US")+" ₪"; }, add=function(r, t, c){ if(t){ var s=deskEl("span",c||"",t); s.dir="auto"; r.children[1].appendChild(s); } }, Ph=d.phone;
     if(k==="prom" && fx.p){
       var U=fxUrgent(), rest=fx.p.items.filter(function(x){ return U.indexOf(x)<0; }), A=fx.p.aside||[]; if(rest.length) fxSec(b,"עוד הבטחות פתוחות");
-      rest.forEach(function(x){ add(fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.what : "הבטחה פתוחה", fxDue(x)||"בלי תאריך", "cy"), open && x.said ? "כתבת ב-"+x.said_at+": ״"+x.said+"״" : ""); });
+      rest.forEach(function(x){ add(fxFace(fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.what : "הבטחה פתוחה", fxDue(x)||"בלי תאריך", "cy"),x.phone,x.name,x.key), open && x.said ? "כתבת ב-"+x.said_at+": ״"+x.said+"״" : ""); });
       if(A.length) b.appendChild(deskEl("p","fnote", A.length===1 ? "אחת נדחתה או סומנה." : A.length+" נדחו או סומנו."));
     }
     if(k==="day"){
       var all=(Ph && Ph.events || []).filter(function(e){ return e.allDay; }), T=d.tasks||Ph && Ph.tasks||[], L=d.leads && d.leads.today||[], z=new Date(); z.setHours(0,0,0,0); var did=(Ph && Ph.did||[]).concat(deskDid()).filter(function(x){ return x.t>=z.getTime(); }).sort(function(p,q){ return q.t-p.t; });
       if(T.length && open){ fxSec(b,"משימות"); fxTaskSort(T).forEach(function(t){ fxTaskRow(b, t); }); }
-      if(L.length){ fxSec(b,"מעקבים להיום"); L.forEach(function(x){ fxRow(b, open ? x.name||x.text||"מעקב" : "לקוח", open && x.name ? x.text : "", "", "cy"); }); }
+      if(L.length){ fxSec(b,"מעקבים להיום"); L.forEach(function(x){ var r=fxRow(b, open ? x.name||x.text||"מעקב" : "לקוח", open && x.name ? x.text : "", "", "cy"); if(x.name) fxFace(r,x.phone,x.name); }); }
       if(all.length){ fxSec(b,"כל היום"); all.forEach(function(e){ fxRow(b, open ? e.title||"אירוע" : "אירוע", "", "", "cy"); }); }
       if(did.length && open){ fxSec(b,"מה אטלס עשה היום"); did.slice(0,12).forEach(function(x){ fxRow(b, x.h, x.d, hm(new Date(x.t)), "gr"); }); }
       if(!open && (T.length || did.length)) b.appendChild(deskEl("p","fnote","המשימות עצמן יופיעו אחרי ״הצג שמות״."));
@@ -5811,7 +5898,7 @@
     if(k==="cli"){
       if(stationOn() && Date.now()-(fx.cliTry||0)>(fx.cli && fx.cliAt ? 600000 : 60000)){ fx.cliTry=Date.now(); if(fx.cli) fx.cliAt=0; fxCliLoad(); } if(!fx.cli){ if(!fx.cliFail && stationOn()) b.appendChild(deskEl("p","fnote","טוען את הרשימה…")); return; }
       var of=function(x){ return fx.moved[x.id]||x.status; }, key=function(x){ return x.task && x.deadline || "9999"; }, l=fx.cli.slice().sort(function(p,q){ return key(p)<key(q) ? -1 : key(p)>key(q) ? 1 : 0; });
-      l.forEach(function(x){ var late=!!(x.task && x.deadline && x.deadline<today()); add(fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.task||"אין צעד הבא רשום" : of(x), x.task && x.deadline ? (late ? "באיחור" : fxDay(x.deadline)) : "", late ? "rd" : "cy"), open ? [of(x),x.type,x.name && x.phone].filter(Boolean).join(", ") : ""); });
+      l.forEach(function(x){ var late=!!(x.task && x.deadline && x.deadline<today()); add(fxFace(fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.task||"אין צעד הבא רשום" : of(x), x.task && x.deadline ? (late ? "באיחור" : fxDay(x.deadline)) : "", late ? "rd" : "cy"),x.phone,x.name), open ? [of(x),x.type,x.name && x.phone].filter(Boolean).join(", ") : ""); });
     }
     var S=shops.d; if((k==="bot" || k==="shop") && (!S || shops.fail)) return;
     if(k==="bot" && S.starnet) S.rooms.forEach(function(r, i){
@@ -5832,11 +5919,11 @@
       var P=fx.p, Q=fxReqs(), U=fxUrgent(), M=fxLive()||[]; if(!P && !Q.length && !M.length){ note(!stationOn() ? fxWait("") : fx.pFail ? "המחשב בבית לא ענה." : "טוען…"); return; }
       var all=Q.length+U.length+M.length; head(all ? String(all) : "");
       Q.forEach(function(q){ fxRow(b, "הסוכן "+q.agent, q.question ? "שואל שאלה" : "מבקש: "+q.tool, "לאישור","am"); });
-      U.forEach(function(x){ fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.what : "הבטחה פתוחה", x.late ? "באיחור" : "היום", x.late ? "rd" : "cy", open ? fxBtn("","orbt fact",function(ev){ fxMark(x,"done",ev.currentTarget); },"בוצע: "+x.what) : null); });
-      M.forEach(function(x){ fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : "הודעה", "am"); });
+      U.forEach(function(x){ fxFace(fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.what : "הבטחה פתוחה", x.late ? "באיחור" : "היום", x.late ? "rd" : "cy", open ? fxBtn("","orbt fact",function(ev){ fxMark(x,"done",ev.currentTarget); },"בוצע: "+x.what) : null),x.phone,x.name,x.key); });
+      M.forEach(function(x){ fxFace(fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : "הודעה", "am"),x.phone,x.who,x.hk); });
       if(!all) note(P.reading_now ? "קורא עכשיו את השיחות." : P.items.length ? "אין משהו דחוף. "+(P.items.length===1 ? "הבטחה אחת פתוחה." : P.items.length+" הבטחות פתוחות.") : "אין שום דבר שמחכה לך.");
     }
-    if(k==="msg"){ var live=fxLive(); if(!live){ note(fxWait("הבוט של הוואטסאפ לא ענה.")); return; } if(!live.length){ note("אין הודעות שמחכות."); return; } head(String(live.length)); live.slice(0,big ? 50 : 5).forEach(function(x){ var r=fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : "", "am"); if(big && open) [x.text ? "טיוטה: "+x.text : "", x.miss ? "חסר: "+x.miss : ""].forEach(function(v){ if(v){ var s=deskEl("span","",v); s.dir="auto"; r.children[1].appendChild(s); } }); }); }
+    if(k==="msg"){ var live=fxLive(); if(!live){ note(fxWait("הבוט של הוואטסאפ לא ענה.")); return; } if(!live.length){ note("אין הודעות שמחכות."); return; } head(String(live.length)); live.slice(0,big ? 50 : 5).forEach(function(x){ var r=fxFace(fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : "", "am"),x.phone,x.who,x.hk); if(big && open) [x.text ? "טיוטה: "+x.text : "", x.miss ? "חסר: "+x.miss : ""].forEach(function(v){ if(v){ var s=deskEl("span","",v); s.dir="auto"; r.children[1].appendChild(s); } }); }); }
     if(k==="day"){
       var Ph=d.phone, N=fxNext(), now=Date.now(), whole=(Ph && Ph.events || []).filter(function(e){ return e.allDay; }).length, T=d.tasks || Ph && Ph.tasks || [], open1=function(){ if(big && open || !T.length) return; if(!open){ note(T.length===1 ? "משימה אחת פתוחה" : T.length+" משימות פתוחות"); return; } fxTaskSort(T).slice(0,4).forEach(function(t){ fxTaskRow(b, t); }); if(T.length>4) note(T.length===5 ? "ועוד משימה אחת" : "ועוד "+(T.length-4)+" משימות"); }; if(!Ph || !Ph.calendar){ note(Ph ? "היומן לא מחובר בטלפון." : fxWait("היומן יופיע כשאטלס ייפתח היום בטלפון.")); open1(); return; }
       head(N.length ? "עוד "+N.length : whole ? (whole===1 ? "אירוע אחד לכל היום" : whole+" אירועים לכל היום") : "");
@@ -5850,7 +5937,7 @@
     }
     if(k==="disc"){
       var dc=fxDiscs(); if(!dc){ note(fxWait("רשימת ההנחות לא נקראה.")); return; } if(!dc.open.length){ note("אין הנחות פתוחות."); return; } head(dc.open.length===1 ? "אחת פתוחה" : dc.open.length+" פתוחות");
-      dc.open.slice(0,big ? 60 : 5).forEach(function(x){ var late=x.due && x.due<today(); fxRow(b, (open ? x.client : "לקוח"), x.amount+(open && x.what ? ", "+x.what : ""), late ? "באיחור" : x.due ? fxDay(x.due) : "", late ? "rd" : x.due===today() ? "am" : "cy"); });
+      dc.open.slice(0,big ? 60 : 5).forEach(function(x){ var late=x.due && x.due<today(); fxFace(fxRow(b, (open ? x.client : "לקוח"), x.amount+(open && x.what ? ", "+x.what : ""), late ? "באיחור" : x.due ? fxDay(x.due) : "", late ? "rd" : x.due===today() ? "am" : "cy"),"",x.client); });
       if(!big && dc.open.length>5) note("ועוד "+(dc.open.length-5)); return;
     }
     if(k==="cli"){ var S=d.leads && d.leads.by_status; if(!S){ note(fxWait("גיליון הלידים לא ענה.")); return; } head(S.reduce(function(m,x){ return m+x[1]; },0)+" פתוחים"); var w=deskEl("div","fst"); S.forEach(function(x){ var c=deskEl("div"); c.appendChild(deskEl("b","",String(x[1]))); c.appendChild(deskEl("span","",x[0])); w.appendChild(c); }); b.appendChild(w); if(d.leads.late) note(d.leads.late===1 ? "משימה אחת שעבר זמנה" : d.leads.late+" משימות שעבר זמנן","fwarn"); }
@@ -6024,12 +6111,13 @@
   // ---- a board opened to the front ----
   // a deal that was truly written: the ball bursts into points and gathers, and the month fills. Never on an undo.
   function goalParty(d){
-    if(showOn() || document.hidden) return; if(window.coreFeel) window.coreFeel("deal"); var T=Number(d.target)||0, y=Number(d.added_yearly)||0, s=Number(d.total)||0; if(deskOn() || !T || !s) return;
+    if(showOn() || document.hidden) return; dbg("party", "deal"); if(window.coreFeel) window.coreFeel("deal"); var T=Number(d.target)||0, y=Number(d.added_yearly)||0, s=Number(d.total)||0; if(deskOn() || !T || !s) return;
     var o=document.getElementById("goalPop"); if(o) o.remove(); o=deskEl("div","goalpop"); o.id="goalPop"; o.setAttribute("role","status"); var nis=function(v){ return Math.round(v).toLocaleString("en-US")+" ₪"; }, bar=deskEl("div","gbar"), was=deskEl("i"), add=deskEl("b"), a=Math.max(0,Math.min(100,(s-y)/T*100)), z=Math.max(a,Math.min(100,s/T*100));
     o.appendChild(deskEl("span","",nis(s)+" מתוך "+nis(T))); was.style.width=a+"%"; add.style.width="0"; bar.appendChild(was); bar.appendChild(add); o.appendChild(bar); document.body.appendChild(o);
     setTimeout(function(){ add.style.width=(z-a)+"%"; }, 500); setTimeout(function(){ o.classList.add("bye"); }, 4200); setTimeout(function(){ o.remove(); }, 4900);
   }
-  function phBurst(out, done){      // the phone has no sky behind, so the points get their own short loop
+  function phBurst(out, done0){      // the phone has no sky behind, so the points get their own short loop
+    var bt=Date.now(), done=function(){ dbg("board", "crumble "+(out ? "in" : "out")+" ms="+(Date.now()-bt)); if(done0) done0(); };
     var b=fxId("fxFocus"), clear=function(){ b.style.maskImage=b.style.webkitMaskImage=b.style.pointerEvents=""; }; if(!out) b.style.maskImage=b.style.webkitMaskImage="linear-gradient(transparent,transparent)"; else b.style.pointerEvents="none";
     winBurst(b, out, function(){ clear(); if(done) done(); }); if(win.loop || !win.jobs.length) return; win.loop=true; var was=0;
     var go=function(t){ if(deskOn()){ win.loop=false; return; } if(document.hidden) win.jobs.splice(0).forEach(function(j){ j.done(); }); winPaint(Math.max(0,Math.min(.05,was ? (t-was)/1000 : .016))*1.3); was=t; if(win.jobs.length || win.dirty) requestAnimationFrame(go); else win.loop=false; }; requestAnimationFrame(go);
@@ -6080,7 +6168,7 @@
   function fxActs(c, list){ var a=deskEl("div","facts"); list.forEach(function(x){ if(x) a.appendChild(x); }); c.appendChild(a); }
   function fxPromRow(x, day){
     var el=deskEl, who=fxIsName(x.name) ? x.name : x.phone||x.name, on=fx.row===x.id, r=el("article","fpr"+(on ? " on" : "")), h=el("div","fprh"), m=fxBtn("","fprb",function(){ fx.row=on ? "" : x.id; fx.more=false; fxFocus(true); var b=document.querySelector("#fxBody .fpr.on .fprb")||[].filter.call(document.querySelectorAll("#fxBody .fprb"),function(q){ return q.dataset.id===x.id; })[0]; if(b){ b.focus({ preventScroll:true }); b.closest(".fpr").scrollIntoView({ block:"nearest" }); } });
-    var b=el("b","",who), w=el("span","",x.what); b.dir=w.dir="auto"; m.dataset.id=x.id; m.setAttribute("aria-expanded", on ? "true" : "false"); m.appendChild(b); m.appendChild(w);
+    var b=el("b","",who), w=el("span","",x.what); b.dir=w.dir="auto"; faceIn(b,x.phone,x.name,x.key); m.dataset.id=x.id; m.setAttribute("aria-expanded", on ? "true" : "false"); m.appendChild(b); m.appendChild(w);
     var t2=[day && !x.today && x.due ? (x.late ? "היה ל-"+(+x.due.split("-")[2])+"."+(+x.due.split("-")[1]) : fxDay(x.due)) : "", x.unsure && (x.late || x.today) ? "אולי טופל" : ""].filter(Boolean).join(", "); if(t2) m.appendChild(el("small","",t2));
     h.appendChild(m); var done=fxBtn("בוצע","fp",function(){ fxMark(x,"done",r); },"בוצע: "+x.what); if(!on) h.appendChild(done); r.appendChild(h); if(!on) return r;
     var p=el("div","fprp"), at=String(x.said_at||"").match(/^(\d{4})-(\d\d)-(\d\d) (יום \S+)/), q=el("p","q","כתבת ב"+(at ? at[4]+", "+(+at[3])+"."+(+at[2]) : "-"+x.said_at)+": ״"+x.said+"״"); q.dir="auto"; p.appendChild(q);
@@ -6120,7 +6208,7 @@
       if(!live.length) say("אין הודעות שמחכות."); g=grid();
       live.forEach(function(x){
         if(fx.form==="m"+x.key){ g.appendChild(fxMsgForm(x)); return; }
-        var c=fxCard(false, x.line, x.who, [[x.phone && fxIsName(x.who) ? x.phone : "","q"],[x.miss ? "חסר: "+x.miss : "","fwarn"]]), t=fxText(c,"m"+x.key,x.text,"תשובה ל"+x.who); if(!x.text) t.placeholder="אין טיוטה. אפשר לכתוב כאן.";
+        var c=fxCard(false, x.line, x.who, [[x.phone && fxIsName(x.who) ? x.phone : "","q"],[x.miss ? "חסר: "+x.miss : "","fwarn"]]), t=fxText(c,"m"+x.key,x.text,"תשובה ל"+x.who); faceIn(c.querySelector("h3"),x.phone,x.who,x.hk); if(!x.text) t.placeholder="אין טיוטה. אפשר לכתוב כאן.";
         fxActs(c,[ x.phone ? fxBtn("פתח בוואטסאפ","fp go",function(){ if(!fxWa(x.phone,t.value)) return; fxPut(); fxFly(c,"msg"); readyDrop(x,"opened"); fxToast("ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח.", function(){ fxUnhide(x); }); }) : null, fxBtn("שם וטלפון","fp",function(){ fxFormGo("m"+x.key); },"שם וטלפון: "+x.who), fxBtn("לא עכשיו","fp",function(){ fxPut(); readyDrop(x,"later"); fxToast("נדחה עד מחר.", function(){ fxUnhide(x); }); }) ]); g.appendChild(c);
       });
       if(off.length){ sec("נדחו ונפתחו היום"); off.forEach(function(x){ var r=el("div","frow"); r.appendChild(el("span","",x.who+(x.hid==="opened" ? " (נפתח בוואטסאפ)" : " (לא עכשיו)"))); r.appendChild(fxBtn("החזר","fp",function(){ fxUnhide(x); },"החזר: "+x.who)); body.appendChild(r); }); }
@@ -6144,7 +6232,7 @@
       var tabs=el("div","fstages"); ST.forEach(function(s,i){ var t=fxBtn("","",function(){ fx.stage=i; fxFocus(true); }); t.appendChild(el("b","",String(cnt[i]))); t.appendChild(document.createTextNode(s)); t.setAttribute("aria-pressed", i===fx.stage ? "true" : "false"); tabs.appendChild(t); }); body.appendChild(tabs); g=grid();
       C.filter(function(x){ return of(x)===ST[fx.stage]; }).forEach(function(x){
         if(fx.form==="l"+x.id){ g.appendChild(fxLeadForm(x)); return; }
-        var due=x.deadline ? fxDay(x.deadline) : "", late=!!x.deadline && x.deadline<today(), nx=ST[fx.stage+1], c=fxCard(late, x.task && due ? (late ? "באיחור, " : "")+due : "", x.name||x.phone, [[x.task ? "הצעד הבא: "+x.task : "אין צעד הבא רשום."],[[x.type, x.name && x.phone].filter(Boolean).join(", "),"q"]]);
+        var due=x.deadline ? fxDay(x.deadline) : "", late=!!x.deadline && x.deadline<today(), nx=ST[fx.stage+1], c=fxCard(late, x.task && due ? (late ? "באיחור, " : "")+due : "", x.name||x.phone, [[x.task ? "הצעד הבא: "+x.task : "אין צעד הבא רשום."],[[x.type, x.name && x.phone].filter(Boolean).join(", "),"q"]]); faceIn(c.querySelector("h3"),x.phone,x.name);
         fxActs(c,[ fxBtn("הכן הודעה","fp go",function(){ fxAsk("תכין לי הודעת וואטסאפ ל"+(x.name||x.phone)+" שמקדמת את הטיפול, לפי מה שרשום בליד."); }), fxBtn("ערוך","fp",function(){ fxFormGo("l"+x.id); },"ערוך: "+(x.name||x.phone)), x.phone ? fxBtn("פתח שיחה","fp",function(){ fxWa(x.phone,""); }) : null, nx ? fxBtn("העבר: "+nx,"fp",function(){ fxMove(x,of(x),nx,c); }) : null ]); g.appendChild(c); });
       if(!cnt[fx.stage]) say("אין לקוחות בשלב הזה."); fxContacts(body); var z=say("לפי הפעם האחרונה שפתחת את אפליקציית הלידים."); z.style.marginTop="22px";
     }
@@ -6152,7 +6240,7 @@
       var Ph=d.phone, two=el("div","ftwo"), A=el("div"), B=el("div"), n0=Date.now(), line=function(to, a1, text){ var r=el("div","frow"); if(a1) r.appendChild(el("i","",a1)); var s=el("span","",text); s.dir="auto"; s.style.textAlign="right"; r.appendChild(s); to.appendChild(r); }; two.appendChild(A); two.appendChild(B); body.appendChild(two);
       evToday(A, Ph);
       B.appendChild(el("h3","","משימות")); fxTasks(B);
-      var Lt=d.leads && d.leads.today || []; if(Lt.length){ B.appendChild(el("h3","sec","מעקבים להיום")); Lt.forEach(function(x){ line(B,"",(x.name && x.text.indexOf(x.name)<0 ? x.name+": " : "")+(x.text||"מעקב")); }); }
+      var Lt=d.leads && d.leads.today || []; if(Lt.length){ B.appendChild(el("h3","sec","מעקבים להיום")); Lt.forEach(function(x){ line(B,"",(x.name && x.text.indexOf(x.name)<0 ? x.name+": " : "")+(x.text||"מעקב")); if(x.name) B.lastChild.insertBefore(faceEl(x.phone,x.name), B.lastChild.firstChild); }); }
       var fr=new Date(); fr.setHours(0,0,0,0); var did=(Ph && Ph.did || []).concat(deskDid()).filter(function(x){ return x.t>=fr.getTime(); }).sort(function(p,q2){ return q2.t-p.t; }).slice(0,8); B.appendChild(el("h3","sec","מה אטלס עשה היום")); did.forEach(function(x){ line(B, hm(new Date(x.t)), x.h+(x.d ? ": "+x.d : "")); }); if(!did.length) B.appendChild(el("p","fnote","עוד לא נרשמה פעולה היום."));
     }
     if(k==="home"){ g=grid(); fxHouse().forEach(function(x){ g.appendChild(fxCard(!x[1],"",x[0],[[x[1] ? "עובד" : "לא עובד", x[1] ? "fok" : "fwarn"]])); }); if(desk.good){ var y=say("נבדק ב-"+hm(new Date(desk.good))+"."); y.style.marginTop="20px"; }
@@ -6310,7 +6398,7 @@
   (function(){
     fxId("fxNames").onclick=deskNames; fxId("fxBack").onclick=fxHide;
     // the phone's own back button, asked by the app from 3.30: true when the board took it
-    window.boardBack=function(){ if(!fx.ph) return false; fxHide(); return true; };
+    window.boardBack=function(){ if(!fx.ph) return false; dbg("board","back button"); fxHide(); return true; };
     if(window.NovaNative){
       setInterval(function(){      // only while the board is open
         if(document.hidden || !fx.ph) return; if(showOn()){ fxPhOff(); return; }
@@ -6388,7 +6476,7 @@
     var body=document.createElement("div"); body.className="wbody"; body.dir=isHe() ? "rtl" : "ltr";
     waiting.forEach(function(w){
       var card=document.createElement("div"); card.className="wp";
-      var n=document.createElement("div"); n.className="wn"; n.dir="auto"; n.textContent=w.who;
+      var n=document.createElement("div"); n.className="wn"; n.dir="auto"; n.textContent=w.who; faceIn(n,"",w.who);
       if(w.why){ var y=document.createElement("i"); y.textContent=" · "+w.why; n.appendChild(y); }
       var t=document.createElement("div"); t.className="wt"; t.dir="auto"; t.textContent=w.m.text;
       var row=document.createElement("div"); row.className="msgmenu";
@@ -7813,7 +7901,7 @@
     function fingerAt(e, r){ finger.x=e.clientX-r.left; finger.y=e.clientY-r.top; }
     core.style.touchAction="none";
     core.addEventListener("pointerdown", function(e){ finger.down=[e.clientX,e.clientY]; finger.far=0; finger.on=true; fingerAt(e, cv.getBoundingClientRect()); }, { passive:true });
-    ["pointerup","pointercancel"].forEach(function(k){ window.addEventListener(k, function(e){ if(finger.down && finger.far>16) finger.no=Date.now(); finger.down=null; if(e.pointerType!=="mouse") finger.on=false; }, { passive:true }); });
+    ["pointerup","pointercancel"].forEach(function(k){ window.addEventListener(k, function(e){ if(finger.down && finger.far>16){ finger.no=Date.now(); if(!finger.told || finger.no-finger.told>3600000){ finger.told=finger.no; try{ dbg("core-touch", "stroked"); }catch(e2){} } } finger.down=null; if(e.pointerType!=="mouse") finger.on=false; }, { passive:true }); });
     window.coreStroked=function(){ return Date.now()-finger.no<350; };
     function fingerStep(dt){ finger.a+=((finger.on ? 1 : 0)-finger.a)*Math.min(1,dt*(finger.on ? 7 : 3)); var fast=finger.way/Math.max(dt,.001); finger.way=0; var up=finger.on && fast>25 ? 1 : 0; finger.calm+=(up-finger.calm)*Math.min(1,dt*(up ? 1.1 : .35)); if(finger.calm<.003) finger.calm=0; }
     window.addEventListener("pointermove", function(e){
