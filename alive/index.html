@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v210" />
+<meta name="jervis-build" content="v211" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -956,7 +956,7 @@
     out.push("What you have cost him: about "+spendToday().nis.toFixed(1)+" shekels today (his daily limit for you is "+dayCap()+") and about "+spendMonth().nis.toFixed(0)+" shekels so far this month. These are your own estimates; say so if he asks, and do not bring it up yourself.");
     try{ if(cfg.elKey && elWordsPlan()!=null) out.push("ElevenLabs, as its site counts it: "+elCredits()+". Credits are characters, about five and a half to a Hebrew word, so about "+elWordsPlan()+" words are left until it renews. Apart from that Atlas holds himself to a daily cap, of which about "+elWords()+" words are left today. When he asks, answer in the credits he sees on the site. Do not bring it up yourself."); }catch(e){}
     if(gUse()) out.push("Your voice now is the Google one, which has no daily allowance (used this month: "+gMonth().chars+" of a free million characters).");
-    else if(cfg.elOn && cfg.elKey){ var vt=voiceToday(); out.push("Your good voice has a daily allowance of "+voiceCap()+" characters; today you have used "+vt.chars+"."+(vt.chars>=voiceCap() ? (otherVoice() ? " It is used up, so until tomorrow you sound like the phone's plain voice. Say so only if he asks why you sound different." : " It is used up, but this phone has no other voice installed for you yet, so you go on in your good voice.") : "")+" Long answers eat the allowance: one more reason to keep what you say short, and to put long material (a summary of documents, a list of findings) into a note or on the screen and say only its bottom line aloud."); }
+    else if(cfg.elOn && cfg.elKey){ var vt=voiceToday(); out.push("Your good voice has a daily allowance of "+voiceCap()+" characters (about "+Math.round(voiceCap()/5.5)+" words); today you have used "+vt.chars+"."+(vt.cap>0 && !(Number(cfg.voiceCap)>0) ? " It is worked out anew each morning: what is left of the plan over the days until it renews, so what he did not use comes back." : "")+(vt.chars>=voiceCap() ? (otherVoice() ? " It is used up, so until tomorrow you sound like the phone's plain voice. Say so only if he asks why you sound different." : " It is used up, but this phone has no other voice installed for you yet, so you go on in your good voice.") : "")+" Long answers eat the allowance: one more reason to keep what you say short, and to put long material (a summary of documents, a list of findings) into a note or on the screen and say only its bottom line aloud."); }
     slow.push("HOW MUCH YOU SPEAK UP, as he set it. Aloud and unasked you speak only for: "+[sayOk("remind") ? "a reminder he asked for" : "", sayOk("leave") ? "time to leave for something in his calendar" : "", sayOk("readAlways") ? "every incoming message" : (sayOk("driveRead") ? "incoming messages while he is driving" : ""), sayOk("calls") ? "calls" : "", sayOk("opening") ? "a line when your screen comes up" : "", cfg.pulse!==false ? "and at most two short facts a day that the app itself picks and says (a promise due, something open before a meeting, a client waiting over a day, a step toward the goal), aloud only in the car or in earphones. If he answers one of them with not now, the app keeps quiet until tomorrow: say one word and leave it" : ""].filter(Boolean).join("; ")+". Everything else you do quietly: it shows on the screen and waits. When he asks what is new (מה חדש, מה פספסתי, מה קורה), that is when you tell him, in one go and briefly, what piled up: messages marked new, missed calls, what you filed or opened for him. He can change any of this by telling you; use settings_set.");
     if((mem.sug||[]).length) slow.push("Tasks you suggested that still wait for his yes or no (they are not his tasks yet; when he tells you to take one, add it with task_add): "+mem.sug.map(function(g){ return g.text+(g.due ? " ("+g.due+")" : ""); }).join(" | ")+".");
     var sc=spendContext(); if(sc) out.push(sc);
@@ -1107,9 +1107,40 @@
     d.appendChild(a); logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
   }
   function canOpenNow(){ try{ return !!(window.NovaNative && window.NovaNative.openLink); }catch(e){ return false; } }
+  // 14 December, 10:25: an address in Hebrew opened another town in Waze, and he nearly drove there.
+  function wazeTown(q){ var p=String(q||"").split(","), t=p.length>1 ? p[p.length-1].replace(/ישראל/g,"").trim() : ""; if(!t && p.length>2) t=p[p.length-2].trim(); return /[א-ת]/.test(t) ? t.replace(/[^א-ת ]+/g," ").replace(/\s+/g," ").trim() : ""; }
+  function wazeHas(text, town){ var n=function(s){ return String(s||"").replace(/[^א-ת]+/g," ").replace(/יי/g,"י").replace(/וו/g,"ו"); }, s=n(text); return n(town).trim().split(" ").every(function(w){ return s.indexOf(w)>=0; }); }
+  function wazePoint(q){
+    if(cfg.wazePoint===false || !String(q||"").trim()) return Promise.resolve(null);
+    var slow=new Promise(function(res){ setTimeout(function(){ res(null); }, 2500); });
+    var find=geocode(q).then(function(g){
+      if(!g || !isFinite(g.lat) || !isFinite(g.lon)) return null;
+      var full=g.full||g.name, town=wazeTown(q), rough=/exact address was not on the map/.test(g.name);
+      var words=String(q).replace(/[^א-תa-z ]+/gi," ").split(/\s+/).filter(function(w){ return w.length>1; }), low=String(full).toLowerCase();
+      var sure=!rough && (town ? wazeHas(full,town) : words.length>0 && words.filter(function(w){ return low.indexOf(w.toLowerCase())>=0; }).length*2>=words.length && words.length>1);
+      return sure ? { lat:g.lat, lon:g.lon, name:g.name } : null;
+    }).catch(function(){ return null; });
+    return Promise.race([find, slow]).then(function(p){ dbg("waze", p ? "point" : "words"); return p; });
+  }
+  function wazeLink(q, p, go){ return "https://waze.com/ul?"+(p ? "ll="+p.lat.toFixed(6)+","+p.lon.toFixed(6) : "q="+encodeURIComponent(q))+(go ? "&navigate=yes" : ""); }
+  function wazeLook(q, p, r){          // r: what the screen shows
+    var town=wazeTown(q), sc=(r && r.screen)||{}, txt=String(sc.text||"")+" "+(sc.elements||[]).map(function(e){ return e.label||e.text||""; }).join(" ");
+    if(p) return { place:p.name, note:"Waze was given the exact point of this address on the map." };
+    if(!town) return { note:"The address was not found on the map, so Waze got it in words. Read on the screen which place came up before you say where he is going." };
+    if(wazeHas(txt, town)){ dbg("waze", "town seen"); return { note:"The town he asked for is on the screen." }; }
+    dbg("waze", "town missing");
+    return { wrong_place:true, warning:"The screen does NOT show "+town+". Waze may have taken another town. Do not say that you are navigating there. Call waze_find again with the address in English letters (street number, then the town), and look again; if the town is still missing, tell him plainly to check it." };
+  }
   function runActionTool(name, inp){
+    if(name==="offer_action" && inp.kind==="navigate" && !inp.point && String(inp.target||"").trim()) return wazePoint(inp.target).then(function(p){
+      var o=runActionTool(name, Object.assign({}, inp, { point:p||"none" }));
+      if(!o.opened) return o;
+      var add=function(r){ return Object.assign(o, wazeLook(inp.target, p, r)); };
+      if(p || !hasHands) return add(null);
+      return pause(3000).then(function(){ var r=null; try{ r=JSON.parse(window.NovaNative.handsRead()); }catch(e){} return add(r); });
+    });
     if(name==="offer_action"){
-      var url=actionLink(inp.kind, inp.target, inp.text);
+      var url=inp.kind==="navigate" && inp.point ? wazeLink(String(inp.target).trim(), inp.point==="none" ? null : inp.point, true) : actionLink(inp.kind, inp.target, inp.text);
       if(!url) return { error:"Missing or invalid target for "+inp.kind+"." };
       addAction(String(inp.label||inp.kind).slice(0,60), url, inp.text ? String(inp.text).slice(0,400) : "");
       var direct= inp.later!==true && inp.now!==false && !offerMany;
@@ -1173,7 +1204,7 @@
     };
     return ask(0).then(function(hit){
         var a=hit.a;
-        var g={ lat:+a[0].lat, lon:+a[0].lon, name:String(a[0].display_name||q).split(",").slice(0,3).join(",")+(hit.rough ? " (the exact address was not on the map; measured from the street or the town)" : "") };
+        var g={ lat:+a[0].lat, lon:+a[0].lon, full:String(a[0].display_name||"").slice(0,160), name:String(a[0].display_name||q).split(",").slice(0,3).join(",")+(hit.rough ? " (the exact address was not on the map; measured from the street or the town)" : "") };
         geoCache[q]=g;
         if(!mem.places) mem.places={};
         mem.places[q]=g; var ks=Object.keys(mem.places); if(ks.length>60) delete mem.places[ks[0]];
@@ -1656,14 +1687,18 @@
       });
     };
     var notUp=function(o){ return { error:"The phone found "+(o.opened||"the app")+" but it did not come to the front. It is NOT open. Tell him plainly that it did not open, and do not claim otherwise." }; };
-    if(!on && name==="phone_open"){
-      var o1=J(N.handsOpen(String(inp.app||"")));
+    // the phone gives itself two seconds to open an app and then says it did not answer, though the opening may still come: wait a moment, look, and only then ask once more
+    var openIt=function(){
+      var ap=String(inp.app||""), o0=J(N.handsOpen(ap)); if(!o0.error || !/did not answer/.test(o0.error) || cfg.phoneFirst===false) return Promise.resolve(o0);
+      return pause(1500).then(function(){ var front=true; try{ front=!!(N.onScreen && N.onScreen()); }catch(e){} if(!front){ dbg("phone", "open came late"); return { opened:ap }; } dbg("phone", "open again"); return J(N.handsOpen(ap)); });
+    };
+    if(!on && name==="phone_open") return openIt().then(function(o1){
       if(o1.error){ dbg("phone", "open error: "+String(o1.error).slice(0,80)); return o1; }
       return cameUp(o1).then(function(up){
         if(!up) return notUp(o1);
         return { opened:o1.opened, note:"The app is open in front of him. You cannot see or press inside it, because phone control is switched off; say that only if he wants you to do more in the app, and then offer phone_setup." };
       });
-    }
+    });
     if(!on) return { error:"Phone control is switched off. He has to switch on 'Atlas' under Accessibility in Android's settings, once. Tell him that in one sentence, and offer to open that screen for him (phone_setup)." };
     if(name==="phone_close"){
       if(!N.handsClose) return { error:"Closing an app needs the newer Atlas app on his phone (3.24). Say so in a few words; do not try it through the settings." };
@@ -1731,17 +1766,18 @@
     }
     if(name==="waze_find"){
       var adr=String(inp.address||"").trim(); if(!adr) return { error:"Give the destination address." };
-      var went=false; try{ went=N.openLink("https://waze.com/ul?q="+encodeURIComponent(adr)); }catch(e){}
+      return wazePoint(adr).then(function(wp){
+      var went=false; try{ went=N.openLink(wazeLink(adr, wp, false)); }catch(e){}
       if(!went) return { error:"Waze could not be opened on that address from here." };
       dbg("phone", "waze_find");
       return read(3500).then(function(r){
         var app=String((r.screen||{}).app||"");
         if(app && app.indexOf("waze")<0) return { error:"Waze did not come to the front (the screen shows "+app+"). It is not open on the destination.", screen:r.screen };
-        return r;
+        return Object.assign({}, r, wazeLook(adr, wp, r));
+      });
       });
     }
-    if(name==="phone_open"){
-      var o=J(N.handsOpen(String(inp.app||"")));
+    if(name==="phone_open") return openIt().then(function(o){
       if(o.error){ dbg("phone", "open error: "+String(o.error).slice(0,80)); return o; }
       return cameUp(o).then(function(up){
         if(!up) return notUp(o);
@@ -1751,7 +1787,7 @@
           return r;
         });
       });
-    }
+    });
     var a=null;
     if(name==="phone_tap") a={ action:"tap", id:inp.id };
     if(name==="phone_type") a={ action:"type", id:inp.id, text:String(inp.text||"") };
@@ -2446,7 +2482,7 @@
     }, off);
   }
   var PC_TOOLS=[
-    { name:"pc_open", description:"Open something on his home computer's screen (not on this phone): an app, a file or folder, or a site in the computer's browser. Done at once. Claude on that computer: when he asks for Claude or for Remote Control, open the app Claude. New sessions there connect to Remote Control by themselves, so usually that is all, and he continues from the Claude app on his phone, under Code. When he says Remote Control is off or the session does not show on his phone, do it yourself: pc_hands (he taps once), pc_look, press the button named Remote Control, look again, and tell him what the window says. If a box asks to allow something, the tool makes you read it to him and wait for his yes. kind app: the app's name as it appears in the computer's Start menu, usually English (Chrome, Excel, Spotify, WhatsApp); if several fit you get their names back. kind file: a full path from pc_find, or one of Desktop, Documents, Downloads, Pictures, Music, Videos. kind site: an https address. A program or script file is not opened this way; that is pc_command. Use it only when he means the computer at home; for his phone use the phone's own actions.",
+    { name:"pc_open", description:"Open something on his home computer's screen (not on this phone): an app, a file or folder, or a site in the computer's browser. Done at once. From his phone, an app he asks for is opened on the phone with phone_open, Claude too, unless he says the computer or Remote Control. Claude on that computer: when he asks for it there or for Remote Control, open the app Claude. New sessions there connect to Remote Control by themselves, so usually that is all, and he continues from the Claude app on his phone, under Code. When he says Remote Control is off or the session does not show on his phone, do it yourself: pc_hands (he taps once), pc_look, press the button named Remote Control, look again, and tell him what the window says. If a box asks to allow something, the tool makes you read it to him and wait for his yes. kind app: the app's name as it appears in the computer's Start menu, usually English (Chrome, Excel, Spotify, WhatsApp); if several fit you get their names back. kind file: a full path from pc_find, or one of Desktop, Documents, Downloads, Pictures, Music, Videos. kind site: an https address. A program or script file is not opened this way; that is pc_command. Use it only when he means the computer at home; for his phone use the phone's own actions.",
       input_schema:{ type:"object", properties:{ kind:{ type:"string", enum:["app","file","site"] }, target:strProp("The app's name, the file or folder path, or the https address") }, required:["kind","target"] } },
     { name:"pc_find", description:"Look for a file or folder on his home computer by words in its name (Desktop, Documents, Downloads, Pictures, Videos, Music), newest first, with full paths for pc_open. It reads names only, never what is inside a file.",
       input_schema:{ type:"object", properties:{ query:strProp("One to three words from the file's name") }, required:["query"] } },
@@ -2526,6 +2562,7 @@
     if(!route) return null;
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     var off=function(){ return { error:"The home computer did not answer. It may be off or asleep." }; };
+    if(name==="pc_open" && (!inp || !inp.kind || inp.kind==="app") && cfg.phoneFirst!==false && hisNow && canOpenNow() && !/מחשב|מחשבי|בבית|מסך הגדול|רימוט|computer|remote|desktop|(?:^| )pc(?: |$)/i.test(hisPrev+" "+hisNow)){ dbg("pc", "open sent to the phone"); return { error:"NOT opened. He is on his phone and did not say the computer. Call phone_open now with this app. Only if he says the computer, open it there." }; }
     if(name==="pc_hands"){
       if(inp && inp.stop) return station("/pc/hands/stop", {}, 15000).then(function(d){ dbg("pc", "hands given back"); return d; }, off);
       return station(route, { why:(inp && inp.why)||"" }, 15000).then(function(d){
@@ -2552,10 +2589,18 @@
   // it goes on from the same place. Only a player that was really playing is touched. cfg.hush=false turns it off.
   var heSaid="", startTs=[];
   var hush=null;
-  function musicHush(){
+  var overSound=false;          // this talk began over music or a radio
+  function noisyTalk(){ try{ return cfg.hushAll!==false && overSound && !hush && !!window.NovaNative && window.NovaNative.musicPlaying()===true; }catch(e){ return false; } }
+  function musicHush(unseen){
     try{
       var N=window.NovaNative; if(hush || cfg.hush===false || !hasTunes || showOn() || !N.musicPlaying()) return;
-      var pl=nowPlaying(); if(pl.playing!==true) return;
+      var pl=nowPlaying();
+      if(pl.playing!==true){          // 19:10 on 14 December: a radio the phone could hear and could not name went on into the microphone
+        if(!unseen || cfg.hushAll===false) return;
+        N.mediaKey("pause");
+        setTimeout(function(){ try{ if(hush) return; if(N.musicPlaying()) dbg("hush", "cannot pause app="+(pl.app||"?")); else { hush={ at:Date.now(), calm:0, app:"", blind:true }; dbg("hush", "paused unseen app="+(pl.app||"?")); } }catch(e){} }, 900);
+        return;
+      }
       if(N.mediaKey("pause")){ hush={ at:Date.now(), calm:0, app:pl.app||"" }; dbg("hush", "paused"); }
     }catch(e){}
   }
@@ -2565,7 +2610,8 @@
       if(Date.now()-hush.at>15*60000 || (meet && meet.on)){ hush=null; dbg("hush", "left paused"); return; }
       if(convo || listening || starting || onCall() || core.getAttribute("data-state")!=="idle"){ hush.calm=0; return; }
       if(++hush.calm<3) return;
-      var np=nowPlaying(), was=hush.app; hush=null;
+      var np=nowPlaying(), was=hush.app, blind=hush.blind; hush=null; overSound=false;
+      if(blind){ if(!window.NovaNative.musicPlaying()) dbg("hush", "back unseen ok="+!!window.NovaNative.mediaKey("play")); return; }
       if(np.playing!==false){ dbg("hush", "already playing"); return; }
       // the phone presses whichever player it shows first: when that is no longer the one that was paused, it is left alone
       if(was && np.app && np.app!==was){
@@ -2985,7 +3031,7 @@
   // depend on Atlas remembering it (13 December 2026). Here, in plain code, a message goes out at once in two cases only:
   // the words and the person came from his own mouth, or Atlas read him the wording and his next words were a yes.
   // Anything else waits: a card with the exact words and one button, or his spoken yes after hearing them.
-  var hisNow="", hisPrev="", hisAt=0, heardNow="", typedNow={ t:0, text:"" };
+  var hisNow="", hisPrev="", hisAt=0, heardNow="", typedNow={ t:0, text:"" }, talkLog=[];
   function hisTurn(text, hidden){
     var last="", fresh=Date.now()-hisAt<5*60000;
     if(!hidden) for(var i=history.length-1;i>=0;i--) if(history[i].role==="assistant"){ last=typeof history[i].content==="string" ? history[i].content : ""; break; }
@@ -2993,6 +3039,7 @@
     hisPrev= !hidden && fresh ? hisNow : "";
     hisNow= hidden ? "" : String(text||"").replace(/«[\s\S]*?»/g," ");      // what is quoted to him was written by someone else
     hisAt=Date.now();
+    if(!hidden){ if(heardNow) talkLog.push({ a:true, t:heardNow, at:hisAt }); talkLog.push({ a:false, t:hisNow, at:hisAt }); talkLog=talkLog.filter(function(x){ return hisAt-x.at<10*60000; }).slice(-12); }
   }
   var SEND_YES=/^(?:(?:היי )?אטלס )?(?:כן|יאללה|שלח|תשלח|שלחי|תשלחי|לשלוח|בטח|ברור|סבבה|אוקיי|אוקי|מאשר|מאושר|מעולה|מצוין|בסדר|תענה לו ככה|תענה לה ככה|yes|yeah|ok|okay|sure|send)(?: |$)/i;
   var SEND_NOT=/(?:^| )(?:לא|אל|רגע|אבל|תשנה|שנה|תוסיף|תוריד|תמחק|תחליף|במקום|עזוב|עזבי|חכה|תחכה|עדיין|בלי|no|not|don't|dont|wait|but|change|instead)(?: |$)/i;
@@ -3025,11 +3072,30 @@
     var said2={}; lockWords(said).forEach(function(w){ said2[w]=1; said2[lockStem(w)]=1; said2[w.replace(/^[ולש]{1,2}/,"")]=1; });
     return lockWords(to).some(function(w){ return w.length>1 && !!said2[w]; });
   }
+  // 14 December, 10:32: he dictated an answer, heard it read back, asked whether it went, and then said "תשלח תשלח". The yes was
+  // his and the words were his, only not in the last sentence. So the yes may be about sending, and the words up to ten minutes
+  // back: dictated by him or read to him with "לשלוח?". A no or a change on the way, or another wording waiting for his answer, and it stays held.
+  function lockPast(to, text){
+    if(typeof cfg!=="undefined" && cfg.lockPast===false) return false;
+    var say=/שלח|שולח|שליחה|שלחי|send/i, ask=/(?:לשלוח|send)[^?؟]{0,20}[?؟]/i;
+    if(!say.test(heardNow+" "+hisNow)) return false;
+    if(/[?؟]\s*$/.test(heardNow) && !lockCovers(text, heardNow, .9) && (ask.test(heardNow) || !/שלח|send/i.test(hisNow))) return false;
+    var neg=function(s){ return lockWords(s).filter(function(w){ return w==="לא" || w==="אל"; }).length; };
+    for(var i=talkLog.length-2;i>=0;i--){
+      var x=talkLog[i], own=!x.a && SEND_ASK.test(" "+lockWords(x.t).join(" ")+" ") && !/(?:^| )(?:אל|עזוב|תחכה|חכה)(?: |$)/.test(lockWords(x.t).join(" "));
+      if((own || (x.a && ask.test(x.t))) && lockCovers(text, x.t, .9) && neg(text)===neg(own ? x.t : text)) return lockNames(to, x.t+" "+((talkLog[i+1]||{}).a && lockCovers(text, talkLog[i+1].t, .9) ? talkLog[i+1].t : ""));
+      if(!x.a && SEND_NOT.test(lockWords(x.t).join(" "))) return false;
+      if(x.a && ask.test(x.t)) return false;          // another wording was offered to him since
+    }
+    return false;
+  }
   // "" when it may go; otherwise why not
   function lockWhy(to, text, onScreen){
     if(!hisNow || Date.now()-hisAt>10*60000) return "nobody asked";
     var now=lockWords(hisNow).join(" "), prev=hisPrev, yes=SEND_YES.test(now) && !SEND_NOT.test(now);
+    if(yes && !onScreen && typeof noisyTalk==="function" && noisyTalk()) return "a radio is playing, the yes may not be his";
     if(!String(text||"").trim()) return yes && /[?؟]/.test(heardNow) ? "" : "no words to check";
+    if(yes && !onScreen && String(text).length && lockPast(to, text)) return "";
     if(yes && lockCovers(text, heardNow, .9)) return onScreen || lockNames(to, heardNow+" "+hisNow+" "+prev) ? "" : "who it goes to was not said";
     var both=prev+" "+hisNow;
     if(SEND_ASK.test(" "+lockWords(both).join(" ")+" ") && !/(?:^| )(?:אל|עזוב|תחכה|חכה)(?: |$)/.test(now) && lockCovers(text, both, .75) && lockWords(text).filter(function(w){ return w==="לא" || w==="אל"; }).length===lockWords(both).filter(function(w){ return w==="לא" || w==="אל"; }).length)
@@ -3076,7 +3142,7 @@
       d.appendChild(p); d.appendChild(row); logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
     }catch(e){}
     return { held:true, error:"NOT SENT. "+(screen ? "The press on the send button was not made. Read him aloud exactly what is written there and the name at the top of that chat, and ask whether to send. When his next words are a yes, press it again. He can also press it himself."
-      : "It waits for him: a card with the exact words and a send button is on your screen. Read him aloud the exact wording, word for word, and the name exactly as it is written here: "+to+". Then ask whether to send, and end your turn. When his next words are a yes, call this again with the very same words; or he touches the button.")+" Do not look for another way to send it, and do not say that it was sent." };
+      : "It waits for him: a card with the exact words and a send button is on your screen. Read him aloud the exact wording, word for word, and the name exactly as it is written here: "+to+". Then ask whether to send, and end your turn. When his next words are a yes, call this again with the very same words; or he touches the button.")+(/radio/.test(why) ? " Something is playing on his phone that could not be stopped, so a spoken yes is not taken now: he switches it off, or touches the button. Say that in one short sentence." : "")+" Do not look for another way to send it, and do not say that it was sent." };
   }
   // Runs before every action. null: go on as always.
   function sendLock(name, inp){
@@ -3722,7 +3788,7 @@
     var sang=!asksBack && !!lastTurn && Date.now()-(lastTurn.at||0)<60000 && lastTurn.tools.some(function(u){ return u.n==="music" && u.ok; }) && nowPlaying().playing===true;
     if(sang) dbg("follow-song", "straight to his name");
     var follow=!asksBack && !sang && cfg.follow!==false;
-    if(convo && cfg.auto && (asksBack ? chain<3 : (follow && chain<12))) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle"){ followOpen=follow; if(follow) dbg("follow-open"); startListening(false); } }, 800);
+    if(convo && cfg.auto && (asksBack ? chain<3 : (follow && chain<12))) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle"){ if(follow && noisyTalk()){ dbg("follow-skip", "sound still on"); convo=false; chain=0; rearm(600); return; } followOpen=follow; if(follow) dbg("follow-open"); startListening(false); } }, 800);
     else { convo=false; chain=0; rearm(1200); }
   }
   // Plays one piece of his voice and always comes back. When another app takes the sound (Spotify starting, 12 December
@@ -3878,7 +3944,15 @@
     });
   }
   function voiceToday(){ var v=mem.voice; if(!v || v.day!==today()){ v=mem.voice={ day:today(), chars:0 }; } return v; }
-  function voiceCap(){ var c=Number(cfg.voiceCap); var more= today()==="2026-12-11" ? 3000 : 0;   /* he asked for 3000 more on this one day, to show the intro */ return (c>0 ? c : (Date.now()<new Date(2027,0,3).getTime() ? 5000 : 4000))+more; }   // he raised it to 5000 until his plan renews on 3.1.2027           // characters a day in the paid voice
+  function voiceCap(){ var c=Number(cfg.voiceCap), v=voiceToday(); if(c>0) return c; return cfg.voiceShare!==false && v.cap>0 ? v.cap : Date.now()<new Date(2027,0,3).getTime() ? 5000 : 4000; }      // characters a day in the paid voice
+  // Once a day, as soon as ElevenLabs says what is left: that, and what was already spoken today, over the days until the plan renews.
+  // So what was not used yesterday comes back, a little on every day. The number then stays the same until tomorrow.
+  function voiceShare(){
+    var v=voiceToday(), r=elQ.reset*1000; if(elQ.left==null || !(r>Date.now()) || (v.cap>0 && v.capFor===elQ.reset)) return;
+    var a=new Date(), b=new Date(r), days=Math.max(1, Math.round((new Date(b.getFullYear(),b.getMonth(),b.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5));
+    v.cap=Math.max(1, Math.floor((elQ.left+v.chars)/days)); v.capFor=elQ.reset; v.said=0; dbg("voice-share", "cap="+v.cap+" days="+days+" left="+elQ.left);
+    try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){}
+  }
   function otherVoice(){ try{ return !!(window.NovaNative && window.NovaNative.ttsCan && window.NovaNative.ttsCan(cfg.lang)) || (!window.NovaNative && !!window.speechSynthesis); }catch(e){ return false; } }
   function elUse(){ return hUse() || gUse() || (!!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice())); }
   function elAllowed(){ return !!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice()); }
@@ -3908,7 +3982,7 @@
       if(!r.ok) throw new Error("http "+r.status); return r.json();
     }).then(function(d){
       elQ.limit=+d.character_limit||0; elQ.used=+d.character_count||0; elQ.left=Math.max(0,elQ.limit-elQ.used); elQ.reset=+d.next_character_count_reset_unix||0; elQ.err="";
-      dbg("el-left", "chars="+elQ.left);
+      dbg("el-left", "chars="+elQ.left); voiceShare();
     }).catch(function(e){ elQ.err=String(e && e.message || e).slice(0,40); dbg("el-left", "failed "+elQ.err); }).then(function(){ elQ.busy=false; try{ renderHud(); }catch(e){} });
   }
   // He asked to see what is left of TODAY's allowance in his paid voice, not of the whole month: the daily cap
@@ -4861,7 +4935,7 @@
     var wordsM=/words=(\d+)/.exec(how);
     if(/\+(music|echo)/.test(how) && !/home=yes/.test(how) && cfg.songWords!==false && wordsM && Number(wordsM[1])>=3){ dbg("wake-filtered", "song-words "+how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
     dbg("wake-native", /^wake /.test(how) ? how : "");
-    wokeAt=Date.now(); musicHush(); try{ vaultRetry(); }catch(e){}
+    overSound=/\+(music|echo)/.test(how); wokeAt=Date.now(); musicHush(overSound); try{ vaultRetry(); }catch(e){}
     var flowing=false; try{ flowing=!!(window.NovaNative.wakeFlowOn && window.NovaNative.wakeFlowOn()); }catch(e){}
     flowUntil= flowing ? Date.now()+20000 : 0;
     try{ if(window.NovaBridge && !window.NovaBridge.onPipe) window.NovaBridge.onPipe=function(x){ dbg("wake-flow", String(x||"").slice(0,80)); }; }catch(e){}
@@ -4959,7 +5033,7 @@
         var wm=WAKE.exec(t);
         if(wm && wm.index<=12){
           passive=false; woke=true; convo=true; silent=0; chain=0; quickFails=0;
-          micBtn.classList.add("live"); setState("listening","LISTENING…"); blip(); dbg("woke-in-place");
+          micBtn.classList.add("live"); setState("listening","LISTENING…"); blip(); dbg("woke-in-place"); try{ overSound=!!(window.NovaNative && window.NovaNative.musicPlaying && window.NovaNative.musicPlaying()); }catch(e){} musicHush(overSound);
         }
       }
       if(!passive) inputEl.value=t;
@@ -5020,6 +5094,8 @@
     if(!lastSpoken || Date.now()-spokeAt>5000) return false;
     var norm=function(t){ return String(t).toLowerCase().replace(/[^֐-׿a-z0-9\s]/g," ").split(/\s+/).filter(function(w){ return w.length>1; }); };
     var words=norm(text), said=norm(lastSpoken), hit=0;
+    // in the car his voice leaves the speaker late, and the microphone caught his own last word and answered it ("אצלי", 14 December). Never after a question: there the last word may be the answer.
+    if(words.length && words.length<4 && cfg.echoTail!==false && !asksBack && !/[?؟]/.test(lastSpoken.slice(-6))) return said.slice(-words.length).join(" ")===words.join(" ");
     if(words.length<4) return false;
     words.forEach(function(w){ if(said.indexOf(w)>=0) hit++; });
     return hit/words.length>=0.8;
@@ -5187,7 +5263,7 @@
     if(core.getAttribute("data-state")==="speaking"){ stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK"); }
     var overSong=false; /* ear: plain and clean */ try{ overSong=core.getAttribute("data-state")==="idle" && !!window.NovaNative && nowPlaying().playing===true; }catch(e){}
     if(overSong) setTimeout(function(){ var w=""; try{ w=String(window.NovaNative.wakeHeard()||"").slice(0,210); }catch(e){} dbg("touch-over-music", w); }, 900);
-    convo=true; musicHush(); try{ vaultRetry(); }catch(e){} silent=0; chain=0; setTimeout(function(){ startListening(false); }, 250);      // a tap while he talks cuts in
+    overSound=overSong; convo=true; musicHush(); try{ vaultRetry(); }catch(e){} silent=0; chain=0; setTimeout(function(){ startListening(false); }, 250);      // a tap while he talks cuts in
   }
   // the screen has to stay on for him to keep hearing you
   var wakeLock=null;
