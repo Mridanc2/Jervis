@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v207" />
+<meta name="jervis-build" content="v208" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -437,6 +437,11 @@
   .fstg{display:flex;gap:3px;height:14px;margin:5px 0 9px} .fstg u{border-radius:4px;min-width:7px} .fslg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:.86em} .fslg div{display:flex;align-items:center;gap:6px;white-space:nowrap} .fslg i{flex:none;width:9px;height:9px;border-radius:3px} .fslg span{color:var(--soft)} .fslg b{font-weight:500;font-variant-numeric:tabular-nums} .fslg .none{opacity:.6} #fxBody>.fstg{max-width:1100px;height:16px;margin:0 0 14px}
   .fcrew{display:flex;flex:none;gap:6px;align-self:center} .fcrew i{width:10px;height:10px;border-radius:50%;background:var(--ag,var(--vi));opacity:.42} .fcrew i.on{opacity:1;box-shadow:0 0 10px var(--ag,var(--vi))}
   .phtop,.phold{display:none} body.fxph #fxFocus .phtop{display:flex;width:100%;align-items:center;gap:16px;min-height:92px;margin:0 0 11px;padding:12px 18px;border:0;border-radius:20px;background:color-mix(in srgb,var(--c) 13%,rgb(12 52 74));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent);color:#fff;text-align:right;cursor:pointer} .phtop>b{flex:none;font:400 54px/1 var(--ft);color:color-mix(in srgb,var(--c) 70%,#fff);font-variant-numeric:tabular-nums} .phtop div{flex:1;min-width:0} .phtop span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:20px;line-height:1.28;text-align:right} .phtop small{display:block;margin-top:4px;font-size:14.5px;color:var(--soft)} body.fxph .phold{display:block;margin:0 4px 10px;color:var(--am)}
+
+  body.desk .fb.need:not(.moving):not(.sizing){box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--nc) 72%,transparent),0 0 30px color-mix(in srgb,var(--nc) 20%,transparent);background-color:color-mix(in srgb,var(--nc) 9%,transparent)} .fb.need h2 .wi{color:var(--nc)}
+  body.desk .fb.calm:not(:hover):not(:focus-within):not(.moving):not(.sizing)>:is(h2,.fscr,.flead,.fit,.fnote,.fhrs,.fstg,.fslg,.ftrk){opacity:.72} body.desk .fb.calm>:is(h2,.fscr){transition:opacity .25s}
+  .chg{display:inline-block;animation:numin .8s cubic-bezier(.2,.8,.2,1) both!important} @keyframes numin{0%{transform:translateY(38%);opacity:.15;text-shadow:none} 45%{transform:none;opacity:1;text-shadow:0 0 26px currentColor,0 0 8px currentColor} 100%{transform:none;opacity:1}}
+  @media(prefers-reduced-motion:reduce){.chg{animation-name:numglow!important;animation-duration:.8s!important}} @keyframes numglow{0%,100%{text-shadow:none} 40%{text-shadow:0 0 26px currentColor,0 0 8px currentColor}}
   .core{transition:width .6s ease}
   @media(min-width:1021px){body:not(.desk) .stage{--core:clamp(190px,35vh,390px)}}
   @media(max-width:760px){
@@ -6002,8 +6007,32 @@
   function fxFill(k, b){ var big=!!(win.size[k]||{}).h; b.classList.toggle("rich",big); fxFill0(k, b, big); if(big) fxFull(k, b); }
   function fxLd(){ return cfg.lead!==false; }
   function fxOld(){ return desk.good && (desk.fail || Date.now()-desk.good>600000) ? "נכון ל-"+hm(new Date(desk.good)) : ""; }      // an old number says so
+  // What each large number said when he last saw it. Only a real change flashes: not the first time, not a redraw, not the clock, not when home does not answer.
+  // What changed while he was away flashes once, when he is back. A redraw in the middle goes on from the same moment.
+  function fxNum(k, v, el){
+    if(cfg.numFlash===false || document.hidden || desk.fail || k==="day" || /prom$/.test(k) && (!fx.p || fx.pFail)) return; var w=el.closest(".fb"), now=Date.now(); if(w && (fx.open || w.style.maskImage || win.busy[k])) return;
+    if(!fx.seen){ fx.seen={}; try{ fx.seen=JSON.parse(localStorage.getItem("atlas-num-1"))||{}; }catch(e){} }
+    var q=fx.seen[k]; v=String(v); if(!q || q.v!==v){ fx.seen[k]={ v:v, f:q ? now : 0 }; if(q) dbg("desk","number "+k); q=fx.seen[k]; try{ localStorage.setItem("atlas-num-1", JSON.stringify(fx.seen)); }catch(e){} }
+    if(now-q.f<850 && now>=q.f){ el.classList.add("chg"); el.style.setProperty("animation-delay","-"+(now-q.f)+"ms","important"); }
+  }
+  function winNeed(){
+    var T=cfg.needWin===false ? [] : fxTop().filter(function(x){ return win.order.indexOf(x[0])>=0; }).slice(0,2), on=T.map(function(x){ return x[0]; }).join();
+    Object.keys(win.els).forEach(function(k){ var t=T.filter(function(x){ return x[0]===k; })[0], c=win.els[k].classList; c.toggle("need",!!t); c.toggle("calm",!t && !!T.length); if(t) win.els[k].style.setProperty("--nc","var(--"+t[1][2]+")"); });
+    if(win.need!==on && desk.d && fx.p){ win.need=on; dbg("desk","need "+(on||"none")); }
+  }
   function fxLead(b, num, text, tone, plain){
-    var w=deskEl("div","flead"), n=deskEl("b","",String(num)), s=deskEl("span","",text||""), o=/^fb-(prom|msg|day|cli|disc)$/.test(b.id) ? fxOld() : ""; if(tone) w.style.setProperty("--c","var(--"+tone+")"); s.dir="auto"; w.appendChild(n); if(text) w.appendChild(s); if(o) w.appendChild(deskEl("em","",o)); if(plain) w.classList.add("word"); b.appendChild(w); return w;
+    var w=deskEl("div","flead"), n=deskEl("b","",String(num)), s=deskEl("span","",text||""), o=/^fb-(prom|msg|day|cli|disc)$/.test(b.id) ? fxOld() : ""; if(tone) w.style.setProperty("--c","var(--"+tone+")"); s.dir="auto"; w.appendChild(n); if(text) w.appendChild(s); if(o) w.appendChild(deskEl("em","",o)); if(plain) w.classList.add("word"); b.appendChild(w); if(/^fb-/.test(b.id)) fxNum(b.id.slice(3), num+"|"+(text||""), n); return w;
+  }
+  // what cannot wait, the most pressing first
+  function fxTop(){
+    var d=desk.d||{}; return !fxLd() ? [] : [
+      ["home",function(){ var b=fxHouse().filter(function(x){ return !x[1]; }); return b.length && (desk.d || desk.fail) ? [b.length, b.length===1 ? "לא עובד: "+b[0][0] : "דברים לא עובדים בבית", "rd"] : 0; }],
+      ["prom",function(){ var u=fxUrgent(), l=u.filter(function(x){ return x.late; }).length; return u.length ? [l||u.length, l ? (l===1 ? "הבטחה באיחור" : "הבטחות באיחור") : u.length===1 ? "הבטחה להיום" : "הבטחות להיום", l ? "rd" : "cy"] : 0; }],
+      ["day",function(){ var e=fxNext()[0], m=e ? Math.round((e.begin-Date.now())/60000) : 99; return m<46 ? [hm(new Date(e.begin)), (e.title||"אירוע")+", "+fxIn(m), "am"] : 0; }],
+      ["msg",function(){ var l=fxLive(); return l && l.length ? [l.length, l.length===1 ? "הודעה מחכה לתשובה" : "הודעות מחכות לתשובה", "am"] : 0; }],
+      ["disc",function(){ var l=fxDiscs(), x=l ? l.open.filter(function(y){ return y.due && y.due<=today(); }).length : 0; return x ? [x, x===1 ? "הנחה שהגיע הזמן לתת" : "הנחות שהגיע הזמן לתת", "am"] : 0; }],
+      ["cli",function(){ var x=d.leads && d.leads.late; return x ? [x, x===1 ? "משימה של לקוח באיחור" : "משימות של לקוחות באיחור", "rd"] : 0; }]
+    ].map(function(x){ return [x[0],x[1]()]; }).filter(function(x){ return x[1]; });
   }
   function fxIn(m){ return m<=0 ? "עכשיו" : m<60 ? (m===1 ? "בעוד דקה" : "בעוד "+m+" דקות") : "בעוד "+Math.floor(m/60)+":"+("0"+m%60).slice(-2)+" שעות"; }
   // the hours of today from right to left: what was is dim, what is left is bright, the gold mark is now. Only what is in his calendar.
@@ -6041,7 +6070,7 @@
     }
     if(k==="goal"){
       var G=d.goal; if(!G || !G.target){ note(fxWait("אין יעד רשום לחודש הזה.")); return; } var t=new Date(), part=t.getDate()/new Date(t.getFullYear(), t.getMonth()+1, 0).getDate(), gap=G.target*part-G.sum;
-      head("מתוך "+Math.round(G.target).toLocaleString("en-US")); var big=deskEl("div","fbig",nis(G.sum)), tr=deskEl("div","ftrk"), u=deskEl("u"), s=deskEl("s"); if(fxLd()){ var gl=deskEl("div","flead"); gl.appendChild(big); b.appendChild(gl); } else b.appendChild(big); u.style.width=Math.max(0,Math.min(100,G.sum/G.target*100))+"%"; s.style.right="calc("+part*100+"% - 2px)"; tr.appendChild(u); tr.appendChild(s); b.appendChild(tr);
+      head("מתוך "+Math.round(G.target).toLocaleString("en-US")); var big=deskEl("div","fbig",nis(G.sum)), tr=deskEl("div","ftrk"), u=deskEl("u"), s=deskEl("s"); if(fxLd()){ var gl=deskEl("div","flead"); gl.appendChild(big); b.appendChild(gl); fxNum("goal", Math.round(G.sum), big); } else b.appendChild(big); u.style.width=Math.max(0,Math.min(100,G.sum/G.target*100))+"%"; s.style.right="calc("+part*100+"% - 2px)"; tr.appendChild(u); tr.appendChild(s); b.appendChild(tr);
       var p=deskEl("p","fnote"); if(G.sum>=G.target) p.textContent="הגעת ליעד."; else if(gap>0){ p.appendChild(document.createTextNode("חסרים ")); p.appendChild(deskEl("b","",nis(gap))); p.appendChild(document.createTextNode(" כדי להיות בקצב")); } else p.textContent="אתה לפני הקצב ב-"+nis(-gap); if(gl){ var gt=deskEl("span","", G.sum<G.target && gap>0 ? "חסרים "+nis(gap)+" לקצב" : p.textContent); gl.appendChild(gt); gl.title=p.textContent; } else b.appendChild(p); if(fxGoalOld(G)) note(fxGoalOld(G),"fwarn");
     }
     if(k==="disc"){
@@ -6082,7 +6111,7 @@
     if(win.free && win.order.length){ var A=winArea(); Object.keys(win.els).forEach(function(k){
       var b=win.els[k]; if(!b.isConnected) return; b.style.maxHeight= (win.size[k]||{}).h ? Math.floor(A.b-A.t)+"px" : Math.ceil(Math.min(A.b-A.t, win.pos[k] && win.pos[k].h ? win.pos[k].h*window.innerHeight+1 : (A.b-A.t)*.42))+"px"; winSpot(k, b); winPut(k, b); if(win.hold===k) return;
       var t=b.getBoundingClientRect(), p=winKeep(win.pos[k].x*window.innerWidth, win.pos[k].y*window.innerHeight, t.width, t.height); b.style.left=(p.x*100).toFixed(3)+"vw"; b.style.top=(p.y*100).toFixed(3)+"vh"; }); }
-    Object.keys(win.els).forEach(function(k){ if(!win.busy[k]) fxFit(win.els[k]); }); winOver();
+    Object.keys(win.els).forEach(function(k){ if(!win.busy[k]) fxFit(win.els[k]); }); winOver(); winNeed();
   }
   function winDrag(k){ return function(el, start, move, end){
       el.addEventListener("pointerdown", function(e){
@@ -6223,7 +6252,7 @@
   // ---- a board opened to the front ----
   // a deal that was truly written: the ball bursts into points and gathers, and the month fills. Never on an undo.
   function goalParty(d){
-    if(showOn() || document.hidden) return; dbg("party", "deal"); if(window.coreFeel) window.coreFeel("deal"); var T=Number(d.target)||0, y=Number(d.added_yearly)||0, s=Number(d.total)||0; if(deskOn() || !T || !s) return;
+    if(showOn() || document.hidden) return; dbg("party", "deal"); if(window.coreFeel) window.coreFeel("deal"); var T=Number(d.target)||0, y=Number(d.added_yearly)||0, s=Number(d.total)||0; if(deskOn() || !T || !s) return; if(cfg.numFlash!==false){ fxNum("goal", Math.round(s), document.createElement("b")); if(fx.seen && fx.seen.goal) fx.seen.goal.f=0; }
     var o=document.getElementById("goalPop"); if(o) o.remove(); o=deskEl("div","goalpop"); o.id="goalPop"; o.setAttribute("role","status"); var nis=function(v){ return Math.round(v).toLocaleString("en-US")+" ₪"; }, bar=deskEl("div","gbar"), was=deskEl("i"), add=deskEl("b"), a=Math.max(0,Math.min(100,(s-y)/T*100)), z=Math.max(a,Math.min(100,s/T*100));
     o.appendChild(deskEl("span","",nis(s)+" מתוך "+nis(T))); was.style.width=a+"%"; add.style.width="0"; bar.appendChild(was); bar.appendChild(add); o.appendChild(bar); document.body.appendChild(o);
     setTimeout(function(){ add.style.width=(z-a)+"%"; }, 500); setTimeout(function(){ o.classList.add("bye"); }, 4200); setTimeout(function(){ o.remove(); }, 4900);
@@ -6277,16 +6306,9 @@
       shop:function(){ var s=S && S.shop; return !s || !s.ok ? "" : n(s.shop.sales,"מכירה אחת","מכירות")+", "+s.listings.reduce(function(m,x){ return m+x.views; },0)+" צפיות"; },
       home:function(){ var b=fxHouse().filter(function(x){ return !x[1]; }), l=fx.les && fx.les.waiting.length; return !desk.d && !desk.fail ? "" : b.length ? [b[0][0]+" לא עובד",1] : l ? "הכול עובד, "+n(l,"לקח אחד לאישור","לקחים לאישור") : "הכול עובד"; } };
     // one or two things that cannot wait are large on top, with one number and when it was read. Nothing urgent: nothing large.
-    var top=!fxLd() ? [] : [
-      ["home",function(){ var b=fxHouse().filter(function(x){ return !x[1]; }); return b.length && (desk.d || desk.fail) ? [b.length, b.length===1 ? "לא עובד: "+b[0][0] : "דברים לא עובדים בבית", "rd"] : 0; }],
-      ["prom",function(){ var u=fxUrgent(), l=u.filter(function(x){ return x.late; }).length; return u.length ? [l||u.length, l ? (l===1 ? "הבטחה באיחור" : "הבטחות באיחור") : u.length===1 ? "הבטחה להיום" : "הבטחות להיום", l ? "rd" : "cy"] : 0; }],
-      ["day",function(){ var e=fxNext()[0], m=e ? Math.round((e.begin-Date.now())/60000) : 99; return m<46 ? [hm(new Date(e.begin)), (e.title||"אירוע")+", "+fxIn(m), "am"] : 0; }],
-      ["msg",function(){ var l=fxLive(); return l && l.length ? [l.length, l.length===1 ? "הודעה מחכה לתשובה" : "הודעות מחכות לתשובה", "am"] : 0; }],
-      ["disc",function(){ var l=fxDiscs(), x=l ? l.open.filter(function(y){ return y.due && y.due<=today(); }).length : 0; return x ? [x, x===1 ? "הנחה שהגיע הזמן לתת" : "הנחות שהגיע הזמן לתת", "am"] : 0; }],
-      ["cli",function(){ var x=d.leads && d.leads.late; return x ? [x, x===1 ? "משימה של לקוח באיחור" : "משימות של לקוחות באיחור", "rd"] : 0; }]
-    ].map(function(x){ return [x[0],x[1]()]; }).filter(function(x){ return x[1]; }).slice(0,2);
+    var top=fxTop().slice(0,2);
     top.forEach(function(x){
-      var v=x[1], b=fxBtn("","phtop",function(){ fxShow(x[0]); }), t=deskEl("div"), s=deskEl("span","",v[1]), when=x[0]==="prom" && fx.p && fx.p.read_at ? "נקרא ב-"+fx.p.read_at : desk.good ? "עודכן ב-"+hm(new Date(desk.good)) : ""; b.dataset.k=x[0]; b.style.setProperty("--c","var(--"+v[2]+")"); s.dir="auto"; t.appendChild(s); t.appendChild(deskEl("small","",FXN[x[0]]+(when ? ", "+when : ""))); b.appendChild(deskEl("b","",String(v[0]))); b.appendChild(t); body.appendChild(b);
+      var v=x[1], b=fxBtn("","phtop",function(){ fxShow(x[0]); }), t=deskEl("div"), s=deskEl("span","",v[1]), when=x[0]==="prom" && fx.p && fx.p.read_at ? "נקרא ב-"+fx.p.read_at : desk.good ? "עודכן ב-"+hm(new Date(desk.good)) : ""; b.dataset.k=x[0]; b.style.setProperty("--c","var(--"+v[2]+")"); s.dir="auto"; t.appendChild(s); t.appendChild(deskEl("small","",FXN[x[0]]+(when ? ", "+when : ""))); var nb=deskEl("b","",String(v[0])); b.appendChild(nb); b.appendChild(t); body.appendChild(b); if(x[0]!=="day") fxNum("top-"+x[0], v[0]+"|"+v[1], nb);
     });
     var big=top.map(function(x){ return x[0]; }); if(fxLd() && desk.d && fx.p && fx.topSaid!==big.join()){ fx.topSaid=big.join(); dbg("desk","board top="+(big.join()||"none")); } if(fxOld()) body.appendChild(deskEl("p","fnote phold","המחשב בבית לא ענה מאז. המספרים "+fxOld()+"."));
     FXK.forEach(function(k){
@@ -6356,7 +6378,7 @@
     if(k==="disc"){ fxDiscPage(body); return; }
     if(k==="goal"){
       var G=d.goal; if(!G || !G.target){ say(fxWait("אין יעד רשום לחודש הזה.")); return; }
-      var now=new Date(), left=new Date(now.getFullYear(), now.getMonth()+1, 0).getDate()-now.getDate(), nis=function(v){ return Math.round(v).toLocaleString("en-US")+" ₪"; }, rest=Math.max(0,G.target-G.sum), big=el("div","fig",nis(G.sum)); big.style.fontSize="clamp(54px,5.6vw,100px)"; body.appendChild(big);
+      var now=new Date(), left=new Date(now.getFullYear(), now.getMonth()+1, 0).getDate()-now.getDate(), nis=function(v){ return Math.round(v).toLocaleString("en-US")+" ₪"; }, rest=Math.max(0,G.target-G.sum), big=el("div","fig",nis(G.sum)); big.style.fontSize="clamp(54px,5.6vw,100px)"; body.appendChild(big); if(fx.ph) fxNum("goal", Math.round(G.sum), big);
       var q=say(rest ? "נשארו "+nis(rest)+(left ? " ועוד "+left+" ימים, כלומר "+nis(rest/left)+" ליום." : ". היום הוא היום האחרון של החודש.") : "הגעת ליעד."); q.style.margin="14px 0 4px"; if(fxGoalOld(G)) say(fxGoalOld(G)+". הוסף כאן מה סגרת מאז.","fwarn");
       var w=el("div"); w.style.cssText="max-width:820px;margin:22px 0"; w.appendChild(fxGoalDots(G)); w.appendChild(el("p","fnote","כל נקודה היא "+nis(G.target/150)+". הנקודה הלבנה: איפה צריך להיות היום.")); body.appendChild(w);
       var fm=el("form","frow fdeal"), amt=el("input"), inp=el("input"), cl=el("input"), dk=el("input"), da=el("input"), dd=el("input"), dw=el("label","fchk"), dr=el("div","frow fdeal"), go=el("button","fp go","הוסף עסקה"), sum=el("p","fsum"), num=function(){ return Number(amt.value.replace(/[^\d.]/g,""))||0; };
