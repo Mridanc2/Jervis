@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v198" />
+<meta name="jervis-build" content="v199" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2101,6 +2101,8 @@
       input_schema:{ type:"object", properties:{ name:strProp("The person's full name as he said it"), phone:strProp("The phone number, if he gave it"), type:{ type:"string", enum:LEAD_TYPES, description:"The kind of insurance, if he said" }, note:strProp("What it is about, short, in Hebrew") }, required:["name"] } },
     { name:"self_check", description:"Check for real, right now, whether you yourself are working: the home computer, your voice and hearing there, his WhatsApp link, and the Google connection. Call it when he asks how you are doing or whether everything works: 'אטלס, מה המצב?', 'מה המצב שלך?', 'הכול עובד?', 'אתה תקין?', 'יש תקלה?', 'למה אתה לא שומע/מדבר כרגיל?'. Not for 'מה המצב' about something else (a client, the traffic, the tasks, the battery). Answer from the result alone, in one short spoken sentence: all_good true = say that everything works, with your usual dry touch, and do not read out a list. Otherwise say what is broken, since when, what it means for him, and whether it comes back by itself or needs him; what could not be checked is said as not checked, never as working. Never call it on your own.", input_schema:{ type:"object", properties:{} } },
     { name:"goal_add", description:"He closed a deal and tells you its price (סגרתי, מכרתי, הפקתי): add it to the table of this month's goal. He always says the MONTHLY price, while his goal is counted by the YEARLY sum, so give the number exactly as he said it and home multiplies by twelve: never multiply yourself. yearly:true only if he himself said the sum is for a year. Never write a deal into the goal note with vault_write; only when he says his whole total (אני עומד על) write that total there as he said it, not multiplied. Afterwards say in one short line what was added for the year and the new total. If no price was said, ask for it.", input_schema:{ type:"object", properties:{ amount:{ type:"number", description:"The price as he said it, in shekels." }, yearly:{ type:"boolean" }, what:{ type:"string", description:"What was sold, short, without the client's name." }, client:{ type:"string", description:"The client's name, only if he said it. Never ask for it." }, discount:{ type:"string", description:"Only if he said he promised this client a discount: how much, as he said it. It needs the client's name." }, discount_due:{ type:"string", description:"The day the discount has to be given, YYYY-MM-DD, only if he said when." } }, required:["amount"] } },
+    { name:"week_review", description:"His weekly review, a talk of about five minutes, only when he asks for it (סיכום שבוע, בוא נסכם את השבוע, weekly review); never offer it and never start it yourself. Three steps. 1) do=start at once, before you say anything; it returns the one thing he chose last time and what to ask. He speaks first: ask, and let him talk. One short question each turn, about what he just said, two or three turns at the most. In this step state no numbers and no facts of your own. 2) do=facts when he has told you how the week was. Say only the one or two facts that matter most, above all where they differ from his story (he said a strong week and one deal closed; he forgot a promise that is late), plainly and without scolding; if the week was hard on him (illness at home, tired, bad news) no jab at all and only one fact; and ask one question about it. Never read a list. If he decided something one to four weeks ago with a reason (it is in WHAT HE DECIDED) ask once whether it worked. 3) Then ask what is the ONE thing for next week. If he gives several, make him choose one. If he asks you, give your own opinion on one and say why in a few words, and wait for his yes. When it is settled call do=close with thing in his words, said = the week as he told it in one line, and last_done if he told you whether last week's thing happened. If he says enough, stop, or goes to another subject, drop it at once, without pulling him back and without closing; when he skips a question, go to the next step. Anything else he asks in the middle you do, and then return with one short question. Advice on investments, medicine or law stays out of it here too.",
+      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["start","facts","close"] }, thing:strProp("With close: the one thing for next week, short, in his words"), said:strProp("With close: how the week was, as he told it, one line"), last_done:{ type:"string", enum:["yes","no","partly"], description:"With close: whether last week's one thing happened, only if he said" } }, required:["do"] } },
     { name:"lessons", description:"What you learned from his corrections (מה למדת ממני, מה הלקחים). Each night the home computer reads what he said to you that day and proposes up to three lessons, each with his own words. Without do it returns waiting (not learned yet, they need his yes) and learned. Read him the waiting ones one at a time, in a few words, and ask if it is right. do=keep only after his clear yes to that very one, do=drop when he says it is wrong or tells you to forget one, do=back to undo. Only when he asks: never bring them up yourself.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["keep","drop","back"] }, id:strProp("The lesson's id, exactly as returned"), text:strProp("With keep: the lesson in his corrected wording, if he changed it") } } },
     { name:"promises", description:"What HE promised people in WhatsApp and did not do yet (\"מחר אני אטפל\"): to whom, what, by which day, his own words, and a message he could send now. Read at home from the chats of the last 14 days and checked twice. Use it when he asks what he promised, who he owes an answer or a thing, what may have slipped, or to look for tasks in his WhatsApp (מה הבטחתי, למי אני חייב תשובה, מה נופל לי בין הכיסאות). Without do it returns the open ones, late work ones first. Say how many there are and how many are late, then the first two or three, one short line each, and ask which to handle. unsure:true means it may already be done outside the chat: ask him, never state it as owed. If reading_now is true a fresh reading is running and the newest chats may be missing for a minute or two; if items is empty then, say you are reading and will know shortly. Voice recordings are not read. Mark only when he says so: do=done (he did it), later (with until, a day), drop (not relevant), back (undo). To write to the person: offer_action with kind whatsapp, the phone and the draft text; HE presses send, so never say it was sent, and mark done only when he says it is done.", input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["done","later","drop","back"] }, id:{ type:"string", description:"The id of the promise, exactly as listed. Needed with do." }, until:{ type:"string", description:"YYYY-MM-DD, with later. Tomorrow when he names no day." } } } },
@@ -2260,6 +2262,20 @@
     if(name==="goal_add"){
       if(!stationOn()) return { error:"This phone is not paired with the home computer, so the deal was NOT written." };
       return station("/goal/add", { amount:inp && inp.amount, yearly:!!(inp && inp.yearly===true), what:(inp && inp.what)||"", client:(inp && inp.client)||"", discount:inp && inp.discount ? { amount:String(inp.discount), due:inp.discount_due||"" } : undefined }, 20000).then(function(d){ dbg("goal", d && d.ok ? "added by voice" : "refused"); return d; }, function(){ return { error:"The home computer did not answer, so the deal was NOT written." }; });
+    }
+    if(name==="week_review"){
+      if(!stationOn()) return Promise.resolve({ error:"This device is not paired with the home computer, so the review cannot be opened here." });
+      var wk=String((inp && inp.do) || "start"), wk0=Date.now();
+      return station("/week", { do:wk, thing:(inp && inp.thing)||"", said:(inp && inp.said)||"", last_done:(inp && inp.last_done)||"" }, 32000).then(function(d){
+        dbg("week", wk+(d && d.ok ? " ok" : " refused")+" ms="+(Date.now()-wk0)+(d && d.not_known ? " unknown="+d.not_known.length : ""));
+        if(wk==="facts" && d && d.ok && calAllowed()){
+          var mid=new Date(); mid.setHours(0,0,0,0); var row=function(ev){ return { when:calWhen(ev), title:ev.title }; };
+          d.calendar={ last_seven_days:calRead(mid.getTime()-6*86400000, Date.now()).slice(-20).map(row), next_seven_days:calRead(Date.now(), mid.getTime()+8*86400000).slice(0,20).map(row) };
+          d.not_known=(d.not_known||[]).filter(function(k){ return k!=="calendar"; });
+        }
+        if(wk==="close" && d && d.ok) vaultRefresh();
+        return d;
+      }, function(){ dbg("week", wk+" no answer"); return { error: wk==="close" ? "The home computer did not answer, so the one thing was NOT written. Tell him." : "The home computer did not answer, so the facts of the week are not known. You may go on without them and say so." }; });
     }
     if(name==="lessons"){
       if(!stationOn()) return Promise.resolve({ error:"This phone is not paired with the home computer, so the lessons are not known here." });
@@ -3101,6 +3117,7 @@
     if(name==="report_problem") return ["memory","NOTING A PROBLEM",[String(inp.what||"").slice(0,60)]];
     if(name==="self_check") return ["task","CHECKING MYSELF",[]];
     if(name==="goal_add") return ["task",L("ADDING TO THE GOAL","מוסיף ליעד"),[]];
+    if(name==="week_review") return ["task", L("THE WEEK","סיכום שבוע"),[]];
     if(name==="lessons") return ["task", L("WHAT I LEARNED","מה למדתי"),[]];
     if(name==="promises") return ["task", inp && inp.do ? L("MARKING THE PROMISE","מסמן הבטחה") : L("WHAT YOU PROMISED","מה הבטחת"),[]];
     if(name==="work_queue") return ["task", inp && inp.done ? "MARKING AS HANDLED" : "WHAT WAITS FOR YOU",[]];
@@ -5318,7 +5335,7 @@
   }
   function readyDue(){
     var h=new Date().getHours();
-    return !deskOn() && cfg.readyCard!==false && stationOn() && !readyBusy && !document.hidden && h>=8 && h<21 && !nightOn() && !convo && !readyOpen && !readyRest() && Date.now()-readyAt>2*3600000;
+    return !deskOn() && cfg.readyCard!==false && stationOn() && !readyBusy && !document.hidden && h>=6 && h<21 && !nightOn() && !convo && !readyOpen && !readyRest() && Date.now()-readyAt>2*3600000;
   }
   function readyLook(){
     if(!readyDue()){ if(ready.length && (mem.ready||{}).day!==today()){ ready=[]; readyOpen=false; readyDraw(); } return; }
@@ -5332,6 +5349,7 @@
     }, function(){ readyBusy=false; readyAt=Date.now()-100*60000; dbg("ready", "no answer"); });
   }
   setTimeout(readyLook, 25000); setInterval(readyLook, 5*60000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(readyLook, 1200); });      // he opens the app for a minute: the card is there then, not five minutes later
   var readyHid=false;                                          // guests in the room: the card leaves the screen with the show
   // ---------- the computer's screen: what waits for him, his day, his goal (2026-12-13) ----------
   // On a wide screen outside the phone app the English read-outs give way to Hebrew panels. It is silent: it never
@@ -5817,9 +5835,10 @@
     Object.keys(win.els).forEach(function(k){ if(!win.busy[k]) fxFill(k, win.els[k]); });
     ["R","L"].forEach(function(s){
       var e=fxId("fx"+s), all=Array.prototype.slice.call(e.children), room=e.clientHeight-(all.length-1)*(parseFloat(getComputedStyle(e).rowGap)||0), auto=all.filter(function(b){ return !(win.size[b.id.slice(3)]||{}).h; }); if(!all.length || !e.clientHeight) return;
-      all.forEach(function(b){ if(auto.indexOf(b)<0) room-=b.offsetHeight; else { b.style.flexShrink="0"; b.style.maxHeight="none"; } });
+      all.forEach(function(b){ b.style.flexShrink="0"; if(auto.indexOf(b)>=0) b.style.maxHeight="none"; });      // measured only when nothing is squeezed: a window he sized was measured too small, and the first one lost its rows
+      all.forEach(function(b){ if(auto.indexOf(b)<0) room-=b.offsetHeight; });
       var h=auto.map(function(b){ return { b:b, h:Math.min(b.offsetHeight, e.clientHeight*.42) }; }).sort(function(a,b){ return a.h-b.h; });
-      h.forEach(function(x, n){ x.h=Math.max(44,Math.min(x.h, room/(h.length-n))); room-=x.h; x.b.style.maxHeight=Math.floor(x.h)+"px"; }); auto.forEach(function(b){ b.style.flexShrink=""; });
+      h.forEach(function(x, n){ x.h=Math.max(44,Math.min(x.h, room/(h.length-n))); room-=x.h; x.b.style.maxHeight=Math.floor(x.h)+"px"; }); all.forEach(function(b){ b.style.flexShrink=""; });
     });
     if(win.free && win.order.length){ var A=winArea(); Object.keys(win.els).forEach(function(k){
       var b=win.els[k]; if(!b.isConnected) return; b.style.maxHeight= (win.size[k]||{}).h ? Math.floor(A.b-A.t)+"px" : Math.ceil(Math.min(A.b-A.t, win.pos[k] && win.pos[k].h ? win.pos[k].h*window.innerHeight+1 : (A.b-A.t)*.42))+"px"; winSpot(k, b); winPut(k, b); if(win.hold===k) return;
