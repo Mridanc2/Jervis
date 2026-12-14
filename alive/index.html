@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v213" />
+<meta name="jervis-build" content="v214" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1400,7 +1400,7 @@
       if(!m.goal || m.goal.month!==mk || m.goal.step>st) m.goal={ month:mk, step:st };
       else if(st>m.goal.step) add("goal", "g:"+mk+":"+st, ["","עברת רבע מהיעד של החודש.","עברת חצי מהיעד של החודש.","עברת שלושה רבעים מהיעד של החודש.","הגעת ליעד של החודש."][st]);
     }
-    Q.forEach(function(x){ var a=ownAge(x.waiting_since, now), ph=String(x.phone||"").replace(/\D/g,""); if(nm(x) && a.days>1) add("wait", ph.length<9 ? "n:"+x.name : ph.slice(-9), nm(x)+" מחכה לתשובה שלך מ"+a.say+"."); });
+    Q.forEach(function(x){ if(x.days>=3) return; var a=ownAge(x.waiting_since, now), ph=String(x.phone||"").replace(/\D/g,""); if(nm(x) && a.days>1) add("wait", ph.length<9 ? "n:"+x.name : ph.slice(-9), nm(x)+" מחכה לתשובה שלך מ"+a.say+"."); });
     return out[0]||null;
   }
   function ownFetch(){
@@ -2237,7 +2237,7 @@
     { name:"lessons", description:"What you learned from his corrections (מה למדת ממני, מה הלקחים). Each night the home computer reads what he said to you that day and proposes up to three lessons, each with his own words. Without do it returns waiting (not learned yet, they need his yes) and learned. Read him the waiting ones one at a time, in a few words, and ask if it is right. do=keep only after his clear yes to that very one, do=drop when he says it is wrong or tells you to forget one, do=back to undo. Only when he asks: never bring them up yourself.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["keep","drop","back"] }, id:strProp("The lesson's id, exactly as returned"), text:strProp("With keep: the lesson in his corrected wording, if he changed it") } } },
     { name:"promises", description:"What HE promised people in WhatsApp and did not do yet (\"מחר אני אטפל\"): to whom, what, by which day, his own words, and a message he could send now. Read at home from the chats of the last 14 days and checked twice. Use it when he asks what he promised, who he owes an answer or a thing, what may have slipped, or to look for tasks in his WhatsApp (מה הבטחתי, למי אני חייב תשובה, מה נופל לי בין הכיסאות). Without do it returns the open ones, late work ones first. Say how many there are and how many are late, then the first two or three, one short line each, and ask which to handle. unsure:true means it may already be done outside the chat: ask him, never state it as owed. If reading_now is true a fresh reading is running and the newest chats may be missing for a minute or two; if items is empty then, say you are reading and will know shortly. Voice recordings are not read. Mark only when he says so: do=done (he did it), later (with until, a day), drop (not relevant), back (undo). To write to the person: offer_action with kind whatsapp, the phone and the draft text; HE presses send, so never say it was sent, and mark done only when he says it is done.", input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["done","later","drop","back"] }, id:{ type:"string", description:"The id of the promise, exactly as listed. Needed with do." }, until:{ type:"string", description:"YYYY-MM-DD, with later. Tomorrow when he names no day." } } } },
-    { name:"work_queue", description:"What waits for his decision in his insurance work, prepared on his home computer from his WhatsApp and his leads app: clients waiting for his answer, each with a draft reply; follow-ups planned for today, each with a ready message; leads that cooled, each with a check-in message; and suggested lead updates (a client sent papers, fixed a meeting, said no). Use it when he asks what is waiting for him, who waits, what there is to send, or to go over the suggestions (מה מחכה לי). The first call of a day can take up to a minute. Go through it one item at a time, clients who wait first: say who, read the draft as written, and ask yes or no. He may change the wording by voice. On yes for a message: offer_action with kind whatsapp, the phone and the text; that opens the chat with the text ready and HE presses send, so never say it was sent. On yes for a lead update: leads_update with the leadId or phone, the status and the note, then work_queue again with done set to that id. On no to a suggestion: also mark it done. A draft marked as leaving something out needs that detail from him first. Nothing here is ever sent or written by itself.", input_schema:{ type:"object", properties:{ done:{ type:"array", items:{type:"string"}, description:"ids of suggested lead updates that were handled (written or declined)" } } } },
+    { name:"work_queue", description:"What waits for his decision in his insurance work, prepared on his home computer from his WhatsApp and his leads app: clients waiting for his answer, each with a draft reply; follow-ups planned for today, each with a ready message; leads that cooled, each with a check-in message; and suggested lead updates (a client sent papers, fixed a meeting, said no). Use it when he asks what is waiting for him, who waits, what there is to send, or to go over the suggestions (מה מחכה לי). The first call of a day can take up to a minute. Go through it one item at a time, clients who wait first: say who, read the draft as written, and ask yes or no. He may change the wording by voice. On yes for a message: offer_action with kind whatsapp, the phone and the text; that opens the chat with the text ready and HE presses send, so never say it was sent. On yes for a lead update: leads_update with the leadId or phone, the status and the note, then work_queue again with done set to that id. On no to a suggestion: also mark it done. A draft marked as leaving something out needs that detail from him first. Nothing here is ever sent or written by itself.", input_schema:{ type:"object", properties:{ done:{ type:"array", items:{type:"string"}, description:"ids of suggested lead updates that were handled (written or declined)" }, handled:{ type:"object", description:"One chat from waiting_for_his_answer that needs no answer, only when he says so (טופל, לא צריך לענות, תוריד). It leaves the list until that person writes again. Nothing is sent.", properties:{ phone:strProp("The phone from the list"), name:strProp("The name exactly as in the list"), back:{ type:"boolean", description:"true to put it back" } } } } } },
     { name:"leads_update", description:"Update an open lead in his leads app (שווה בדיקה) after a call or a meeting: add a note, and if he said so change the status, the next step and its date, or the kind of insurance. First find the lead with leads_read and pass its id (or its phone). Change only what he said. It is applied the next time he opens the app.",
       input_schema:{ type:"object", properties:{ leadId:strProp("The lead's id from leads_read"), name:strProp("The lead's name"), phone:strProp("The lead's phone from leads_read"), note:strProp("A short Hebrew summary of what was said or agreed"), status:{ type:"string", enum:LEAD_STATUSES, description:"The new status, only if it changed" }, task:strProp("The next step, short Hebrew starting with a verb"), deadline:strProp("The date of the next step, YYYY-MM-DD"), type:{ type:"string", enum:LEAD_TYPES } }, required:["name"] } }
   ];
@@ -2463,9 +2463,9 @@
     }
     if(name==="work_queue"){
       if(!stationOn()) return { error:"The home station is not paired on this device." };
-      var wq0=Date.now(), wqBody= inp && Array.isArray(inp.done) && inp.done.length ? { done:inp.done } : { list:true };
+      var wq0=Date.now(), wqBody= inp && inp.handled && (inp.handled.phone || inp.handled.name) ? { handled:inp.handled } : inp && Array.isArray(inp.done) && inp.done.length ? { done:inp.done } : { list:true };
       return station("/work/queue", wqBody, 90000).then(function(d){
-        try{ dbg("work-queue", wqBody.done ? "done "+(d && d.cleared) : "ok ms="+(Date.now()-wq0)+" wait="+((d.waiting_for_his_answer||[]).length)+" follow="+((d.follow_ups_today||[]).length)+" cool="+((d.cooled_leads||[]).length)+" suggest="+((d.suggested_lead_updates||[]).length)); }catch(e){}
+        try{ dbg("work-queue", wqBody.handled ? "handled "+(d && d.ok ? "ok" : "refused") : wqBody.done ? "done "+(d && d.cleared) : "ok ms="+(Date.now()-wq0)+" wait="+((d.waiting_for_his_answer||[]).length)+" follow="+((d.follow_ups_today||[]).length)+" cool="+((d.cooled_leads||[]).length)+" suggest="+((d.suggested_lead_updates||[]).length)); }catch(e){}
         return d;
       }, function(){ return { error:"The home computer did not answer. It may be off." }; });
     }
@@ -5599,8 +5599,9 @@
       var n=0;
       (Array.isArray(list) ? list : []).forEach(function(x){
         var text=String(x.draft_reply||x.draft_message||"").trim(), ph=String(x.phone||"").replace(/\D/g,""), key=ph.length<9 && all ? "n:"+x.name : ph.slice(-9);
+        if(!all && kind==="wait" && x.days>=3) return;
         if(seen[key] || (!all && (out.length>=3 || n>=most || !text || ph.length<9 || readyOff(key)))) return;
-        seen[key]=1; n++; out.push({ key:key, kind:kind, who:String(x.name||x.phone), phone:ph.length<9 ? "" : x.phone, hk:x.key||"", hid:hide[key]||"", text:text, line:line(x), miss:String(x.draft_leaves_out||"").trim() });
+        seen[key]=1; n++; out.push({ key:key, kind:kind, who:String(x.name||x.phone), phone:ph.length<9 ? "" : x.phone, hk:x.key||"", hid:hide[key]||"", nm:String(x.name||""), old:kind==="wait" && x.days>=3, text:text, line:line(x), miss:String(x.draft_leaves_out||"").trim() });
       });
     };
     take(d.waiting_for_his_answer, "wait", 3, function(x){ return L("waiting since ","מחכה לתשובה מאז ")+String(x.waiting_since||""); });
@@ -5616,6 +5617,17 @@
     ready=ready.filter(function(x){ return x.key!==it.key; }); if(!ready.length) readyOpen=false;
     readyDraw();
   }
+  // He says this chat needs no answer: it is closed at home too, and comes back only when the person writes again.
+  function waitDone(it, back){ return station("/work/queue", { handled:{ phone:it.phone||"", name:it.nm||it.who, back:back===true } }, 12000).then(function(d){ if(!d || !d.ok) throw new Error(String(d && d.error || "home")); dbg("waiting", back ? "put back" : "handled"); return d; }); }
+  // the card may be two hours old: who waits is asked again, and whoever he answered meanwhile leaves it
+  function waitAnswered(){
+    if(!ready.some(function(x){ return x.kind==="wait"; })) return;
+    station("/work/queue", { waiting:true }, 8000).then(function(d){
+      if(!d || !d.ok || !Array.isArray(d.waiting)) return; var on={}, n0=ready.length; d.waiting.forEach(function(x){ on[waitKey(x)]=1; });
+      ready=ready.filter(function(x){ return x.kind!=="wait" || on[x.key]; }); if(ready.length!==n0){ dbg("waiting", "answered left the card "+(n0-ready.length)); if(!ready.length) readyOpen=false; readyDraw(); }
+    }, function(){});
+  }
+  function waitKey(x){ var p=String(x.phone||"").replace(/\D/g,"").slice(-9); return p.length<9 ? "n:"+x.name : p; }
   function readyGo(it){
     var url=actionLink("whatsapp", it.phone, it.text), went=false;
     try{ went=canOpenNow() && window.NovaNative.openLink(url); }catch(e){}
@@ -5681,7 +5693,7 @@
     var n=ready.length; head.appendChild(mk("b","",L("Prepared for you","הכנתי לך")));
     head.appendChild(mk("span","", n===1 ? L("one thing is ready","דבר אחד מוכן") : L(n+" things are ready",n+" דברים מוכנים")));
     head.appendChild(mk("em","",readyOpen ? "▴" : "▾"));
-    head.onclick=function(){ readyOpen=!readyOpen; if(readyOpen) dbg("ready", "looked n="+ready.length); readyDraw(); };
+    head.onclick=function(){ readyOpen=!readyOpen; if(readyOpen){ dbg("ready", "looked n="+ready.length); waitAnswered(); } readyDraw(); };
     box.appendChild(head); if(!readyOpen) return;
     var body=mk("div","wbody"); body.dir=isHe() ? "rtl" : "ltr";
     ready.forEach(function(it){
@@ -5693,6 +5705,7 @@
         add(L("Right, remember","נכון, תזכור"), "on", tell("keep")); add(L("Not right","לא נכון"), "", tell("drop")); c.appendChild(row); body.appendChild(c); return;
       }
       if(it.text && it.phone) add(L("Open in WhatsApp","פתח בוואטסאפ"), "on", function(){ readyGo(it); });
+      if(it.kind==="wait") add(L("Handled","טופל"), "", function(ev){ var b=ev.currentTarget; b.disabled=true; waitDone(it).then(function(){ ready=ready.filter(function(x){ return x.key!==it.key; }); if(!ready.length) readyOpen=false; readyDraw(); }, function(){ b.disabled=false; b.textContent=L("Not saved, try again","לא נשמר, נסה שוב"); }); });
       if(it.kind==="promise") add(L("Done","בוצע"), "", function(ev){ readyDone(it, ev.currentTarget); });
       add(L("Not now","לא עכשיו"), "", function(){ readyDrop(it, "later"); });
       c.appendChild(row); body.appendChild(c);
@@ -6120,7 +6133,7 @@
   function fxReqs(){ return []; }      // since 14 December 2026 the boss answers the agents, so their requests no longer call him
   function bossAsks(){ return shops.d && !shops.fail && Date.now()-shops.at<170000 ? shops.d.requests.length : 0; }
   function bossSay(b, say){ var B=shops.d && shops.d.boss; if(!B) return; var w=B.waiting[0], z=B.done[0]; if(w) say(b, (B.waiting.length===1 ? "עבודה אחת" : B.waiting.length+" עבודות")+" אצל הבוס"+(w.minutes>10 ? ", בלי תשובה כבר "+(w.minutes<120 ? w.minutes+" דקות" : Math.round(w.minutes/60)+" שעות")+". אולי הצ'אט של הבוס סגור. העבודה לא הולכת לאיבוד." : ". מחכה לבדיקה שלו."), w.minutes>10 ? "dkold" : ""); if(z) say(b, "הבוס החזיר: "+z.answer.slice(0,400)); }
-  function fxLive(){ var M=fxMsgs(); return M ? M.filter(function(x){ return !x.hid; }) : null; }
+  function fxLive(){ var M=fxMsgs(); return M ? M.filter(function(x){ return !x.hid && !x.old; }) : null; }
   function fxNext(){ var P=desk.d && desk.d.phone, now=Date.now(); return (P && P.events || []).filter(function(e){ return !e.allDay && e.end>now; }).sort(function(a,b){ return a.begin-b.begin; }); }
   function fxUrgent(){ return fx.p ? fxLate(fx.p.items).filter(function(x){ return x.late || x.today; }) : []; }
   // what a closed window wants to say: a point on its sign, never a sound and never a window that opens by itself
@@ -6540,13 +6553,15 @@
       var e=say("נקרא "+(P.read_at ? "ב-"+P.read_at : "עוד לא")+" מהשיחות הפרטיות של 14 הימים האחרונים. הקלטות וקבוצות לא נקראות."); e.style.marginTop="22px";
     }
     if(k==="msg"){
-      var M=fxMsgs(); if(!M){ say(fxWait("הבוט של הוואטסאפ לא ענה.")); return; } var live=M.filter(function(x){ return !x.hid; }), off=M.filter(function(x){ return x.hid; });
+      var M=fxMsgs(); if(!M){ say(fxWait("הבוט של הוואטסאפ לא ענה.")); return; } var live=M.filter(function(x){ return !x.hid && !x.old; }), old=M.filter(function(x){ return !x.hid && x.old; }), off=M.filter(function(x){ return x.hid; });
       if(!live.length) say("אין הודעות שמחכות."); g=grid();
-      live.forEach(function(x){
+      var msgCard=function(x){
         if(fx.form==="m"+x.key){ g.appendChild(fxMsgForm(x)); return; }
         var c=fxCard(false, x.line, x.who, [[x.phone && fxIsName(x.who) ? x.phone : "","q"],[x.miss ? "חסר: "+x.miss : "","fwarn"]]), t=fxText(c,"m"+x.key,x.text,"תשובה ל"+x.who); faceIn(c.querySelector("h3"),x.phone,x.who,x.hk); if(!x.text) t.placeholder="אין טיוטה. אפשר לכתוב כאן.";
-        fxActs(c,[ x.phone ? fxBtn("פתח בוואטסאפ","fp go",function(){ if(!fxWa(x.phone,t.value)) return; fxPut(); fxFly(c,"msg"); readyDrop(x,"opened"); fxToast("ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח.", function(){ fxUnhide(x); }); }) : null, fxBtn("שם וטלפון","fp",function(){ fxFormGo("m"+x.key); },"שם וטלפון: "+x.who), fxBtn("לא עכשיו","fp",function(){ fxPut(); readyDrop(x,"later"); fxToast("נדחה עד מחר.", function(){ fxUnhide(x); }); }) ]); g.appendChild(c);
-      });
+        fxActs(c,[ x.phone ? fxBtn("פתח בוואטסאפ","fp go",function(){ if(!fxWa(x.phone,t.value)) return; fxPut(); fxFly(c,"msg"); readyDrop(x,"opened"); fxToast("ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח.", function(){ fxUnhide(x); }); }) : null, fxBtn("שם וטלפון","fp",function(){ fxFormGo("m"+x.key); },"שם וטלפון: "+x.who), x.kind==="wait" ? fxBtn("טופל","fp",function(){ fxHandled(x, c); },"טופל: "+x.who) : null, x.old ? null : fxBtn("לא עכשיו","fp",function(){ fxPut(); readyDrop(x,"later"); fxToast("נדחה עד מחר.", function(){ fxUnhide(x); }); }) ]); g.appendChild(c);
+      };
+      live.forEach(msgCard);
+      if(old.length){ sec("מחכות יותר משלושה ימים"); g=grid(); old.forEach(msgCard); }
       if(off.length){ sec("נדחו ונפתחו היום"); off.forEach(function(x){ var r=el("div","frow"); r.appendChild(el("span","",x.who+(x.hid==="opened" ? " (נפתח בוואטסאפ)" : " (לא עכשיו)"))); r.appendChild(fxBtn("החזר","fp",function(){ fxUnhide(x); },"החזר: "+x.who)); body.appendChild(r); }); }
     }
     if(k==="disc"){ fxDiscPage(body); return; }
@@ -6584,6 +6599,21 @@
       fxLessons(body); }
     if(back>=0){ f.scrollTop=back; if(!force && document.activeElement===document.body) fxId("fxBack").focus({ preventScroll:true }); }
   }
+  function fxHandled(x, c){
+    var q=function(){ return desk.d && desk.d.queue || {}; }, was=q().waiting_for_his_answer||[];
+    waitDone(x).then(function(){
+      fxPut(); if(c) fxFly(c,"msg"); q().waiting_for_his_answer=was.filter(function(y){ return waitKey(y)!==x.key; }); deskDraw(); fxFocus(true);
+      fxToast("סומן טופל. יחזור רק אם תגיע הודעה חדשה.", function(){ waitDone(x, true).then(function(){ q().waiting_for_his_answer=was; deskDraw(); fxFocus(true); }, function(){ fxToast("זה לא הוחזר. המחשב בבית לא ענה."); }); });
+    }, function(){ fxToast("זה לא נשמר. נסה שוב בעוד רגע."); });
+  }
+  // the short list of who waits right now, from home: whoever he answered leaves the screen; somebody new brings the whole list
+  function waitTake(w){
+    var Q=desk.d && desk.d.queue; if(!Array.isArray(w) || !Q || !Array.isArray(Q.waiting_for_his_answer)) return;
+    var on={}, has={}, l=Q.waiting_for_his_answer; w.forEach(function(x){ on[x[0]]=1; }); l.forEach(function(x){ has[waitKey(x)]=1; });
+    var left=l.filter(function(x){ return on[waitKey(x)]; });
+    if(left.length!==l.length){ Q.waiting_for_his_answer=left; dbg("waiting", "answered left the screen "+(l.length-left.length)); deskDraw(); }
+    if(w.some(function(x){ return !has[x[0]]; })) desk.at=Math.min(desk.at, Date.now()-9.5*60000);
+  }
   function fxUnhide(x){ delete readyMem().hide[x.key]; memSave(); if(desk.d && desk.d.queue) ready=readyPick(desk.d.queue); deskDraw(); }
   function fxMove(x, was, to, from){
     station("/leads/update", { leadId:x.id, name:x.name, phone:x.phone, status:to, was:{ status:was } }, 30000).then(function(d){
@@ -6605,7 +6635,7 @@
   function deskLight(){
     if(!fxOn() || !stationOn() || !desk.d || desk.lightBusy || document.hidden) return; desk.lightBusy=true; desk.lightAt=Date.now();
     station("/screen", { light:true }, 15000).then(function(d){
-      desk.lightBusy=false; if(!d || !d.ok || !desk.d) return; var was=JSON.stringify([desk.d.goal,desk.d.phone,desk.d.tasks,desk.d.contacts,desk.d.events,desk.d.discounts]), g0=desk.d.goal && desk.d.goal.sum, up=!!(d.goal && g0 && d.goal.sum>g0); desk.d.goal=d.goal; desk.d.phone=d.phone; desk.d.night=d.night; desk.d.mood=d.mood; desk.d.tasks=d.tasks; desk.d.contacts=d.contacts; desk.d.events=d.events; desk.d.discounts=d.discounts; if(JSON.stringify([d.goal,d.phone,d.tasks,d.contacts,d.events,d.discounts])===was) return;
+      desk.lightBusy=false; if(!d || !d.ok || !desk.d) return; waitTake(d.waiting); var was=JSON.stringify([desk.d.goal,desk.d.phone,desk.d.tasks,desk.d.contacts,desk.d.events,desk.d.discounts]), g0=desk.d.goal && desk.d.goal.sum, up=!!(d.goal && g0 && d.goal.sum>g0); desk.d.goal=d.goal; desk.d.phone=d.phone; desk.d.night=d.night; desk.d.mood=d.mood; desk.d.tasks=d.tasks; desk.d.contacts=d.contacts; desk.d.events=d.events; desk.d.discounts=d.discounts; if(JSON.stringify([d.goal,d.phone,d.tasks,d.contacts,d.events,d.discounts])===was) return;
       dbg("desk","changed by itself"+(up ? ", goal up" : "")); deskDraw(); if(up) fxFly(fx.open==="goal" ? document.querySelector("#fxBody .fig") : fxId("fb-goal"),"goal");
     }, function(){ desk.lightBusy=false; });
   }
