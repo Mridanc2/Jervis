@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v203" />
+<meta name="jervis-build" content="v204" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4793,7 +4793,7 @@
       return;
     }
     if(listening || starting || core.getAttribute("data-state")!=="idle"){ dbg("wake-ignored"); return; }
-    var how=""; try{ how=String(window.NovaNative.wakeHeard ? window.NovaNative.wakeHeard() : "").slice(0,80); }catch(e){}
+    var how=""; try{ how=String(window.NovaNative.wakeHeard ? window.NovaNative.wakeHeard() : "").slice(0,210); }catch(e){}
     // At home a very loud sound that the listener took for his name (a television, people talking beside the phone)
     // is not him calling: his own call is far quieter. In the car, or over the phone's own music, nothing is filtered.
     var loudM=/loud=(\d+)/.exec(how), loudV=loudM ? Number(loudM[1]) : 0;
@@ -4802,7 +4802,7 @@
     // that day, in the car, the song itself was taken for his name and stopped in the middle, at 1.2 times. Such a wake is
     // dropped before the music is touched. A real call in the car, over music, came at 2.2 (16:49). cfg.songRatio=0 turns it off.
     var roomM=/room=(\d+)/.exec(how), roomV=roomM ? Number(roomM[1]) : 0, least=cfg.songRatio===undefined ? 1.6 : Number(cfg.songRatio)||0;
-    if(/\+music/.test(how) && !/home=yes/.test(how) && roomV>0 && loudV<roomV*least){ dbg("wake-filtered", "song "+how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
+    if(/\+music/.test(how) && !/home=yes|ear=clean/.test(how) && roomV>0 && loudV<roomV*least){ dbg("wake-filtered", "song "+how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
     // Over music his name came inside three words or more 13 times in three days, and it was the song 13 times: he calls with the
     // name alone. Two words are left alone, 5 of 13 were really him. cfg.songWords=false turns it off.
     var wordsM=/words=(\d+)/.exec(how);
@@ -4814,7 +4814,7 @@
     try{ if(window.NovaBridge && !window.NovaBridge.onPipe) window.NovaBridge.onPipe=function(x){ dbg("wake-flow", String(x||"").slice(0,80)); }; }catch(e){}
     convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=!flowing;
     overMusic=/\+(echo|music)/.test(how);
-    nameGate=flowing && !/\+music/.test(how);      // app 3.22 is sure of the name over music, and hands on only what came after it
+    afterName=false; nameGate=flowing && !/\+music/.test(how);      // app 3.22 is sure of the name over music, and hands on only what came after it
     startListening(false);
     lateWatch(how);
   }
@@ -4839,7 +4839,7 @@
   }
   // What woke him is checked against the hearing on the home computer, which hears Hebrew far better than the small
   // listener on the phone: when the name is not in what was really said, it was talk in the room, and nothing is answered.
-  var nameGate=false, overMusic=false, earsWait={};
+  var nameGate=false, afterName=false, overMusic=false, earsWait={};
   // Over music his name comes out bent: both hearings wrote "הקלאס" for a clear call on 12 December, and he was turned away.
   var NEAR_NAME=/^(?:\S+\s+){0,2}?\S{0,2}[\u05d8\u05ea\u05e7\u05d2\u05d3]\u05dc[\u05d0\u05d4\u05d5]?[\u05e1\u05e9\u05e6\u05e5\u05d6](?=$|[\s,.!?])[\s,.!?]*/;
   var HOME_NAME=/[\u05d0\u05e2\u05d4][\u05d8\u05ea] ?\u05dc[\u05d0\u05d5\u05d9]?[\u05e1\u05d8\u05d6\u05e6\u05e9\u05e3]|atlas|at las/i;
@@ -5016,7 +5016,7 @@
     if(f.length<2){
       // only her name, and the phone already closed that take: open again at once, and beep when it is really open
       if(inFlow() && listening){                 // the microphone is already open and carrying his words: just go on listening
-        dbg("name-only", "flow"); heard=""; inputEl.value=""; blip(); convo=true;
+        dbg("name-only", "flow"); afterName=true; heard=""; inputEl.value=""; blip(); convo=true;
         flowUntil=Date.now()+12000;
         clearTimeout(waitT); waitT=setTimeout(function(){ if(listening && !heard.trim()){ dbg("nothing-said"); falseWake("silence"); endListening(); } }, 8000);
         return;
@@ -5054,7 +5054,8 @@
         dbg("name-ok", (text==null ? "no-answer" : (said ? "heard" : "empty"))+" ms="+(Date.now()-t0));
         // He said only the name and waited. The phone often makes two stray words of that, and they used to go to the
         // brain, which rightly kept quiet, so to him nothing happened. Home heard the name alone: answer, and listen on.
-        if(said && said.replace(new RegExp(HOME_NAME.source,"gi"),"").replace(/[\s,.:;!?"'״׳-]+/g,"").length<2){
+        if(said && said.replace(new RegExp(HOME_NAME.source,"gi"),"").replace(/[\s,.:;!?"'״׳-]+/g,"").length<2 && (afterName || String(f).trim().split(/\s+/).length>2)) dbg("name-kept", "words="+String(f).trim().split(/\s+/).length+(afterName ? " after the name" : ""));
+        else if(said && said.replace(new RegExp(HOME_NAME.source,"gi"),"").replace(/[\s,.:;!?"'״׳-]+/g,"").length<2){
           dbg("name-only", "home");
           wokeAt=0; convo=true; chain=0; silent=0; asksBack=true;
           var yes=L("Yes?","כן?"); addMsg("jervis", yes); speak(yes);
@@ -5119,8 +5120,8 @@
     }
     if(listening || starting){ closeMic(); listening=false; }                                    // a tap during background listening: straight to you
     if(core.getAttribute("data-state")==="speaking"){ stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK"); }
-    var overSong=false; try{ overSong=core.getAttribute("data-state")==="idle" && !!window.NovaNative && nowPlaying().playing===true; }catch(e){}
-    if(overSong) setTimeout(function(){ var w=""; try{ w=String(window.NovaNative.wakeHeard()||"").slice(0,120); }catch(e){} dbg("touch-over-music", w); }, 900);
+    var overSong=false; /* ear: plain and clean */ try{ overSong=core.getAttribute("data-state")==="idle" && !!window.NovaNative && nowPlaying().playing===true; }catch(e){}
+    if(overSong) setTimeout(function(){ var w=""; try{ w=String(window.NovaNative.wakeHeard()||"").slice(0,210); }catch(e){} dbg("touch-over-music", w); }, 900);
     convo=true; musicHush(); try{ vaultRetry(); }catch(e){} silent=0; chain=0; setTimeout(function(){ startListening(false); }, 250);      // a tap while he talks cuts in
   }
   // the screen has to stay on for him to keep hearing you
@@ -6085,7 +6086,7 @@
     b.querySelectorAll("i,u,s,.ftrk").forEach(function(e){ var q=e.getBoundingClientRect(); g.fillStyle=getComputedStyle(e).backgroundColor; g.fillRect(q.left-r.left,q.top-r.top,q.width,q.height); });
     g.lineWidth=2; b.querySelectorAll("svg").forEach(function(e){ var q=e.getBoundingClientRect(), k=q.width/24; g.strokeStyle=getComputedStyle(e).color; g.setTransform(k,0,0,k,q.left-r.left,q.top-r.top); g.stroke(new Path2D(e.firstChild.getAttribute("d"))); g.setTransform(1,0,0,1,0,0); });
     var d=g.getImageData(0,0,w,h).data; for(y=0;y<h;y+=2) for(x=0;x<w;x+=2){ i=(y*w+x)*4; if(d[i+3]>90) out.push([x,y,"rgb("+d[i]+","+d[i+1]+","+d[i+2]+")",1]); }
-    var most=deskOn() ? 2300 : 1700; if(out.length>most){ var keep=most/out.length; out=out.filter(function(){ return Math.random()<keep; }); }
+    var most=deskOn() ? 2300 : win.few ? 800 : 1700; if(out.length>most){ var keep=most/out.length; out=out.filter(function(){ return Math.random()<keep; }); }
     for(i=0;i<260;i++){ var t=Math.random()*2*(w+h); out.push(t<w ? [t,0,"rgb(150,230,255)",.8] : t<2*w ? [t-w,h,"rgb(150,230,255)",.8] : t<2*w+h ? [0,t-2*w,"rgb(150,230,255)",.8] : [w,t-2*w-h,"rgb(150,230,255)",.8]); }
     for(i=0;i<420;i++) out.push([Math.random()*w,Math.random()*h,"rgb(110,205,240)",.45]); return out;
   }
@@ -6096,17 +6097,20 @@
     win.jobs.push({ b:b, r:r, out:out, done:done, right:right, round:round, bx:bx-r.left, by:by-r.top, far:far, t:0, P:P.map(function(p){ var a=Math.random()*6.283, q=Math.sqrt(Math.random())*R*.92, u=right ? p[0]/r.width : 1-p[0]/r.width; if(round){ u=Math.min(1,Math.hypot(r.left+p[0]-bx,r.top+p[1]-by)/far); if(out) u=1-u; } return { x:r.left+p[0], y:r.top+p[1], c:p[2], o:p[3], tx:bx+Math.cos(a)*q, ty:by+Math.sin(a)*q, h:H[Math.random()*6|0], d:u*.62+Math.random()*.14, s:.72+Math.random()*.34, w:(Math.random()*.9+.25)*(Math.random()<.82 ? 1 : -1), z:1.1+Math.random()*1.1 }; }) });
   }
   function winPaint(dt){
-    if(!win.cv){ win.cv=fxId("dkFx"); win.g=win.cv.getContext("2d"); } var c=win.g, D=Math.min(2,window.devicePixelRatio||1), W=window.innerWidth, H=window.innerHeight, i;
+    if(!win.cv){ win.cv=fxId("dkFx"); win.g=win.cv.getContext("2d"); } var c=win.g, D=Math.min(phLite() ? 1.5 : 2,window.devicePixelRatio||1), W=window.innerWidth, H=window.innerHeight, i;
     if(!win.jobs.length){ if(win.dirty){ win.dirty=false; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,win.cv.width,win.cv.height); } return; }
     if(win.cv.width!==Math.round(W*D) || win.cv.height!==Math.round(H*D)){ win.cv.width=Math.round(W*D); win.cv.height=Math.round(H*D); } win.dirty=true; c.setTransform(D,0,0,D,0,0); c.globalCompositeOperation="source-over"; c.clearRect(0,0,W,H); c.globalCompositeOperation="lighter"; c.lineCap="round";
     for(i=win.jobs.length-1;i>=0;i--){
-      var j=win.jobs[i]; j.t+=dt; var f0=Math.min(1,Math.max(0,(j.out ? j.t : j.t-.85)/.7))*112-12, m="linear-gradient(to "+(j.right ? "right" : "left")+","+(j.out ? "transparent "+f0+"%,#000 "+(f0+12)+"%)" : "#000 "+f0+"%,transparent "+(f0+12)+"%)"); if(j.round){ var fr=(j.out ? 100-f0 : f0)/100*j.far; m="radial-gradient(circle at "+j.bx+"px "+j.by+"px,#000 "+Math.max(0,fr-j.far*.1).toFixed(1)+"px,transparent "+Math.max(.1,fr).toFixed(1)+"px)"; } j.b.style.maskImage=j.b.style.webkitMaskImage=m;
-      var rn=j.b.getBoundingClientRect(), ox=rn.left-j.r.left, oy=rn.top-j.r.top;
+      var j=win.jobs[i]; j.t+=dt; var f0=Math.min(1,Math.max(0,(j.out ? j.t : j.t-.85)/.7))*112-12, m="linear-gradient(to "+(j.right ? "right" : "left")+","+(j.out ? "transparent "+f0+"%,#000 "+(f0+12)+"%)" : "#000 "+f0+"%,transparent "+(f0+12)+"%)"); if(j.round){ var fr=(j.out ? 100-f0 : f0)/100*j.far; if(phLite()){ j.b.style.clipPath="circle("+Math.max(.1,fr-j.far*.05).toFixed(1)+"px at "+j.bx.toFixed(1)+"px "+j.by.toFixed(1)+"px)"; m=""; } else m="radial-gradient(circle at "+j.bx+"px "+j.by+"px,#000 "+Math.max(0,fr-j.far*.1).toFixed(1)+"px,transparent "+Math.max(.1,fr).toFixed(1)+"px)"; } if(m) j.b.style.maskImage=j.b.style.webkitMaskImage=m; else if(j.b.style.maskImage) j.b.style.maskImage=j.b.style.webkitMaskImage="";
+      var rn=j.round ? j.r : j.b.getBoundingClientRect(), ox=rn.left-j.r.left, oy=rn.top-j.r.top, B=j.round && phLite() ? {} : null;
       j.P.forEach(function(p){
         var k=(j.t-p.d)/p.s; if(k<=0 || k>=1){ if(k>=1 && !p.hit){ p.hit=true; if(j.out) window.deskBump=Math.min(.9,(window.deskBump||0)+.0016); } return; }
         var at=function(k1){ var f=j.out ? k1 : 1-k1, e=f*f*(1.9-.9*f), dx=p.tx-p.x, dy=p.ty-p.y, s=Math.sin(e*Math.PI)*p.w*.34, n=Math.sin(Math.min(1,f*3)*Math.PI)*9*p.w; return [p.x+ox*(1-e)+dx*e-dy*s+n, p.y+oy*(1-e)+dy*e+dx*s-n*.7, f]; };
-        var a=at(k), b=at(Math.max(0,k-.013)), f=a[2]; c.globalAlpha=Math.min(1,p.o*(f>.86 ? (1-f)/.14 : 1)*1.1); c.strokeStyle= f>.55 ? p.h : p.c; c.lineWidth=p.z*(1.25-.5*f); c.beginPath(); c.moveTo(b[0],b[1]); c.lineTo(a[0]+.1,a[1]); c.stroke();
+        var a=at(k), b=at(Math.max(0,k-.013)), f=a[2];
+        if(B){ var al=Math.min(1,p.o*(f>.86 ? (1-f)/.14 : 1)*1.1), lw=p.z*(1.25-.5*f), q4=Math.max(1,Math.ceil(al*4)), w3=lw<1.2 ? 1 : lw<1.8 ? 1.5 : 2.2, ck=f>.55 ? p.h : p.q||(p.q=p.c.replace(/\d+/g,function(n){ return Math.min(255,Math.round(n/51)*51); })), key=ck+q4+"/"+w3, g=B[key]||(B[key]={ c:ck, a:q4/4, w:w3, p:new Path2D() }); g.p.moveTo(b[0],b[1]); g.p.lineTo(a[0]+.1,a[1]); return; }
+        c.globalAlpha=Math.min(1,p.o*(f>.86 ? (1-f)/.14 : 1)*1.1); c.strokeStyle= f>.55 ? p.h : p.c; c.lineWidth=p.z*(1.25-.5*f); c.beginPath(); c.moveTo(b[0],b[1]); c.lineTo(a[0]+.1,a[1]); c.stroke();
       });
+      if(B) for(var bk in B){ var bg=B[bk]; c.globalAlpha=bg.a; c.strokeStyle=bg.c; c.lineWidth=bg.w; c.stroke(bg.p); }
       if(!j.out && j.t<.6) window.deskBump=Math.min(.7,(window.deskBump||0)+dt*1.4);
       if(j.t>=1.82){ win.jobs.splice(i,1); j.done(); }
     }
@@ -6125,11 +6129,21 @@
     o.appendChild(deskEl("span","",nis(s)+" מתוך "+nis(T))); was.style.width=a+"%"; add.style.width="0"; bar.appendChild(was); bar.appendChild(add); o.appendChild(bar); document.body.appendChild(o);
     setTimeout(function(){ add.style.width=(z-a)+"%"; }, 500); setTimeout(function(){ o.classList.add("bye"); }, 4200); setTimeout(function(){ o.remove(); }, 4900);
   }
+  // what is still cut away cannot be touched, and the ball is right under it: a touch while the board opens finishes the opening and lands on the board
+  function phCatch(b){
+    var cv=fxId("dkFx"); cv.style.pointerEvents="auto";
+    cv.onclick=function(ev){ phEnd(); var t=document.elementFromPoint(ev.clientX,ev.clientY), q=t && b.contains(t) && t.closest("button"); if(q) q.click(); };
+  }
+  function phLite(){ return !deskOn() && cfg.crumbleLite!==false; }
+  window.coreRest=function(){ return !phLite() ? 0 : win.loop ? 1 : fx.ph && !showOn() && !win.jobs.length ? 2 : 0; };
   function phBurst(out, done0){      // the phone has no sky behind, so the points get their own short loop
-    var bt=Date.now(), done=function(){ dbg("board", "crumble "+(out ? "in" : "out")+" ms="+(Date.now()-bt)); if(done0) done0(); };
-    var b=fxId("fxFocus"), clear=function(){ b.style.maskImage=b.style.webkitMaskImage=b.style.pointerEvents=""; }; if(!out) b.style.maskImage=b.style.webkitMaskImage="linear-gradient(transparent,transparent)"; else b.style.pointerEvents="none";
+    var bt=Date.now(), fn=0, fl=0, fw=0, fs0=0, done=function(){ dbg("board", "crumble "+(out ? "in" : "out")+" ms="+(Date.now()-bt)+(fn>1 ? " fps="+Math.round(1000*fn/(fl-fs0))+" worst="+Math.round(fw) : "")); if(done0) done0(); };
+    var b=fxId("fxFocus"), clear=function(){ b.style.maskImage=b.style.webkitMaskImage=b.style.pointerEvents=b.style.clipPath=b.style.willChange=""; fxId("dkFx").style.pointerEvents=""; };
+    if(phLite()){ b.style.willChange="transform"; if(!out) phCatch(b); } if(!out) b.style.maskImage=b.style.webkitMaskImage="linear-gradient(transparent,transparent)"; else b.style.pointerEvents="none";
     winBurst(b, out, function(){ clear(); if(done) done(); }); if(win.loop || !win.jobs.length) return; win.loop=true; var was=0;
-    var go=function(t){ if(deskOn()){ win.loop=false; return; } if(document.hidden) win.jobs.splice(0).forEach(function(j){ j.done(); }); winPaint(Math.max(0,Math.min(.05,was ? (t-was)/1000 : .016))*1.3); was=t; if(win.jobs.length || win.dirty) requestAnimationFrame(go); else win.loop=false; }; requestAnimationFrame(go);
+    var go=function(t){ if(fl){ fn++; fw=Math.max(fw,t-fl); } else fs0=t; fl=t;
+      if(fn===10 && phLite() && (fl-fs0)/fn>24 && !win.few){ win.few=true; win.jobs.forEach(function(j){ j.P=j.P.filter(function(p,i){ return i%2; }); }); dbg("board","fewer points"); }      // a phone that cannot keep up gets half of them, also next time
+      if(deskOn()){ win.loop=false; return; } if(document.hidden) win.jobs.splice(0).forEach(function(j){ j.done(); }); winPaint(Math.max(0,Math.min(.05,was ? (t-was)/1000 : .016))*1.3); was=t; if(win.jobs.length || win.dirty) requestAnimationFrame(go); else win.loop=false; }; requestAnimationFrame(go);
   }
   function phEnd(){ win.jobs.splice(0).forEach(function(j){ j.done(); }); }      // one movement at a time
   function fxPhOn(k){
@@ -8407,6 +8421,7 @@
 
     function loop(now){
       if(last && now-last<(dots.B && dots.B.nap>.9 ? 44 : 14) && dots.m===1 && dotsLite()){ requestAnimationFrame(loop); return; }
+      var rest=window.coreRest ? window.coreRest() : 0; if(rest===2 || (rest===1 && last && now-last<30)){ requestAnimationFrame(loop); return; }
       var dt=last ? Math.min(.05,(now-last)/1000) : .016; last=now;
       if(!document.hidden) draw(dt);
       requestAnimationFrame(loop);
