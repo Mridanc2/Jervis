@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v202" />
+<meta name="jervis-build" content="v203" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2594,16 +2594,17 @@
         var tap=function(id){ try{ return !!(JSON.parse(N.handsAct(JSON.stringify({ action:"tap", id:id })))||{}).ok; }catch(e){ return false; } };
         var wait=function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
         var KIND=/(^|[ \u00b7\u2022,])(song|track|artist|album|playlist|single|ep|\u05e9\u05d9\u05e8|\u05d0\u05de\u05df|\u05d0\u05de\u05e0\u05d9\u05ea|\u05d0\u05dc\u05d1\u05d5\u05dd|\u05e4\u05dc\u05d9\u05d9\u05dc\u05d9\u05e1\u05d8|\u05e1\u05d9\u05e0\u05d2\u05dc)(?=$|[ \u00b7\u2022,])/i, SONG=/(^|[ \u00b7\u2022,])(song|track|\u05e9\u05d9\u05e8)(?=$|[ \u00b7\u2022,])/i;
-        var NOT=/more options|add to|remove|liked songs|download|share|\bback\b|clear|cancel|close|settings|premium|\u05d0\u05e4\u05e9\u05e8\u05d5\u05d9\u05d5\u05ea|\u05d4\u05d5\u05e1\u05e4|\u05d4\u05e1\u05e8|\u05d4\u05d5\u05e8\u05d3|\u05e9\u05d9\u05ea\u05d5\u05e3|\u05d7\u05d6\u05e8\u05d4|\u05e0\u05d9\u05e7\u05d5\u05d9|\u05e1\u05d2\u05d9\u05e8\u05d4|\u05d4\u05d2\u05d3\u05e8\u05d5\u05ea|\u05e4\u05e8\u05d9\u05de\u05d9\u05d5\u05dd/i;
+        var NOT=/^(cover art|image of|\u05ea\u05de\u05d5\u05e0\u05ea|more options|add to|remove|liked songs|download|share|\bback\b|clear|cancel|close|settings|premium|\u05d0\u05e4\u05e9\u05e8\u05d5\u05d9\u05d5\u05ea|\u05d4\u05d5\u05e1\u05e4|\u05d4\u05e1\u05e8|\u05d4\u05d5\u05e8\u05d3|\u05e9\u05d9\u05ea\u05d5\u05e3|\u05d7\u05d6\u05e8\u05d4|\u05e0\u05d9\u05e7\u05d5\u05d9|\u05e1\u05d2\u05d9\u05e8\u05d4|\u05d4\u05d2\u05d3\u05e8\u05d5\u05ea|\u05e4\u05e8\u05d9\u05de\u05d9\u05d5\u05dd)/i;
+        var FOUND=/clear (search )?query|^clear$|\u05e0\u05d9\u05e7\u05d5\u05d9 \u05e9\u05d0\u05d9\u05dc\u05ea|^\u05e0\u05d9\u05e7\u05d5\u05d9$/i, onResults=function(s){ return (s.elements||[]).some(function(e){ var l=String(e.label||"").trim(); return FOUND.test(l) || (bare(l)===bare(q) && bare(q)); }); }, again=false;
         var rows=function(s){ return (s.elements||[]).map(function(e, i){ var l=String(e.label||""), k=KIND.test(l), f=fits(l);
           return { id:e.id, l:l, p:(e.kind!=="button" || e.disabled || NOT.test(l) || bare(l)===bare(q) && !k || bare(l).split(" ").length<2 && !k ? -1 : f*10+(k ? 3 : 0)+(SONG.test(l) ? 2 : 0)-i/100), known:k, f:f }; }).filter(function(r){ return r.p>0 && (r.known || r.f>=0.5); }).sort(function(a,b){ return b.p-a.p; }); };
         var tries=0, last=null, seen=null;
         var done=function(v, how){ dbg("music", "find hands verified="+v+" how="+how+" ms="+(Date.now()-t0)+(v ? "" : " saw="+((last||{}).elements||[]).slice(0,14).map(function(e){ return String(e.label||"-").slice(0,24); }).join("|").slice(0,260))); return v; };
         return (function look(){
-          last=read()||last; var r=last ? rows(last) : [], s=r.map(function(x){ return x.l; }).join("|");
+          last=read()||last; if(tries===8 && last && !onResults(last) && !again){ again=true; try{ N.musicPlayOpen(q); }catch(e){} } var r=last && onResults(last) ? rows(last) : [], s=r.map(function(x){ return x.l; }).join("|");
           // pressed only when the list stood still for a moment: a row that moves under the finger is another song
-          if(!r.length || s!==seen){ seen=s; if(++tries>14) return Promise.resolve(done(false, "no row")); return wait(350).then(look); }
-          if(!tap(r[0].id)){ seen=null; if(++tries>14) return Promise.resolve(done(false, "no press")); return wait(350).then(look); }
+          if(!r.length || s!==seen){ seen=s; if(++tries>18) return Promise.resolve(done(false, "no row")); return wait(350).then(look); }
+          if(!tap(r[0].id)){ seen=null; if(++tries>18) return Promise.resolve(done(false, "no press")); return wait(350).then(look); }
           return musicWait(changed, 8, true).then(function(v){
             if(v===true) return done(true, "row");
             // an artist, an album or a playlist opened its own page: its Play button is pressed once
@@ -2954,7 +2955,7 @@
   var turnTrace=[], turnT0=0, lastTurn=null, turnUse={ n:0, full:0, read:0, write:0 };
   function turnEnd(how, chars){
     if(!turnT0) return;
-    lastTurn={ how:how, ms:Math.round(performance.now()-turnT0), use:turnUse, chars:chars||0, tools:turnTrace.slice(0,40) };
+    lastTurn={ how:how, at:Date.now(), ms:Math.round(performance.now()-turnT0), use:turnUse, chars:chars||0, tools:turnTrace.slice(0,40) };
     dbg("turn", JSON.stringify(lastTurn).slice(0,560));
     try{ renderHud(); }catch(e){}
     turnT0=0;
@@ -3083,11 +3084,15 @@
     if(lockCard && !screen){ lockCard.remove(); lockCard=null; }
     return null;
   }
+  function cardWhy(name, e){
+    e=String(e||""); if(!isHe() || /[א-ת]/.test(e)) return e;
+    return name==="music" ? "השיר לא התחיל. מנסה דרך אחרת." : name.indexOf("phone_")===0 ? "לא הצליח במסך הזה. מנסה שוב." : name.indexOf("pc_")===0 ? "המחשב בבית לא ביצע את זה." : "הפעולה הזו לא הצליחה.";
+  }
   function runTool(name, input){
     var c=toolCard(name, input||{}), card=holoCard(c[0], c[1], c[2]), r, toolT0=performance.now();
     var finish=function(out){
       try{ turnTrace.push({ n:name, ok:!(out && out.error), ms:Math.round(performance.now()-toolT0), e: out && out.error ? String(out.error).replace(/\s+/g," ").slice(0,90) : undefined }); }catch(e){}
-      if(out && out.held) card.fail(L("Waiting for your yes","מחכה לאישור שלך"), L("WAITING","מחכה")); else if(out && out.error) card.fail(out.error); else card.done(toolDone(name, input||{}, out||{}));
+      if(out && out.held) card.fail(L("Waiting for your yes","מחכה לאישור שלך"), L("WAITING","מחכה")); else if(out && out.error) card.fail(cardWhy(name, out.error), L("FAILED","לא הסתדר")); else card.done(toolDone(name, input||{}, out||{}));
       try{ noteDone(name, input||{}, out||{}); }catch(e){}
       renderHud();
       return out;
@@ -3675,7 +3680,9 @@
     spokeAt=Date.now();
     // He asked for this on 11 December 2026: saying the name before every sentence is tiresome. After any spoken reply in a
     // conversation the microphone opens again, quietly, and waits a few seconds for him to go on; silence ends it.
-    var follow=!asksBack && cfg.follow!==false;
+    var sang=!asksBack && !!lastTurn && Date.now()-(lastTurn.at||0)<60000 && lastTurn.tools.some(function(u){ return u.n==="music" && u.ok; }) && nowPlaying().playing===true;
+    if(sang) dbg("follow-song", "straight to his name");
+    var follow=!asksBack && !sang && cfg.follow!==false;
     if(convo && cfg.auto && (asksBack ? chain<3 : (follow && chain<12))) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle"){ followOpen=follow; if(follow) dbg("follow-open"); startListening(false); } }, 800);
     else { convo=false; chain=0; rearm(1200); }
   }
@@ -4795,11 +4802,11 @@
     // that day, in the car, the song itself was taken for his name and stopped in the middle, at 1.2 times. Such a wake is
     // dropped before the music is touched. A real call in the car, over music, came at 2.2 (16:49). cfg.songRatio=0 turns it off.
     var roomM=/room=(\d+)/.exec(how), roomV=roomM ? Number(roomM[1]) : 0, least=cfg.songRatio===undefined ? 1.6 : Number(cfg.songRatio)||0;
-    if(/\+music/.test(how) && roomV>0 && loudV<roomV*least){ dbg("wake-filtered", "song "+how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
+    if(/\+music/.test(how) && !/home=yes/.test(how) && roomV>0 && loudV<roomV*least){ dbg("wake-filtered", "song "+how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
     // Over music his name came inside three words or more 13 times in three days, and it was the song 13 times: he calls with the
     // name alone. Two words are left alone, 5 of 13 were really him. cfg.songWords=false turns it off.
     var wordsM=/words=(\d+)/.exec(how);
-    if(/\+(music|echo)/.test(how) && cfg.songWords!==false && wordsM && Number(wordsM[1])>=3){ dbg("wake-filtered", "song-words "+how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
+    if(/\+(music|echo)/.test(how) && !/home=yes/.test(how) && cfg.songWords!==false && wordsM && Number(wordsM[1])>=3){ dbg("wake-filtered", "song-words "+how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
     dbg("wake-native", /^wake /.test(how) ? how : "");
     wokeAt=Date.now(); musicHush(); try{ vaultRetry(); }catch(e){}
     var flowing=false; try{ flowing=!!(window.NovaNative.wakeFlowOn && window.NovaNative.wakeFlowOn()); }catch(e){}
@@ -5112,6 +5119,8 @@
     }
     if(listening || starting){ closeMic(); listening=false; }                                    // a tap during background listening: straight to you
     if(core.getAttribute("data-state")==="speaking"){ stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK"); }
+    var overSong=false; try{ overSong=core.getAttribute("data-state")==="idle" && !!window.NovaNative && nowPlaying().playing===true; }catch(e){}
+    if(overSong) setTimeout(function(){ var w=""; try{ w=String(window.NovaNative.wakeHeard()||"").slice(0,120); }catch(e){} dbg("touch-over-music", w); }, 900);
     convo=true; musicHush(); try{ vaultRetry(); }catch(e){} silent=0; chain=0; setTimeout(function(){ startListening(false); }, 250);      // a tap while he talks cuts in
   }
   // the screen has to stay on for him to keep hearing you
