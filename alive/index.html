@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v208" />
+<meta name="jervis-build" content="v210" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -601,7 +601,7 @@
       <h3>מראה</h3>
       <div class="field">
         <label for="cfgCore">מראה הליבה</label>
-        <select id="cfgCore"><option value="">כדור הנקודות</option><option value="orig">הליבה המקורית</option></select>
+        <select id="cfgCore"><option value="">כדור הנקודות</option><option value="few">כדור הנקודות, פחות נקודות</option><option value="orig">הליבה המקורית</option></select>
       </div>
 
       <h3>קול</h3>
@@ -1439,8 +1439,8 @@
       input_schema:{ type:"object", properties:{ what:strProp("What he wanted and what happened instead, in Hebrew") }, required:["what"] } }
   ];
   var SETTING_TOOLS=[
-    { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","original"] }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+    { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points, fewer is the same ball with fewer points (easier on the phone) and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
+      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","original"] }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Set an alarm in the phone's own clock, the kind that rings even when the phone is silent. Use it for waking up; for anything else during the day use reminder_set.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), label:strProp("A short label for the alarm") }, required:["time"] } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -1483,7 +1483,7 @@
     if(name!=="settings_set") return null;
     var done={};
     if(inp.show){ showMe(); done.screen="brought to the front"; }
-    if(inp.core!==undefined){ if(!/^(dots|original)$/.test(inp.core)) return { error:"core is 'dots' or 'original'." }; cfg.coreDots= inp.core==="dots"; done.core=inp.core; }
+    if(inp.core!==undefined){ if(!/^(dots|fewer|original)$/.test(inp.core)) return { error:"core is 'dots', 'fewer' or 'original'." }; cfg.coreDots= inp.core!=="original"; if(cfg.coreDots) cfg.coreDense= inp.core==="dots"; done.core=inp.core; }
     if(inp.voice!==undefined){
       var vp=String(inp.voice).toLowerCase();
       if(vp==="eleven"){
@@ -4191,7 +4191,7 @@
     var home=brainHome() && !backup, addUp= backup ? backupAdd : spendAdd;
     if(home) dbg("brain-home", "ask tools="+((body.tools||[]).length)+" msgs="+((body.messages||[]).length));
     var bodyText=JSON.stringify(home ? Object.assign({}, body, { home_strong: homeStrong }) : body);
-    return (home ? squeeze(bodyText) : Promise.resolve(bodyText)).then(function(out){ return fetch(home ? cfg.stationUrl.replace(/[/]+$/,"")+"/brain/messages" : "https://api.anthropic.com/v1/messages",{
+    return (home ? squeeze(bodyText) : Promise.resolve(bodyText)).then(function(out){ var go=function(){ return fetch(home ? cfg.stationUrl.replace(/[/]+$/,"")+"/brain/messages" : "https://api.anthropic.com/v1/messages",{
       method:"POST", backupBrain: backup===true,
       headers: home ? { "Content-Type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" } : {
         "Content-Type":"application/json",
@@ -4200,6 +4200,9 @@
         "anthropic-dangerous-direct-browser-access":"true"
       },
       body:out
+    }); }, t0=Date.now(); return !home || cfg.homeAgain===false ? go() : go().catch(function(e){
+      if(Date.now()-t0>4000 || navigator.onLine===false) throw e;
+      return new Promise(function(r){ setTimeout(r,350); }).then(go).then(function(r){ dbg("home-again", "ok "+r.status); return r; }, function(e2){ dbg("home-again", "no"); throw e2; });
     }); }).then(function(r){
       if(home && !r.ok) return r.json().then(function(j){ return { error:{ message:String((j && j.error) || "The brain at home did not answer.") } }; }, function(){ return { error:{ message:"The brain at home did not answer." } }; });
       if(!r.ok || !r.body || !r.body.getReader) return r.json();
@@ -7827,7 +7830,7 @@
         info.textContent=L("Playing.","מנגן."); var a=new Audio(URL.createObjectURL(blob)); a.play().catch(function(){ info.textContent=L("Could not play here.","לא הצלחתי לנגן כאן."); });
       }, function(err){ info.textContent=L("Failed: ","נכשל: ")+String((err && err.message) || err).slice(0,160); });
     };
-    $("#cfgCore").value=cfg.coreDots===false ? "orig" : ""; $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
+    $("#cfgCore").value=cfg.coreDots===false ? "orig" : cfg.coreDense===false ? "few" : ""; $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
     var openN=mem.tasks.filter(function(t){ return !t.done; }).length;
     $("#memInfo").textContent=L("Atlas remembers "+mem.facts.length+" facts and "+openN+" open tasks. Kept in this browser and sent to Anthropic with each message.","אטלס זוכר "+mem.facts.length+" דברים ו-"+openN+" משימות פתוחות. נשמר בדפדפן הזה, ונשלח ל-Anthropic עם כל הודעה.");
     try{
@@ -7854,7 +7857,7 @@
     cfg.backupKey=$("#cfgBackup").value.trim();
     cfg.gKey=$("#cfgGKey").value.trim(); cfg.gVoice=$("#cfgGVoice").value||"Charon"; gDown=0;
     try{ cfg.pVoice=$("#cfgPVoice").value||""; pVoiceSet(cfg.pVoice); }catch(e){}
-    cfg.coreDots= $("#cfgCore").value!=="orig"; cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
+    cfg.coreDots= $("#cfgCore").value!=="orig"; cfg.coreDense= $("#cfgCore").value!=="few"; cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
     muteBtn.innerHTML=cfg.speak ? MUTE_ON : MUTE_OFF; muteBtn.classList.toggle("on",cfg.speak);
     modal.classList.remove("show");
@@ -8108,6 +8111,84 @@
     function napping(state){ if(state!=="idle" || feel.k || finger.a>.05) finger.wake=time+25; return state==="idle" && time>(finger.wake||0) && !!(window.coreNap && window.coreNap()); }
     function dotsRing(x){ x=(x-Math.floor(x)-.5)*7; return Math.exp(-x*x); }
     function dotsBin(B,p){ var u=(p[1]+1)/2*.92+.09*Math.sin(p[3]*2+time*.12)+time*.006; return ((Math.floor(u*B.bins)%B.bins)+B.bins)%B.bins; }
+    // ---- the dense ball (his choice, item 39): the points are worked out on the graphics card ----
+    var dense={ gl:null, cv:null, lv:0, n:0, off:"", lost:0, sum:0, cnt:0, bad:0, used:false, sec:0, secN:0, b0:null };
+    function denseKey(){ return today()+(dotsLite() ? "p" : "w"); }
+    function denseLevels(){ return dotsLite() ? [6000,3500,0] : [14000,7000,0]; }
+    var DENSE_V="precision highp float;attribute vec4 aP;attribute vec3 aH;uniform vec4 uV[23];uniform vec4 uRot,uC,uM,uA,uB,uT,uF,uK,uZ;uniform vec3 uBob;uniform vec4 uS;uniform vec3 uPal[6];varying vec4 vC;"+
+      "float ring(float x){x=(fract(x)-.5)*7.;return exp(-x*x);}"+
+      "float at(float i){float q=floor(i/4.),k=i-q*4.;vec4 v=uV[int(q)];return k<.5?v.x:k<1.5?v.y:k<2.5?v.z:v.w;}"+
+      "float vo(float x){x=clamp(x,0.,88.);float i=floor(x);return mix(at(i),at(i+1.),x-i);}"+
+      "vec3 put(vec3 p,float hx,float bob){float a=p.x*uRot.x-p.z*uRot.y+hx,b=p.x*uRot.y+p.z*uRot.x,e=p.y*uRot.z-b*uRot.w,z=p.y*uRot.w+b*uRot.z,K=uK.x;"+
+      "a+=((aH.z-1.)*.98-a*.68)*K;e+=-e*.68*K-.4*bob*K;float f=2.9/(2.9-z*(1.-.68*K));return vec3(uC.x+a*uC.z*f,uC.y+e*uC.z*f,z);}"+
+      "void main(){float T=uT.x,L=uT.y,lon=aP.w,y=aP.y,eq=1.-y*y,h=aH.x;"+
+      "float v=vo((1.-y)*23.)*uT.z*(.65+.35*eq*sin(lon*4.+y*6.));"+
+      "float r=1.+uT.w*(1.15*eq*sin(lon*3.+y*5.+T*.9)+.6*sin(y*4.5-T*1.3+eq*sin(lon)))+v;"+
+      "r*=1.+uA.x*(.5+.8*h);r*=1.+uA.y*(.05+.3*h);if(uA.z>0.&&h>.62)r+=uA.z*.3*(h*2.-1.);"+
+      "float hx=uB.x*.27*sin((uB.y-.25-(y+1.)*.035)*11.),bob=aH.z<.5?uBob.x:aH.z<1.5?uBob.y:uBob.z;"+
+      "vec3 o=put(aP.xyz*r,hx,bob);float d=acos(clamp(o.z/r,-1.,1.))/3.14159265,w=0.;"+
+      "w+=uM.x*ring(y*.5+T*.1)+uM.y*ring(d*2.2+T*.55)+uM.z*ring((lon+y*1.6)/3.1416+T*.55)+uM.w*vo(d*62.);"+
+      "w+=uA.w*.9*ring(d*1.4-T*1.5);w*=1.-.8*uK.x;w=min(1.1,w+uB.z*.5*ring(d*1.5-T*.6));r+=w*.045;o=put(aP.xyz*r,hx,bob);"+
+      "float z=clamp((o.z+1.)/2.,0.,1.);if(uF.z>.01){vec2 g=uF.xy-o.xy;float q=exp(-dot(g,g)/(uC.z*uC.z*.3))*uF.z*(.3+.7*z);o.xy+=g*q*.55;w+=q*.6;}"+
+      "if(uB.w>0.&&abs(o.z)<.5){float s=sin(T*6.+aH.y*.63)-.8;if(s>0.){s=s*5.*uB.w*(1.-abs(o.z)*2.);o.xy+=(o.xy-uC.xy)*.2*s;w+=.8*s;}}"+
+      "float sz=(uS.x+uS.y*z+w*uS.z+L*uS.w*z)*uK.y*(1.-.3*uK.x)*uK.z,px=max(sz,1.6),al=min(1.,.34+.66*z+w*.6)*uC.w*min(1.,sz*sz/(px*px));"+
+      "if(uA.y>.01){vec2 m=min(o.xy,uZ.xy-o.xy);al*=clamp(min(m.x,m.y)/(uC.z*.3),0.,1.);}"+
+      "float u=fract((y+1.)*.46+.09*sin(lon*2.+T*.12)+T*.006)*6.,i=floor(u);vec3 A=uPal[0],Z=uPal[1];"+
+      "if(i>4.5){A=uPal[5];Z=uPal[0];}else if(i>3.5){A=uPal[4];Z=uPal[5];}else if(i>2.5){A=uPal[3];Z=uPal[4];}else if(i>1.5){A=uPal[2];Z=uPal[3];}else if(i>.5){A=uPal[1];Z=uPal[2];}"+
+      "vC=vec4(mix(A,Z,u-i),al);gl_PointSize=px;gl_Position=vec4(o.x/uZ.x*2.-1.,1.-o.y/uZ.y*2.,0.,1.);}";
+    var DENSE_F="precision mediump float;varying vec4 vC;void main(){float d=length(gl_PointCoord-.5)*2.,a=(1.-smoothstep(.45,1.,d))*vC.a;gl_FragColor=vec4(mix(vec3(1.),vC.rgb,smoothstep(-.3,.3,d))*a,a);}";
+    var DENSE_U=["uV","uRot","uC","uM","uA","uB","uT","uF","uK","uZ","uBob","uS","uPal"];
+    function denseOff(why){ dense.gl=null; dense.n=0; dense.off=why; try{ dbg("core-dense", "off "+why); }catch(e){} }
+    function denseMake(){
+      var gl=null, c=document.createElement("canvas");
+      try{ gl=c.getContext("webgl", { alpha:true, premultipliedAlpha:true, antialias:false, depth:false, stencil:false, failIfMajorPerformanceCaveat:!window.coreDenseSoft, powerPreference:"low-power" }); }catch(e){}
+      if(!gl){ denseOff("no-card"); return; }
+      var pr=gl.createProgram(), ok=[[gl.VERTEX_SHADER,DENSE_V],[gl.FRAGMENT_SHADER,DENSE_F]].every(function(s){ var o=gl.createShader(s[0]); gl.shaderSource(o,s[1]); gl.compileShader(o); gl.attachShader(pr,o); if(gl.getShaderParameter(o,gl.COMPILE_STATUS)) return true; dense.err=String(gl.getShaderInfoLog(o)).slice(0,160); return false; });
+      if(ok){ gl.bindAttribLocation(pr,0,"aP"); gl.bindAttribLocation(pr,1,"aH"); gl.linkProgram(pr); ok=gl.getProgramParameter(pr,gl.LINK_STATUS); }
+      if(!ok){ denseOff("shader"); return; }
+      gl.useProgram(pr); dense.u={}; DENSE_U.forEach(function(k){ dense.u[k]=gl.getUniformLocation(pr,k); });
+      gl.uniform3fv(dense.u.uPal,new Float32Array([244,206,104,84,220,206,92,208,248,244,126,104,216,100,172,92,140,246].map(function(v){ return v/255; })));
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); gl.clearColor(0,0,0,0);
+      dense.buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,dense.buf); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0,4,gl.FLOAT,false,28,0); gl.vertexAttribPointer(1,3,gl.FLOAT,false,28,16);
+      c.addEventListener("webglcontextlost", function(e){ e.preventDefault(); if(dense.gl!==gl) return; dense.lost++; denseOff("lost"); if(dense.lost<3) setTimeout(function(){ if(dense.off==="lost") dense.off=""; }, 4000); });
+      dense.gl=gl; dense.cv=c; dense.n=0; dense.v=new Float32Array(92);
+    }
+    function densePoints(n){
+      var d=new Float32Array(n*7), a, j=0; for(a=0;a<n;a++){ var y=1-2*(a+.5)/n, r=Math.sqrt(1-y*y), t=a*2.399963229728653; d[j++]=Math.cos(t)*r; d[j++]=y; d[j++]=Math.sin(t)*r; d[j++]=Math.atan2(Math.sin(t),Math.cos(t)); d[j++]=(a*37)%100/100; d[j++]=a*7919%997; d[j++]=(a*37)%100%3; }
+      dense.gl.bufferData(dense.gl.ARRAY_BUFFER,d,dense.gl.STATIC_DRAW); dense.n=n; dense.sum=dense.cnt=dense.bad=0;
+      try{ dbg("core-dense", "on n="+n+" px="+cv.width); }catch(e){}
+    }
+    function denseReady(){
+      if(cfg.coreDense===false || (dense.off && dense.off!=="slow")) return false;
+      var k=denseKey(), L=denseLevels(), n; if(dense.key!==k){ dense.key=k; dense.lv=0; if(dense.off==="slow") dense.off=""; try{ var s=String(localStorage.getItem("atlas-dense")||"").split(":"); if(s[0]===k) dense.lv=Math.min(L.length-1,+s[1]||0); }catch(e){} }
+      n=L[dense.lv]; if(!n) return false;
+      if(!dense.gl){ denseMake(); if(!dense.gl) return false; }
+      if(dense.n!==n) densePoints(n);
+      return true;
+    }
+    function denseDraw(o){
+      if(!denseReady()) return false;
+      try{
+        var gl=dense.gl, u=dense.u, c=dense.cv, lite=dotsLite(), i; if(c.width!==cv.width || c.height!==cv.height){ c.width=cv.width; c.height=cv.height; } gl.viewport(0,0,c.width,c.height); gl.clear(gl.COLOR_BUFFER_BIT);
+        for(i=0;i<90;i++) dense.v[i]=o.voice[i]; dense.v[90]=dense.v[91]=dense.v[89]; gl.uniform4fv(u.uV,dense.v);
+        gl.uniform4f(u.uRot,o.c,o.n,o.tc,o.ts); gl.uniform4f(u.uC,o.cx,o.cy,o.R,o.al); gl.uniform4f(u.uM,o.wi,o.wl,o.wt,o.ws); gl.uniform4f(u.uA,o.boom,o.deal,o.FR,o.FL); gl.uniform4f(u.uB,o.sh,o.fa,o.beat,o.hi);
+        gl.uniform4f(u.uT,time%3770,o.L,o.vk,o.wob); gl.uniform4f(u.uF,finger.x,finger.y,finger.a,0); gl.uniform4f(u.uK,o.K3,o.unit*Math.sqrt((lite ? 6000 : 14000)/dense.n)*(lite ? .41 : .54),DPR,0); gl.uniform4f(u.uZ,W,H,0,0); gl.uniform3f(u.uBob,o.bob[0],o.bob[1],o.bob[2]);
+        if(lite) gl.uniform4f(u.uS,4.8,7.6,8,3); else gl.uniform4f(u.uS,2.6,3.5,3.6,1.5);
+        gl.drawArrays(gl.POINTS,0,dense.n); if(gl.isContextLost()) return false;
+        ctx.globalAlpha=1; ctx.drawImage(c,0,0,W,H); return true;
+      }catch(e){ denseOff("error"); return false; }
+    }
+    // the pace of the screen itself, not of our drawing: when it drops below about 42 pictures a second twice in a row, fewer points, then the ball of before. Tried anew the next day.
+    function denseWatch(gap){
+      if(!(gap>0) || gap>250 || document.hidden) return;
+      dense.sec+=gap/1000; dense.secN++; if(dense.b0===null && batt && batt.level>=0) dense.b0=batt.level;
+      if(dense.sec>=600){ try{ dbg("core-use", "look="+(!dotsWanted() ? "original" : dense.used ? "dense" : "dots")+" n="+(dense.used ? dense.n : dots.B ? dots.B.n : 0)+" fps="+Math.round(dense.secN/dense.sec)+" batt="+(batt && batt.level>=0 ? Math.round((dense.b0||0)*100)+">"+Math.round(batt.level*100)+(batt.charging ? " charging" : "") : "?")); }catch(e){} dense.sec=dense.secN=0; dense.b0=null; }
+      var quiet=dense.used && dotsWanted() && time>6 && !win.loop && !win.jobs.length && !(window.coreRest && window.coreRest()); if(!quiet){ dense.sum=dense.cnt=0; return; }
+      dense.sum+=gap; if(++dense.cnt<150) return;
+      var ms=dense.sum/dense.cnt; dense.sum=dense.cnt=0; dense.bad= ms>24 ? dense.bad+1 : 0; if(dense.bad<2) return;
+      dense.bad=0; dense.lv=Math.min(denseLevels().length-1,dense.lv+1); var n=denseLevels()[dense.lv]; try{ localStorage.setItem("atlas-dense", dense.key+":"+dense.lv); }catch(e){}
+      try{ dbg("core-dense", "slow ms="+Math.round(ms)+" n="+n); }catch(e){}
+    }
     function dotsDraw(dt, state, talk, A, beatUp){
       if(window.deskBump){ beatUp=Math.max(beatUp,window.deskBump); window.deskBump*=Math.exp(-dt*3); if(window.deskBump<.01) window.deskBump=0; }
       var B=dots.B, i, key, stage=!!(window.coreStage && Date.now()<window.coreStage);
@@ -8148,7 +8229,9 @@
       var hue=function(a,b2,c2){ return B.hk && B.hm>.01 ? [a,b2,c2].map(function(v,j){ return Math.round(v+(B.hk[j]-v)*B.hm); }).join(",") : a+","+b2+","+c2; };
       heart.addColorStop(0,"rgba("+hue(255,196,120)+","+Math.min(.95,h)+")"); heart.addColorStop(.18,"rgba("+hue(255,140,70)+","+h*.42+")"); heart.addColorStop(.55,"rgba("+hue(60,150,220)+","+h*.13+")"); heart.addColorStop(1,"rgba(0,0,0,0)");
       ctx.fillStyle=heart; ctx.fillRect(0,0,W,H);
-      for(i=0;i<B.n;i+=mini ? 4 : 1){
+      var onCard= !mini && denseDraw({ voice:B.voice, c:c, n:n, tc:tc, ts:ts, cx:cx, cy:cy, R:R, al:A*FD, wi:M.wi, wl:M.wl, wt:M.wt, ws:M.ws, boom:boom||0, deal:deal, FR:FR, FL:FL, sh:shOn, fa:fa, beat:beatUp, hi:B.hi, L:L, vk:state==="speaking" || beatUp ? .2 : .06, wob:M.wob*(1-.75*K3)*(1-.6*soft), K3:K3, unit:unit, bob:bob });
+      dense.used=onCard;
+      if(!onCard) for(i=0;i<B.n;i+=mini ? 4 : 1){
         var p=B.q[i], eq=1-p[1]*p[1], lon=p[3];
         var v=B.voice[Math.min(89,Math.floor((1-p[1])*23))]*(state==="speaking" || beatUp ? .2 : .06)*(.65+.35*eq*Math.sin(lon*4+p[1]*6));      // his voice travels down the body
         var r=1+M.wob*(1-.75*K3)*(1-.6*soft)*(1.15*eq*Math.sin(lon*3+p[1]*5+time*.9)+.6*Math.sin(p[1]*4.5-time*1.3+eq*Math.sin(lon)))+v;
@@ -8565,6 +8648,7 @@
     }
 
     function loop(now){
+      denseWatch(now-(dense.at||0)); dense.at=now;
       if(last && now-last<(dots.B && dots.B.nap>.9 ? 44 : 14) && dots.m===1 && dotsLite()){ requestAnimationFrame(loop); return; }
       var rest=window.coreRest ? window.coreRest() : 0; if(rest===2 || (rest===1 && last && now-last<30)){ requestAnimationFrame(loop); return; }
       var dt=last ? Math.min(.05,(now-last)/1000) : .016; last=now;
