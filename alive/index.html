@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v206" />
+<meta name="jervis-build" content="v207" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -429,6 +429,14 @@
 
   .fscr{overflow:hidden;margin:0 -13px;padding:0 13px;overscroll-behavior:contain} .fscr.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)} .fscr.less{-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)} .fscr.more.less{-webkit-mask-image:linear-gradient(transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(transparent,#000 16px,#000 calc(100% - 16px),transparent)}
   body.desk .fb>.fthm{position:absolute;z-index:3;left:5px;width:11px;pointer-events:auto;touch-action:none;cursor:default} .fthm i{position:absolute;left:2px;width:4px;border-radius:2px;background:rgb(140 225 255/.38);transition:background-color .2s} .fb:hover .fthm i{background:rgb(140 225 255/.8)} .fthm::after{content:none}
+
+  .flead{display:flex;align-items:baseline;gap:10px;min-width:0;margin:0 0 5px} .flead b{flex:none;font:400 2.35em/1.1 var(--ft);color:color-mix(in srgb,var(--c,#fff) 62%,#fff);font-variant-numeric:tabular-nums} .flead.word b{font-size:1.5em;line-height:1.35} .flead span{flex:1;min-width:0;font-size:1.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right} .flead em{flex:none;font-style:normal;font-size:.82em;color:var(--am)}
+  .fb .flead~.fit{font-size:.94em;padding-block:4px} .fb .flead~.fit b{font-weight:400;color:#dcecf4}
+  .fhrs{margin:6px 2px 8px} .fhl{position:relative;height:14px;border-radius:7px;background:rgb(150 225 250/.15)} .fhl u{position:absolute;top:2px;height:10px;border-radius:4px;background:#54e0ff} .fhl u.was{background:rgb(84 224 255/.3)} .fhl s{position:absolute;top:-4px;width:2.5px;height:22px;border-radius:2px;background:var(--am)} .fhn{position:relative;height:17px;margin-top:5px;font-size:.78em;color:var(--soft);font-variant-numeric:tabular-nums} .fhn span{position:absolute;transform:translateX(50%)} .fhn span:first-child{transform:none} .fhn span:last-child{transform:translateX(50%)}
+  .ftwo .fhrs{margin:4px 2px 18px;max-width:640px}
+  .fstg{display:flex;gap:3px;height:14px;margin:5px 0 9px} .fstg u{border-radius:4px;min-width:7px} .fslg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:.86em} .fslg div{display:flex;align-items:center;gap:6px;white-space:nowrap} .fslg i{flex:none;width:9px;height:9px;border-radius:3px} .fslg span{color:var(--soft)} .fslg b{font-weight:500;font-variant-numeric:tabular-nums} .fslg .none{opacity:.6} #fxBody>.fstg{max-width:1100px;height:16px;margin:0 0 14px}
+  .fcrew{display:flex;flex:none;gap:6px;align-self:center} .fcrew i{width:10px;height:10px;border-radius:50%;background:var(--ag,var(--vi));opacity:.42} .fcrew i.on{opacity:1;box-shadow:0 0 10px var(--ag,var(--vi))}
+  .phtop,.phold{display:none} body.fxph #fxFocus .phtop{display:flex;width:100%;align-items:center;gap:16px;min-height:92px;margin:0 0 11px;padding:12px 18px;border:0;border-radius:20px;background:color-mix(in srgb,var(--c) 13%,rgb(12 52 74));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent);color:#fff;text-align:right;cursor:pointer} .phtop>b{flex:none;font:400 54px/1 var(--ft);color:color-mix(in srgb,var(--c) 70%,#fff);font-variant-numeric:tabular-nums} .phtop div{flex:1;min-width:0} .phtop span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:20px;line-height:1.28;text-align:right} .phtop small{display:block;margin-top:4px;font-size:14.5px;color:var(--soft)} body.fxph .phold{display:block;margin:0 4px 10px;color:var(--am)}
   .core{transition:width .6s ease}
   @media(min-width:1021px){body:not(.desk) .stage{--core:clamp(190px,35vh,390px)}}
   @media(max-width:760px){
@@ -5992,46 +6000,67 @@
     }
   }
   function fxFill(k, b){ var big=!!(win.size[k]||{}).h; b.classList.toggle("rich",big); fxFill0(k, b, big); if(big) fxFull(k, b); }
+  function fxLd(){ return cfg.lead!==false; }
+  function fxOld(){ return desk.good && (desk.fail || Date.now()-desk.good>600000) ? "נכון ל-"+hm(new Date(desk.good)) : ""; }      // an old number says so
+  function fxLead(b, num, text, tone, plain){
+    var w=deskEl("div","flead"), n=deskEl("b","",String(num)), s=deskEl("span","",text||""), o=/^fb-(prom|msg|day|cli|disc)$/.test(b.id) ? fxOld() : ""; if(tone) w.style.setProperty("--c","var(--"+tone+")"); s.dir="auto"; w.appendChild(n); if(text) w.appendChild(s); if(o) w.appendChild(deskEl("em","",o)); if(plain) w.classList.add("word"); b.appendChild(w); return w;
+  }
+  function fxIn(m){ return m<=0 ? "עכשיו" : m<60 ? (m===1 ? "בעוד דקה" : "בעוד "+m+" דקות") : "בעוד "+Math.floor(m/60)+":"+("0"+m%60).slice(-2)+" שעות"; }
+  // the hours of today from right to left: what was is dim, what is left is bright, the gold mark is now. Only what is in his calendar.
+  function fxHours(b, Ph){
+    var E=(Ph && Ph.events || []).filter(function(e){ return !e.allDay; }), z=new Date(); z.setHours(0,0,0,0); var at=function(t){ return (t-z.getTime())/3600000; }, now=at(Date.now()); if(!E.length) return;
+    var a=Math.floor(Math.max(0,Math.min(8,now,Math.min.apply(null,E.map(function(e){ return at(e.begin); }))))), c=Math.ceil(Math.min(24,Math.max(20,now,Math.max.apply(null,E.map(function(e){ return at(e.end); }))))), pc=function(h){ return Math.max(0,Math.min(100,(h-a)/(c-a)*100)); };
+    var w=deskEl("div","fhrs"), t=deskEl("div","fhl"), n=deskEl("s"), H=deskEl("div","fhn"), st=c-a>12 ? 4 : 3, h; w.setAttribute("role","img"); w.setAttribute("aria-label",E.length===1 ? "פגישה אחת היום" : E.length+" פגישות היום");
+    E.forEach(function(e){ var u=deskEl("u",e.end<=Date.now() ? "was" : ""), r=pc(at(e.begin)); u.style.right=r.toFixed(2)+"%"; u.style.width=Math.max(1.4,pc(at(e.end))-r).toFixed(2)+"%"; t.appendChild(u); });
+    n.style.right="calc("+pc(now).toFixed(2)+"% - 1px)"; t.appendChild(n); w.appendChild(t); for(h=a;h<=c;h+=st){ var q=deskEl("span","",String(h)); q.style.right=pc(h).toFixed(2)+"%"; H.appendChild(q); } w.appendChild(H); b.appendChild(w);
+  }
+  // how many clients stand in each stage: one bar, and the same colours beside the names
+  function fxStages(b, S, names){
+    var all=S.reduce(function(m,x){ return m+x[1]; },0), w=deskEl("div","fstg"), L=deskEl("div","fslg"), op=[1,.68,.44,.26]; if(!all) return; w.setAttribute("role","img"); w.setAttribute("aria-label",S.map(function(x){ return x[0]+" "+x[1]; }).join(", "));
+    S.forEach(function(x, i){ var c="rgb(84 224 255/"+(op[i]||.2)+")", l; if(x[1]){ var u=deskEl("u"); u.style.cssText="flex:"+x[1]+" 1 0;background:"+c; w.appendChild(u); } if(names){ l=deskEl("div",x[1] ? "" : "none"); var m=deskEl("i"); m.style.background=c; l.appendChild(m); l.appendChild(deskEl("span","",{ "פגישה נקבעה":"פגישה", "ממתין למסמכים":"מסמכים" }[x[0]]||x[0])); l.appendChild(deskEl("b","",String(x[1]))); L.appendChild(l); } });
+    b.appendChild(w); if(names) b.appendChild(L);
+  }
   function fxFill0(k, b, big){
     var d=desk.d||{}, open=desk.show, head=function(x){ b.querySelector("h2 span").textContent=x; }, note=function(x, c){ b.appendChild(deskEl("p",c||"fnote",x)); }, nis=function(v){ return Math.round(v).toLocaleString("en-US")+" ₪"; };
     Array.prototype.slice.call(b.children).forEach(function(x){ if(!/^(H2|BUTTON)$/.test(x.tagName) && !x.classList.contains("fx-g")) x.remove(); }); head("");
     if(k==="prom"){
       var P=fx.p, Q=fxReqs(), U=fxUrgent(), M=fxLive()||[]; if(!P && !Q.length && !M.length){ note(!stationOn() ? fxWait("") : fx.pFail ? "המחשב בבית לא ענה." : "טוען…"); return; }
-      var all=Q.length+U.length+M.length; head(all ? String(all) : "");
+      var all=Q.length+U.length+M.length; head(all ? String(all) : ""); if(fxLd() && all){ var lt=U.filter(function(x){ return x.late; }).length, nw=U.length-lt; head(all>(lt||nw||M.length) ? "סך הכול "+all : ""); fxLead(b, lt||nw||M.length, lt ? "באיחור" : nw ? "להיום" : M.length===1 ? "הודעה מחכה" : "הודעות מחכות", lt ? "rd" : nw ? "cy" : "am"); }
       Q.forEach(function(q){ fxRow(b, "הסוכן "+q.agent, q.question ? "שואל שאלה" : "מבקש: "+q.tool, "לאישור","am"); });
       U.forEach(function(x){ fxFace(fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.what : "הבטחה פתוחה", x.late ? "באיחור" : "היום", x.late ? "rd" : "cy", open ? fxBtn("","orbt fact",function(ev){ fxMark(x,"done",ev.currentTarget); },"בוצע: "+x.what) : null),x.phone,x.name,x.key); });
       M.forEach(function(x){ fxFace(fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : "הודעה", "am"),x.phone,x.who,x.hk); });
       if(!all) note(P.reading_now ? "קורא עכשיו את השיחות." : P.items.length ? "אין משהו דחוף. "+(P.items.length===1 ? "הבטחה אחת פתוחה." : P.items.length+" הבטחות פתוחות.") : "אין שום דבר שמחכה לך.");
     }
-    if(k==="msg"){ var live=fxLive(); if(!live){ note(fxWait("הבוט של הוואטסאפ לא ענה.")); return; } if(!live.length){ note("אין הודעות שמחכות."); return; } head(String(live.length)); live.slice(0,big ? 50 : 5).forEach(function(x){ var r=fxFace(fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : "", "am"),x.phone,x.who,x.hk); if(big===true && open) [x.text ? "טיוטה: "+x.text : "", x.miss ? "חסר: "+x.miss : ""].forEach(function(v){ if(v){ var s=deskEl("span","",v); s.dir="auto"; r.children[1].appendChild(s); } }); }); }
+    if(k==="msg"){ var live=fxLive(); if(!live){ note(fxWait("הבוט של הוואטסאפ לא ענה.")); return; } if(!live.length){ note("אין הודעות שמחכות."); return; } if(fxLd()) fxLead(b, live.length, live.length===1 ? "הודעה מחכה" : "הודעות מחכות", "am"); else head(String(live.length)); live.slice(0,big ? 50 : 5).forEach(function(x){ var r=fxFace(fxRow(b, open ? x.who : "לקוח", x.line, x.text ? "יש טיוטה" : "", "am"),x.phone,x.who,x.hk); if(big===true && open) [x.text ? "טיוטה: "+x.text : "", x.miss ? "חסר: "+x.miss : ""].forEach(function(v){ if(v){ var s=deskEl("span","",v); s.dir="auto"; r.children[1].appendChild(s); } }); }); }
     if(k==="day"){
       var Ph=d.phone, N=fxNext(), now=Date.now(), whole=(Ph && Ph.events || []).filter(function(e){ return e.allDay; }).length, T=d.tasks || Ph && Ph.tasks || [], open1=function(){ if(big===true && open || !T.length) return; if(!open){ note(T.length===1 ? "משימה אחת פתוחה" : T.length+" משימות פתוחות"); return; } fxTaskSort(T).slice(0,big ? 99 : 4).forEach(function(t){ fxTaskRow(b, t); }); if(T.length>4 && !big) note(T.length===5 ? "ועוד משימה אחת" : "ועוד "+(T.length-4)+" משימות"); }; if(!Ph || !Ph.calendar){ note(Ph ? "היומן לא מחובר בטלפון." : fxWait("היומן יופיע כשאטלס ייפתח היום בטלפון.")); open1(); return; }
       head(N.length ? "עוד "+N.length : whole ? (whole===1 ? "אירוע אחד לכל היום" : whole+" אירועים לכל היום") : "");
-      N.slice(0,big ? 12 : 4).forEach(function(e){ var m=Math.round((e.begin-now)/60000); fxRow(b, hm(new Date(e.begin))+" "+(open ? e.title||"אירוע" : "אירוע"), big===true ? "עד "+hm(new Date(e.end)) : "", m<=0 ? "עכשיו" : m<60 ? "בעוד "+m+" דק'" : m<300 ? "בעוד "+Math.floor(m/60)+":"+("0"+m%60).slice(-2) : "", m<60 ? "am" : "cy"); });
+      var N0=fxLd() ? N[0] : null; if(N0){ var lm=Math.round((N0.begin-now)/60000); head(N.length>1 ? "ועוד "+(N.length-1) : ""); fxLead(b, hm(new Date(N0.begin)), (open ? N0.title||"אירוע" : "אירוע")+", "+fxIn(lm), lm<60 ? "am" : ""); } if(fxLd()) fxHours(b, Ph);
+      N.slice(N0 ? 1 : 0,big ? 12 : 4).forEach(function(e){ var m=Math.round((e.begin-now)/60000); fxRow(b, hm(new Date(e.begin))+" "+(open ? e.title||"אירוע" : "אירוע"), big===true ? "עד "+hm(new Date(e.end)) : "", m<=0 ? "עכשיו" : m<60 ? "בעוד "+m+" דק'" : m<300 ? "בעוד "+Math.floor(m/60)+":"+("0"+m%60).slice(-2) : "", m<60 ? "am" : "cy"); });
       if(!N.length) note("אין עוד פגישות היום."); open1();
     }
     if(k==="goal"){
       var G=d.goal; if(!G || !G.target){ note(fxWait("אין יעד רשום לחודש הזה.")); return; } var t=new Date(), part=t.getDate()/new Date(t.getFullYear(), t.getMonth()+1, 0).getDate(), gap=G.target*part-G.sum;
-      head("מתוך "+Math.round(G.target).toLocaleString("en-US")); var big=deskEl("div","fbig",nis(G.sum)), tr=deskEl("div","ftrk"), u=deskEl("u"), s=deskEl("s"); b.appendChild(big); u.style.width=Math.max(0,Math.min(100,G.sum/G.target*100))+"%"; s.style.right="calc("+part*100+"% - 2px)"; tr.appendChild(u); tr.appendChild(s); b.appendChild(tr);
-      var p=deskEl("p","fnote"); if(G.sum>=G.target) p.textContent="הגעת ליעד."; else if(gap>0){ p.appendChild(document.createTextNode("חסרים ")); p.appendChild(deskEl("b","",nis(gap))); p.appendChild(document.createTextNode(" כדי להיות בקצב")); } else p.textContent="אתה לפני הקצב ב-"+nis(-gap); b.appendChild(p); if(fxGoalOld(G)) note(fxGoalOld(G),"fwarn");
+      head("מתוך "+Math.round(G.target).toLocaleString("en-US")); var big=deskEl("div","fbig",nis(G.sum)), tr=deskEl("div","ftrk"), u=deskEl("u"), s=deskEl("s"); if(fxLd()){ var gl=deskEl("div","flead"); gl.appendChild(big); b.appendChild(gl); } else b.appendChild(big); u.style.width=Math.max(0,Math.min(100,G.sum/G.target*100))+"%"; s.style.right="calc("+part*100+"% - 2px)"; tr.appendChild(u); tr.appendChild(s); b.appendChild(tr);
+      var p=deskEl("p","fnote"); if(G.sum>=G.target) p.textContent="הגעת ליעד."; else if(gap>0){ p.appendChild(document.createTextNode("חסרים ")); p.appendChild(deskEl("b","",nis(gap))); p.appendChild(document.createTextNode(" כדי להיות בקצב")); } else p.textContent="אתה לפני הקצב ב-"+nis(-gap); if(gl){ var gt=deskEl("span","", G.sum<G.target && gap>0 ? "חסרים "+nis(gap)+" לקצב" : p.textContent); gl.appendChild(gt); gl.title=p.textContent; } else b.appendChild(p); if(fxGoalOld(G)) note(fxGoalOld(G),"fwarn");
     }
     if(k==="disc"){
-      var dc=fxDiscs(); if(!dc){ note(fxWait("רשימת ההנחות לא נקראה.")); return; } if(!dc.open.length){ note("אין הנחות פתוחות."); return; } head(dc.open.length===1 ? "אחת פתוחה" : dc.open.length+" פתוחות");
+      var dc=fxDiscs(); if(!dc){ note(fxWait("רשימת ההנחות לא נקראה.")); return; } if(!dc.open.length){ note("אין הנחות פתוחות."); return; } head(dc.open.length===1 ? "אחת פתוחה" : dc.open.length+" פתוחות"); if(fxLd()){ var dn=dc.open.filter(function(x){ return x.due && x.due<=today(); }).length; if(!dn) head(""); fxLead(b, dn||dc.open.length, dn ? "הגיע הזמן לתת" : dc.open.length===1 ? "הנחה פתוחה" : "הנחות פתוחות", dn ? "am" : ""); }
       dc.open.slice(0,big ? 60 : 5).forEach(function(x){ var late=x.due && x.due<today(); fxFace(fxRow(b, (open ? x.client : "לקוח"), x.amount+(open && x.what ? ", "+x.what : ""), late ? "באיחור" : x.due ? fxDay(x.due) : "", late ? "rd" : x.due===today() ? "am" : "cy"),"",x.client); });
       if(!big && dc.open.length>5) note("ועוד "+(dc.open.length-5)); return;
     }
-    if(k==="cli"){ var S=d.leads && d.leads.by_status; if(!S){ note(fxWait("גיליון הלידים לא ענה.")); return; } head(S.reduce(function(m,x){ return m+x[1]; },0)+" פתוחים"); var w=deskEl("div","fst"); S.forEach(function(x){ var c=deskEl("div"); c.appendChild(deskEl("b","",String(x[1]))); c.appendChild(deskEl("span","",x[0])); w.appendChild(c); }); b.appendChild(w); if(d.leads.late) note(d.leads.late===1 ? "משימה אחת שעבר זמנה" : d.leads.late+" משימות שעבר זמנן","fwarn"); }
+    if(k==="cli"){ var S=d.leads && d.leads.by_status; if(!S){ note(fxWait("גיליון הלידים לא ענה.")); return; } var sm=S.reduce(function(m,x){ return m+x[1]; },0); if(fxLd()){ if(d.leads.late) head(d.leads.late===1 ? "משימה אחת באיחור" : d.leads.late+" משימות באיחור"); fxLead(b, sm, sm===1 ? "לקוח פתוח" : "לקוחות פתוחים"); fxStages(b, S, true); } else { head(sm+" פתוחים"); } var w=deskEl("div","fst"); if(!fxLd()) S.forEach(function(x){ var c=deskEl("div"); c.appendChild(deskEl("b","",String(x[1]))); c.appendChild(deskEl("span","",x[0])); w.appendChild(c); }); if(!fxLd()) b.appendChild(w); if(d.leads.late && !fxLd()) note(d.leads.late===1 ? "משימה אחת שעבר זמנה" : d.leads.late+" משימות שעבר זמנן","fwarn"); }
     if(k==="bot" || k==="shop"){
       var z=shops.d; if(!z || shops.fail){ note(!stationOn() ? fxWait("") : shops.fail ? "המחשב בבית לא ענה." : "טוען…"); return; }
       if(k==="bot"){
-        if(!z.starnet){ note("StarNet סגור במחשב."); return; } var run=0; fxReqs().forEach(function(q){ fxRow(b, q.agent, "מחכה לאישור שלך", "לאישור","am"); });
-        z.rooms.forEach(function(r, i){ if(!r.agents.length) return; var on=r.agents.filter(function(a){ return a.status!=="idle"; }); run+=on.length; if(!on.length && big!==true) fxTint(r.agents[0], fxRow(b, r.agents[0].name, "והצוות שלו", "פנויים","vi")); on.forEach(function(a){ fxTint(a, fxRow(b, a.name, a.doing||"", a.status==="working" ? "עובד" : "מחכה", a.status==="working" ? "gr" : "am")); }); });
-        head(run ? (run===1 ? "אחד עובד" : run+" עובדים") : "נבדק ב-"+hm(new Date(shops.at)));
+        if(!z.starnet){ note("StarNet סגור במחשב."); return; } var run=0; if(fxLd()){ var ags=z.rooms.reduce(function(m,r){ return m.concat(r.agents); },[]), bz=ags.filter(function(a){ return a.status!=="idle"; }).length, cr=deskEl("div","fcrew"); if(ags.length){ fxLead(b, bz||ags.length, bz ? (bz===1 ? "סוכן עובד" : "סוכנים עובדים") : "סוכנים פנויים", bz ? "gr" : ""); ags.forEach(function(a){ cr.appendChild(fxTint(a, deskEl("i",a.status==="idle" ? "" : "on"))); }); cr.setAttribute("aria-hidden","true"); b.querySelector(".flead").appendChild(cr); } } fxReqs().forEach(function(q){ fxRow(b, q.agent, "מחכה לאישור שלך", "לאישור","am"); });
+        z.rooms.forEach(function(r, i){ if(!r.agents.length) return; var on=r.agents.filter(function(a){ return a.status!=="idle"; }); run+=on.length; if(!on.length && big!==true && !fxLd()) fxTint(r.agents[0], fxRow(b, r.agents[0].name, "והצוות שלו", "פנויים","vi")); on.forEach(function(a){ fxTint(a, fxRow(b, a.name, a.doing||"", a.status==="working" ? "עובד" : "מחכה", a.status==="working" ? "gr" : "am")); }); });
+        head(run && !fxLd() ? (run===1 ? "אחד עובד" : run+" עובדים") : "נבדק ב-"+hm(new Date(shops.at)));
       } else {
-        var E=z.shop && z.shop.ok ? z.shop : null, v=E ? E.listings.reduce(function(m,x){ return m+x.views; },0) : 0; if(E) fxRow(b, E.shop.name||"החנות", v+" צפיות", E.shop.sales ? (E.shop.sales===1 ? "מכירה אחת" : E.shop.sales+" מכירות") : "עוד אין מכירה", E.shop.sales ? "gr" : "cy"); else note("Etsy לא ענתה.");
+        var E=z.shop && z.shop.ok ? z.shop : null, v=E ? E.listings.reduce(function(m,x){ return m+x.views; },0) : 0; if(E && fxLd()) fxLead(b, v.toLocaleString("en-US"), (v===1 ? "צפייה" : "צפיות")+", "+(E.shop.sales ? (E.shop.sales===1 ? "מכירה אחת" : E.shop.sales+" מכירות") : "עוד אין מכירה")); else if(E) fxRow(b, E.shop.name||"החנות", v+" צפיות", E.shop.sales ? (E.shop.sales===1 ? "מכירה אחת" : E.shop.sales+" מכירות") : "עוד אין מכירה", E.shop.sales ? "gr" : "cy"); else note("Etsy לא ענתה.");
       }
     }
-    if(k==="home"){ var H=fxHouse(); if(!H.length) note("בודק את הבית"); H.slice().sort(function(x,y){ return x[1]-y[1]; }).forEach(function(x){ fxRow(b, x[0], "", x[1] ? "עובד" : "לא עובד", x[1] ? "gr" : "rd"); }); if(desk.good) head("נבדק ב-"+hm(new Date(desk.good))); var lw=fx.les ? fx.les.waiting.length : 0; if(lw) fxRow(b, "למדתי ממך", "", lw===1 ? "אחד לאישור" : lw+" לאישור", "cy"); }
+    if(k==="home"){ var H=fxHouse(); if(!H.length) note("בודק את הבית"); else if(fxLd()){ var dw=H.filter(function(x){ return !x[1]; }); fxLead(b, dw.length ? dw[0][0]+" לא עובד" : "הכול עובד", dw.length>1 ? "ועוד "+(dw.length-1) : "", dw.length ? "rd" : "gr", true); H=H.filter(function(x){ return !dw.length || x!==dw[0]; }); } H.slice().sort(function(x,y){ return x[1]-y[1]; }).forEach(function(x){ fxRow(b, x[0], "", x[1] ? "עובד" : "לא עובד", x[1] ? "gr" : "rd"); }); if(desk.good) head("נבדק ב-"+hm(new Date(desk.good))); var lw=fx.les ? fx.les.waiting.length : 0; if(lw) fxRow(b, "למדתי ממך", "", lw===1 ? "אחד לאישור" : lw+" לאישור", "cy"); }
   }
   function winMake(k){
     var b=deskEl("section","fb"), h=deskEl("h2"), x=fxBtn("","fx-x",function(){ winShut(k); },"להחזיר לליבה: "+FXN[k]); b.id="fb-"+k; b.appendChild(fxBtn("","fopen",function(){ if(win.moved){ win.moved=false; return; } if(!win.busy[k]) fxShow(k==="bot" ? "shop" : k, b); },"לפתוח: "+FXN[k]));
@@ -6247,8 +6276,22 @@
       bot:function(){ if(!S) return ""; if(!S.starnet) return "StarNet סגור במחשב"; var w=0; S.rooms.forEach(function(r){ r.agents.forEach(function(a){ if(a.status!=="idle") w++; }); }); return S.requests.length ? "סוכן מחכה לבוס" : S.boss && S.boss.waiting.length ? "עבודה מחכה לבדיקה של הבוס" : w ? n(w,"סוכן אחד עובד","סוכנים עובדים") : "כולם פנויים"; },
       shop:function(){ var s=S && S.shop; return !s || !s.ok ? "" : n(s.shop.sales,"מכירה אחת","מכירות")+", "+s.listings.reduce(function(m,x){ return m+x.views; },0)+" צפיות"; },
       home:function(){ var b=fxHouse().filter(function(x){ return !x[1]; }), l=fx.les && fx.les.waiting.length; return !desk.d && !desk.fail ? "" : b.length ? [b[0][0]+" לא עובד",1] : l ? "הכול עובד, "+n(l,"לקח אחד לאישור","לקחים לאישור") : "הכול עובד"; } };
+    // one or two things that cannot wait are large on top, with one number and when it was read. Nothing urgent: nothing large.
+    var top=!fxLd() ? [] : [
+      ["home",function(){ var b=fxHouse().filter(function(x){ return !x[1]; }); return b.length && (desk.d || desk.fail) ? [b.length, b.length===1 ? "לא עובד: "+b[0][0] : "דברים לא עובדים בבית", "rd"] : 0; }],
+      ["prom",function(){ var u=fxUrgent(), l=u.filter(function(x){ return x.late; }).length; return u.length ? [l||u.length, l ? (l===1 ? "הבטחה באיחור" : "הבטחות באיחור") : u.length===1 ? "הבטחה להיום" : "הבטחות להיום", l ? "rd" : "cy"] : 0; }],
+      ["day",function(){ var e=fxNext()[0], m=e ? Math.round((e.begin-Date.now())/60000) : 99; return m<46 ? [hm(new Date(e.begin)), (e.title||"אירוע")+", "+fxIn(m), "am"] : 0; }],
+      ["msg",function(){ var l=fxLive(); return l && l.length ? [l.length, l.length===1 ? "הודעה מחכה לתשובה" : "הודעות מחכות לתשובה", "am"] : 0; }],
+      ["disc",function(){ var l=fxDiscs(), x=l ? l.open.filter(function(y){ return y.due && y.due<=today(); }).length : 0; return x ? [x, x===1 ? "הנחה שהגיע הזמן לתת" : "הנחות שהגיע הזמן לתת", "am"] : 0; }],
+      ["cli",function(){ var x=d.leads && d.leads.late; return x ? [x, x===1 ? "משימה של לקוח באיחור" : "משימות של לקוחות באיחור", "rd"] : 0; }]
+    ].map(function(x){ return [x[0],x[1]()]; }).filter(function(x){ return x[1]; }).slice(0,2);
+    top.forEach(function(x){
+      var v=x[1], b=fxBtn("","phtop",function(){ fxShow(x[0]); }), t=deskEl("div"), s=deskEl("span","",v[1]), when=x[0]==="prom" && fx.p && fx.p.read_at ? "נקרא ב-"+fx.p.read_at : desk.good ? "עודכן ב-"+hm(new Date(desk.good)) : ""; b.dataset.k=x[0]; b.style.setProperty("--c","var(--"+v[2]+")"); s.dir="auto"; t.appendChild(s); t.appendChild(deskEl("small","",FXN[x[0]]+(when ? ", "+when : ""))); b.appendChild(deskEl("b","",String(v[0]))); b.appendChild(t); body.appendChild(b);
+    });
+    var big=top.map(function(x){ return x[0]; }); if(fxLd() && desk.d && fx.p && fx.topSaid!==big.join()){ fx.topSaid=big.join(); dbg("desk","board top="+(big.join()||"none")); } if(fxOld()) body.appendChild(deskEl("p","fnote phold","המחשב בבית לא ענה מאז. המספרים "+fxOld()+"."));
     FXK.forEach(function(k){
-      var v=rows[k](), hot=Array.isArray(v), b=fxBtn("","phrow"+(hot ? " hot" : ""),function(){ fxShow(k); }), t=deskEl("div"); t.appendChild(deskEl("b","",FXN[k])); var s=deskEl("span","",(hot ? v[0] : v) || (desk.fail || !stationOn() ? "המחשב בבית לא עונה" : "טוען…")); s.dir="auto"; t.appendChild(s); b.appendChild(fxIcon(k)); b.appendChild(t); body.appendChild(b); });
+      if(big.indexOf(k)>=0) return;
+      var v=rows[k](), hot=Array.isArray(v), b=fxBtn("","phrow"+(hot ? " hot" : ""),function(){ fxShow(k); }), t=deskEl("div"); b.dataset.k=k; t.appendChild(deskEl("b","",FXN[k])); var s=deskEl("span","",(hot ? v[0] : v) || (desk.fail || !stationOn() ? "המחשב בבית לא עונה" : "טוען…")); s.dir="auto"; t.appendChild(s); b.appendChild(fxIcon(k)); b.appendChild(t); body.appendChild(b); });
   }
   function fxShow(k, from){
     var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if(fx.form) fxFormEnd(fx.form); fx.row=""; fx.more=fx.all=false; fx.open=k; shops.on= k==="shop" || k==="bot"; shops.form=""; if(shops.on){ shops.msg={}; shopsLoad(); } if(k==="cli") fxCliLoad();
@@ -6326,7 +6369,7 @@
       var C=fx.cli; if(!C){ say(fx.cliFail ? "גיליון הלידים לא ענה." : fxWait("טוען…")); return; }
       var ST=["חדש","בטיפול","פגישה נקבעה","ממתין למסמכים"], of=function(x){ return fx.moved[x.id]||x.status; }, cnt=ST.map(function(s){ return C.filter(function(x){ return of(x)===s; }).length; }); if(fx.stage<0){ fx.stage=0; cnt.some(function(n,i){ if(n){ fx.stage=i; return true; } return false; }); }
       if(fx.form==="lead" || fx.form==="new") grid().appendChild(fx.form==="lead" ? fxLeadNew() : fxNewPerson()); else { var nw=el("div","facts"); nw.style.padding="0 0 16px"; nw.appendChild(fxBtn("לקוח חדש","fp go",function(){ fxFormGo("lead"); })); nw.appendChild(fxBtn("איש קשר חדש","fp",function(){ fxFormGo("new"); })); body.appendChild(nw); }
-      var tabs=el("div","fstages"); ST.forEach(function(s,i){ var t=fxBtn("","",function(){ fx.stage=i; fxFocus(true); }); t.appendChild(el("b","",String(cnt[i]))); t.appendChild(document.createTextNode(s)); t.setAttribute("aria-pressed", i===fx.stage ? "true" : "false"); tabs.appendChild(t); }); body.appendChild(tabs); g=grid();
+      var tabs=el("div","fstages"); ST.forEach(function(s,i){ var t=fxBtn("","",function(){ fx.stage=i; fxFocus(true); }); t.appendChild(el("b","",String(cnt[i]))); t.appendChild(document.createTextNode(s)); t.setAttribute("aria-pressed", i===fx.stage ? "true" : "false"); tabs.appendChild(t); }); if(fxLd()) fxStages(body, ST.map(function(s,i){ return [s,cnt[i]]; })); body.appendChild(tabs); g=grid();
       C.filter(function(x){ return of(x)===ST[fx.stage]; }).forEach(function(x){
         if(fx.form==="l"+x.id){ g.appendChild(fxLeadForm(x)); return; }
         var due=x.deadline ? fxDay(x.deadline) : "", late=!!x.deadline && x.deadline<today(), nx=ST[fx.stage+1], c=fxCard(late, x.task && due ? (late ? "באיחור, " : "")+due : "", x.name||x.phone, [[x.task ? "הצעד הבא: "+x.task : "אין צעד הבא רשום."],[[x.type, x.name && x.phone].filter(Boolean).join(", "),"q"]]); faceIn(c.querySelector("h3"),x.phone,x.name);
@@ -6335,7 +6378,7 @@
     }
     if(k==="day"){
       var Ph=d.phone, two=el("div","ftwo"), A=el("div"), B=el("div"), n0=Date.now(), line=function(to, a1, text){ var r=el("div","frow"); if(a1) r.appendChild(el("i","",a1)); var s=el("span","",text); s.dir="auto"; s.style.textAlign="right"; r.appendChild(s); to.appendChild(r); }; two.appendChild(A); two.appendChild(B); body.appendChild(two);
-      evToday(A, Ph);
+      if(fxLd() && Ph && Ph.calendar) fxHours(A, Ph); evToday(A, Ph);
       B.appendChild(el("h3","","משימות")); fxTasks(B);
       var Lt=d.leads && d.leads.today || []; if(Lt.length){ B.appendChild(el("h3","sec","מעקבים להיום")); Lt.forEach(function(x){ line(B,"",(x.name && x.text.indexOf(x.name)<0 ? x.name+": " : "")+(x.text||"מעקב")); if(x.name) B.lastChild.insertBefore(faceEl(x.phone,x.name), B.lastChild.firstChild); }); }
       var fr=new Date(); fr.setHours(0,0,0,0); var did=(Ph && Ph.did || []).concat(deskDid()).filter(function(x){ return x.t>=fr.getTime(); }).sort(function(p,q2){ return q2.t-p.t; }).slice(0,8); B.appendChild(el("h3","sec","מה אטלס עשה היום")); did.forEach(function(x){ line(B, hm(new Date(x.t)), x.h+(x.d ? ": "+x.d : "")); }); if(!did.length) B.appendChild(el("p","fnote","עוד לא נרשמה פעולה היום."));
