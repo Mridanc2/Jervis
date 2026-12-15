@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v227" />
+<meta name="jervis-build" content="v228" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -5218,6 +5218,7 @@
     try{ if(window.NovaBridge && !window.NovaBridge.onPipe) window.NovaBridge.onPipe=function(x){ dbg("wake-flow", String(x||"").slice(0,80)); }; }catch(e){}
     convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=!flowing;
     overMusic=/\+(echo|music)/.test(how);
+    nameSure=/ home=yes(?: |$)/.test(how);
     afterName=false; nameGate=flowing && !/\+music/.test(how);      // app 3.22 is sure of the name over music, and hands on only what came after it
     startListening(false);
     lateWatch(how);
@@ -5418,6 +5419,8 @@
       });
     }catch(e){}
   }
+  var nameSure=false;          // the hearing at home confirmed his name before this conversation opened
+  function heardTooLittle(said, phone){ var a=said.split(/\s+/).length, b=String(phone).trim().split(/\s+/).length; return nameSure && b>=3 && a*2<=b; }
   function sendHeard(){
     var f=heard.trim(); heard=""; clearTimeout(quietT);
     if(!f) return;
@@ -5476,6 +5479,7 @@
             ask(String(f).replace(NEAR_NAME,"").trim()||f); return;
           }
         }
+        if(said && !HOME_NAME.test(said) && heardTooLittle(said, f)){ dbg("name-ok", "sure home-words="+said.split(/\s+/).length+" phone-words="+String(f).trim().split(/\s+/).length+" ms="+(Date.now()-t0)); if(!hadBeep) blip(); ask(f); return; }
         if(said && !HOME_NAME.test(said)){             // the home hearing answered, and his name is not in it
           dbg("not-for-me", "ms="+(Date.now()-t0)+" words="+said.split(/\s+/).length+" home="+said.slice(0,70)+" | phone="+String(f).slice(0,70));
           // Talk in the room that was dropped quietly bothers nobody, so it does not make the ear stricter:
