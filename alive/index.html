@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v230" />
+<meta name="jervis-build" content="v231" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1522,6 +1522,42 @@
     if(name==="offer_action") return out.opened && !/^(?:whatsapp|sms|email)$/.test(String(inp.kind)) ? "yes" : "look";      // a button, or a message waiting for his press, is not done
     if(/^(?:remember|report_problem|set_inner_state|phone_note|vault_write)$/.test(name)) return "note";
     return "yes";
+  }
+  // Where an action stands now: "asked", "queued", "done", "checked", "failed", or "" when it only looked
+  var LEADQ=/^(?:leads_task_add|leads_lead_add|leads_update|call_summary)$/, KEPT=/^(?:task_(?:add|done|remove|edit)|remember|forget|list_edit|reminder_set|reminder_cancel)$/;
+  function stateOf(name, inp, out){
+    inp=inp||{};
+    if(!out) return "failed";
+    if(out.held || out.not_approved || out.ask_first || out.confirm_code || (out.unverified && !out.error)) return "asked";
+    var p=proofOf(name, inp, out);
+    if(p==="no") return "failed";
+    if(name==="offer_action") return p==="yes" ? "done" : "asked";
+    if(out.waiting===true || LEADQ.test(name) || (name==="message_later" && out.set) || (name==="shops_do" && inp.do==="job")) return "queued";
+    if(p==="look") return "";
+    return KEPT.test(name) || name==="music" ? "checked" : "done";
+  }
+  function traceOf(name, inp, out, ms){
+    return { n:name, k:proofOf(name, inp, out), st:stateOf(name, inp, out), at:(name==="message_later" && out && out.at) || undefined, ok:!(out && out.error), ms:ms, e: out && out.error ? String(out.error).replace(/\s+/g," ").slice(0,90) : undefined };
+  }
+  // What he must hear about a thing that was only taken in, when the words spoken left it out. "" when nothing is missing.
+  var WAITS=/כשתפתח|שתפתח|תיכנס ל|בפעם הבאה|מחכ|ממתי[ןנ]|when you open|next time/i;
+  function deedTail(said){
+    if(cfg.ledger===false || showOn()) return "";
+    said=String(said||""); var q=turnTrace.filter(function(x){ return x.st==="queued"; }), out=[];
+    if(!q.length) return "";
+    var told=said.replace(/(^|[^א-ת])(?:עוד |עדיין )?לא\s+[א-ת]+/g,"$1 ");
+    if(q.some(function(x){ return LEADQ.test(x.n); }) && !WAITS.test(said)) out.push(L("It goes into the leads app when you open it.","זה ייכנס לאפליקציית הלידים כשתפתח אותה."));
+    var m=q.filter(function(x){ return x.n==="message_later"; })[0];
+    if(m && /(?:^|[^א-ת])ו?(?:שלחתי|נשלחה?)(?![א-ת])/.test(told)){ var hr=/\d{1,2}:\d\d/.exec(String(m.at||"")); out.push(L("The message has not gone out yet"+(hr ? ", it is set for "+hr[0] : "")+".","ההודעה עוד לא יצאה"+(hr ? ", היא מתוזמנת ל-"+hr[0] : ", היא מתוזמנת")+".")); }
+    if(q.some(function(x){ return x.n==="vault_write"; }) && !WAITS.test(said) && claimOf(said)) out.push(L("Home did not answer, so it is kept on the phone for now.","המחשב בבית לא ענה, אז זה שמור בטלפון וייכנס לפנקס כשהוא יחזור."));
+    if(q.some(function(x){ return x.n==="shops_do"; }) && !WAITS.test(said) && /(?:^|[^א-ת])(?:בוצעה?|סיימתי|שיניתי|עדכנתי|מוכנה?)(?![א-ת])/.test(told)) out.push(L("It is with the boss, not done yet.","זה אצל הבוס, עוד לא בוצע."));
+    return out.join(" ");
+  }
+  // One thing went through and another did not, and the words claim it all
+  var WRITES=/^(?:task_|reminder_|list_edit|leads_|call_summary|message_later|send_reply|mail_send|mail_draft|calendar_|vault_write|goal_|contact_save|alarm_set|shops_do)/;
+  function halfDone(said){
+    if(cfg.ledger===false || !claimOf(said) || /(?:^|[^א-ת])(?:לא|נכשל|אישור|תאשר)(?![א-ת])|\bnot\b|n't/i.test(String(said||""))) return false;
+    return turnTrace.some(function(x, i){ return x.k==="no" && WRITES.test(x.n) && !turnTrace.slice(i+1).some(function(y){ return y.n===x.n && y.k!=="no"; }); });
   }
   // Were words of "done" spoken with nothing behind them in this request?
   function emptyClaim(said){
@@ -3176,7 +3212,39 @@
   }
 
   // what she did, in one line each: the things that change something outside this conversation
+  function deedKeep(x){ if(!Array.isArray(mem.did)) mem.did=[]; mem.did.push(x); if(mem.did.length>40) mem.did=mem.did.slice(-40); memSave(); if(deskOn()) deskDraw(); }
+  // What was waiting is looked at again: did the message leave, did the leads app take it, did home come back?
+  var deedBusy=false;
+  function deedLook(home){
+    if(cfg.ledger===false || !Array.isArray(mem.did)) return;
+    var q=mem.did.filter(function(x){ return x.st==="queued" && x.ref; }), hit=0;
+    if(!q.length) return;
+    var set=function(x, st, s, h){ x.st=st; x.s=x.s0 ? x.s0+" "+s : s; if(h) x.h=h; hit++; dbg("deed", x.n+" "+st); };
+    var gone=null, left=null; try{ if(hasLater){ gone=laterDone(); left=JSON.parse(window.NovaNative.laterList()); } }catch(e){ left=null; }
+    q.forEach(function(x){
+      if(x.n==="message_later" && gone && left){
+        var g=gone.filter(function(y){ return y.id===x.ref; })[0];
+        if(g) g.how==="sent" ? set(x, "checked", "It went out at its hour.", "ההודעה המתוזמנת יצאה") : set(x, "asked", "Its hour came, but it waits for his touch on a notification; it did not go out by itself.", "הודעה מתוזמנת מחכה לנגיעה שלך");
+        else if(!left.some(function(y){ return y.id===x.ref; })) set(x, "cancelled", "It was cancelled and did not go out.", "הודעה מתוזמנת בוטלה");
+      }
+      if(x.n==="vault_write" && !homeOut.some(function(y){ return y.route==="/write" && y.body && y.body.path===x.ref; })) set(x, "done", "Home is back and it was written.", "רשמתי בפנקס");
+    });
+    if(hit){ memSave(); if(deskOn()) deskDraw(); }
+    var ids=q.filter(function(x){ return LEADQ.test(x.n); });
+    if(!home || deedBusy || !ids.length || !stationOn()) return;
+    deedBusy=true;
+    station("/leads/taken", { ids:ids.map(function(x){ return x.ref; }) }, 30000).then(function(d){
+      deedBusy=false; if(!d || !Array.isArray(d.taken)) return;
+      hit=0; ids.forEach(function(x){ if(d.taken.indexOf(x.ref)>=0) set(x, "checked", "The leads app took it in.", "נקלט באפליקציית הלידים"); });
+      if(hit){ memSave(); if(deskOn()) deskDraw(); }
+    }, function(){ deedBusy=false; });
+  }
+  setInterval(function(){ deedLook(true); }, 10*60000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(function(){ deedLook(true); }, 20000); });
   function noteDone(name, inp, out){
+    var st=cfg.ledger===false ? "" : stateOf(name, inp, out), held=out && out.held && st==="asked";
+    if(st && Array.isArray(mem.did)) mem.did=mem.did.filter(function(x){ return !(x.st==="asked" && x.n===name && x.ask===String(inp.text||"")); });
+    if(held && inp.text) deedKeep({ t:Date.now(), n:name, st:"asked", ask:String(inp.text), s:"Waits for his yes, NOT sent: \""+String(inp.text).replace(/\s+/g," ").slice(0,160)+"\""+(inp.to ? " to "+String(inp.to).slice(0,60) : "") });
     if(!out || out.error) return;
     if(/^(vault_write|goal_add)$/.test(name) && typeof deskLight==="function") setTimeout(deskLight, 400);      // the computer screen follows what he just said
     var cut=function(v, n){ return String(v||"").replace(/\s+/g," ").slice(0, n||120); }, line="";
@@ -3200,23 +3268,34 @@
     else if(name==="alarm_set" && out.alarm_set) line="Set an alarm in his clock for "+cut(inp.time,8);
     else if(name==="night_mode") line= out.night ? "Switched night mode on until "+cut(out.until,8) : "Switched night mode off";
     else if(name==="shops_do" && out.ok) line= inp.do==="job" ? "Passed a shop job to the boss, not running yet: "+cut(inp.text,120) : inp.do==="stop" ? "Stopped "+(out.stopped||[]).join(", ") : inp.do==="answer" ? out.done : (inp.do==="undo" ? "Brought back" : "Changed")+" Etsy listing "+inp.listing_id+": "+(out.changed||[]).join(", ");
+    else if(st==="queued" && LEADQ.test(name)) line="Left for the leads app: "+(name==="leads_task_add" ? "a task, "+cut(inp.task) : name==="leads_lead_add" ? "a new lead, "+cut(inp.name,60) : "an update about "+cut(out.lead||inp.name||inp.phone,60)+", "+cut(inp.note||inp.summary||inp.task||inp.status));
+    else if(st==="queued" && name==="message_later") line="Timed a message to "+cut(out.to,60)+" for "+cut(out.at,40)+": \""+cut(inp.text,160)+"\"";
     if(!line) return;
+    if(st==="queued"){
+      var ref=LEADQ.test(name) ? out.id : name==="message_later" ? out.id : name==="vault_write" ? String(inp.path||"") : "";
+      var qh=LEADQ.test(name) ? ["מחכה שתפתח את הלידים", inp.task||inp.name||out.lead||""] : name==="message_later" ? ["תזמנתי הודעה", out.to] : name==="vault_write" ? ["מחכה למחשב בבית", String(inp.path||"").replace(/\.md$/,"")] : ["העברתי עבודה לבוס", inp.text];
+      deedKeep({ t:Date.now(), n:name, st:st, ref:ref||undefined, s0:line+".", s:line, h:qh[0], d:cut(qh[1],110) }); return;
+    }
     var HE={ shops_do:[{ job:"העברתי עבודה לבוס", stop:"עצרתי סוכן", answer:"עניתי לבקשה של סוכן", edit:"שיניתי מוצר ב-Etsy", undo:"החזרתי מוצר ב-Etsy" }[inp.do]||"פעולה בחנות", ""], send_reply:["שלחתי תשובה", out.to], mail_send:["שלחתי מייל", inp.to], mail_draft:["הכנתי טיוטת מייל", inp.subject], mail_organize:["סידרתי מיילים",""], mail_trash:["העברתי מיילים לאשפה",""],
       task_add:["הוספתי משימה", inp.text], task_done:["סימנתי שבוצע", (out.done||[]).map(function(x){ return x.text; }).join(", ")], task_remove:["מחקתי משימה", (out.removed||[]).map(function(x){ return x.text; }).join(", ")],
       reminder_set:["קבעתי תזכורת", inp.text], reminder_cancel:["ביטלתי תזכורת", (out.cancelled||{}).text], calendar_add:["הוספתי ליומן", inp.title||inp.summary], calendar_remove:["מחקתי אירוע מהיומן",""],
       goal_add:["הוספתי עסקה ליעד",""], vault_write:["רשמתי בפנקס", String(inp.path||"").replace(/\.md$/,"")], offer_action:["הכנתי לך כפתור", inp.label||""], settings_set:["שיניתי הגדרה",""], watch_add:["התחלתי לעקוב", inp.what],
       day_moments:["קבעתי את רגעי היום",""], alarm_set:["כיוונתי שעון מעורר", inp.time], night_mode:[out.night ? "הפעלתי מצב לילה" : "כיביתי מצב לילה",""] }[name] || ["ביצעתי פעולה",""];
     if(!Array.isArray(mem.did)) mem.did=[];
-    mem.did.push({ t:Date.now(), s:line, h:HE[0], d:cut(HE[1],110) }); if(mem.did.length>25) mem.did=mem.did.slice(-25);
+    mem.did.push({ t:Date.now(), n:name, st:st||undefined, s:line, h:HE[0], d:cut(HE[1],110) }); if(mem.did.length>40) mem.did=mem.did.slice(-40);
     memSave();
     if(deskOn()) deskDraw();
   }
   function didContext(){
     if(!Array.isArray(mem.did)) return "";
-    var now=Date.now(), recent=mem.did.filter(function(x){ return now-x.t<18*3600000; }).slice(-14);
-    if(!recent.length) return "";
+    try{ deedLook(false); }catch(e){}
+    var now=Date.now(), open=function(x){ return x.st==="queued" || x.st==="asked"; }, ago=function(x){ var m=Math.round((now-x.t)/60000); return "["+(m<1 ? "just now" : (m<60 ? m+" min ago" : m<2880 ? Math.round(m/60)+" h ago" : Math.round(m/1440)+" days ago"))+"] "; };
+    var recent=mem.did.filter(function(x){ return !open(x) && now-x.t<18*3600000; }).slice(-14);
+    var wait=mem.did.filter(function(x){ return x.st==="queued" ? now-x.t<(x.ref ? 7*86400000 : 18*3600000) : x.st==="asked" && now-x.t<(x.ref ? 18 : 1)*3600000; }).slice(-10);
+    var more= wait.length ? " TAKEN IN BUT NOT CARRIED OUT YET. Never say about these that they were done, sent or written; say where each one waits (the leads app takes things in when he opens it, a timed message leaves at its hour, a button waits for his touch), and do not do them again: "+wait.map(function(x){ return ago(x)+x.s; }).join(" | ")+"." : "";
+    if(!recent.length) return more.trim();
     return "WHAT YOU HAVE ALREADY DONE for him in the last hours, oldest first (these are finished; do not do them again, do not ask him about them as if they were open, and if he refers to one of them you know exactly what he means): "+
-      recent.map(function(x){ var m=Math.round((now-x.t)/60000); return "["+(m<1 ? "just now" : (m<60 ? m+" min ago" : Math.round(m/60)+" h ago"))+"] "+x.s; }).join(" | ")+".";
+      recent.map(function(x){ var m=Math.round((now-x.t)/60000); return "["+(m<1 ? "just now" : (m<60 ? m+" min ago" : Math.round(m/60)+" h ago"))+"] "+x.s; }).join(" | ")+"."+more;
   }
   var turnTrace=[], turnT0=0, lastTurn=null, turnUse={ n:0, full:0, read:0, write:0 };
   function turnEnd(how, chars){
@@ -3380,7 +3459,7 @@
     var c=toolCard(name, input||{}), card=holoCard(c[0], c[1], c[2]), r, toolT0=performance.now(); cardDots(card.el);
     var finish=function(out){
       if(!memOk && out && !out.error && /^(task_(add|done|remove|edit)|remember|forget|list_edit|reminder_set|reminder_cancel)$/.test(name)){ dbg("truth", "not saved "+name); out={ error:"The phone did not keep this: the save failed, so it will be gone when the app closes. Tell him it was NOT saved." }; }
-      try{ turnTrace.push({ n:name, k:proofOf(name, input, out), ok:!(out && out.error), ms:Math.round(performance.now()-toolT0), e: out && out.error ? String(out.error).replace(/\s+/g," ").slice(0,90) : undefined }); }catch(e){}
+      try{ turnTrace.push(traceOf(name, input, out, Math.round(performance.now()-toolT0))); }catch(e){}
       if(out && out.held) card.fail(L("Waiting for your yes","מחכה לאישור שלך"), L("WAITING","מחכה")); else if(out && out.error) card.fail(cardWhy(name, out.error), L("FAILED","לא הסתדר")); else card.done(toolDone(name, input||{}, out||{}));
       try{ noteDone(name, input||{}, out||{}); }catch(e){}
       renderHud();
@@ -4715,7 +4794,7 @@
       if(name==="pc_volume") return out.ok===true && ((inpOf[name]||{}).level!==undefined || (inpOf[name]||{}).mute!==undefined);
       if(name==="pc_power") return out.ok===true && !out.ask_first && !out.confirm_code && (inpOf[name]||{}).action==="lock";
       // Left for the leads app, which takes it only when he opens it: that has to be said, so it goes back to the brain
-      if(name==="leads_task_add" || name==="leads_update") return out.ok===true && (cfg.truth===false || /כשתפתח|שתפתח|תיכנס ל/.test(hopSaid));
+      if(name==="leads_task_add" || name==="leads_update") return out.ok===true && (cfg.ledger!==false || cfg.truth===false || /כשתפתח|שתפתח|תיכנס ל/.test(hopSaid));
       if(name==="call_summary") return out.ok===true && !(out.calendar && out.calendar.error);
       return false;
     }
@@ -4875,7 +4954,7 @@
         // "the message is set for 22:49", "I wrote the problem down" - neither had happened.)
         if(!proving && !proved && !fast && !hidden && cfg.proveDone!==false && data.stop_reason==="end_turn"){
           var said0=takeFace((data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim()).trim();
-          if(emptyClaim(said0)){
+          if(emptyClaim(said0) || halfDone(said0)){
             var fell=turnTrace.filter(function(x){ return x.k==="no"; }).map(function(x){ return x.n+(x.e ? " ("+x.e+")" : ""); }).join("; ");
             proving=true; firstReply=said0; dbg("claim-check", "tools="+(turnTrace.map(function(x){ return x.n+":"+x.k; }).join(",")||"none"));
             turn.push({role:"assistant", content:said0});
@@ -4908,6 +4987,8 @@
           try{ startListening(true); }catch(e){}
           return;
         }
+        var askedHim=/[?؟]["”')\]]*\s*$/.test(reply), tail=hidden ? "" : deedTail(live+" "+reply);
+        if(tail){ dbg("deed", "told it waits"); reply+=" "+tail; if(streamed && voice) voice.push(" "+tail); }
         trueWake(); if(back) backupTold=true;
         turnEnd(fast ? "fast" : (data.stop_reason==="tool_use" ? "ran-out-of-steps" : (data.stop_reason||"end")), reply.length);
         history.push({role:"assistant", content:reply}); hushed=false;
@@ -4918,7 +4999,7 @@
         memSave();
         addMsg("jervis", reply);
         inbox.forEach(function(m){ m.told=true; });
-        lastSpoken=reply; asksBack=/[?؟]["”')\]]*\s*$/.test(reply);
+        lastSpoken=reply; asksBack=askedHim || /[?؟]["”')\]]*\s*$/.test(reply);
         vaultLog("nova", reply);
         if(voice){ if(!streamed) voice.push(reply); voice.end(); }
         else { speak(reply); setState("idle","TAP THE CORE TO SPEAK"); }
