@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v234" />
+<meta name="jervis-build" content="v236" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -482,6 +482,12 @@
   @media(max-width:430px){.telemetry .stat.hideS{display:none}.log,.chips,.bar{padding-left:16px;padding-right:16px}header{padding:12px 16px 4px}}
   @media(max-height:640px){.stage{--core:clamp(150px,30vh,200px)}}
   @media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+  #fxBody .fcli input,#fxBody .ffind{text-align:right} .fcltab{margin:0 0 14px!important} .fcli small.miss{color:var(--warn)} .fdet{margin:4px 0 10px;max-width:520px} .fdet>div{display:flex;align-items:center;gap:10px;min-height:42px;border-bottom:1px solid rgb(255 255 255/.08)} .fdet dt{flex:0 0 112px;color:var(--soft)} .fdet dd{margin:0;flex:1;min-width:0;text-align:right;user-select:text;-webkit-user-select:text;font-variant-numeric:tabular-nums}
+  #fxBody .fcli[hidden],#fxBody h3[hidden],#fxBody p[hidden]{display:none!important} .fcli .none{color:var(--soft)!important} .fcli.late .fprb small{color:var(--warn)} .fcli .fprp .facts{padding-top:2px;margin:0} .fcli .fprp .q{direction:rtl}
+  #fxFocus .ffind{width:100%;max-width:520px;min-height:46px;box-sizing:border-box;border:0;border-radius:14px;padding:8px 16px;background:rgb(0 0 0/.5);color:#eef6fb;font:inherit;display:block} #fxFocus .ffind:focus-visible{outline:2px solid rgb(var(--h));outline-offset:2px}
+  .fchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px} body:is(.desk,.fxph) .fchip{border:0;border-radius:99px;min-height:40px;padding:6px 14px;background:rgb(255 255 255/.1);color:#eef6fb;font:inherit;cursor:pointer} body:is(.desk,.fxph) .fchip[aria-pressed=true]{background:rgb(var(--h)/.34)} .fchip:focus-visible{outline:2px solid rgb(var(--h));outline-offset:2px}
+  .fstep{display:flex;align-items:center;gap:10px;margin-top:14px;max-width:340px} .fstep span{color:var(--soft)} #fxFocus .fstep select{flex:1}
+  body.fxph .fcli:not(.on) .fprb span{-webkit-line-clamp:1} body.fxph .fcli .fprh{padding:2px 0}
   body.fxph .fgot{flex-wrap:wrap;row-gap:8px;padding-block:12px} body.fxph .fgot>span{flex:1 0 100%} body.fxph .fgot>b{flex:1 0 100%;color:var(--lit)}
   .fids{display:flex!important;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:4px} .fids>*{flex:none} .fids a{color:var(--lit);padding:8px 0} .fids bdi{user-select:text;-webkit-user-select:text} .fcopy{background:none;border:0;color:var(--lit);font:inherit;min-height:40px;padding:0 8px;cursor:pointer}
   body.fxph .faim{flex-wrap:wrap;row-gap:10px;padding-bottom:14px} body.fxph .faim>span{flex:1 0 100%}
@@ -1522,6 +1528,7 @@
     if(!out || out.error || out.held || out.not_approved || out.ask_first || out.confirm_code || out.unverified || out.wrong_place) return "no";
     if(out.ok===false || out.added===false || out.set===false || out.alarm_set===false || out.sent===false || out.affected===0 || out.forgotten===0) return "no";
     if((LOOKS.test(name) && !(name==="client_file" && /^(?:open|products|set_details)$/.test(inp.action))) || out.same) return "look";
+    if(name==="my_clients" && /^(?:list|get)$/.test(inp["do"]||"list")) return "look";
     if(name==="goal_aim" && (!inp["do"] || inp["do"]==="list")) return "look";
     if(/^(?:promises|work_queue|lessons|day_moments|watch_add)$/.test(name) && !Object.keys(inp).length) return "look";
     if(name==="offer_action") return out.opened && !/^(?:whatsapp|sms|email)$/.test(String(inp.kind)) ? "yes" : "look";      // a button, or a message waiting for his press, is not done
@@ -2368,6 +2375,8 @@
       input_schema:{ type:"object", properties:{ name:strProp("The person's full name as he said it"), phone:strProp("The phone number, if he gave it"), type:{ type:"string", enum:LEAD_TYPES, description:"The kind of insurance, if he said" }, note:strProp("What it is about, short, in Hebrew") }, required:["name"] } },
     { name:"self_check", description:"Check for real, right now, whether you yourself are working: the home computer, your voice and hearing there, his WhatsApp link, and the Google connection. Call it when he asks how you are doing or whether everything works: 'אטלס, מה המצב?', 'מה המצב שלך?', 'הכול עובד?', 'אתה תקין?', 'יש תקלה?', 'למה אתה לא שומע/מדבר כרגיל?'. Not for 'מה המצב' about something else (a client, the traffic, the tasks, the battery). Answer from the result alone, in one short spoken sentence: all_good true = say that everything works, with your usual dry touch, and do not read out a list. Otherwise say what is broken, since when, what it means for him, and whether it comes back by itself or needs him; what could not be checked is said as not checked, never as working. Never call it on your own.", input_schema:{ type:"object", properties:{} } },
     { name:"goal_add", description:"He closed a deal and tells you its price (סגרתי, מכרתי, הפקתי): add it to the table of this month's goal. He always says the MONTHLY price, while his goal is counted by the YEARLY sum, so give the number exactly as he said it and home multiplies by twelve: never multiply yourself. yearly:true only if he himself said the sum is for a year. Never write a deal into the goal note with vault_write; only when he says his whole total (אני עומד על) write that total there as he said it, not multiplied. Afterwards say in one short line what was added for the year and the new total. If no price was said, ask for it. A meeting he recorded may already have put its deals in the table; when the tool says a deal is already there, tell him so in one line and add nothing.", input_schema:{ type:"object", properties:{ amount:{ type:"number", description:"The price as he said it, in shekels." }, another:{ type:"boolean", description:"True only after he said this is one more deal, separate from the one already in the table." }, yearly:{ type:"boolean" }, what:{ type:"string", description:"What was sold, short, without the client's name." }, client:{ type:"string", description:"The client's name, only if he said it. Never ask for it." }, discount:{ type:"string", description:"Only if he said he promised this client a discount: how much, as he said it. It needs the client's name." }, discount_due:{ type:"string", description:"The day the discount has to be given, YYYY-MM-DD, only if he said when." } }, required:["amount"] } },
+    { name:"my_clients", description:"The clients he closed and looks after, with the details he needs of each: phone, ID number, the ID's issue date, birth date, and what they bought. Clients of closed deals are there by themselves. do: list (who is there and what is missing of each), get (one client's details, when he asks for one of them), save (write details he gives: who for a client that is there, name for a new one; only what he said), remove, back (undo of a removal, with its id). If several names fit you get them back: ask which. Say only the detail he asked for.",
+      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["list","get","save","remove","back"] }, who:strProp("The client's name, for one who is there"), id:strProp("The id from the list"), name:strProp("save: the full name of a new client, or the corrected name"), phone:strProp("save"), idn:strProp("save: the ID number, 9 digits"), issued:strProp("save: the ID's issue date, YYYY-MM-DD"), born:strProp("save: birth date, YYYY-MM-DD"), what:strProp("save: what they bought, short") }, required:["do"] } },
     { name:"goal_aim", description:"His list of sales that may still come, beside this month's goal (על הכוונת, מכירות פוטנציאליות, אולי יסגור). do: list (who is on it and how much), save (add one, or change the price or the kind of one that is there: give its id), sold (it closed: it goes into the goal by itself, so never call goal_add as well), lost (it will not happen), link (he closed it and the deal was already written with goal_add), back (undo of sold or lost, with its id). When he says he closed a deal with somebody who is on this list, use sold here and not goal_add. The price exactly as he said it, monthly unless he says yearly; home multiplies. A price is not a must when adding; for sold it is. If several names fit you get them back: ask which one.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["list","save","sold","lost","link","back"] }, who:strProp("The client's name, for sold, lost and link"), id:strProp("The id from the list"), client:strProp("save: the client's name"), what:strProp("save: what is to be sold, short"), amount:strProp("The price as he said it, only if he said one"), yearly:{ type:"boolean", description:"true only when the price he said is for a year" } }, required:["do"] } },
     { name:"goal_remove", description:"Take one deal out of the table of this month's goal, when he asks (תמחק את העסקה, זה נרשם פעמיים). Give the sum as it stands there, monthly or yearly, or the client's name, or both. If several different deals fit you get the list back: ask him which. undo:true puts back the last one taken out.", input_schema:{ type:"object", properties:{ amount:{ type:"number" }, client:{ type:"string" }, undo:{ type:"boolean" } } } },
@@ -2577,6 +2586,14 @@
         return runLeadsTool(name, Object.assign({}, inp, { another:true }));
       });
       return station("/goal/add", { amount:inp && inp.amount, yearly:!!(inp && inp.yearly===true), what:(inp && inp.what)||"", client:(inp && inp.client)||"", discount:inp && inp.discount ? { amount:String(inp.discount), due:inp.discount_due||"" } : undefined }, 20000).then(function(d){ dbg("goal", d && d.ok ? "added by voice" : "refused"); if(d && d.ok) goalParty(d); if(d && d.on_target_list) d.note="This client is also on his list of sales that may still come. If this is that sale, call goal_aim do=link with its id now; if it may be another one, ask him in a few words."; return d; }, function(){ return { error:"The home computer did not answer, so the deal was NOT written." }; });
+    }
+    if(name==="my_clients"){
+      if(!stationOn()) return { error:"This phone is not paired with the home computer." };
+      return station("/book", inp||{}, 20000).then(function(d){
+        dbg("book", String(inp && inp["do"])+(d && d.ok ? " by voice" : " refused")); if(!d || d.error) return { error:({ several:"Several fit. Nothing was changed. Ask him which one, then call again with its id.", gone:"Nobody by that name is on the list.", name:"A name is needed.", phone:"That phone number is not complete. Nothing was saved.", idn:"An ID number has 9 digits. Nothing was saved.", issued:"The issue date is not a real past date. Nothing was saved.", born:"The birth date is not a real past date. Nothing was saved.", twice:"There is already a client by that name. Use who." })[d && d.error] || "It was not saved.", several:d && d.several };
+        if(d.clients){ fx.book=d.clients; if(fx.open==="cli") fxFocus(); } if(inp["do"]==="get") return d; if(inp["do"]==="list") return { ok:true, clients:d.clients.map(function(x){ return { id:x.id, name:x.name, what:x.what, missing:x.missing }; }) };
+        var y=(d.clients||[]).filter(function(x){ return x.id===d.id; })[0]; return { ok:true, id:d.id, name:y && y.name, still_missing:y && y.missing };
+      }, function(){ return { error:"The home computer did not answer, so nothing was written." }; });
     }
     if(name==="goal_aim"){
       var ai=inp||{}; if(!stationOn()) return { error:"This phone is not paired with the home computer, so nothing was written." };
@@ -3276,6 +3293,7 @@
     else if(name==="calendar_add") line="Added to his calendar: "+cut(inp.title||inp.summary,80)+(inp.start ? " at "+cut(inp.start,30) : "");
     else if(name==="calendar_remove") line="Removed an event from his calendar";
     else if(name==="goal_add" && out.ok) line="Added to this month's goal: "+out.added_yearly+" a year, total "+out.total;
+    else if(name==="my_clients" && /^(save|remove|back)$/.test(inp["do"])) line=({ save:"Client details written: ", remove:"Taken off his list of clients: ", back:"Put back on his list of clients: " })[inp["do"]]+cut(inp.name||inp.who||inp.id,60);
     else if(name==="goal_aim" && /^(save|sold|lost|back)$/.test(inp["do"])) line=({ save:"Put on the list of potential sales: ", sold:"Marked sold and added to the goal: ", lost:"Marked as not sold: ", back:"Put back on the list: " })[inp["do"]]+cut(inp.client||inp.who||inp.id,60);
     else if(name==="vault_write") line=(out.waiting ? "Waiting on the phone until home answers, for your notes: " : "Wrote in your notes: ")+cut(inp.path,60);
     else if(name==="offer_action") line="Gave him a button: "+cut(inp.kind,20)+" "+cut(inp.label||inp.to||inp.text,60);
@@ -3296,7 +3314,7 @@
     var HE={ shops_do:[{ job:"העברתי עבודה לבוס", stop:"עצרתי סוכן", answer:"עניתי לבקשה של סוכן", edit:"שיניתי מוצר ב-Etsy", undo:"החזרתי מוצר ב-Etsy" }[inp.do]||"פעולה בחנות", ""], send_reply:["שלחתי תשובה", out.to], mail_send:["שלחתי מייל", inp.to], mail_draft:["הכנתי טיוטת מייל", inp.subject], mail_organize:["סידרתי מיילים",""], mail_trash:["העברתי מיילים לאשפה",""],
       task_add:["הוספתי משימה", inp.text], task_done:["סימנתי שבוצע", (out.done||[]).map(function(x){ return x.text; }).join(", ")], task_remove:["מחקתי משימה", (out.removed||[]).map(function(x){ return x.text; }).join(", ")],
       reminder_set:["קבעתי תזכורת", inp.text], reminder_cancel:["ביטלתי תזכורת", (out.cancelled||{}).text], calendar_add:["הוספתי ליומן", inp.title||inp.summary], calendar_remove:["מחקתי אירוע מהיומן",""],
-      goal_aim:[({ save:"רשמתי על הכוונת", sold:"סימנתי שנמכר", lost:"סימנתי שלא נמכר", back:"החזרתי לרשימה" })[inp["do"]]||"על הכוונת", inp.client||inp.who||""], goal_add:["הוספתי עסקה ליעד",""], vault_write:["רשמתי בפנקס", String(inp.path||"").replace(/\.md$/,"")], offer_action:["הכנתי לך כפתור", inp.label||""], settings_set:["שיניתי הגדרה",""], watch_add:["התחלתי לעקוב", inp.what],
+      my_clients:[({ save:"רשמתי פרטי לקוח", remove:"הסרתי לקוח מהרשימה", back:"החזרתי לקוח לרשימה" })[inp["do"]]||"הלקוחות שלי", inp.name||inp.who||""], goal_aim:[({ save:"רשמתי על הכוונת", sold:"סימנתי שנמכר", lost:"סימנתי שלא נמכר", back:"החזרתי לרשימה" })[inp["do"]]||"על הכוונת", inp.client||inp.who||""], goal_add:["הוספתי עסקה ליעד",""], vault_write:["רשמתי בפנקס", String(inp.path||"").replace(/\.md$/,"")], offer_action:["הכנתי לך כפתור", inp.label||""], settings_set:["שיניתי הגדרה",""], watch_add:["התחלתי לעקוב", inp.what],
       day_moments:["קבעתי את רגעי היום",""], alarm_set:["כיוונתי שעון מעורר", inp.time], night_mode:[out.night ? "הפעלתי מצב לילה" : "כיביתי מצב לילה",""] }[name] || ["ביצעתי פעולה",""];
     if(!Array.isArray(mem.did)) mem.did=[];
     mem.did.push({ t:Date.now(), n:name, st:st||undefined, s:line, h:HE[0], d:cut(HE[1],110) }); if(mem.did.length>40) mem.did=mem.did.slice(-40);
@@ -3601,6 +3619,7 @@
     if(name==="report_problem") return ["memory","NOTING A PROBLEM",[String(inp.what||"").slice(0,60)]];
     if(name==="self_check") return ["task","CHECKING MYSELF",[]];
     if(name==="goal_add") return ["task",L("ADDING TO THE GOAL","מוסיף ליעד"),[]];
+    if(name==="my_clients") return ["memory",L("MY CLIENTS","הלקוחות שלי"),[]];
     if(name==="goal_aim") return ["task",L("POTENTIAL SALES","על הכוונת"),[]];
     if(name==="goal_remove") return ["task",L("CORRECTING THE GOAL","מתקן את היעד"),[]];
     if(name==="tone_set") return ["memory", L("CHANGING MY TONE","משנה טון"),[]];
@@ -6240,6 +6259,82 @@
       }).catch(fxWhy(bad));
     });
   }
+  // ---- the clients he closed: the details he needs of each, and what is still missing ----
+  var BOOK_F=[["phone","טלפון"],["idn","תעודת זהות"],["issued","תאריך הנפקה"],["born","תאריך לידה"]];
+  function fxBookLoad(){ if(!stationOn()) return; station("/book", {}, 20000).then(function(d){ fx.bookFail=!(d && Array.isArray(d.clients)); if(!fx.bookFail) fx.book=d.clients; if(fx.open==="cli") fxFocus(); }, function(){ fx.bookFail=true; if(fx.open==="cli") fxFocus(); }); }
+  function fxBookGo(b, text, undo, bad, ok){
+    station("/book", b, 20000).then(function(d){
+      if(!d || !d.ok){ var e=d && d.error, w={ name:"חסר שם.", phone:"מספר הטלפון לא תקין.", idn:"תעודת זהות היא 9 ספרות.", issued:"תאריך ההנפקה לא תקין.", born:"תאריך הלידה לא תקין.", twice:"כבר יש לקוח בשם הזה.", gone:"הלקוח כבר לא ברשימה." }[e]||"זה לא נשמר. נסה שוב."; if(bad) bad(w, e==="twice" ? "name" : e); else fxToast(w); return; }
+      dbg("book", b["do"]); fx.book=d.clients||fx.book; var u=undo && undo(d), back=u ? function(){ fxBookGo(u, "הוחזר כמו שהיה."); } : null; if(ok){ fx.row=d.id; ok(text, back); } else { fxPut(); fxFocus(true); fxToast(text, back); }
+    }, function(){ if(bad) bad(FXNO); else fxToast(FXNO); });
+  }
+  function fxBookDay(v){ var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||""); return m ? m[3]+"."+m[2]+"."+m[1] : v||""; }
+  function fxBookForm(x){
+    return fxForm(x ? "b"+x.id : "book", x ? "פרטי הלקוח" : "לקוח שסגרתי", [{ k:"name", label:"שם מלא", v:x ? x.name : "", max:60 },{ k:"phone", label:"טלפון", type:"tel", v:x ? x.phone : "", ph:"05..." },{ k:"idn", label:"תעודת זהות", type:"num", v:x ? x.idn : "", ph:"9 ספרות", max:11 },{ k:"issued", label:"תאריך הנפקה", type:"num", v:x ? fxBookDay(x.issued) : "", ph:"לדוגמה 05.06.2019", max:10 },{ k:"born", label:"תאריך לידה", type:"num", v:x ? fxBookDay(x.born) : "", ph:"לדוגמה 01.02.1980", max:10 },{ k:"what", label:"מה נמכר, לא חובה", v:x ? x.what : "", max:120 }], function(o, bad, ok){
+      if(!o.name){ bad("חסר שם.","name"); return; } if(o.phone && !fxTelOk(o.phone)){ bad("מספר הטלפון לא תקין.","phone"); return; }
+      fxBookGo(Object.assign({ "do":"save", id:x ? x.id : undefined }, o), "נשמר.", function(d){ return d.was ? Object.assign({ "do":"save", id:d.id }, d.was) : { "do":"remove", id:d.id }; }, bad, ok);
+    });
+  }
+  function fxBookRow(x){
+    var el=deskEl, on=fx.row===x.id || fx.form==="b"+x.id, r=el("article","fpr fcli"+(on ? " on" : "")), h=el("div","fprh"), m=fxBtn("","fprb",function(){ if(fx.form) fxFormEnd(fx.form); fx.row= on ? "" : x.id; fxFocus(true); var q=[].filter.call(document.querySelectorAll("#fxBody .fprb"),function(z){ return z.dataset.who===x.id; })[0]; if(q) q.focus({ preventScroll:true }); }), b=el("b","",x.name), w=el("span","",x.what||""), miss=BOOK_F.filter(function(f){ return !x[f[0]]; });
+    b.dir=w.dir="auto"; faceIn(b,x.phone,x.name); m.dataset.who=x.id; m.setAttribute("aria-expanded", on ? "true" : "false"); m.appendChild(b); m.appendChild(w); m.appendChild(el("small",miss.length ? "miss" : "full", !miss.length ? "כל הפרטים" : miss.length===4 ? "חסרים כל הפרטים" : "חסר: "+miss.map(function(f){ return f[1]; }).join(", "))); h.appendChild(m); r.appendChild(h); if(!on) return r;
+    var p=el("div","fprp"); r.appendChild(p); if(fx.form==="b"+x.id){ p.appendChild(fxBookForm(x)); return r; }
+    if(!desk.show) p.appendChild(el("p","q","הפרטים מוסתרים. לחץ \"הצג שמות\" למעלה.")); else { var l=el("dl","fdet"); BOOK_F.forEach(function(f){ var v=x[f[0]], d=el("div"), s=el("dd",v ? "" : "none", v ? (/^(issued|born)$/.test(f[0]) ? fxBookDay(v) : v) : "חסר"); d.appendChild(el("dt","",f[1])); if(v) s.dir="ltr"; d.appendChild(s); if(v) d.appendChild(fxBtn("העתק","fcopy",function(){ var no=function(){ fxToast("זה לא הועתק. אפשר ללחוץ לחיצה ארוכה."); }; try{ navigator.clipboard.writeText(s.textContent).then(function(){ fxToast("הועתק."); }, no); }catch(e){ no(); } },"העתק "+f[1]+": "+x.name)); l.appendChild(d); }); p.appendChild(l); }
+    fxActs(p,[ fxBtn(miss.length ? "השלם פרטים" : "ערוך","fp"+(miss.length ? " go" : ""),function(){ if(!desk.show){ fxToast("קודם לחץ \"הצג שמות\"."); return; } fxFormGo("b"+x.id); },"ערוך פרטים: "+x.name), x.phone && fx.ph ? fxBtn("התקשר","fp",function(){ fxDial(x.phone); },"התקשר: "+x.name) : null, x.phone ? fxBtn("וואטסאפ","fp",function(){ fxWa(x.phone,""); },"וואטסאפ: "+x.name) : null,
+      fxBtn("הסר","fp",function(){ fx.row=""; fxBookGo({ "do":"remove", id:x.id }, "הוסר מהרשימה.", function(d){ return { "do":"back", id:d.id }; }); },"הסר מהרשימה: "+x.name) ]); return r;
+  }
+  function fxBookPage(body){
+    var el=deskEl, B=fx.book; if(!B){ body.appendChild(el("p","fnote",fx.bookFail ? "הרשימה לא נקראה. המחשב בבית לא ענה." : fxWait("טוען…"))); return; }
+    var part=B.filter(function(x){ return BOOK_F.some(function(f){ return !x[f[0]]; }); }).length;
+    body.appendChild(el("p","fnote", !B.length ? "כאן יופיעו לקוחות שסגרת. עסקה עם שם לקוח בחלון היעד נכנסת לכאן לבד." : (B.length===1 ? "לקוח אחד" : B.length+" לקוחות")+" שסגרת. "+(part ? (part===1 ? "לאחד" : "ל-"+part)+" חסרים פרטים." : "לכולם יש את כל הפרטים.")));
+    body.appendChild(fx.form==="book" ? fxBookForm(null) : fxBtn("הוסף לקוח שסגרתי","fp go fnew",function(){ fxFormGo("book"); }));
+    var R=[], no=el("p","fnote","לא נמצא לקוח כזה."), seek=function(){ var q=(fx.bookQ||"").toLowerCase(), dg=q.replace(/\D/g,""), n=0; R.forEach(function(y){ var x=y[1], hit=!q || (x.name+" "+x.what).toLowerCase().indexOf(q)>=0 || (desk.show && dg.length>2 && (fxTel(x.phone).indexOf(dg)>=0 || x.idn.indexOf(dg)>=0)); y[0].hidden=!hit; if(hit) n++; }); no.hidden=!!n || !B.length; };
+    if(B.length>5){ var f=el("input","ffind"); f.type="search"; f.placeholder="חיפוש לפי שם, טלפון או תעודת זהות"; f.setAttribute("aria-label","חיפוש לקוח"); f.dir="auto"; f.autocomplete="off"; f.value=fx.bookQ||""; f.oninput=function(){ fx.bookQ=f.value.trim(); seek(); }; f.style.margin="12px 0"; body.appendChild(f); } else fx.bookQ="";
+    B.forEach(function(x){ var r=fxBookRow(x); R.push([r,x]); body.appendChild(r); }); body.appendChild(no); seek();
+  }
+  // ---- all his clients in one list, by what is pressing; a press on a client opens what can be done with him ----
+  var CLI_ST=["חדש","בטיפול","פגישה נקבעה","ממתין למסמכים"], CLI_END=["נסגר בהצלחה","לא רלוונטי"];
+  function fxStageOf(x){ return fx.moved[x.id]||x.status; }
+  function fxLeadSet(x, b, text, bad, ok){
+    var was={ task:x.task||"", deadline:x.deadline||"" }; station("/leads/update", Object.assign({ leadId:x.id, name:x.name, phone:x.phone, was:was }, b), 30000).then(function(d){
+      if(!d || d.error){ var w="גיליון הלידים לא קיבל את השינוי. שום דבר לא נשמר."; if(bad) bad(w); else fxToast(w); return; }
+      dbg("desk","lead step"); ["task","deadline"].forEach(function(k){ if(b[k]) x[k]=b[k]; });
+      var back= was.deadline && (was.task || !b.task) ? function(){ var r={ deadline:was.deadline }; if(b.task) r.task=was.task; fxLeadSet(x, r, "הוחזר כמו שהיה."); } : null;
+      if(ok) ok(text, back); else { fxPut(); fxFocus(true); fxBoards(); fxToast(text, /^הוחזר/.test(text) ? null : back); }
+    }, function(){ if(bad) bad(FXNO); else fxToast(FXNO); });
+  }
+  function fxInDays(n){ var q=new Date(); q.setDate(q.getDate()+n); return q.getFullYear()+"-"+("0"+(q.getMonth()+1)).slice(-2)+"-"+("0"+q.getDate()).slice(-2); }
+  function fxStepForm(x){
+    var f=fxForm("n"+x.id, x.task ? "מה הצעד הבא?" : "מה הצעד הראשון?", [{ k:"task", label:"הצעד הבא", v:"", ph:x.task ? "עכשיו רשום: "+x.task.slice(0,60) : "לדוגמה להתקשר ולתאם פגישה", max:240 },{ k:"when", label:"מתי", type:"select", list:[["1","מחר"],["0","היום"],["3","בעוד 3 ימים"],["7","בעוד שבוע"],["d","תאריך אחר"]], v:"1", on:function(V){ V.date.parentNode.hidden= V.when.value!=="d"; } },{ k:"date", label:"תאריך", type:"date", v:"" },{ k:"note", label:"מה היה, לא חובה", max:400 }], function(o, bad, ok){
+      if(!o.task){ bad("חסר הצעד הבא.","task"); return; } var day= o.when==="d" ? o.date : fxInDays(+o.when); if(!day){ bad("חסר תאריך.","date"); return; }
+      var b={ task:o.task, deadline:day }; if(o.note) b.note=o.note; fxLeadSet(x, b, "נרשם. ייכנס לאפליקציית הלידים כשתפתח אותה.", bad, ok);
+    }); f.elements.date.parentNode.hidden= f.elements.when.value!=="d"; return f;
+  }
+  function fxCliRow(x){
+    var el=deskEl, on=fx.row===x.id || /^[ln]/.test(fx.form) && fx.form.slice(1)===x.id, late=!!x.task && !!x.deadline && x.deadline<today(), r=el("article","fpr fcli"+(on ? " on" : "")+(late ? " late" : "")), h=el("div","fprh"), who=x.name||x.phone;
+    var m=fxBtn("","fprb",function(){ if(fx.form) fxFormEnd(fx.form); fx.row= on ? "" : x.id; fxFocus(true); var q=[].filter.call(document.querySelectorAll("#fxBody .fprb"),function(z){ return z.dataset.who===x.id; })[0]; if(q) q.focus({ preventScroll:true }); }), b=el("b","",who), w=el("span","",x.task||"אין צעד הבא");
+    b.dir=w.dir="auto"; if(!x.task) w.className="none"; faceIn(b,x.phone,x.name); m.dataset.who=x.id; m.setAttribute("aria-expanded", on ? "true" : "false"); m.appendChild(b); m.appendChild(w); m.appendChild(el("small","",[x.task && x.deadline ? (late ? "באיחור "+(fxDay(x.deadline)==="מאתמול" ? "מאתמול" : "מ-"+fxDay(x.deadline)) : fxDay(x.deadline)) : "", fxStageOf(x)].filter(Boolean).join(" · "))); h.appendChild(m); r.appendChild(h); if(!on) return r;
+    var p=el("div","fprp"); r.appendChild(p); if(fx.form==="l"+x.id){ p.appendChild(fxLeadForm(x)); return r; } if(fx.form==="n"+x.id){ p.appendChild(fxStepForm(x)); return r; }
+    var q=el("p","q",[x.type, x.phone].filter(Boolean).join(" · ")); p.appendChild(q);
+    fxActs(p,[ x.phone && fx.ph ? fxBtn("התקשר","fp go",function(){ fxDial(x.phone); },"התקשר: "+who) : null, x.phone ? fxBtn("וואטסאפ","fp"+(fx.ph ? "" : " go"),function(){ fxWa(x.phone,""); },"וואטסאפ: "+who) : null,
+      fxBtn("הכן הודעה","fp",function(){ fxAsk("תכין לי הודעת וואטסאפ ל"+who+" שמקדמת את הטיפול, לפי מה שרשום בליד."); },"הכן הודעה: "+who), fxBtn(x.task ? "נעשה, מה הלאה" : "קבע צעד הבא","fp",function(){ fxFormGo("n"+x.id); },(x.task ? "נעשה, מה הלאה: " : "קבע צעד הבא: ")+who),
+      x.task ? fxBtn("דחה למחר","fp",function(){ fxLeadSet(x, { deadline:fxInDays(1) }, "נדחה למחר."); },"דחה למחר: "+who) : null, fxBtn("ערוך","fp",function(){ fxFormGo("l"+x.id); },"ערוך: "+who) ]);
+    var l=el("label","fstep"), s=el("select"); l.appendChild(el("span","","שלב")); s.setAttribute("aria-label","שלב: "+who); CLI_ST.concat(CLI_END).forEach(function(v){ var o=el("option","",v); o.value=v; s.appendChild(o); }); s.value=fxStageOf(x); s.onchange=function(){ var to=s.value, was=fxStageOf(x); s.blur(); if(to!==was) fxMove(x, was, to, r); s.value=was; }; l.appendChild(s); p.appendChild(l); return r;
+  }
+  function fxCliPage(body, C){
+    var el=deskEl, all=C.filter(function(x){ return CLI_END.indexOf(fxStageOf(x))<0; }), gone=C.length-all.length, T=today();
+    if(fx.form==="lead" || fx.form==="new"){ var gr=el("div","fcards"); gr.appendChild(fx.form==="lead" ? fxLeadNew() : fxNewPerson()); body.appendChild(gr); }
+    else { var nw=el("div","facts"); nw.style.padding="0 0 12px"; nw.appendChild(fxBtn("לקוח חדש","fp go",function(){ fxFormGo("lead"); })); nw.appendChild(fxBtn("איש קשר חדש","fp",function(){ fxFormGo("new"); })); body.appendChild(nw); }
+    if(all.length>5){ var f=el("input","ffind"); f.type="search"; f.placeholder="חיפוש לקוח"; f.setAttribute("aria-label","חיפוש לקוח"); f.dir="auto"; f.autocomplete="off"; f.value=fx.cliQ||""; f.oninput=function(){ fx.cliQ=f.value.trim(); seek(); }; body.appendChild(f); } else fx.cliQ="";
+    if(all.length && (all.length>5 || fx.cliS)){ var c=el("div","fchips"); [""].concat(CLI_ST).forEach(function(s){ var n=s ? all.filter(function(x){ return fxStageOf(x)===s; }).length : all.length; if(!n && s!==fx.cliS) return; var b=fxBtn((s||"הכול")+" "+n,"fchip",function(){ fx.cliS=s; fxFocus(true); }); b.setAttribute("aria-pressed",(fx.cliS||"")===s ? "true" : "false"); c.appendChild(b); }); body.appendChild(c); }
+    var G=[["באיחור","late"],["להיום","now"],["בהמשך",""],["בלי צעד הבא",""]].map(function(x){ return { n:x[0], c:x[1], l:[] }; });
+    all.filter(function(x){ return !fx.cliS || fxStageOf(x)===fx.cliS; }).forEach(function(x){ G[!x.task ? 3 : !x.deadline ? 2 : x.deadline<T ? 0 : x.deadline===T ? 1 : 2].l.push(x); });
+    var P=[]; G.forEach(function(g){ if(!g.l.length) return; g.l.sort(function(p,q){ return String(p.deadline||"9").localeCompare(String(q.deadline||"9")); }); var h=el("h3","fgrp "+g.c,g.n+" ("+g.l.length+")"), R=[]; body.appendChild(h); g.l.forEach(function(x){ var r=fxCliRow(x); R.push([r,x]); body.appendChild(r); }); P.push([h,R]); });
+    var no=el("p","fnote","לא נמצא לקוח כזה."); no.hidden=true; body.appendChild(no);
+    var seek=function(){ var q=(fx.cliQ||"").toLowerCase(), dg=q.replace(/\D/g,""), any=false; P.forEach(function(p){ var n=0; p[1].forEach(function(y){ var x=y[1], hit=!q || [x.name,x.task,x.type].join(" ").toLowerCase().indexOf(q)>=0 || (dg.length>2 && fxTel(x.phone).indexOf(dg)>=0); y[0].hidden=!hit; if(hit) n++; }); p[0].hidden=!n; if(n) any=true; }); no.hidden=any || !all.length; }; seek();
+    if(!all.length) body.appendChild(el("p","fnote","אין לקוחות פתוחים."));
+    fxContacts(body); var z=el("p","fnote","לפי הפעם האחרונה שפתחת את אפליקציית הלידים."+(gone ? (gone===1 ? " לקוח אחד שסגרת כאן כבר לא מוצג." : " "+gone+" לקוחות שסגרת כאן כבר לא מוצגים.") : "")); z.style.marginTop="22px"; body.appendChild(z);
+  }
   // contacts on their way to the phone; a number he already keeps under another name is his to decide
   function fxContacts(body){
     var C=desk.d && desk.d.contacts || []; if(!C.length) return; body.appendChild(deskEl("h3","sec","אנשי קשר"));
@@ -6890,7 +6985,7 @@
       var v=rows[k](), hot=Array.isArray(v), b=fxBtn("","phrow"+(hot ? " hot" : ""),function(){ fxShow(k); }), t=deskEl("div"); b.dataset.k=k; t.appendChild(deskEl("b","",FXN[k])); var s=deskEl("span","",(hot ? v[0] : v) || (desk.fail || !stationOn() ? "המחשב בבית לא עונה" : "טוען…")); s.dir="auto"; t.appendChild(s); b.appendChild(fxIcon(k)); b.appendChild(t); body.appendChild(b); });
   }
   function fxShow(k, from){
-    var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if(fx.form) fxFormEnd(fx.form); fx.row=""; fx.more=fx.all=false; fx.open=k; shops.on= k==="shop" || k==="bot"; shops.form=""; if(shops.on){ shops.msg={}; shopsLoad(); } if(k==="cli") fxCliLoad();
+    var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if(fx.form) fxFormEnd(fx.form); fx.row=""; fx.more=fx.all=false; fx.open=k; shops.on= k==="shop" || k==="bot"; shops.form=""; if(shops.on){ shops.msg={}; shopsLoad(); } if(k==="cli"){ fxCliLoad(); fxBookLoad(); }
     dbg("desk", k==="shop" ? "shops" : "open "+k); document.body.classList.add("fxf"); f.hidden=false; fxFocus(true); f.scrollTop=0;
     if(r && r.width && f.animate){ var t=f.getBoundingClientRect(); f.animate([{ transform:"translate("+(r.left-t.left)+"px,"+(r.top-t.top)+"px) scale("+r.width/t.width+","+r.height/t.height+")", transformOrigin:"0 0", opacity:.2 },{ transform:"none", transformOrigin:"0 0", opacity:1 }],{ duration:460, easing:"cubic-bezier(.2,.8,.2,1)" }); }
     fxId("fxBack").focus({ preventScroll:true });
@@ -6995,15 +7090,10 @@
       fxDeals(body, G);
     }
     if(k==="cli"){
+      var tb=el("div","fchips fcltab"); [["mine","הלקוחות שלי"],["open","לידים פתוחים"]].forEach(function(x){ var b=fxBtn(x[1],"fchip",function(){ if(fx.form) fxFormEnd(fx.form); fx.row=""; fx.cliTab=x[0]; fxFocus(true); }); b.setAttribute("aria-pressed", (fx.cliTab||"mine")===x[0] ? "true" : "false"); tb.appendChild(b); }); body.appendChild(tb);
+      if((fx.cliTab||"mine")==="mine"){ fxBookPage(body); return; }
       var C=fx.cli; if(!C){ say(fx.cliFail ? "גיליון הלידים לא ענה." : fxWait("טוען…")); return; }
-      var ST=["חדש","בטיפול","פגישה נקבעה","ממתין למסמכים"], of=function(x){ return fx.moved[x.id]||x.status; }, cnt=ST.map(function(s){ return C.filter(function(x){ return of(x)===s; }).length; }); if(fx.stage<0){ fx.stage=0; cnt.some(function(n,i){ if(n){ fx.stage=i; return true; } return false; }); }
-      if(fx.form==="lead" || fx.form==="new") grid().appendChild(fx.form==="lead" ? fxLeadNew() : fxNewPerson()); else { var nw=el("div","facts"); nw.style.padding="0 0 16px"; nw.appendChild(fxBtn("לקוח חדש","fp go",function(){ fxFormGo("lead"); })); nw.appendChild(fxBtn("איש קשר חדש","fp",function(){ fxFormGo("new"); })); body.appendChild(nw); }
-      var tabs=el("div","fstages"); ST.forEach(function(s,i){ var t=fxBtn("","",function(){ fx.stage=i; fxFocus(true); }); t.appendChild(el("b","",String(cnt[i]))); t.appendChild(document.createTextNode(s)); t.setAttribute("aria-pressed", i===fx.stage ? "true" : "false"); tabs.appendChild(t); }); if(fxLd()) fxStages(body, ST.map(function(s,i){ return [s,cnt[i]]; })); body.appendChild(tabs); g=grid();
-      C.filter(function(x){ return of(x)===ST[fx.stage]; }).forEach(function(x){
-        if(fx.form==="l"+x.id){ g.appendChild(fxLeadForm(x)); return; }
-        var due=x.deadline ? fxDay(x.deadline) : "", late=!!x.deadline && x.deadline<today(), nx=ST[fx.stage+1], c=fxCard(late, x.task && due ? (late ? "באיחור, " : "")+due : "", x.name||x.phone, [[x.task ? "הצעד הבא: "+x.task : "אין צעד הבא רשום."],[[x.type, x.name && x.phone].filter(Boolean).join(", "),"q"]]); faceIn(c.querySelector("h3"),x.phone,x.name);
-        fxActs(c,[ fxBtn("הכן הודעה","fp go",function(){ fxAsk("תכין לי הודעת וואטסאפ ל"+(x.name||x.phone)+" שמקדמת את הטיפול, לפי מה שרשום בליד."); }), fxBtn("ערוך","fp",function(){ fxFormGo("l"+x.id); },"ערוך: "+(x.name||x.phone)), x.phone ? fxBtn("פתח שיחה","fp",function(){ fxWa(x.phone,""); }) : null, nx ? fxBtn("העבר: "+nx,"fp",function(){ fxMove(x,of(x),nx,c); }) : null ]); g.appendChild(c); });
-      if(!cnt[fx.stage]) say("אין לקוחות בשלב הזה."); fxContacts(body); var z=say("לפי הפעם האחרונה שפתחת את אפליקציית הלידים."); z.style.marginTop="22px";
+      fxCliPage(body, C); return;
     }
     if(k==="day"){
       var Ph=d.phone, two=el("div","ftwo"), A=el("div"), B=el("div"), n0=Date.now(), line=function(to, a1, text){ var r=el("div","frow"); if(a1) r.appendChild(el("i","",a1)); var s=el("span","",text); s.dir="auto"; s.style.textAlign="right"; r.appendChild(s); to.appendChild(r); }; two.appendChild(A); two.appendChild(B); body.appendChild(two);
