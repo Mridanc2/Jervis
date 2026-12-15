@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v226" />
+<meta name="jervis-build" content="v227" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4458,8 +4458,30 @@
         .then(function(d){ dbg("brain-home", "warm "+(d && d.ok ? (d.warm ? "was open" : "opened") : "no")); }, function(){});
     }catch(e){}
   }
+  // 15 December: "מה יש לי היום" was answered with a line of Hebrew in Latin letters, then "Wait, must be Hebrew script", then the answer.
+  // So text that opens without one Hebrew letter waits. When Hebrew comes and what stood before it is such a note, the note is dropped.
+  // English he asked for, a name of a song or an app, a number: all pass as they were.
+  var OWN_NOTE=/\b(?:must be|should be|needs? to be|has to be|write|reply|answer|respond|switch(?:ing)? to|use)\b[^\n]{0,24}\bhebrew\b|\bhebrew (?:script|letters|only)\b|(?:^|[\n.!?]\s*)(?:wait|oops|hold on|scratch that)\b\s*[,.:;\u2014\u2013-]/i;
+  function noteGateNew(out){
+    var held="", open=!isHe() || cfg.noteGate===false;
+    return {
+      push:function(s){
+        if(open){ out(s); return s; }
+        held+=s; var at=held.search(/[\u05d0-\u05ea]/);
+        if(at<0) return "";
+        open=true; var before=held.slice(0,at), all=held; held="";
+        if(OWN_NOTE.test(before)){ dbg("own-note", "dropped chars="+at); all=all.slice(at); }
+        out(all); return all;
+      },
+      end:function(){
+        if(open || !held) return ""; open=true; var all=held; held="";
+        if(/\bhebrew (?:script|letters|only)\b|\bmust be (?:in )?hebrew\b/i.test(all)){ dbg("own-note", "dropped whole chars="+all.length); return ""; }
+        out(all); return all;
+      }
+    };
+  }
   function claudeStream(body, onText, onTool, backup){
-    body.stream=true;
+    body.stream=true; var gates={};
     var sentAt=performance.now();
     // With the brain at home, the same request goes to his computer (Claude Code on his subscription) and the
     // same kind of answer comes back, so every action runs here on the phone exactly as it always did.
@@ -4490,16 +4512,16 @@
           if(ev.content_block.type==="thinking" || ev.content_block.type==="redacted_thinking") turnUse.th=(turnUse.th||0)+1;
           else if(!turnUse.t2) turnUse.t2=Math.round(performance.now()-sentAt);          // first words or first action, after any thinking
           if(onTool && ev.content_block.type==="tool_use"){ try{ onTool(); }catch(e){} }
-          if(ev.content_block.type==="text" && ev.content_block.text) onText(ev.content_block.text);
+          if(ev.content_block.type==="text"){ var g0=gates[ev.index]=noteGateNew(onText); if(ev.content_block.text) ev.content_block.text=g0.push(ev.content_block.text); }
         } else if(ev.type==="content_block_delta"){
           b=data.content[ev.index]; var dl=ev.delta; if(!b || !dl) return;
-          if(dl.type==="text_delta"){ b.text=(b.text||"")+dl.text; onText(dl.text); }
+          if(dl.type==="text_delta"){ var g1=gates[ev.index]; if(!g1){ b.text=(b.text||"")+dl.text; onText(dl.text); } else b.text=(b.text||"")+g1.push(dl.text); }
           else if(dl.type==="thinking_delta") b.thinking=(b.thinking||"")+dl.thinking;
           else if(dl.type==="signature_delta") b.signature=dl.signature;
           else if(dl.type==="input_json_delta") parts[ev.index]+=dl.partial_json;
           else if(dl.type==="citations_delta"){ if(!b.citations) b.citations=[]; b.citations.push(dl.citation); }
         } else if(ev.type==="content_block_stop"){
-          b=data.content[ev.index];
+          b=data.content[ev.index]; if(b && b.type==="text" && gates[ev.index]) b.text=(b.text||"")+gates[ev.index].end();
           if(b && (b.type==="tool_use" || b.type==="server_tool_use")){ try{ b.input=parts[ev.index] ? JSON.parse(parts[ev.index]) : (b.input||{}); }catch(e){ b.input={}; } }
         } else if(ev.type==="message_start"){
           var u=ev.message && ev.message.usage;
@@ -4524,6 +4546,7 @@
             raw.split("\n").forEach(function(line){ if(line.indexOf("data:")===0){ var ev=null; try{ ev=JSON.parse(line.slice(5)); }catch(e){} if(ev) handle(ev); } });
           }
           if(!x.done) return read();
+          data.content.forEach(function(c, i){ if(c && c.type==="text" && gates[i]) c.text=(c.text||"")+gates[i].end(); });      // cut off in the middle: nothing stays held
           // an empty text block is not allowed when the reply is sent back during a tool round
           data.content=data.content.filter(function(c){ return c && !(c.type==="text" && !c.text) && !(c.type==="thinking" && !c.signature); });
           return data;
@@ -5330,17 +5353,17 @@
   var DONE_NEVER=/(?:^|\s)ו?(?:תשלח|תכתוב|תרשום|תזכיר|תוסיף|תענה|תגיד|תתקשר|תחייג|תקבע|תמחק|תעדכן|תשנה|תזמין|תקנה|להגיד|לשלוח|לכתוב|כן|לא|תאשר)(?=\s|$)/;
   var DONE_ASK=/^(?:אז |ו)?(?:מה|כמה|מתי|איפה|מי|איך|האם|יש לי|יש)\s.*(?:היום|מחר|מחרתיים|הערב|הלילה|הבוקר|עכשיו|השבוע|החודש|אתמול|שלי|בחוץ|נשאר|נשארה|קורה|נשמע|המצב|השעה|התאריך|סוללה|מזג האוויר)\??$/;
   var DONE_FIXED=/^(?:מה (?:המצב|השעה|נשמע|קורה|איתך|שלומך|התאריך|מחכה לי|יש לי היום|יש לי מחר)|כמה סוללה(?: יש(?: לי)?| נשארה?(?: לי)?)?|כמה כסף נשאר|איפה האוטו|איפה חניתי|לילה טוב|בוקר טוב|צהריים טובים|ערב טוב|תודה(?: רבה)?|מי שר|איזה שיר זה)$/;
-  var DONE_DO=/^(?:תפתח|תסגור|תציג|תראה|תפעיל|תדליק|תכבה|תנגן|תשים|תעצור|תקרא|קח אותי|תנווט)\s(?:לי )?(?:את )?(?:\S+\s){0,2}\S+$/;
+  var DONE_DO=/^(?:(?:תפתח|תסגור|תציג|תראה|תפעיל|תדליק|תכבה)\s(?:לי )?(?:את )?ה?(?:לידים|יומן|משימות|לוח|הגדרות|תיבה|לקוחות|עסקאות|חלונות|חלון|מסך|פנס|מוזיקה|מצלמה|גלריה|מחשבון|ספוטיפיי|ווייז|וייז|ווטסאפ|וואטסאפ|יוטיוב|מפות|כרום|ג'ימייל|מייל|סוכנים)(?: במחשב| בפלאפון| בטלפון)?|קח אותי (?:הביתה|לעבודה|למשרד))$/;
   var DONE_TAIL=/(?:^|\s)(?:בבקשה|תודה|וזהו|זהו)$/;
   var breath=0;
   function saidAll(s){
-    if(cfg.doneEnd===false || inApp) return false;
+    if(cfg.doneEnd===false) return false;
     s=s.replace(/[.,!?]+$/,"").replace(DONE_NAME,"").trim();
     var n=s ? s.split(" ").length : 0;
     if(!n || n>=12 || DONE_NEVER.test(s)) return false;
     if(DONE_FIXED.test(s) || DONE_ASK.test(s)) return true;
     if(n>=2 && DONE_TAIL.test(s)) return true;
-    return n>=2 && DONE_DO.test(s) && !/(?:^|\s)(?:את|לי|אותי|ל|ה|שיר|מוזיקה|הודעה|הודעות|מייל|מיילים)$/.test(s);
+    return DONE_DO.test(s);
   }
   function endPause(text, flow){
     var s=String(text||"").replace(/\s+/g," ").trim();
