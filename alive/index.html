@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v223" />
+<meta name="jervis-build" content="v224" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -385,6 +385,21 @@
   .dkacts{display:flex;gap:8px;margin-top:11px} body:is(.desk,.fxph) .dkacts button{flex:1;min-height:44px;background:rgb(255 255 255/.09);border:0;border-radius:22px;color:#eef6fb;font-size:16px;cursor:pointer} body:is(.desk,.fxph) .dkacts button.on{background:rgb(var(--h));color:#0a0d14;font-weight:600} body:is(.desk,.fxph) .dkacts button:hover{filter:brightness(1.2)}
   .dkag{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:16px} .dkag::before{content:"";width:9px;height:9px;border-radius:50%;background:rgb(var(--h)/.35);flex:none} .dkag.working::before{background:#fff;box-shadow:0 0 10px #fff} .dkag.waits::before{background:var(--warn);box-shadow:0 0 10px var(--warn)} .dkag b{font-weight:500} .dkag span{color:var(--soft);font-size:15px}
   body:is(.desk,.fxph) .dks button.sm{margin-inline-start:auto;min-height:38px;background:rgb(255 255 255/.09);border:0;border-radius:19px;color:#eef6fb;font-size:15px;padding:4px 14px;cursor:pointer} body:is(.desk,.fxph) .dks button.sm:hover{background:rgb(var(--h)/.32)}
+  .face{flex:none!important;width:var(--fs)!important;height:var(--fs)!important;min-width:0!important;max-width:none!important;aspect-ratio:1}   /* contact pictures stayed stretched by .frow>span (his picture 15 Dec 2026) */
+  #fxShop .fsh:has(>#dkCrew1){grid-column:1/-1;order:-1} #fxShop #dkReq{order:-2}
+  .crewbox{position:relative} .crewbox>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} #crewMap{z-index:0} #crewDots{z-index:2} .crewtop{position:relative;height:230px} body.fxph .crewtop{height:180px}
+  .crewlb,.crewla{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:1} .crewla{left:70%;top:184px;font-size:14px;letter-spacing:.3em;color:#7fe3ff} .crewlb{left:38%;top:162px} .crewlb b{display:block;color:#ffd34a;font-size:15px;font-weight:700} .crewlb span{font-size:13px;color:var(--soft)}
+  body.fxph .crewla{left:75%;top:146px;font-size:12px} body.fxph .crewlb{left:32%;top:126px}
+  .dkcrew.map{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;position:relative;z-index:1}
+  .dkcrew.map .dkag{position:relative;display:block!important;flex:none!important;padding:16px 16px 22px!important;border-radius:16px!important;background:linear-gradient(180deg,rgba(22,48,68,.82),rgba(8,20,32,.82))!important;border:1.2px solid rgba(127,227,255,.18);min-height:116px;box-sizing:border-box;opacity:.6;transition:opacity .4s,box-shadow .4s}
+  #fxShop .dkcrew.map .dkag::before{display:none} .dkcrew.map .dkme{padding-inline-start:40px} .dkcrew.map .dkme>div{padding-inline-end:78px} #fxShop .dkcrew.map .dkme p:not(.r):not(.w):not(.g):not(.x){display:none} #fxShop .dkcrew.map .dkme p{font-size:14px} .dkcrew.map .dkme>div span{display:none} #fxShop .dkcrew.map .dkme>div b{font-size:17px;font-weight:700;color:#fff}
+  .dkcrew.map .dkag.working{opacity:1;border-color:var(--ag);box-shadow:0 0 22px color-mix(in srgb,var(--ag) 50%,transparent)} .dkcrew.map .dkag.waits{opacity:1;border-color:var(--warn)} .dkcrew.map .dkag.done{opacity:1;border-color:rgba(110,231,168,.55)}
+  .dkcrew.map .chip{position:absolute;top:13px;left:14px;font-size:13px;font-weight:700;padding:2px 11px;border-radius:12px;border:1px solid currentColor;color:var(--soft);background:rgba(143,179,201,.08)}
+  .dkcrew.map .working .chip{color:var(--ag);background:rgba(255,255,255,.06)} .dkcrew.map .waits .chip{color:var(--warn)} .dkcrew.map .done .chip{color:#6ee7a8;background:rgba(110,231,168,.12)}
+  .dkcrew.map .crbar{position:absolute;left:16px;right:16px;bottom:10px;height:4px;border-radius:2px;background:rgba(127,227,255,.10);overflow:hidden} .dkcrew.map .crbar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:0;border-radius:2px;background:var(--ag)}
+  .dkcrew.map .done .crbar::after{width:100%;background:#6ee7a8} .dkcrew.map .waits .crbar::after{width:100%;background:var(--warn);opacity:.6} .dkcrew.map .working .crbar::after{width:40%;animation:crewrun 1.6s linear infinite}
+  @keyframes crewrun{from{transform:translateX(-100%)}to{transform:translateX(250%)}} @media (prefers-reduced-motion:reduce){.dkcrew.map .working .crbar::after{animation:none;width:100%}}
+  .dkcrew.map .dkag>button{margin-top:10px}
   .dkcrew{display:flex;flex-wrap:wrap;gap:8px} .dkcrew .dkag{--ag:#bdd5e0;padding:7px 14px;border-radius:20px;background:color-mix(in srgb,var(--ag) 17%,transparent)} #fxShop .dkag::before{width:12px;height:12px;background:var(--ag)} #fxShop .dkag b{color:color-mix(in srgb,var(--ag) 78%,#fff)} #fxShop .dkag.working::before{box-shadow:0 0 12px 3px var(--ag)} #fxShop .dkag.waits{box-shadow:inset 0 0 0 2px var(--warn)} .dkcrew .dkag.busy{flex:1 0 100%;box-sizing:border-box}
   .dkit{padding:10px 0} .dkit .t{overflow-wrap:anywhere;font-size:16px;direction:ltr;text-align:left;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden} .dkit .n button{margin-inline-start:auto} .dkit .n{display:flex;gap:14px;align-items:center;color:var(--soft);font-size:15px;margin-top:4px} .dkit .n b{font-weight:500;font-size:17px;color:#eef6fb}
   .dkbig{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap} .dkbig b{font-size:50px;font-weight:400;line-height:1} .dkbig span{color:var(--soft);font-size:16px}
@@ -6666,7 +6681,10 @@
         mr.appendChild(fxBtn(fx.may ? "הסתר" : "הצג","fp",function(){ fx.may=!fx.may; fxFocus(true); })); mr.appendChild(fxBtn(maybe.length===1 ? "סמן בוצע" : "סמן הכול בוצע","fp",function(){ fxAllDone(maybe,"done"); })); body.appendChild(mr);
         if(fx.may) fxByPerson(maybe).forEach(function(l){ var x=l[0]; if(l.length>1) body.appendChild(fxPersonRow(l)); else if(fx.form==="p"+x.id) body.appendChild(fxPromForm(x)); else body.appendChild(fxPromRow(x, true)); });
       }
-      var Z=P.aside||[]; if(Z.length){ sec("נדחו וסומנו"); Z.forEach(function(x){ var r=el("div","frow"); r.appendChild(el("span","",(x.name||x.phone ? (x.name||x.phone)+": " : "")+x.what+" ("+({ done:"בוצע", drop:"לא רלוונטי" }[x.do]||"נדחה ל-"+fxDay(x.until).replace(/^היום$/,"להיום"))+")")); r.appendChild(fxBtn("החזר","fp",function(){ fxMark(x,"back"); },"החזר: "+x.what)); body.appendChild(r); }); }
+      var Z0=P.aside||[], Z=cfg.asideAll ? Z0 : Z0.filter(function(x){ return x.do==="later" || !x.at || Date.now()-x.at<2*864e5; }), Zold=Z0.length-Z.length;   // only the last two days; older marks stay saved (his complaint 15 Dec 2026)
+      if(!Z.length && Zold) sec("נדחו וסומנו");
+      if(Z.length){ sec("נדחו וסומנו"); Z.forEach(function(x){ var r=el("div","frow"); r.appendChild(el("span","",(x.name||x.phone ? (x.name||x.phone)+": " : "")+x.what+" ("+({ done:"בוצע", drop:"לא רלוונטי" }[x.do]||"נדחה ל-"+fxDay(x.until).replace(/^היום$/,"להיום"))+")")); r.appendChild(fxBtn("החזר","fp",function(){ fxMark(x,"back"); },"החזר: "+x.what)); body.appendChild(r); }); }
+      if(Zold) body.appendChild(el("p","fnote",Zold===1 ? "עוד אחד ישן יותר שמור, לא מוצג." : "עוד "+Zold+" ישנים יותר שמורים, לא מוצגים."));
       var e=say("נקרא "+(P.read_at ? "ב-"+P.read_at : "עוד לא")+" מהשיחות הפרטיות של 14 הימים האחרונים"+(P.app_read_at ? " ומהמשימות באפליקציית הלידים" : "")+". הקלטות וקבוצות לא נקראות."); e.style.marginTop="22px";
     }
     if(k==="msg"){
@@ -6803,6 +6821,40 @@
     shops.busy=true; shops.at=Date.now();
     station("/shops/look", { fresh:!!fresh }, 60000).then(function(d){ shops.busy=false; shops.fail=!(d && d.ok); if(d && d.ok) shops.d=d; shopsDraw(); fxBoards(); if(fx.ph && fx.open==="all") fxFocus(); }, function(){ shops.busy=false; shops.fail=true; shopsDraw(); fxBoards(); });
   }
+  // The team as in the demo video: dotted balls and streams drawn on two canvases (behind the cards and over them). Draws only while seen.
+  var crew={ raf:0, last:0 }, CREW_P=(function(){ function mk(n){ var p=[], g=Math.PI*(3-Math.sqrt(5)); for(var i=0;i<n;i++){ var y=1-(i/(n-1))*2, r=Math.sqrt(1-y*y), th=g*i; p.push([Math.cos(th)*r,y,Math.sin(th)*r]); } return p; } return { big:mk(900), small:mk(170) }; })();
+  function crewHex(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
+  function crewOrb(X, cx, cy, R, t, kind, amp){
+    var rot=t*0.5, tilt=0.35, cs=Math.cos(rot), sn=Math.sin(rot), ct=Math.cos(tilt), st=Math.sin(tilt), P=R>30 ? CREW_P.big : CREW_P.small, L=function(p,q,u){ return [p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,p[2]+(q[2]-p[2])*u]; };
+    var c0=kind==="atlas" ? [127,227,255] : kind==="echo" ? [255,211,74] : kind, g=X.createRadialGradient(cx,cy,0,cx,cy,R*1.6); g.addColorStop(0,"rgba("+c0.join(",")+",0.12)"); g.addColorStop(1,"rgba(0,0,0,0)"); X.fillStyle=g; X.fillRect(cx-R*1.7,cy-R*1.7,R*3.4,R*3.4);
+    for(var i=0;i<P.length;i++){ var x=P[i][0], y=P[i][1], z=P[i][2], w=1+amp*(0.09*Math.sin(3*x+t*3.1)+0.07*Math.sin(4*y-t*2.3)+0.05*Math.sin(5*z+t*4)); x*=w; y*=w; z*=w;
+      var x2=x*cs+z*sn, z2=-x*sn+z*cs, y2=y*ct-z2*st; z2=y*st+z2*ct; var d=(z2+1.3)/2.3, m=(1+y)/2, col;
+      if(kind==="atlas"){ col=m<0.5 ? L([120,235,255],[120,140,255],m*2) : L([120,140,255],[255,214,90],(m-0.5)*2); var sx=Math.max(0,x2); col=L(col,[240,130,215],Math.min(0.75,sx*sx*0.9+(Math.abs(y)<0.4 ? 0.15 : 0))); }
+      else if(kind==="echo"){ var u=(x+1)/2; col=[0,1,2].map(function(j){ return [255,211,74][j]*(1-m)*(1-u)+[255,179,71][j]*m+[255,241,176][j]*(1-m)*u; }); }
+      else col=L(kind,[255,255,255],Math.max(0,(1-m)*0.5));
+      X.fillStyle="rgba("+Math.round(col[0])+","+Math.round(col[1])+","+Math.round(col[2])+","+(0.35+0.65*d).toFixed(2)+")"; var s=Math.max(1,Math.min(3.2,(0.8+1.6*d)*R/62)); X.fillRect(cx+x2*R-s/2,cy+y2*R-s/2,s,s); }
+  }
+  function crewStream(X, x1, y1, x2, y2, bend, t, col, k, n){
+    if(k<=0) return; var P=function(u){ var mx=(x1+x2)/2, my=(y1+y2)/2+bend; return [(1-u)*(1-u)*x1+2*(1-u)*u*mx+u*u*x2,(1-u)*(1-u)*y1+2*(1-u)*u*my+u*u*y2]; };
+    X.save(); X.globalAlpha=0.18*k; X.strokeStyle=col; X.lineWidth=1; X.beginPath(); for(var u=0;u<=1.001;u+=0.05){ var p=P(u); if(u) X.lineTo(p[0],p[1]); else X.moveTo(p[0],p[1]); } X.stroke();
+    for(var i=0;i<n;i++){ var v=(t*0.55+i/n)%1, q=P(v); X.globalAlpha=k*Math.sin(v*Math.PI); X.fillStyle=col; X.beginPath(); X.arc(q[0],q[1],2.2,0,7); X.fill(); } X.restore();
+  }
+  function crewGo(){ if(!crew.raf) crew.raf=requestAnimationFrame(crewFrame); }
+  function crewFrame(now){
+    crew.raf=0; var c1=document.getElementById("crewMap"), c2=document.getElementById("crewDots"); if(!c1 || !c2 || !c1.isConnected || !c1.offsetParent || document.hidden) return;
+    var still=matchMedia("(prefers-reduced-motion: reduce)").matches; if(!still) crew.raf=requestAnimationFrame(crewFrame); if(!still && now-crew.last<33) return; crew.last=now;
+    var box=c1.parentNode, dpr=Math.min(2,window.devicePixelRatio||1), Wc=box.clientWidth, Hc=box.clientHeight, t=still ? 0 : now/1000;
+    [c1,c2].forEach(function(c){ if(c.width!==Math.round(Wc*dpr) || c.height!==Math.round(Hc*dpr)){ c.width=Math.round(Wc*dpr); c.height=Math.round(Hc*dpr); } });
+    var A=c1.getContext("2d"), D=c2.getContext("2d"); [A,D].forEach(function(X){ X.setTransform(dpr,0,0,dpr,0,0); X.clearRect(0,0,Wc,Hc); });
+    var top=box.querySelector(".crewtop"), th=top ? top.offsetHeight : 230, sm=document.body.classList.contains("fxph"), AX=Wc*(sm ? 0.75 : 0.70), EX=Wc*(sm ? 0.32 : 0.38), OY=th*(sm ? 0.36 : 0.40), AR=sm ? 42 : 62, ER=sm ? 32 : 46;
+    var cards=[].slice.call(box.querySelectorAll(".dkag")), br=box.getBoundingClientRect(), any=cards.some(function(c){ return c.classList.contains("working") || c.classList.contains("waits"); });
+    crewOrb(A,AX,OY,AR,t,"atlas",0.35); crewStream(A,AX-AR,OY,EX+ER,OY,-26,t,"#ffd34a",any ? 1 : 0.35,any ? 9 : 4); crewOrb(A,EX,OY,ER,t*1.2,"echo",any ? 0.7 : 0.3);
+    cards.forEach(function(c,i){ var r=c.getBoundingClientRect(), x=r.left-br.left, y=r.top-br.top, col=getComputedStyle(c).getPropertyValue("--ag").trim(), ok=/^#[0-9a-f]{6}$/i.test(col), rgb=ok ? crewHex(col) : [189,213,224],
+      k=c.classList.contains("working") ? 1 : c.classList.contains("waits") ? 0.7 : c.classList.contains("done") ? 0.35 : 0.12;
+      crewStream(A,EX,OY+ER+8,x+r.width/2,y-3,40,t+i*0.13,ok ? col : "#bdd5e0",k,k>=0.7 ? 6 : k>0.2 ? 3 : 0);
+      crewOrb(D,x+r.width-30,y+30,13,t*(k===1 ? 2 : 0.6)+i,rgb,k===1 ? 0.9 : 0.2); });
+  }
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) crewGo(); }); setInterval(crewGo, 2000);
   function shopsBusy(){ var d=shops.d; return !!d && (d.requests.length>0 || d.rooms.some(function(r){ return r.agents.some(function(a){ return a.status!=="idle"; }); })); }
   function shopsDraw(){
     if(!shops) return;
@@ -6830,14 +6882,19 @@
     [0].forEach(function(i){
       var r=d && d.rooms[i], key="crew"+(i+1), b=box("dkCrew"+(i+1), "הצוות"); if(!r || shops.fail){ none(b,""); return; }
       if(!r.agents.length){ say(b, "אין מידע על הסוכנים כרגע."); return; }
-      var w=el("div","dkcrew"); r.agents.forEach(function(a){
+      var map=cfg.crewMap!==false, mgr=r.agents.filter(function(a){ return a.manager; })[0], w=el("div","dkcrew"+(map ? " map" : "")), mw=null;
+      if(map){ mw=el("div","crewbox"); var c1=el("canvas"), c2=el("canvas"), top=el("div","crewtop"), lb=el("div","crewlb"); c1.id="crewMap"; c2.id="crewDots"; c1.setAttribute("aria-hidden","true"); c2.setAttribute("aria-hidden","true"); mw.appendChild(c1);
+        top.setAttribute("role","img"); top.setAttribute("aria-label","אטלס מעביר את העבודה ל-"+(mgr ? mgr.name : "ECHO")+", והוא מחלק אותה לצוות"); lb.appendChild(el("b","",mgr ? mgr.name : "ECHO")); lb.appendChild(el("span","",mgr && mgr.status==="working" ? "עובד עכשיו" : mgr && mgr.status==="waits" ? "מחכה לבוס" : "הבוס · מחלק את העבודה")); top.appendChild(lb); top.appendChild(el("div","crewla","A · T · L · A · S")); mw.appendChild(top); mw.appendChild(w); mw.appendChild(c2); }
+      r.agents.forEach(function(a){
+        if(map && a.manager && a.status==="idle") return;
         var x=fxTint(a, el("div","dkag "+a.status+(a.status!=="idle" ? " busy" : ""))); var t=el("div","dkme"), hd=el("div"), s=[]; hd.appendChild(el("b","",a.name)); if(a.manager) s.push("מנהל"); s.push(a.status==="working" ? "עובד"+(a.minutes ? " "+a.minutes+" דק׳" : "") : a.status==="waits" ? "מחכה לבוס" : "פנוי"); hd.appendChild(el("span","",s.join(" · "))); t.appendChild(hd);
         if(a.role) t.appendChild(el("p","r",a.role+"."));
         if(a.doing){ var nw=el("p","w","עכשיו: "+a.doing+(a.silent ? ". אין עדכון "+a.silent+" דקות" : "")); nw.dir="auto"; t.appendChild(nw); }
         var B=a.brought; if(B){ var bd=new Date(B.at), good=B.state==="result", bp=el("p",good ? "g" : B.state==="blocked" || B.state==="failed" || B.state==="stopped" ? "x" : "",(good ? "הביא ב-" : "עבודה אחרונה, ")+bd.getDate()+"."+(bd.getMonth()+1)+": "+(B.files && B.files.length ? B.files.join(", ") : B.why || "לא ידוע")); bp.dir="auto"; t.appendChild(bp); } else t.appendChild(el("p","","עוד לא רשומה לו עבודה."));
         x.appendChild(t);
+        if(map){ var B2=a.brought, dn=a.status==="idle" && !!B2 && B2.state==="result" && new Date(B2.at).toDateString()===new Date().toDateString(); if(dn) x.classList.add("done"); x.appendChild(el("span","chip", a.status==="working" ? "עובד" : a.status==="waits" ? "מחכה" : dn ? "✓ סיים" : "פנוי")); x.appendChild(el("i","crbar")); }
         if(a.status!=="idle") x.appendChild(press("עצור","sm",function(y){ y.disabled=true; dbg("shops","screen stop"); station("/shops/stop", { agent:a.id }, 30000).then(function(r){ tell(key, r); }, away(key)); })); w.appendChild(x); });
-      b.appendChild(w); var J=r.last_job; if(J) say(b, "עבודה אחרונה"+(J.by ? " של "+J.by : "")+": "+shopsJob(J)+", "+new Date(J.at).toLocaleDateString("he-IL",{ day:"numeric", month:"numeric" })+" "+hm(new Date(J.at)));
+      b.appendChild(map ? mw : w); if(map) crewGo(); var J=r.last_job; if(J) say(b, "עבודה אחרונה"+(J.by ? " של "+J.by : "")+": "+shopsJob(J)+", "+new Date(J.at).toLocaleDateString("he-IL",{ day:"numeric", month:"numeric" })+" "+hm(new Date(J.at)));
       if(J && J.answer){ var A=el("div","dktext",J.answer); A.dir="auto"; A.style.maxHeight="16em"; A.hidden=!shops["a"+key]; var tg=press(A.hidden ? "הצג תשובה" : "הסתר תשובה","sm",function(){ shops["a"+key]=!shops["a"+key]; shopsDraw(); }); b.lastChild.appendChild(document.createTextNode(" ")); b.lastChild.appendChild(tg); b.appendChild(A); }
       if(shops.msg[key]) say(b, shops.msg[key], "dkold");
       var free=/^free/i.test(d.turn) || /^ATLAS/.test(d.turn), acts=el("div","dkacts");
