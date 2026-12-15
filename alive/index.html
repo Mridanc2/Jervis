@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v219" />
+<meta name="jervis-build" content="v220" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2292,7 +2292,8 @@
     "whatsapp signed out":["the link to his WhatsApp","new WhatsApp messages are not read; if it does not come back, WhatsApp must be linked again from his phone"],
     "ears":["your good hearing at home","you hear him through the phone's own, less exact hearing"],
     "voice":["your voice at home","you speak in another voice"],
-    "backup":["the nightly backup of your memory and programs","if the computer's disk dies, what was added since is lost"] };
+    "backup":["the nightly backup of your memory and programs","if the computer's disk dies, what was added since is lost"],
+    "plan":["his Claude plan this week","90% or more of this week's allowance is used: the jobs that run without him (lessons at night, reading promises, the maybe-done check) wait; talking with him goes on"] };
   function sinceWhen(ms){
     if(!(ms>0)) return "unknown";
     var d=new Date(ms), t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
@@ -2309,6 +2310,9 @@
       if(!Array.isArray(home.parts)) unknown.push("the parts inside the home computer");
       else home.parts.forEach(function(p){
         var w=HOME_PARTS[p.name]||[String(p.name||""),""];
+        if(p.name==="plan"){ var pct=Math.round(Number(p.used)||0), ren=p.resets>0 ? sinceWhen(p.resets).replace("today","today at") : "unknown";
+          if(p.up){ fine.push(w[0]+" ("+pct+"% used, renews "+ren+(pct>=80 ? "; from 80% the jobs without him run less" : "")+")"); return; }
+          broken.push({ what:w[0]+" ("+pct+"% used)", since:"this week", means:w[1], comes_back:"when the allowance renews, "+ren }); return; }
         if(p.up){ fine.push(w[0]); return; }
         var self= p.name!=="whatsapp signed out" && p.name!=="backup" && home.guard_working && !p.gave_up;
         broken.push({ what:w[0], since:sinceWhen(p.last_up), means:w[1], comes_back: self ? "the home computer restarts it by itself within about ten minutes" : p.name==="whatsapp signed out" ? "sometimes by itself; otherwise he links it again" : "not by itself; it has to be looked at in the computer chat" });
