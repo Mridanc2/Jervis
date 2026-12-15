@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v231" />
+<meta name="jervis-build" content="v232" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4428,6 +4428,8 @@
       if(inp.what==="brightness") return inp.auto ? "הבהירות אוטומטית." : (out.level>=0 ? out.level+" אחוז." : "");
       if(inp.what==="timer"){ var q=+inp.seconds||0; return q===60 ? "טיימר לדקה." : q%60===0 && q<3600 ? "טיימר ל-"+(q/60)+" דקות." : q<60 ? "טיימר ל-"+q+" שניות." : ""; }
     }
+    if(cfg.ledger!==false && n==="leads_task_add") return "הוספתי את המשימה.";
+    if(cfg.ledger!==false && n==="leads_update") return "עדכנתי.";
     if(n==="music") return ({ next:"עברתי הלאה.", previous:"חזרתי אחורה.", pause:"עצרתי.", play:"ממשיך." })[inp["do"]]||"";
     if(n==="phone_close") return "סגרתי.";
     if(n==="pc_volume") return inp.mute===true ? "המחשב מושתק." : inp.mute===undefined && inp.level>=0 ? inp.level+" אחוז במחשב." : "";
@@ -4565,6 +4567,8 @@
   // So text that opens without one Hebrew letter waits. When Hebrew comes and what stood before it is such a note, the note is dropped.
   // English he asked for, a name of a song or an app, a number: all pass as they were.
   var OWN_NOTE=/\b(?:must be|should be|needs? to be|has to be|write|reply|answer|respond|switch(?:ing)? to|use)\b[^\n]{0,24}\bhebrew\b|\bhebrew (?:script|letters|only)\b|(?:^|[\n.!?]\s*)(?:wait|oops|hold on|scratch that)\b\s*[,.:;\u2014\u2013-]/i;
+  var foreignText="", foreignOk=false;        // what was held back in this step; and whether English may pass now
+  function allForeign(s){ return cfg.hebOnly!==false && isHe() && !/[\u05d0-\u05ea]/.test(s) && (String(s).replace(/https?:\S+/g,"").match(/[A-Za-z][A-Za-z'\u2019]+/g)||[]).length>=3; }
   function noteGateNew(out){
     var held="", open=!isHe() || cfg.noteGate===false;
     return {
@@ -4579,6 +4583,7 @@
       end:function(){
         if(open || !held) return ""; open=true; var all=held; held="";
         if(/\bhebrew (?:script|letters|only)\b|\bmust be (?:in )?hebrew\b/i.test(all)){ dbg("own-note", "dropped whole chars="+all.length); return ""; }
+        if(!foreignOk && allForeign(all)){ foreignText=all; dbg("english", "held chars="+all.length); return ""; }
         out(all); return all;
       }
     };
@@ -4772,7 +4777,7 @@
       });
       return true;
     }
-    var plainCache=false, headDone=false, headBuf="", faced=false, hopSaid="", fast=false, quick="", acked=false, over=false, proving=false, proved=false, firstReply="", proofSaid="";
+    var plainCache=false, headDone=false, headBuf="", faced=false, hopSaid="", fast=false, quick="", acked=false, over=false, proving=false, proved=false, firstReply="", proofSaid="", translated=false;
     // He already said his line and the action went through: there is nothing left to ask the brain, so the
     // second request, two or three seconds of silence, is not made. Only for notes nothing comes back from,
     // and for a few actions whose success is plain; anything else, or a failure, takes the usual second step.
@@ -4826,7 +4831,7 @@
     function send(){
       if(born!==showKill) return;
       showDrop=function(){ over=true; try{ thinking.remove(); }catch(e){} var l=history[history.length-1]; if(l && l.role==="user") history.pop(); };
-      headDone=false; headBuf=""; hopSaid=""; if(!plainCache) warmAt=Date.now();
+      foreignText=""; foreignOk=translated; headDone=false; headBuf=""; hopSaid=""; if(!plainCache) warmAt=Date.now();
       turnUse.m=(useModel.match(/haiku|sonnet|opus/)||["?"])[0].charAt(0);
       var body={ model:useModel, max_tokens:4096, system:sysNow, messages: (plainCache || hops===0) ? turn : marked(turn) };
       if(plainCache) body.system=sysNow.map(function(b){ return b.cache_control ? Object.assign({}, b, { cache_control:{ type:"ephemeral" } }) : b; });
@@ -4940,7 +4945,7 @@
                 fast=true; quick=dones.join(" "); streamed=true; markText(); if(voice) voice.push(quick);
                 dbg("fast-done", uses.map(function(b){ return b.name; }).join(",")+" own line"); finish(); return;
               }
-              turn.push({role:"assistant", content:data.content});
+              turn.push({role:"assistant", content:data.content.filter(function(b){ return b.type!=="text" || String(b.text||"").trim(); })});
               turn.push({role:"user", content:results});
               dropOldPages(turn);
               if(live) live+=" ";
@@ -4948,6 +4953,12 @@
             });
             return;
           }
+        }
+        if(foreignText && !translated && data.stop_reason==="end_turn" && !clean(hopSaid).trim()){
+          translated=true; dbg("english", "asked for Hebrew");
+          turn.push({role:"assistant", content:foreignText});
+          turn.push({role:"user", content:"[From the app, not his words.] Your last reply was in English and he did not hear it. Say the same thing now in Hebrew, in your usual short way, without mentioning this. Only if he himself asked for English words, give the same reply again."});
+          send(); return;
         }
         // He said a thing was done, and in this whole request no action was carried out. Words are not deeds:
         // one silent step back to the brain, to do it now or to take the words back. (Reports of 4 December:
