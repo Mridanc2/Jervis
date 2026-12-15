@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v228" />
+<meta name="jervis-build" content="v229" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -957,10 +957,18 @@
   // What he is told about the present, in two parts. "slow" stays the same from one sentence to the next
   // (what he remembers, tasks, lists, calendar), so it is sent once and then read at the reduced price;
   // "fast" changes every turn (the hour, messages, what was just done) and is always sent in full.
+  function dayName(d){ return d.toLocaleString("en-GB",{ weekday:"long", day:"numeric", month:"long" }); }
+  function dayKey(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+  function afterMidnight(d){
+    if(cfg.lateNight===false || d.getHours()>=5) return "";
+    var nx=new Date(d.getTime()); nx.setDate(nx.getDate()+1);
+    return "IT IS AFTER MIDNIGHT and his day has not ended yet. When he says tomorrow, the morning, or an hour of the morning, he means the day that has already begun: "+dayName(d)+" ("+dayKey(d)+"), not "+dayName(nx)+". The day after tomorrow is then "+dayKey(nx)+". This holds for reminders, the calendar, messages for later and tasks. If he names a weekday or a date, go by that.";
+  }
   function memParts(){
     taskIds();
     var out=[], slow=[], open=mem.tasks.filter(function(t){ return !t.done; });
     out.push("Right now it is "+new Date().toLocaleString("en-GB",{weekday:"long", day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"})+" where "+cfg.name+" is.");
+    var lateN=afterMidnight(new Date()); if(lateN) out.push(lateN);
     out.push(prevSeen ? "You last spoke "+ago(prevSeen)+"; this is conversation number "+mem.sessions+"." : "This is your first conversation together.");
     if(mem.facts.length) slow.push("What you remember about them: "+mem.facts.slice(-60).map(function(f){ return "["+f.d+"] "+f.text; }).join(" | ")+".");
     if(open.length) slow.push("Their open tasks and reminders, each with its number: "+open.map(function(t){ return "#"+t.id+" "+t.text+(t.due?" (due "+t.due+")":"")+(t.note?" [where it stands: "+t.note+"]":""); }).join(" | ")+". Act on a task by its number, and when you report what you did, go by the count the tool returned, never by a guess.");
@@ -1981,7 +1989,7 @@
   function whenText(ms){ return new Date(ms).toLocaleString(isHe() ? "he-IL" : "en-GB", { weekday:"short", day:"numeric", month:"numeric", hour:"2-digit", minute:"2-digit" }); }
   var REMINDER_TOOLS=[
     { name:"reminder_set", description:"Set a reminder for an exact moment. It reaches him as a notification on his phone at that time, even when you are closed. Use it whenever he says 'remind me at...' or 'in an hour...', and for anything of his that has a clock time. Work the moment out yourself from the current date and time you were given.",
-      input_schema:{ type:"object", properties:{ text:strProp("What to remind him of, in his language, as he will read it"), at:strProp("The local date and time, as YYYY-MM-DDTHH:MM") }, required:["text","at"] } },
+      input_schema:{ type:"object", properties:{ text:strProp("What to remind him of, in his language, as he will read it"), at:strProp("The local date and time, as YYYY-MM-DDTHH:MM"), sure:{ type:"boolean", description:"Only after this tool asked about the day, and he really named that later day" } }, required:["text","at"] } },
     { name:"reminder_list", description:"The reminders that are still waiting, with their numbers and times.",
       input_schema:{ type:"object", properties:{} } },
     { name:"reminder_cancel", description:"Cancel a waiting reminder by its number.",
@@ -1998,19 +2006,26 @@
       if(!text) return { error:"Say what the reminder is about." };
       if(!at || isNaN(at)) return { error:"The time must look like 2026-12-03T08:30." };
       if(at<Date.now()-60000) return { error:"That moment has already passed. It is now "+new Date().toString().slice(0,21)+"." };
+      var nowD=new Date(), atD=new Date(at), nextD=new Date(nowD.getTime()); nextD.setDate(nextD.getDate()+1);
+      if(cfg.lateNight!==false && nowD.getHours()<5 && dayKey(atD)===dayKey(nextD) && inp.sure!==true){
+        dbg("reminder", "day asked at="+dayKey(atD)+"T"+hm(atD));
+        return { error:"NOT SET YET. It is after midnight: today is already "+dayName(nowD)+" and this is for "+dayName(atD)+", a whole day later. If he said tomorrow or the morning, he means "+dayKey(nowD)+": call again with that date. Only if he really named "+dayName(atD)+", call again with sure:true." };
+      }
       var r={ id:mem.remSeq=(mem.remSeq||0)+1, text:text.slice(0,200), at:at, fired:false };
       list.push(r); if(list.length>100) mem.reminders=list.slice(-100);
       memSave();
       if(hasAlerts){ try{ window.NovaNative.alarmSet("r"+r.id, String(at), L("Atlas · reminder","אטלס · תזכורת"), r.text, false); }catch(e){
         mem.reminders=(mem.reminders||[]).filter(function(x){ return x!==r; }); memSave(); dbg("truth", "reminder refused by the phone");
         return { error:"The phone did not take the reminder, so it was NOT set. Tell him." }; } }
-      return { set:true, id:r.id, at:whenText(at), reaches_him: hasAlerts ? "as a phone notification at that time" : "only while this page is open, because this is not the Atlas app" };
+      dbg("reminder", "set #"+r.id+" at="+dayKey(atD)+"T"+hm(atD));
+      return { set:true, id:r.id, at:whenText(at), day: dayKey(atD)===dayKey(nowD) ? "today" : (dayKey(atD)===dayKey(nextD) ? "tomorrow" : dayName(atD)), reaches_him: hasAlerts ? "as a phone notification at that time" : "only while this page is open, because this is not the Atlas app" };
     }
     if(name==="reminder_cancel"){
       var hit=list.filter(function(x){ return x.id===parseInt(inp.id,10) && !x.fired; })[0];
       if(!hit) return { error:"No waiting reminder with that number.", waiting:waiting().map(brief) };
       mem.reminders=list.filter(function(x){ return x!==hit; }); memSave();
       if(hasAlerts){ try{ window.NovaNative.alarmCancel("r"+hit.id); }catch(e){} }
+      dbg("reminder", "cancelled #"+hit.id);
       return { cancelled:brief(hit) };
     }
     return { error:"Unknown reminder action." };
@@ -2079,7 +2094,7 @@
     var now=Date.now(), any=false;
     reminders().forEach(function(r){
       if(r.fired || r.at>now) return;
-      r.fired=true; any=true;
+      r.fired=true; any=true; dbg("reminder", "due #"+r.id+" late="+Math.round((now-r.at)/1000)+"s");
       var line=L("Reminder: ","תזכורת: ")+r.text;
       noteLine("⏰", line);
       if(sayOk("remind") && now-r.at<10*60000 && (aloudOk()) && !convo && core.getAttribute("data-state")==="idle") sayAloud(line);
