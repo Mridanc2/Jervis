@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v217" />
+<meta name="jervis-build" content="v218" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4200,13 +4200,13 @@
   function directOf(text){
     if(cfg.direct===false || !isHe() || !hasHands || showOn()) return null;
     var s=String(text||"").toLowerCase().replace(/[.,!?؟"״'׳:;…]+/g," ").replace(/\s+/g," ").trim().replace(/^(אטלס|atlas) /,"").replace(/ (בבקשה|תודה|אחי)$/,"").replace(/^(בבקשה|אחי) /,"").trim();
-    var m, playing=function(){ try{ if(hush) return true; return !!(window.NovaNative && NovaNative.musicPlaying && NovaNative.musicPlaying()); }catch(e){ return false; } };
+    var mu=s.replace(/ (ב|של |ב-|דרך )?(ה)?ספוטי(פ|פי|פיי)$/,""), m, playing=function(){ try{ if(hush) return true; return !!(window.NovaNative && NovaNative.musicPlaying && NovaNative.musicPlaying()); }catch(e){ return false; } };
     if(/^((תדליק|הדלק|תפעיל|דלק)( לי)?( את)? ה?פנס|פנס)$/.test(s)) return { tool:"phone_quick", input:{ what:"torch", on:true } };
     if(/^(תכבה|כבה|תסגור|סגור)( לי)?( את)? ה?פנס$/.test(s)) return { tool:"phone_quick", input:{ what:"torch", on:false } };
-    if(/^(תעצור|עצור|תפסיק|תשהה)( לי)?( את)? ה?(מוזיקה|שיר|ספוטיפיי)$/.test(s) || (/^(תעצור|עצור|פאוז|תשהה)$/.test(s) && playing())) return { tool:"music", input:{ "do":"pause" } };
-    if(/^(תמשיך|תחזיר|תפעיל|תנגן)( לי)?( את)? ה?מוזיקה$/.test(s) || /^(תמשיך|תנגן)( את)? ה?שיר$/.test(s)) return { tool:"music", input:{ "do":"play" } };
-    if(/^(ה?שיר ה?הבא|הבא|תעביר( שיר)?|תדלג|דלג|תחליף שיר|שיר אחר)$/.test(s)) return { tool:"music", input:{ "do":"next" } };
-    if(/^(ה?שיר ה?קודם|הקודם|תחזיר שיר( אחורה)?|שיר אחורה)$/.test(s)) return { tool:"music", input:{ "do":"previous" } };
+    if(/^(תעצור|עצור|תפסיק|תשהה)( לי)?( את)? ה?(מוזיקה|שיר|ספוטיפיי)$/.test(mu) || (/^(תעצור|עצור|פאוז|תשהה)$/.test(s) && playing())) return { tool:"music", input:{ "do":"pause" } };
+    if(/^(תמשיך|תחזיר|תפעיל|תנגן)( לי)?( את)? ה?מוזיקה$/.test(mu) || /^(תמשיך|תנגן)( את)? ה?שיר$/.test(mu)) return { tool:"music", input:{ "do":"play" } };
+    if(/^(ה?שיר ה?הבא|הבא|תעביר( שיר| לשיר הבא| לשיר הבא)?|תדלג|דלג|תחליף (את ה|ל)?שיר|שיר אחר)$/.test(mu)) return { tool:"music", input:{ "do":"next" } };
+    if(/^(ה?שיר ה?קודם|הקודם|תחזיר שיר( אחורה)?|שיר אחורה)$/.test(mu)) return { tool:"music", input:{ "do":"previous" } };
     if((m=/^(תפתח|פתח)( לי)?( את)?( ה?אפליקציה של| ה?אפליקציית| ה?אפליקציה)? (.+)$/.exec(s)) && DIRECT_APPS[m[5]]) return { tool:"phone_open", input:{ app:DIRECT_APPS[m[5]] } };
     return null;
   }
