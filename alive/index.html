@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v229" />
+<meta name="jervis-build" content="v230" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2784,6 +2784,13 @@
   var hush=null;
   var overSound=false;          // this talk began over music or a radio
   function noisyTalk(){ try{ return cfg.hushAll!==false && overSound && !hush && !!window.NovaNative && window.NovaNative.musicPlaying()===true; }catch(e){ return false; } }
+  var songHeard=-1;             // how loud the thing that plays was at the microphone when he was last called; -1 unknown
+  function followOver(){
+    if(cfg.followNoisy===false) return "";
+    if(driving()) return "driving";
+    if(/[?؟]/.test(String(lastSpoken||"").slice(-40))) return "a question";
+    return songHeard>=0 && songHeard<2000 ? "hardly heard" : "";
+  }
   function musicHush(unseen){
     try{
       var N=window.NovaNative; if(hush || cfg.hush===false || !hasTunes || showOn() || !N.musicPlaying()) return;
@@ -3225,7 +3232,9 @@
   // the words and the person came from his own mouth, or Atlas read him the wording and his next words were a yes.
   // Anything else waits: a card with the exact words and one button, or his spoken yes after hearing them.
   var hisNow="", hisPrev="", hisAt=0, heardNow="", typedNow={ t:0, text:"" }, talkLog=[];
+  var calledNow=false, hisCalled=false;        // these words came right after his name or a touch on the core, not from a microphone that opened by itself
   function hisTurn(text, hidden){
+    if(!hidden){ hisCalled=calledNow; calledNow=false; }
     var last="", fresh=Date.now()-hisAt<5*60000;
     if(!hidden) for(var i=history.length-1;i>=0;i--) if(history[i].role==="assistant"){ last=typeof history[i].content==="string" ? history[i].content : ""; break; }
     heardNow= hidden ? "" : (fresh || Date.now()-(mem.lastSeen||0)<5*60000 ? last : "");
@@ -3286,7 +3295,7 @@
   function lockWhy(to, text, onScreen){
     if(!hisNow || Date.now()-hisAt>10*60000) return "nobody asked";
     var now=lockWords(hisNow).join(" "), prev=hisPrev, yes=SEND_YES.test(now) && !SEND_NOT.test(now);
-    if(yes && !onScreen && typeof noisyTalk==="function" && noisyTalk()) return "a radio is playing, the yes may not be his";
+    if(yes && !onScreen && !(hisCalled && cfg.calledYes!==false) && typeof noisyTalk==="function" && noisyTalk()) return "a radio is playing, the yes may not be his";
     if(!String(text||"").trim()) return yes && /[?؟]/.test(heardNow) ? "" : "no words to check";
     if(yes && !onScreen && String(text).length && lockPast(to, text)) return "";
     if(yes && lockCovers(text, heardNow, .9)) return onScreen || lockNames(to, heardNow+" "+hisNow+" "+prev) ? "" : "who it goes to was not said";
@@ -3335,7 +3344,7 @@
       d.appendChild(p); d.appendChild(row); logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
     }catch(e){}
     return { held:true, error:"NOT SENT. "+(screen ? "The press on the send button was not made. Read him aloud exactly what is written there and the name at the top of that chat, and ask whether to send. When his next words are a yes, press it again. He can also press it himself."
-      : "It waits for him: a card with the exact words and a send button is on your screen. Read him aloud the exact wording, word for word, and the name exactly as it is written here: "+to+". Then ask whether to send, and end your turn. When his next words are a yes, call this again with the very same words; or he touches the button.")+(/radio/.test(why) ? " Something is playing on his phone that could not be stopped, so a spoken yes is not taken now: he switches it off, or touches the button. Say that in one short sentence." : "")+" Do not look for another way to send it, and do not say that it was sent." };
+      : "It waits for him: a card with the exact words and a send button is on your screen. Read him aloud the exact wording, word for word, and the name exactly as it is written here: "+to+". Then ask whether to send, and end your turn. When his next words are a yes, call this again with the very same words; or he touches the button.")+(/radio/.test(why) ? " Something is playing on his phone that could not be stopped, so a yes is taken only when he calls you first: ask him to say \"אטלס, כן\", or to touch the button. Say that in one short sentence." : "")+" Do not look for another way to send it, and do not say that it was sent." };
   }
   // Runs before every action. null: go on as always.
   function sendLock(name, inp){
@@ -3986,7 +3995,7 @@
     var sang=!asksBack && !!lastTurn && Date.now()-(lastTurn.at||0)<60000 && lastTurn.tools.some(function(u){ return u.n==="music" && u.ok; }) && nowPlaying().playing===true;
     if(sang) dbg("follow-song", "straight to his name");
     var follow=!asksBack && !sang && cfg.follow!==false;
-    if(convo && cfg.auto && (asksBack ? chain<3 : (follow && chain<12))) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle"){ if(follow && noisyTalk()){ dbg("follow-skip", "sound still on"); convo=false; chain=0; rearm(600); return; } followOpen=follow; if(follow) dbg("follow-open"); startListening(false); } }, 800);
+    if(convo && cfg.auto && (asksBack ? chain<3 : (follow && chain<12))) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle"){ var over=follow && noisyTalk() ? followOver() : ""; if(over) dbg("follow-over", over+" song="+songHeard); if(follow && !over && noisyTalk()){ dbg("follow-skip", "sound still on song="+songHeard); convo=false; chain=0; rearm(600); return; } followOpen=follow; if(follow) dbg("follow-open"); startListening(false); } }, 800);
     else { convo=false; chain=0; rearm(1200); }
   }
   // Plays one piece of his voice and always comes back. When another app takes the sound (Spotify starting, 12 December
@@ -5227,6 +5236,7 @@
     var wordsM=/words=(\d+)/.exec(how);
     if(/\+(music|echo)/.test(how) && !/home=yes/.test(how) && cfg.songWords!==false && wordsM && Number(wordsM[1])>=3){ dbg("wake-filtered", "song-words "+how); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 400); return; }
     dbg("wake-native", /^wake /.test(how) ? how : "");
+    var songM=/ song=(\d+)/.exec(how); songHeard= songM ? Number(songM[1]) : -1; calledNow=true;
     overSound=/\+(music|echo)/.test(how); wokeAt=Date.now(); musicHush(overSound); try{ vaultRetry(); }catch(e){}
     var flowing=false; try{ flowing=!!(window.NovaNative.wakeFlowOn && window.NovaNative.wakeFlowOn()); }catch(e){}
     flowUntil= flowing ? Date.now()+20000 : 0;
@@ -5394,7 +5404,7 @@
   // stop listening and go back to waiting for her name
   var waitT=0;
   function endListening(){
-    clearTimeout(waitT);
+    clearTimeout(waitT); calledNow=false;
     convo=false; silent=0; chain=0; quickFails=0;
     closeMic(); listening=false; micBtn.classList.remove("live");
     setState("idle","TAP THE CORE TO SPEAK"); rearm(700);
@@ -5586,7 +5596,7 @@
     if(core.getAttribute("data-state")==="speaking"){ stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK"); }
     var overSong=false; /* ear: plain and clean */ try{ overSong=core.getAttribute("data-state")==="idle" && !!window.NovaNative && nowPlaying().playing===true; }catch(e){}
     if(overSong) setTimeout(function(){ var w=""; try{ w=String(window.NovaNative.wakeHeard()||"").slice(0,210); }catch(e){} dbg("touch-over-music", w); }, 900);
-    overSound=overSong; convo=true; musicHush(); try{ vaultRetry(); }catch(e){} silent=0; chain=0; setTimeout(function(){ startListening(false); }, 250);      // a tap while he talks cuts in
+    calledNow=true; overSound=overSong; convo=true; musicHush(); try{ vaultRetry(); }catch(e){} silent=0; chain=0; setTimeout(function(){ startListening(false); }, 250);      // a tap while he talks cuts in
   }
   // the screen has to stay on for him to keep hearing you
   var wakeLock=null;
