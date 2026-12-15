@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v225" />
+<meta name="jervis-build" content="v226" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -5279,7 +5279,8 @@
       var st=core.getAttribute("data-state");
       if(passive ? st!=="idle" : st!=="listening") return;      // anything heard while she thinks or talks is her own voice
       var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
-      if(t.trim()!==heard.trim()) wordAt=performance.now();
+      if(!heard.trim()) breath=0;
+      if(t.trim()!==heard.trim()){ var nowW=performance.now(); if(heard.trim() && wordAt) breath=Math.max(breath, nowW-wordAt); wordAt=nowW; }
       heard=t; clearTimeout(waitT);
       // "Atlas, wake up" is acted on the moment it is heard, not after the pause that ends a sentence: with the screen
       // off that pause could not be timed, and his screen never came up.
@@ -5323,12 +5324,31 @@
     var full= /^05|^07/.test(digits) ? 10 : /^972/.test(digits) ? 12 : 9;
     return digits.length<full;
   }
+  // A request whose last word closes it. Messages, notes, reminders, calls, a yes and a no are not here on purpose: there the
+  // next words change what is done, and a breath must never cut them.
+  var DONE_NAME=/^(?:(?:היי |הי )?אטלס,? )+/;
+  var DONE_NEVER=/(?:^|\s)ו?(?:תשלח|תכתוב|תרשום|תזכיר|תוסיף|תענה|תגיד|תתקשר|תחייג|תקבע|תמחק|תעדכן|תשנה|תזמין|תקנה|להגיד|לשלוח|לכתוב|כן|לא|תאשר)(?=\s|$)/;
+  var DONE_ASK=/^(?:אז |ו)?(?:מה|כמה|מתי|איפה|מי|איך|האם|יש לי|יש)\s.*(?:היום|מחר|מחרתיים|הערב|הלילה|הבוקר|עכשיו|השבוע|החודש|אתמול|שלי|בחוץ|נשאר|נשארה|קורה|נשמע|המצב|השעה|התאריך|סוללה|מזג האוויר)\??$/;
+  var DONE_FIXED=/^(?:מה (?:המצב|השעה|נשמע|קורה|איתך|שלומך|התאריך|מחכה לי|יש לי היום|יש לי מחר)|כמה סוללה(?: יש(?: לי)?| נשארה?(?: לי)?)?|כמה כסף נשאר|איפה האוטו|איפה חניתי|לילה טוב|בוקר טוב|צהריים טובים|ערב טוב|תודה(?: רבה)?|מי שר|איזה שיר זה)$/;
+  var DONE_DO=/^(?:תפתח|תסגור|תציג|תראה|תפעיל|תדליק|תכבה|תנגן|תשים|תעצור|תקרא|קח אותי|תנווט)\s(?:לי )?(?:את )?(?:\S+\s){0,2}\S+$/;
+  var DONE_TAIL=/(?:^|\s)(?:בבקשה|תודה|וזהו|זהו)$/;
+  var breath=0;
+  function saidAll(s){
+    if(cfg.doneEnd===false || inApp) return false;
+    s=s.replace(/[.,!?]+$/,"").replace(DONE_NAME,"").trim();
+    var n=s ? s.split(" ").length : 0;
+    if(!n || n>=12 || DONE_NEVER.test(s)) return false;
+    if(DONE_FIXED.test(s) || DONE_ASK.test(s)) return true;
+    if(n>=2 && DONE_TAIL.test(s)) return true;
+    return n>=2 && DONE_DO.test(s) && !/(?:^|\s)(?:את|לי|אותי|ל|ה|שיר|מוזיקה|הודעה|הודעות|מייל|מיילים)$/.test(s);
+  }
   function endPause(text, flow){
     var s=String(text||"").replace(/\s+/g," ").trim();
     if(cfg.quickEnd===false) return flow ? 1000 : (inApp ? 2000 : 1500);
     if(WHOLE_SAID.test(s)) return 650;
     if(NOT_DONE.test(s)) return 2200;
     if(numberOpen(s)) return 2600;
+    if(saidAll(s)) return 850;
     var many=s ? s.split(" ").length : 0; if(cfg.longPause!==false && many>=12) return many>=25 ? 3200 : 2500;      // he is telling something long: a breath is not the end
     return flow ? 1000 : 1500;
   }
@@ -5415,7 +5435,7 @@
       setTimeout(function(){ if(!listening && !starting && core.getAttribute("data-state")==="idle") startListening(false); }, 150);
       return;
     }
-    silent=0; quickFails=0; inputEl.value=""; heSaid=f; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false));
+    silent=0; quickFails=0; inputEl.value=""; heSaid=f; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false)+" breath="+Math.round(breath));
     // the quiet comparison: the same sound goes to the hearing model on his own computer, with what the phone understood
     var gate=nameGate && !named && cfg.nameCheck!==false && stationOn() && window.NovaNative && window.NovaNative.earsCheck;
     nameGate=false;
