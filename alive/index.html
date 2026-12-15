@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v220" />
+<meta name="jervis-build" content="v222" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1148,6 +1148,12 @@
       if(direct && canOpenNow()){
         var went=false; try{ went=window.NovaNative.openLink(url); }catch(e){}
         if(went && inp.kind==="whatsapp" && showOn()){ showFinale=true; dbg("intro", "live message"); }
+        if(went && /^(whatsapp|sms|email)$/.test(String(inp.kind)) && hasHands && cfg.chain!==false){ var hon=false; try{ hon=!!window.NovaNative.handsEnabled(); }catch(e){}
+          if(hon){ dbg("open-now", String(inp.kind)); return pause(1500).then(function(){ return runPhoneTool("phone_read", {}); }).then(function(r){
+            var sc=r && !r.error && r.screen; dbg("chain", "offer+screen "+(sc ? "ok" : "none"));
+            var o={ opened:true, note:"The app is open with the text ready. Nothing was sent; he presses send himself, or you press it only as his words allow."+(sc ? " Its screen is below: no phone_read is needed before pressing." : "") };
+            if(sc) o.screen=sc; return o;
+          }); } }
         if(went){ dbg("open-now", String(inp.kind)); return { opened:true, note: /whatsapp|sms|email/.test(inp.kind) ? "The app is open with the text ready. Nothing was sent; he presses send himself." : "It is open on his phone now." }; }
       }
       return { shown:true, note:"A button is on screen. Nothing has been sent or opened; it happens only if they tap it."+(direct ? " It could not be opened directly on this phone." : "") };
@@ -1579,6 +1585,12 @@
       Object.keys(MAP).forEach(function(k){ if(inp.speak_up[k]!==undefined){ cfg.say[MAP[k]]=!!inp.speak_up[k]; done["speak_"+k]=!!inp.speak_up[k]; } });
     }
     if(!Object.keys(done).length) return { error:"Nothing to change was given." };
+     if(done.music && /phone_read, press/.test(done.music) && cfg.chain!==false){ var hon2=false; try{ hon2=!!window.NovaNative.handsEnabled(); }catch(e){}
+      if(hon2){ save(); return pause(2500).then(function(){ return runPhoneTool("phone_read", {}); }).then(function(r){
+       var sc=r && !r.error && r.screen; dbg("chain", "drive+screen "+(sc ? "ok" : "none"));
+       if(sc){ done.music=done.music.replace("phone_read, press","press (Spotify's screen is below, no phone_read needed)").replace(", then phone_return",", with then_return=true"); done.screen=sc; }
+       return { changed:done };
+      }); } }
     save(); return { changed:done };
   }
 
@@ -1609,9 +1621,9 @@
     { name:"note_write", description:"Write a new note in Google Keep on his phone, in one step: the whole text at once. Use it whenever he asks for a note on the phone; never type into Keep's own screen. Returns the screen: if it shows a Save button, press it, then tell him the note is there only if the screen shows it.",
       input_schema:{ type:"object", properties:{ title:strProp("A short title, or leave out"), text:strProp("The note itself; one item per line for a list") }, required:["text"] } },
     { name:"phone_tap", description:"Press one thing on the screen, by its id from the latest reading. Returns the screen afterwards.",
-      input_schema:{ type:"object", properties:{ id:{ type:"integer" } }, required:["id"] } },
+      input_schema:{ type:"object", properties:{ id:{ type:"integer" }, then_return:{ type:"boolean", description:"true only when this is the last step in the other app (for example the Send or Play press): your own screen comes back right after, in the same step, so no phone_return is needed. Never when a screen will wait for him to confirm or pay." } }, required:["id"] } },
     { name:"phone_type", description:"Type text into a field on the screen, by its id. Returns the screen afterwards. Password fields are refused.",
-      input_schema:{ type:"object", properties:{ id:{ type:"integer" }, text:strProp("What to type") }, required:["id","text"] } },
+      input_schema:{ type:"object", properties:{ id:{ type:"integer" }, text:strProp("What to type"), then_return:{ type:"boolean", description:"true only when this is the last step in the other app (for example the Send or Play press): your own screen comes back right after, in the same step, so no phone_return is needed. Never when a screen will wait for him to confirm or pay." } }, required:["id","text"] } },
     { name:"phone_scroll", description:"Scroll the screen down or up, or one scrollable element by its id. A row that moves sideways (categories, a strip of dishes or offers) is scrolled by its own id: 'down' moves it onward to the next items, 'up' moves it back. Returns the screen afterwards.",
       input_schema:{ type:"object", properties:{ direction:{ type:"string", enum:["down","up"] }, id:{ type:"integer" } }, required:["direction"] } },
     { name:"phone_back", description:"Press the phone's Back button. Returns the screen afterwards.",
@@ -1840,6 +1852,10 @@
     var r=J(N.handsAct(JSON.stringify(a)));
     if(r.error){ dbg("phone", name+" refused"); return r; }
     if(r.empty){ dbg("phone", "type left the field empty"); return settle(1300).then(function(s){ s.warning="The field is still empty after typing. The text was NOT entered; do not say that it was."; return s; }); }
+    if(inp.then_return===true && cfg.chain!==false && (name==="phone_tap" || name==="phone_type")) return settle(1300).then(function(s){
+      if(s && !s.error){ try{ N.comeBack(); }catch(e){} s.returned="Your own screen is back in front; no phone_return needed."; dbg("chain", name+"+return"); }
+      return s;
+    });
     return settle(1300);
   }
 
@@ -2238,6 +2254,8 @@
     { name:"lessons", description:"What you learned from his corrections (מה למדת ממני, מה הלקחים). Each night the home computer reads what he said to you that day and proposes up to three lessons, each with his own words. Without do it returns waiting (not learned yet, they need his yes) and learned. Read him the waiting ones one at a time, in a few words, and ask if it is right. do=keep only after his clear yes to that very one, do=drop when he says it is wrong or tells you to forget one, do=back to undo. Only when he asks: never bring them up yourself.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["keep","drop","back"] }, id:strProp("The lesson's id, exactly as returned"), text:strProp("With keep: the lesson in his corrected wording, if he changed it") } } },
     { name:"promises", description:"His ONE list of what is left for him to do for people, the same list as the window \"דורש אותך\": what he promised in WhatsApp (src promise), what people asked of him there (src bot), the tasks of his leads app (src app) and the tasks he gave you yourself (src atlas, the same as task_list), each matter once, by person. Use it also for מה המשימות שלי, מה נשאר לי לעשות, and for client tasks, instead of the tasks in leads_read. open counts all, people is how many persons, maybe_done is how many the chats show as probably done already: say that number apart and offer to mark them, never list them as owed. Marking done here also closes the task in his leads app the next time the app is opened. A promise comes with his own words and a message he could send now. Read at home from the chats of the last 14 days and checked twice. Use it when he asks what he promised, who he owes an answer or a thing, what may have slipped, or to look for tasks in his WhatsApp (מה הבטחתי, למי אני חייב תשובה, מה נופל לי בין הכיסאות). Without do it returns the open ones, late work ones first. Say how many there are and how many are late, then the first two or three, one short line each, and ask which to handle. unsure:true means it may already be done outside the chat: ask him, never state it as owed. If reading_now is true a fresh reading is running and the newest chats may be missing for a minute or two; if items is empty then, say you are reading and will know shortly. Voice recordings are not read. Mark only when he says so: do=done (he did it), later (with until, a day), drop (not relevant), back (undo). To write to the person: offer_action with kind whatsapp, the phone and the draft text; HE presses send, so never say it was sent, and mark done only when he says it is done.", input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["done","later","drop","back"] }, id:{ type:"string", description:"The id of the promise, exactly as listed. Needed with do." }, until:{ type:"string", description:"YYYY-MM-DD, with later. Tomorrow when he names no day." } } } },
+    { name:"when", description:"'When this happens, do that': something to watch for him and what he wants then, kept on his home computer. Only when he asks in words like כש..., ברגע ש..., אחרי ש..., תזכיר לי כש..., תודיע לי אם. kind time: at a time (for 'after the meeting', read the meeting's end from the calendar first and pass that end); kind message: when a named person writes to him in WhatsApp (find the number with contact_find first); kind lead: when a lead in his leads app changes status (to_status when he named one). then: what he wants then, in his own words. When it happens it stands first in 'דורש אותך' and his own bot sends him one WhatsApp note; that is all it does. Sending to anyone, calling, booking, deleting or paying still need his yes at that moment. do=list for 'מה אתה מחכה שיקרה?', do=cancel with the id to drop one. Say back in one short line what you will watch for and what you will do then.",
+      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["add","list","cancel"] }, kind:{ type:"string", enum:["time","message","lead"] }, then:strProp("What he wants then, in his own words"), at:strProp("For time: YYYY-MM-DDTHH:MM, his local time"), label:strProp("For time: a short name for the moment, for example סוף הפגישה עם אבי"), phone:strProp("For message: the person's number"), name:strProp("For message: the person's name; for lead: the lead's name as in his leads app"), to_status:strProp("For lead: the status he named, or leave out"), id:strProp("For cancel") }, required:["do"] } },
     { name:"work_queue", description:"What waits for his decision in his insurance work, prepared on his home computer from his WhatsApp and his leads app: clients waiting for his answer, each with a draft reply; follow-ups planned for today, each with a ready message; leads that cooled, each with a check-in message; and suggested lead updates (a client sent papers, fixed a meeting, said no). Use it when he asks what is waiting for him, who waits, what there is to send, or to go over the suggestions (מה מחכה לי). The first call of a day can take up to a minute. Go through it one item at a time, clients who wait first: say who, read the draft as written, and ask yes or no. He may change the wording by voice. On yes for a message: offer_action with kind whatsapp, the phone and the text; that opens the chat with the text ready and HE presses send, so never say it was sent. On yes for a lead update: leads_update with the leadId or phone, the status and the note, then work_queue again with done set to that id. On no to a suggestion: also mark it done. A draft marked as leaving something out needs that detail from him first. Nothing here is ever sent or written by itself.", input_schema:{ type:"object", properties:{ done:{ type:"array", items:{type:"string"}, description:"ids of suggested lead updates that were handled (written or declined)" }, handled:{ type:"object", description:"One chat from waiting_for_his_answer that needs no answer, only when he says so (טופל, לא צריך לענות, תוריד). It leaves the list until that person writes again. Nothing is sent.", properties:{ phone:strProp("The phone from the list"), name:strProp("The name exactly as in the list"), back:{ type:"boolean", description:"true to put it back" } } } } } },
     { name:"leads_update", description:"Update an open lead in his leads app (שווה בדיקה) after a call or a meeting: add a note, and if he said so change the status, the next step and its date, or the kind of insurance. First find the lead with leads_read and pass its id (or its phone). Change only what he said. It is applied the next time he opens the app.",
       input_schema:{ type:"object", properties:{ leadId:strProp("The lead's id from leads_read"), name:strProp("The lead's name"), phone:strProp("The lead's phone from leads_read"), note:strProp("A short Hebrew summary of what was said or agreed"), status:{ type:"string", enum:LEAD_STATUSES, description:"The new status, only if it changed" }, task:strProp("The next step, short Hebrew starting with a verb"), deadline:strProp("The date of the next step, YYYY-MM-DD"), type:{ type:"string", enum:LEAD_TYPES } }, required:["name"] } }
@@ -2302,7 +2320,7 @@
     return d.getDate()+"/"+(d.getMonth()+1)+" "+t;
   }
   function healthSum(home, google, calendar){
-    var broken=[], unknown=[], fine=[];
+    var broken=[], unknown=[], fine=[], planNow=null;
     if(home==="none") unknown.push("the home computer is not paired with this phone");
     else if(!home) broken.push({ what:"the home computer does not answer", since:"unknown", means:"no long memory, no WhatsApp, and another voice", comes_back:"when the computer and its internet are on" });
     else {
@@ -2311,8 +2329,9 @@
       else home.parts.forEach(function(p){
         var w=HOME_PARTS[p.name]||[String(p.name||""),""];
         if(p.name==="plan"){ var pct=Math.round(Number(p.used)||0), ren=p.resets>0 ? sinceWhen(p.resets).replace("today","today at") : "unknown";
+          planNow={ pct:pct, at:p.resets };
           if(p.up){ fine.push(w[0]+" ("+pct+"% used, renews "+ren+(pct>=80 ? "; from 80% the jobs without him run less" : "")+")"); return; }
-          broken.push({ what:w[0]+" ("+pct+"% used)", since:"this week", means:w[1], comes_back:"when the allowance renews, "+ren }); return; }
+          broken.push({ what:w[0], since:"unknown", means:w[1]+" ("+pct+"% used)", comes_back:"when the allowance renews, "+ren }); return; }
         if(p.up){ fine.push(w[0]); return; }
         var self= p.name!=="whatsapp signed out" && p.name!=="backup" && home.guard_working && !p.gave_up;
         broken.push({ what:w[0], since:sinceWhen(p.last_up), means:w[1], comes_back: self ? "the home computer restarts it by itself within about ten minutes" : p.name==="whatsapp signed out" ? "sometimes by itself; otherwise he links it again" : "not by itself; it has to be looked at in the computer chat" });
@@ -2325,7 +2344,7 @@
     else fine.push("Google mail and files");
     if(calendar===false) broken.push({ what:"the permission to read the calendar on the phone", since:"unknown", means:"you do not see his meetings", comes_back:"he allows the calendar for the app in the phone's settings" });
     else if(calendar===true) fine.push("the phone's calendar");
-    return { all_good:!broken.length && !unknown.length, broken:broken, not_checked:unknown, working:fine };
+    return { all_good:!broken.length && !unknown.length, broken:broken, not_checked:unknown, working:fine, plan:planNow };
   }
   // What he checks, on the screen, in the look of the introduction show (he asked for it on 13 December 2026). Every line waits
   // as "checking" and turns only when its own answer is in, so a tick is never drawn before it is true. It fades by itself.
@@ -2465,6 +2484,10 @@
     if(name==="promises"){
       if(!stationOn()) return Promise.resolve({ error:"This phone is not paired with the home computer, so his promises are not known here." });
       return station("/promises", inp && inp.do ? { do:inp.do, id:inp.id||"", until:inp.until||"" } : { limit:20, todo:true }, 20000).then(function(d){ dbg("promises", inp && inp.do ? inp.do+(d && d.ok ? " ok" : " refused") : "open="+(d && d.open)+" late="+(d && d.late)+(d && d.reading_now ? " reading" : "")); if(inp && inp.do && typeof fxPromLoad==="function") fxPromLoad(); return d; }, function(){ return { error:"The home computer did not answer, so his promises are not known right now." }; });
+    }
+    if(name==="when"){
+      if(!stationOn()) return { error:"The home station is not paired on this device." };
+      return station("/when", inp||{}, 30000).then(function(d){ dbg("when", String((inp||{}).do||"list")+" "+(d && d.ok ? "ok" : "refused")+((inp||{}).kind ? " "+inp.kind : "")); return d; }, function(){ return { error:"The home computer did not answer. It may be off." }; });
     }
     if(name==="work_queue"){
       if(!stationOn()) return { error:"The home station is not paired on this device." };
@@ -3389,6 +3412,7 @@
     if(name==="week_review") return ["task", L("THE WEEK","סיכום שבוע"),[]];
     if(name==="lessons") return ["task", L("WHAT I LEARNED","מה למדתי"),[]];
     if(name==="promises") return ["task", inp && inp.do ? L("MARKING THE PROMISE","מסמן הבטחה") : L("WHAT YOU PROMISED","מה הבטחת"),[]];
+    if(name==="when") return ["task", inp && inp.do==="add" ? "WATCHING FOR IT" : inp && inp.do==="cancel" ? "NOT WATCHING" : "WHAT I WATCH FOR",[inp && inp.then]];
     if(name==="work_queue") return ["task", inp && inp.done ? "MARKING AS HANDLED" : "WHAT WAITS FOR YOU",[]];
     if(name==="parking_save") return ["task","KEEPING THE PARKING SPOT",[String(inp.note||"").slice(0,40)]];
     if(name==="parking_find") return ["web","FINDING THE CAR",[]];
@@ -4455,16 +4479,25 @@
     "the nightly backup of your memory and programs":["הגיבוי הלילי לא הצליח","אז מה שנוסף מאז שמור רק במחשב"],
     "the guard that restarts fallen parts at home":["השומר בבית לא עובד","אז מה שנופל לא חוזר לבד"],
     "the connection to his Google mail and files":["החיבור למייל ולקבצים של גוגל לא עובד",""],
-    "the permission to read the calendar on the phone":["אין לי הרשאה ליומן בטלפון",""] };
+    "the permission to read the calendar on the phone":["אין לי הרשאה ליומן בטלפון",""],
+    "his Claude plan this week":["המנוי השבוע כמעט נגמר","אז מה שאני עושה לבד מחכה לחידוש, ואיתך אני ממשיך לדבר"] };
+  // the plan in words, for the plain answer: "המנוי: 25% נוצלו השבוע, מתחדש ביום חמישי ב-19:00."
+  function planWords(p){
+    if(!p || !(p.at>0)) return "";
+    var d=new Date(p.at), hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"), n=new Date(), days=Math.round((new Date(d).setHours(0,0,0,0)-new Date(n).setHours(0,0,0,0))/864e5);
+    var when= days===0 ? "היום" : days===1 ? "מחר" : "ביום "+["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][d.getDay()];
+    return " המנוי: "+p.pct+"% נוצלו השבוע, מתחדש "+when+" ב-"+hm+".";
+  }
   var CHECK_FINE=["הכול עובד. בדקתי, לא ניחשתי.","הכול תקין. אין לי על מה להתלונן, וזה חבל.","הכול עובד. גם אני הופתעתי."], checkTurn=0;
   function checkLine(o){
     if(!isHe()) return o.all_good ? "Everything works. I checked." : o.broken.length ? "Not working: "+o.broken.map(function(b){ return b.what; }).join(", ")+"." : "What I could check works. Not checked: "+o.not_checked.join(", ")+".";
-    if(o.all_good) return CHECK_FINE[checkTurn++ % CHECK_FINE.length];
+    if(o.all_good) return CHECK_FINE[checkTurn++ % CHECK_FINE.length]+planWords(o.plan);
     if(!o.broken.length) return "מה שבדקתי עובד, אבל לא הכול נבדק. מה שחסר מסומן על המסך.";
     var b=o.broken[0], he=CHECK_HE[b.what]||[b.what,""], since=String(b.since||"").replace(/^today /,"מאז ").replace(/^yesterday /,"מאתמול ב-").replace(/^(\d+\/\d+) /,"מאז $1 בשעה ");
     var s=he[0]+(since && since!=="unknown" ? " "+since : "")+(he[1] ? ", "+he[1] : "")+".";
     if(b.what==="the home computer does not answer" && backupReady()) s+=" אני עונה לך ממוח הגיבוי.";
     if(/restarts it by itself/.test(b.comes_back)) s+=" זה אמור לחזור לבד תוך עשר דקות.";
+    if(b.what!=="his Claude plan this week") s+=planWords(o.plan);
     if(o.broken.length>1) s+=" ויש עוד "+(o.broken.length===2 ? "תקלה אחת" : (o.broken.length-1)+" תקלות")+" על המסך.";
     return s;
   }
@@ -6588,7 +6621,7 @@
     var b=el("b","",bare ? "" : who), w=el("span","",x.what); b.dir=w.dir="auto"; if(bare){ m.className="fprb bare"; b.hidden=true; } else faceIn(b,x.phone,x.name,x.key); m.dataset.id=x.id; m.setAttribute("aria-expanded", on ? "true" : "false"); m.appendChild(b); m.appendChild(w);
     var t2=[bare && x.today ? "היום" : day && !x.today && x.due ? (x.late ? "היה ל-"+(+x.due.split("-")[2])+"."+(+x.due.split("-")[1]) : fxDay(x.due)) : "", x.unsure && (x.late || x.today) ? "אולי טופל" : ""].filter(Boolean).join(", "); if(t2) m.appendChild(el("small","",t2));
     h.appendChild(m); var done=fxBtn("בוצע","fp",function(){ fxMark(x,"done",r); },"בוצע: "+x.what); if(!on) h.appendChild(done); r.appendChild(h); if(!on) return r;
-    var p=el("div","fprp"), at=String(x.said_at||"").match(/^(\d{4})-(\d\d)-(\d\d) (יום \S+)/), q=el("p","q","כתבת ב"+(at ? at[4]+", "+(+at[3])+"."+(+at[2]) : "-"+x.said_at)+": ״"+x.said+"״"); if(!x.said) q.textContent= x.src==="bot" ? "הבוט מצא את זה בשיחה שלכם בוואטסאפ." : x.src==="atlas" ? "משימה שנתת לאטלס." : "משימה מאפליקציית הלידים."; q.dir="auto"; p.appendChild(q);
+    var p=el("div","fprp"), at=String(x.said_at||"").match(/^(\d{4})-(\d\d)-(\d\d) (יום \S+)/), q=el("p","q","כתבת ב"+(at ? at[4]+", "+(+at[3])+"."+(+at[2]) : "-"+x.said_at)+": ״"+x.said+"״"); if(!x.said) q.textContent= x.src==="bot" ? "הבוט מצא את זה בשיחה שלכם בוואטסאפ." : x.src==="atlas" ? "משימה שנתת לאטלס." : x.src==="when" ? "ביקשת שאזכיר לך כשזה יקרה." : "משימה מאפליקציית הלידים."; q.dir="auto"; p.appendChild(q);
     var t= x.phone ? fxText(p,"p"+x.id,x.draft||"","הודעה ל"+who) : { value:"" }; t.rows=2;
     fxActs(p,[ x.phone ? fxBtn("פתח בוואטסאפ","fp go",function(){ if(fxWa(x.phone,t.value)) fxToast("ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח. אחרי ששלחת סמן כאן בוצע."); }) : null, done, fxBtn("דחה למחר","fp",function(){ fxMark(x,"later"); }) ].concat(fx.more ? [ fxBtn("ערוך","fp",function(){ fxFormGo("p"+x.id); },"ערוך: "+x.what), fxBtn("הסר","fp",function(){ fxMark(x,"drop"); },"להסיר מהרשימה, לא רלוונטי") ] : [ fxBtn("עוד","fp",function(){ fx.more=true; fxPut(); fxFocus(true); }) ]));
     r.appendChild(p); return r;
