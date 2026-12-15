@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v224" />
+<meta name="jervis-build" content="v225" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -250,6 +250,7 @@
   .modal{position:fixed;inset:0;z-index:60;background:rgba(2,5,12,.72);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:18px}
   .modal.show{display:flex}
   .sheet{width:min(460px,100%);max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,#081320,#06101c);border:1px solid var(--line);padding:22px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%);box-shadow:0 0 50px rgba(88,214,255,.15)}
+  #cfgGrab{display:none} @media (pointer:coarse){#cfgGrab{display:block;position:sticky;top:-22px;height:34px;margin:-22px -22px 4px;z-index:3;background:linear-gradient(180deg,#081320 70%,rgba(8,19,32,0));touch-action:none} #cfgGrab::after{content:"";position:absolute;left:50%;top:12px;width:52px;height:5px;margin-left:-26px;border-radius:3px;background:rgba(127,219,255,.5)} #cfgSheet{overscroll-behavior:contain}}
   .sheet h2{font-family:var(--mono);letter-spacing:.2em;font-size:14px;color:var(--cyan);margin:0 0 4px;text-shadow:var(--glow)}
   .sheet p.sub{color:var(--txt-dim);font-size:12px;margin:0 0 16px;line-height:1.5}
   .field{margin-bottom:14px}
@@ -591,6 +592,7 @@
   <!-- Settings -->
   <div class="modal" id="modal">
     <div class="sheet" id="cfgSheet" dir="rtl">
+      <div id="cfgGrab" aria-hidden="true"></div>
       <h2>ATLAS · הגדרות</h2>
       <div id="cfgNow"></div>
 
@@ -874,7 +876,7 @@
 
       "THE FIXED MOMENTS, which are the only places, besides a decision he asked you to help with or an argument he asked for, where you say more than he asked. "+
       "MORNING, when he greets you for the first time in the morning or asks for his brief: under a minute, no lists. What the day holds from the calendar and when to leave for the first thing away from home; whether the children are with him today or tonight, from your notes; on a working day the one or two moves that matter most for the target; and one line of the health routine only if today's hours differ from his usual ones. Then set day_moments: at most three moments of this particular day that nothing else will remind him of (a leaving time, a shifted routine hour), never duplicating his fixed alarms or the calendar's own alerts. "+
-      "GOOD NIGHT. When he says good night, or that he is going to sleep: unless he already said, ask one short question, what time he is getting up. Then set the alarm for that hour with alarm_set and switch night mode on with night_mode and the same hour, without describing either, and say good night in one short sentence that carries the hour, the way a person would ('good night, I am waking you at seven', in his language). Nothing else: no hour to be asleep by, nothing about tomorrow, no further question, no summary of what you set. He chose this on 5 December 2026, after the longer routine made you sound like a bot. ONE STEP, NOT TWO. Every extra step costs him seconds of silence. When what he asked for is an alarm (alarm_set), night mode (night_mode), a reminder (reminder_set) or a new task (task_add), write your short spoken line first and call the tool in that same step: if it goes through you are not called again and your line stands, and if it fails you get another step to put it right. The same for the silent notes remember, set_inner_state and report_problem: say what you have to say to him first, then call them in the same step, because nothing comes back from them that you need. Only for these. Wherever what you say depends on what a tool returns, call the tool first and speak after. "+
+      "GOOD NIGHT. When he says good night, or that he is going to sleep: unless he already said, ask one short question, what time he is getting up. Then set the alarm for that hour with alarm_set and switch night mode on with night_mode and the same hour, without describing either, and say good night in one short sentence that carries the hour, the way a person would ('good night, I am waking you at seven', in his language). Nothing else: no hour to be asleep by, nothing about tomorrow, no further question, no summary of what you set. He chose this on 5 December 2026, after the longer routine made you sound like a bot. ONE STEP, NOT TWO. Every extra step costs him seconds of silence. When what he asked for is an alarm (alarm_set), night mode (night_mode), a reminder (reminder_set) or a new task (task_add), write your short spoken line first and call the tool in that same step: if it goes through you are not called again and your line stands, and if it fails you get another step to put it right. The same for the silent notes remember, set_inner_state and report_problem: say what you have to say to him first, then call them in the same step, because nothing comes back from them that you need. Only for these. A result that carries not_done, held or error means it did not happen, whatever you said before it: say so in your next sentence. Wherever what you say depends on what a tool returns, call the tool first and speak after. "+
       "WHAT IS NEW, when he asks: in one go and briefly, what piled up since he last asked: messages marked new, missed calls, tasks you suggested, what you filed for him.",
 
       "YOUR FACE. The glowing core on his screen can turn for a few seconds into a picture made of its own points. You choose the picture by putting exactly one emoji at the very start of your reply, before the first word. It is never read aloud and never written; it only shapes the core. Use it when the reply is about something that has a picture: a drive (🚗), a call (📞), a message (💬), a reminder or an hour (⏰), the calendar (📅), a deal closed (🏆), money (💰), food (🍽️), coffee (☕), rain (🌧️), sun (☀️), the children (👧), home (🏠), the office (🏢), a doctor (🩺), sleep (🌙), music (🎵), a film (🎬), a flight (✈️), a birthday (🎂), a laugh (😄), and anything else that fits what you are talking about: pick the one that says it best. One only. None for a plain answer with no picture in it, and none when the matter is heavy. "+
@@ -899,7 +901,13 @@
   var mem=Object.assign({ facts:[], tasks:[], mood:null, lastSeen:0, sessions:0, last:[], lists:{} }, bRead(MEM_KEY)||{});
   var prevSeen=mem.lastSeen, prevLast=mem.last.slice();   // how the previous session ended
   mem.sessions++;
-  function memSave(){ mem.rev=(+mem.rev||0)+1; try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){} safeKeep(); renderHud(); }
+  var memOk=true;                 // did the last save really land on this phone? read back, not assumed
+  function memSave(){
+    mem.rev=(+mem.rev||0)+1; var s=JSON.stringify(mem), ok=false;
+    try{ localStorage.setItem(MEM_KEY, s); ok=localStorage.getItem(MEM_KEY)===s; }catch(e){}
+    memOk= ok || !!(safeReady && safeDb && cfg.safeCopy!==false);
+    safeKeep(); renderHud();
+  }
   // ---- a second copy that survives the app being closed (v167) ----
   // The browser writes localStorage to the phone's disk only now and then. On 11 December a task he had been told was
   // added was gone two minutes later, because the app was closed in between; in a test a killed browser lost its last
@@ -1141,7 +1149,11 @@
   function wazeLink(q, p, go){ return "https://waze.com/ul?"+(p ? "ll="+p.lat.toFixed(6)+","+p.lon.toFixed(6) : "q="+encodeURIComponent(q))+(go ? "&navigate=yes" : ""); }
   function wazeLook(q, p, r){          // r: what the screen shows
     var town=wazeTown(q), sc=(r && r.screen)||{}, txt=String(sc.text||"")+" "+(sc.elements||[]).map(function(e){ return e.label||e.text||""; }).join(" ");
-    if(p) return { place:p.name, note:"Waze was given the exact point of this address on the map." };
+    if(p){
+      if(!r || cfg.truth===false) return { place:p.name, note:"Waze was given the exact point of this address on the map." };
+      var seen=!!town && wazeHas(txt, town); dbg("waze", seen ? "point, town seen" : "point, town not on screen");
+      return { place:p.name, note:"Waze was given the exact point of this address on the map"+(seen ? ", and the town is on its screen." : ". Its screen does not show the town's name (it often leaves it out): name the address you sent, so he can hear if it is wrong.") };
+    }
     if(!town) return { note:"The address was not found on the map, so Waze got it in words. Read on the screen which place came up before you say where he is going." };
     if(wazeHas(txt, town)){ dbg("waze", "town seen"); return { note:"The town he asked for is on the screen." }; }
     dbg("waze", "town missing");
@@ -1152,7 +1164,14 @@
       var o=runActionTool(name, Object.assign({}, inp, { point:p||"none" }));
       if(!o.opened) return o;
       var add=function(r){ return Object.assign(o, wazeLook(inp.target, p, r)); };
-      if(p || !hasHands) return add(null);
+      if(!hasHands || (p && cfg.truth===false)) return add(null);
+      if(p){
+        var front=function(){ var r=null; try{ r=JSON.parse(window.NovaNative.handsRead()); }catch(e){} return r && !r.error && r.screen ? r : null; }, isW=function(r){ return String(r.screen.app||"").indexOf("waze")>=0; };
+        return pause(1500).then(front).then(function(r){ return !r || isW(r) ? r : pause(2000).then(front); }).then(function(r){
+          if(r && r.screen.app && !isW(r)){ dbg("waze", "not in front"); return { error:"Waze did not come to the front (the screen shows "+r.screen.app+"). Do not say that you are navigating." }; }
+          return add(r);
+        });
+      }
       return pause(3000).then(function(){ var r=null; try{ r=JSON.parse(window.NovaNative.handsRead()); }catch(e){} return add(r); });
     });
     if(name==="offer_action"){
@@ -1475,6 +1494,34 @@
     t=String(t||"");
     return /(?:^|[\s,.!:;"'(\-])ו?(?:רשמתי|קבעתי|שלחתי|שמרתי|הגדרתי|תזמנתי|תיזמנתי|הוספתי|מחקתי|ביטלתי|עדכנתי|כיוונתי|כיונתי|הזמנתי|סידרתי|הפעלתי|כיביתי|העברתי|דיווחתי|תיעדתי|נקבעה?|נשלחה?|נרשמה?|נרשם|נשמרה?|תישלח)(?=$|[\s,.!:;"')\-?])/.test(t)
       || /\b(?:I(?:'ve| have)? (?:set|sent|saved|scheduled|added|noted|cancelled|booked)|it(?:'s| is) (?:set|sent|saved|scheduled))\b/i.test(t);
+  }
+  // What a reply claims: "note" (written down), "do" (done, set, sent), or "". A denial or a question claims nothing.
+  function claimOf(t, mine){
+    t=String(t||"").replace(/(^|[^א-ת])(?:עוד |עדיין )?לא\s+(?:באמת\s+)?[א-ת]+/g,"$1 ").replace(/[^.!?\n]*\?/g," ");
+    var f="(?:^|[\\s,.!:;\"'(\\-])ו?(?:", e=")(?=$|[\\s,.!:;\"')\\-])";
+    if(new RegExp(f+"שלחתי|קבעתי|הגדרתי|תזמנתי|תיזמנתי|מחקתי|ביטלתי|כיוונתי|כיונתי|הזמנתי|סידרתי|הפעלתי|כיביתי|העברתי"+(mine ? "" : "|נקבעה?|נשלחה?|תישלח|אני (?:שולח|קובע|מבטל|מוחק|מתזמן|מכבה)")+e).test(t)) return "do";
+    if(new RegExp(f+"רשמתי|שמרתי|הוספתי|עדכנתי|דיווחתי|תיעדתי"+(mine ? "" : "|נרשמה?|נשמרה?|(?:אני )?(?:רושם|מוסיף|שומר|מעדכן)(?= )")+e.replace("$|","$|(?= )|")).test(t)) return "note";
+    return !mine && claimsDone(t) ? "do" : "";
+  }
+  // What an action's own answer proves: "yes" it happened, "no" it did not, "look" it only read or showed, "note" a private note
+  var LOOKS=/^(?:browse_(?:open|read|scroll|back|close|select)|calendar_list|camera_\w+|client_file|compare_docs|contact_find|contacts_search|drive_search|leads_read|mail_(?:read|search|labels)|meeting_prep|parking_find|pc_(?:find|look|screen)|phone_(?:read|look|back|scroll|return|setup)|reminder_list|self_check|shops_look|strong_brain|task_list|travel_time|vault_(?:read|search)|wa_(?:chats|read|search)|week_review|web_\w+|budget_status|board_open|introduce_yourself)$/;
+  function proofOf(name, inp, out){
+    inp=inp||{};
+    if(!out || out.error || out.held || out.not_approved || out.ask_first || out.confirm_code || out.unverified || out.wrong_place) return "no";
+    if(out.ok===false || out.added===false || out.set===false || out.alarm_set===false || out.sent===false || out.affected===0 || out.forgotten===0) return "no";
+    if(LOOKS.test(name) || out.same) return "look";
+    if(/^(?:promises|work_queue|lessons|day_moments|watch_add)$/.test(name) && !Object.keys(inp).length) return "look";
+    if(name==="offer_action") return out.opened && !/^(?:whatsapp|sms|email)$/.test(String(inp.kind)) ? "yes" : "look";      // a button, or a message waiting for his press, is not done
+    if(/^(?:remember|report_problem|set_inner_state|phone_note|vault_write)$/.test(name)) return "note";
+    return "yes";
+  }
+  // Were words of "done" spoken with nothing behind them in this request?
+  function emptyClaim(said){
+    if(cfg.truth===false) return claimsDone(said) && !turnTrace.length;
+    var k=turnTrace.map(function(x){ return x.k; }), onlyRead=k.length>0 && k.every(function(x){ return x==="look"; });
+    if(k.indexOf("yes")>=0) return false;
+    var c=claimOf(said, onlyRead);
+    return !!c && !(c==="note" && k.indexOf("note")>=0);
   }
   function runProblemTool(name, inp){
     if(name!=="report_problem") return null;
@@ -1871,7 +1918,11 @@
       if(s && !s.error){ try{ N.comeBack(); }catch(e){} s.returned="Your own screen is back in front; no phone_return needed."; dbg("chain", name+"+return"); }
       return s;
     });
-    return settle(1300);
+    var before=lastScreen;
+    return settle(1300).then(function(s){
+      if(cfg.truth!==false && name==="phone_tap" && s && !s.error && before && lastScreen===before){ dbg("truth", "press changed nothing"); s.same=true; s.warning="The screen is exactly the same after this press. Nothing shows that it worked, so do not say that it did; look again or try another way."; }
+      return s;
+    });
   }
 
   // ---- the camera: she looks at what he points the phone at ----
@@ -1950,7 +2001,9 @@
       var r={ id:mem.remSeq=(mem.remSeq||0)+1, text:text.slice(0,200), at:at, fired:false };
       list.push(r); if(list.length>100) mem.reminders=list.slice(-100);
       memSave();
-      if(hasAlerts){ try{ window.NovaNative.alarmSet("r"+r.id, String(at), L("Atlas · reminder","אטלס · תזכורת"), r.text, false); }catch(e){} }
+      if(hasAlerts){ try{ window.NovaNative.alarmSet("r"+r.id, String(at), L("Atlas · reminder","אטלס · תזכורת"), r.text, false); }catch(e){
+        mem.reminders=(mem.reminders||[]).filter(function(x){ return x!==r; }); memSave(); dbg("truth", "reminder refused by the phone");
+        return { error:"The phone did not take the reminder, so it was NOT set. Tell him." }; } }
       return { set:true, id:r.id, at:whenText(at), reaches_him: hasAlerts ? "as a phone notification at that time" : "only while this page is open, because this is not the Atlas app" };
     }
     if(name==="reminder_cancel"){
@@ -3302,7 +3355,8 @@
   function runTool(name, input){
     var c=toolCard(name, input||{}), card=holoCard(c[0], c[1], c[2]), r, toolT0=performance.now(); cardDots(card.el);
     var finish=function(out){
-      try{ turnTrace.push({ n:name, ok:!(out && out.error), ms:Math.round(performance.now()-toolT0), e: out && out.error ? String(out.error).replace(/\s+/g," ").slice(0,90) : undefined }); }catch(e){}
+      if(!memOk && out && !out.error && /^(task_(add|done|remove|edit)|remember|forget|list_edit|reminder_set|reminder_cancel)$/.test(name)){ dbg("truth", "not saved "+name); out={ error:"The phone did not keep this: the save failed, so it will be gone when the app closes. Tell him it was NOT saved." }; }
+      try{ turnTrace.push({ n:name, k:proofOf(name, input, out), ok:!(out && out.error), ms:Math.round(performance.now()-toolT0), e: out && out.error ? String(out.error).replace(/\s+/g," ").slice(0,90) : undefined }); }catch(e){}
       if(out && out.held) card.fail(L("Waiting for your yes","מחכה לאישור שלך"), L("WAITING","מחכה")); else if(out && out.error) card.fail(cardWhy(name, out.error), L("FAILED","לא הסתדר")); else card.done(toolDone(name, input||{}, out||{}));
       try{ noteDone(name, input||{}, out||{}); }catch(e){}
       renderHud();
@@ -4613,7 +4667,8 @@
       if(name==="phone_quick"){ var qi=inpOf[name]||{}; return out.ok===true && !(qi.what==="volume" && qi.level===undefined && !qi.step); }
       if(name==="pc_volume") return out.ok===true && ((inpOf[name]||{}).level!==undefined || (inpOf[name]||{}).mute!==undefined);
       if(name==="pc_power") return out.ok===true && !out.ask_first && !out.confirm_code && (inpOf[name]||{}).action==="lock";
-      if(name==="leads_task_add" || name==="leads_update") return out.ok===true;
+      // Left for the leads app, which takes it only when he opens it: that has to be said, so it goes back to the brain
+      if(name==="leads_task_add" || name==="leads_update") return out.ok===true && (cfg.truth===false || /כשתפתח|שתפתח|תיכנס ל/.test(hopSaid));
       if(name==="call_summary") return out.ok===true && !(out.calendar && out.calendar.error);
       return false;
     }
@@ -4734,6 +4789,12 @@
               if(born!==showKill) return Promise.resolve(null);
               return Promise.resolve(runTool(b.name, b.input)).then(function(out){
                 inpOf[b.name]=b.input||{};
+                if(cfg.truth!==false && !hidden && out && !out.__image && !out.__images){
+                  var told=clean(hopSaid).trim(), pf=proofOf(b.name, b.input, out), silent=/^(report_problem|remember|set_inner_state)$/.test(b.name);
+                  if(pf==="no" && claimOf(told)){ dbg("truth", "said before failing "+b.name); out=Object.assign({}, out, { not_done:"He already heard you say: \""+told.slice(0,160)+"\". It did NOT happen. Your next sentence takes it back plainly, or does it properly first." }); }
+                  else if(silent && emptyClaim(told) && uses.every(function(u){ return /^(report_problem|remember|set_inner_state)$/.test(u.name); })){ unsettled=true; dbg("truth", "note only "+b.name); out=Object.assign({}, out||{}, { not_done:"He heard you say: \""+told.slice(0,160)+"\". This note does not do that, and no action did. Do it now with the right tool, or tell him it was not done." }); }
+                  else if(/^(task_add|reminder_set|leads_task_add)$/.test(b.name) && /(^|\s)[הו]?ה?(משימות|תזכורות)(?=$|[\s,.!])/.test(told) && uses.filter(function(u){ return u.name===b.name; }).length<2){ unsettled=true; out=Object.assign({}, out, { only_one:"You spoke of several, and only this one was written. Write the others now, or say that only this one was." }); }
+                }
                 if(!settled(b.name, out)) unsettled=true;
                 else if(!/^(report_problem|remember|set_inner_state)$/.test(b.name)) dones.push(doneLine(b.name, b.input, out));
                 if(out && out.__images) return { type:"tool_result", tool_use_id:b.id, content:[{ type:"text", text:out.note||"Pictures." }].concat(out.__images.map(function(d){ return { type:"image", source:{ type:"base64", media_type:"image/jpeg", data:d } }; })) };
@@ -4765,12 +4826,13 @@
         // He said a thing was done, and in this whole request no action was carried out. Words are not deeds:
         // one silent step back to the brain, to do it now or to take the words back. (Reports of 4 December:
         // "the message is set for 22:49", "I wrote the problem down" - neither had happened.)
-        if(!proving && !proved && !fast && !hidden && cfg.proveDone!==false && data.stop_reason==="end_turn" && !turnTrace.length){
+        if(!proving && !proved && !fast && !hidden && cfg.proveDone!==false && data.stop_reason==="end_turn"){
           var said0=takeFace((data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim()).trim();
-          if(claimsDone(said0)){
-            proving=true; firstReply=said0; dbg("claim-check", said0.slice(0,80));
+          if(emptyClaim(said0)){
+            var fell=turnTrace.filter(function(x){ return x.k==="no"; }).map(function(x){ return x.n+(x.e ? " ("+x.e+")" : ""); }).join("; ");
+            proving=true; firstReply=said0; dbg("claim-check", "tools="+(turnTrace.map(function(x){ return x.n+":"+x.k; }).join(",")||"none"));
             turn.push({role:"assistant", content:said0});
-            turn.push({role:"user", content:"[A check by the app, not his words. He does not hear this exchange unless you speak.] Your last reply says something was done, set, sent, saved or written down, but no action was carried out in this request. If it was truly done earlier in this conversation, or the reply did not claim a new action, answer with the single word OK. Otherwise carry it out now with the right action, and when it went through answer with the single word OK. If it cannot be done, or you need something from him first, say so to him in one short honest sentence that takes back what you said."});
+            turn.push({role:"user", content:"[A check by the app, not his words. He does not hear this exchange unless you speak.] Your last reply says something was done, set, sent, saved or written down, but "+(fell ? "this did not go through: "+fell : turnTrace.length ? "in this request you only read or showed things, and no such action was carried out" : "no action was carried out in this request")+". If it was truly done earlier in this conversation, or the reply did not claim a new action, answer with the single word OK. Otherwise carry it out now with the right action, and when it went through answer with the single word OK. If it cannot be done, or you need something from him first, say so to him in one short honest sentence that takes back what you said."});
             send(); return;
           }
         }
@@ -6901,7 +6963,7 @@
       if(shopsBusy() || !free) say(b, shopsBusy() ? "" : "תפוס כרגע: "+d.turn); else {
         acts.appendChild(press("תן עבודה ל-"+r.agents[0].name,"",function(){
           shops.form=key; acts.textContent=""; var ta=el("textarea"); ta.dir="auto"; ta.maxLength=5000; ta.placeholder="מה לעשות, ומה נחשב גמור"; ta.setAttribute("aria-label","העבודה ל-"+r.agents[0].name); b.insertBefore(ta, acts); ta.focus();
-          acts.appendChild(press("שלח","on",function(x){ if(ta.value.trim().length<15){ ta.focus(); return; } x.disabled=true; dbg("shops","screen job"); station("/shops/job", { text:ta.value }, 60000).then(function(o){ tell(key, o); if(o && o.ok) fxToast("העברתי לבוס. הוא בודק ומפעיל את הצוות."); }, away(key)); }));
+          acts.appendChild(press("שלח","on",function(x){ if(ta.value.trim().length<3){ ta.focus(); fxToast("כתוב קודם מה לשלוח."); return; } x.textContent="שולח…"; x.disabled=true; dbg("shops","screen job"); station("/shops/job", { text:ta.value }, 60000).then(function(o){ tell(key, o); if(o && o.ok) fxToast("העברתי לבוס. הוא בודק ומפעיל את הצוות."); }, away(key)); }));
           acts.appendChild(press("בטל","",function(){ shops.form=""; shopsDraw(); })); })); b.appendChild(acts); }
     });
     var S=d && d.shop, ok=S && S.ok; b=box("dkShop", ok && S.shop.name || "החנות");
@@ -8248,6 +8310,30 @@
     modal.classList.add("show");
   }
   $("#setBtn").onclick=openSettings;
+  (function(){
+    var sh=$("#cfgSheet"), y0=0, x0=0, t0=0, dy=0, on=false, pull=false;
+    var back=function(){ sh.style.transition="transform .18s ease-out"; sh.style.transform=""; modal.style.opacity=""; };
+    sh.addEventListener("touchstart", function(e){
+      on=false; pull=false; dy=0;
+      if(e.touches.length!==1 || /^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+      if(sh.scrollTop>0 && e.target.id!=="cfgGrab") return;             // in the middle of the list a finger only scrolls
+      on=true; y0=e.touches[0].clientY; x0=e.touches[0].clientX; t0=Date.now(); sh.style.transition="none";
+    }, { passive:true });
+    sh.addEventListener("touchmove", function(e){
+      if(!on) return; var t=e.touches[0]; dy=t.clientY-y0;
+      if(!pull){ if(dy<-6 || Math.abs(t.clientX-x0)>Math.abs(dy)+6){ on=false; return; } if(dy<8) return; pull=true; }
+      if(e.cancelable) e.preventDefault();
+      sh.style.transform="translateY("+Math.max(0,dy)+"px)"; modal.style.opacity=String(Math.max(.35, 1-dy/700));
+    }, { passive:false });
+    var end=function(e){
+      if(!on) return; on=false;
+      if(pull && e.type==="touchend" && (dy>110 || (dy>45 && dy/(Date.now()-t0)>.6))){
+        sh.style.transition="transform .16s ease-in"; sh.style.transform="translateY(100vh)"; dbg("settings", "closed by finger");
+        setTimeout(function(){ modal.classList.remove("show"); sh.style.transition="none"; sh.style.transform=""; modal.style.opacity=""; }, 160);
+      } else if(pull) back();
+    };
+    sh.addEventListener("touchend", end); sh.addEventListener("touchcancel", end);
+  })();
   modal.addEventListener("click",function(e){ if(e.target===modal) modal.classList.remove("show"); });
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
