@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v216" />
+<meta name="jervis-build" content="v217" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4194,6 +4194,22 @@
     return "";
   }
   // the plain confirmation of an action that is already over; "" when he should word it himself
+  // the apps "תפתח X" may open without the brain: a name heard often, and the name the phone knows it by
+  var DIRECT_APPS={ "וויז":"Waze","ווייז":"Waze","waze":"Waze","וולט":"Wolt","wolt":"Wolt","יוטיוב":"YouTube","youtube":"YouTube","וואטסאפ":"WhatsApp","ווטסאפ":"WhatsApp","whatsapp":"WhatsApp","כרום":"Chrome","chrome":"Chrome","גוגל מפות":"Maps","מפות":"Maps","ג'ימייל":"Gmail","ג׳ימייל":"Gmail","gmail":"Gmail","מצלמה":"Camera","המצלמה":"Camera","גלריה":"Gallery","הגלריה":"Gallery","נטפליקס":"Netflix","netflix":"Netflix","אינסטגרם":"Instagram","instagram":"Instagram","פייסבוק":"Facebook","facebook":"Facebook","טיקטוק":"TikTok","tiktok":"TikTok","מוביט":"Moovit","moovit":"Moovit","גט":"Gett","gett":"Gett","יאנגו":"Yango","yango":"Yango","טלגרם":"Telegram","telegram":"Telegram","מחשבון":"Calculator","המחשבון":"Calculator","פנגו":"Pango","pango":"Pango" };
+  // a whole sentence that is one of a few fixed commands, or null. Anything more than that goes to the brain as before.
+  function directOf(text){
+    if(cfg.direct===false || !isHe() || !hasHands || showOn()) return null;
+    var s=String(text||"").toLowerCase().replace(/[.,!?؟"״'׳:;…]+/g," ").replace(/\s+/g," ").trim().replace(/^(אטלס|atlas) /,"").replace(/ (בבקשה|תודה|אחי)$/,"").replace(/^(בבקשה|אחי) /,"").trim();
+    var m, playing=function(){ try{ if(hush) return true; return !!(window.NovaNative && NovaNative.musicPlaying && NovaNative.musicPlaying()); }catch(e){ return false; } };
+    if(/^((תדליק|הדלק|תפעיל|דלק)( לי)?( את)? ה?פנס|פנס)$/.test(s)) return { tool:"phone_quick", input:{ what:"torch", on:true } };
+    if(/^(תכבה|כבה|תסגור|סגור)( לי)?( את)? ה?פנס$/.test(s)) return { tool:"phone_quick", input:{ what:"torch", on:false } };
+    if(/^(תעצור|עצור|תפסיק|תשהה)( לי)?( את)? ה?(מוזיקה|שיר|ספוטיפיי)$/.test(s) || (/^(תעצור|עצור|פאוז|תשהה)$/.test(s) && playing())) return { tool:"music", input:{ "do":"pause" } };
+    if(/^(תמשיך|תחזיר|תפעיל|תנגן)( לי)?( את)? ה?מוזיקה$/.test(s) || /^(תמשיך|תנגן)( את)? ה?שיר$/.test(s)) return { tool:"music", input:{ "do":"play" } };
+    if(/^(ה?שיר ה?הבא|הבא|תעביר( שיר)?|תדלג|דלג|תחליף שיר|שיר אחר)$/.test(s)) return { tool:"music", input:{ "do":"next" } };
+    if(/^(ה?שיר ה?קודם|הקודם|תחזיר שיר( אחורה)?|שיר אחורה)$/.test(s)) return { tool:"music", input:{ "do":"previous" } };
+    if((m=/^(תפתח|פתח)( לי)?( את)?( ה?אפליקציה של| ה?אפליקציית| ה?אפליקציה)? (.+)$/.exec(s)) && DIRECT_APPS[m[5]]) return { tool:"phone_open", input:{ app:DIRECT_APPS[m[5]] } };
+    return null;
+  }
   function doneLine(n, inp, out){
     if(cfg.ack===false || !isHe() || showOn()) return "";
     inp=inp||{}; out=out||{};
@@ -4750,6 +4766,31 @@
         if(brainHome()){ homeDown("network"); return; }
         addMsg("error",L("I couldn't reach my brain. Check your connection.","לא הצלחתי להגיע למוח. בדוק את החיבור לאינטרנט."));
     });
+    }
+    // 53 + 60: a fixed command runs at once; the brain is asked only if it failed
+    var dj= (!hidden && !att.length && !back) ? directOf(text) : null;
+    if(dj){
+      var dT0=performance.now(), dWhat=dj.input["do"]||dj.input.app||(dj.input.on ? "on" : "off");
+      Promise.resolve(runTool(dj.tool, dj.input)).then(function(out){
+        if(born!==showKill || lastAskAt!==mineAt) return;
+        inpOf[dj.tool]=dj.input;
+        var pressed= dj.tool==="music" && out && out.ok===true && out.unverified;
+        var ok= dj.tool==="phone_open" ? !!(out && !out.error && !out.held) : (pressed || settled(dj.tool, out));
+        if(!ok){
+          dbg("direct", dj.tool+" "+dWhat+" fail -> brain ms="+Math.round(performance.now()-dT0));
+          var last=turn[turn.length-1];
+          if(last && last.role==="user" && typeof last.content==="string") turn[turn.length-1]={ role:"user", content:last.content+"\n[A note from the app, not his words: the app already tried "+dj.tool+" "+JSON.stringify(dj.input)+" by itself and it did not work: "+String((out && (out.error||out.note)) || "no answer").slice(0,160)+". Do not repeat that same step as it was; tell him, or try another way.]" };
+          send(); return;
+        }
+        var reply= pressed ? "לחצתי." : (doneLine(dj.tool, dj.input, out) || (dj.tool==="phone_open" ? "פתחתי." : "בוצע."));
+        fast=true; over=true; thinking.remove(); markText();
+        dbg("direct", dj.tool+" "+dWhat+" ok ms="+Math.round(performance.now()-dT0));
+        trueWake(); turnEnd("direct", reply.length);
+        history.push({ role:"assistant", content:reply }); hushed=false; mem.lastSeen=Date.now(); memSave();
+        addMsg("jervis", reply); lastSpoken=reply; asksBack=false; vaultLog("nova", reply);
+        if(voice){ voice.push(reply); voice.end(); } else { speak(reply); setState("idle","TAP THE CORE TO SPEAK"); }
+      });
+      return;
     }
     send();
   }
