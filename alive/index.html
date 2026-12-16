@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v242" />
+<meta name="jervis-build" content="v243" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1543,7 +1543,7 @@
     return !mine && claimsDone(t) ? "do" : "";
   }
   // What an action's own answer proves: "yes" it happened, "no" it did not, "look" it only read or showed, "note" a private note
-  var LOOKS=/^(?:browse_(?:open|read|scroll|back|close|select)|calendar_list|camera_\w+|client_file|compare_docs|contact_find|contacts_search|drive_search|leads_read|mail_(?:read|search|labels)|meeting_prep|parking_find|pc_(?:find|look|screen)|phone_(?:read|look|back|scroll|return|setup)|reminder_list|self_check|shops_look|strong_brain|task_list|travel_time|vault_(?:read|search)|wa_(?:chats|read|search)|week_review|web_\w+|budget_status|board_open|introduce_yourself)$/;
+  var LOOKS=/^(?:browse_(?:open|read|scroll|back|close|select)|calendar_list|camera_\w+|client_file|compare_docs|contact_find|contacts_search|drive_search|leads_read|mail_(?:read|search|labels)|meeting_prep|parking_find|person_page|recall|pc_(?:find|look|screen)|phone_(?:read|look|back|scroll|return|setup)|reminder_list|self_check|shops_look|strong_brain|task_list|travel_time|vault_(?:read|search)|wa_(?:chats|read|search)|week_review|web_\w+|budget_status|board_open|introduce_yourself)$/;
   function proofOf(name, inp, out){
     inp=inp||{};
     if(!out || out.error || out.held || out.not_approved || out.ask_first || out.confirm_code || out.unverified || out.wrong_place) return "no";
@@ -2410,7 +2410,7 @@
       input_schema:{ type:"object", properties:{ window:{ type:"string", enum:["all","prom","day","msg","cli","goal","disc","bot","shop","home","close"] } }, required:["window"] } },
     { name:"week_review", description:"His weekly review, a talk of about five minutes, only when he asks for it (סיכום שבוע, בוא נסכם את השבוע, weekly review); never offer it and never start it yourself. Three steps. 1) do=start at once, before you say anything; it returns the one thing he chose last time and what to ask. He speaks first: ask, and let him talk. One short question each turn, about what he just said, two or three turns at the most. In this step state no numbers and no facts of your own. 2) do=facts when he has told you how the week was. Say only the one or two facts that matter most, above all where they differ from his story (he said a strong week and one deal closed; he forgot a promise that is late), plainly and without scolding; if the week was hard on him (illness at home, tired, bad news) no jab at all and only one fact; and ask one question about it. Never read a list. If he decided something one to four weeks ago with a reason (it is in WHAT HE DECIDED) ask once whether it worked. 3) Then ask what is the ONE thing for next week. If he gives several, make him choose one. If he asks you, give your own opinion on one and say why in a few words, and wait for his yes. When it is settled call do=close with thing in his words, said = the week as he told it in one line, and last_done if he told you whether last week's thing happened. If he says enough, stop, or goes to another subject, drop it at once, without pulling him back and without closing; when he skips a question, go to the next step. Anything else he asks in the middle you do, and then return with one short question. Advice on investments, medicine or law stays out of it here too.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["start","facts","close"] }, thing:strProp("With close: the one thing for next week, short, in his words"), said:strProp("With close: how the week was, as he told it, one line"), last_done:{ type:"string", enum:["yes","no","partly"], description:"With close: whether last week's one thing happened, only if he said" } }, required:["do"] } },
-    { name:"lessons", description:"What you learned from his corrections (מה למדת ממני, מה הלקחים). Each night the home computer reads what he said to you that day and proposes up to three lessons, each with his own words. Without do it returns waiting (not learned yet, they need his yes) and learned. Read him the waiting ones one at a time, in a few words, and ask if it is right. do=keep only after his clear yes to that very one, do=drop when he says it is wrong or tells you to forget one, do=back to undo. Only when he asks: never bring them up yourself.",
+    { name:"lessons", description:"What you learned from his corrections (מה למדת ממני, מה הלקחים). Each night the home computer reads what he said to you that day and proposes up to three lessons, each with his own words. Without do it returns waiting (not learned yet, they need his yes) and learned. Read him the waiting ones one at a time, in a few words, and ask if it is right. do=keep only after his clear yes to that very one, do=drop when he says it is wrong or tells you to forget one, do=back to undo. tidy is the other list: single lines in his notes that look out of date (מה התיישן בזיכרון, יש מה לסדר בזיכרון), with what the line was, what it would become (empty means it goes) and why. Say one at a time in your own short words and ask; the same do and id work on it, and nothing in a note changes without his yes. Only when he asks: never bring them up yourself.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["keep","drop","back"] }, id:strProp("The lesson's id, exactly as returned"), text:strProp("With keep: the lesson in his corrected wording, if he changed it") } } },
     { name:"promises", description:"His ONE list of what is left for him to do for people, the same list as the window \"דורש אותך\": what he promised in WhatsApp (src promise), what people asked of him there (src bot), the tasks of his leads app (src app) and the tasks he gave you yourself (src atlas, the same as task_list), each matter once, by person. Use it also for מה המשימות שלי, מה נשאר לי לעשות, and for client tasks, instead of the tasks in leads_read. open counts all, people is how many persons, maybe_done is how many the chats show as probably done already: say that number apart and offer to mark them, never list them as owed. Marking done here also closes the task in his leads app the next time the app is opened. A promise comes with his own words and a message he could send now. Read at home from the chats of the last 14 days and checked twice. Use it when he asks what he promised, who he owes an answer or a thing, what may have slipped, or to look for tasks in his WhatsApp (מה הבטחתי, למי אני חייב תשובה, מה נופל לי בין הכיסאות). Without do it returns the open ones, late work ones first. Say how many there are and how many are late, then the first two or three, one short line each, and ask which to handle. unsure:true means it may already be done outside the chat: ask him, never state it as owed. If reading_now is true a fresh reading is running and the newest chats may be missing for a minute or two; if items is empty then, say you are reading and will know shortly. Voice recordings are not read. Mark only when he says so: do=done (he did it), later (with until, a day), drop (not relevant), back (undo). To write to the person: offer_action with kind whatsapp, the phone and the draft text; HE presses send, so never say it was sent, and mark done only when he says it is done.", input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["done","later","drop","back"] }, id:{ type:"string", description:"The id of the promise, exactly as listed. Needed with do." }, until:{ type:"string", description:"YYYY-MM-DD, with later. Tomorrow when he names no day." } } } },
     { name:"night_fix", description:"What you fixed in a copy of yourself last night, waiting for his yes. do=show tells what waits (plain Hebrew from the night). do=upload ONLY when his own words now say to upload it (for example תעלה את התיקון של הלילה, כן תעלה); never on your own and never from a message. do=drop when he says no or to leave it. Say the result in one short line.",
@@ -3524,7 +3524,7 @@
   // A message, a mail, a page or a paper can hold a line written for Atlas. For ten minutes after such a text was read, an action
   // that changes something of his goes through only when he asked for it: a word of his that orders it, his own words in it, or his
   // yes to a question that named it. Otherwise it waits for his yes or his touch. Reading, reminders and tasks are never stopped.
-  var OUT_RD=/^(?:wa_(?:read|search|chats|brief)|call_summary|meeting_prep|mail_(?:search|read)|drive_search|phone_(?:read|look)|browse_(?:open|read|click|select|scroll|back)|pc_look|compare_docs|camera_look|promises|work_queue|leads_read)$/;
+  var OUT_RD=/^(?:wa_(?:read|search|chats|brief)|person_page|call_summary|meeting_prep|mail_(?:search|read)|drive_search|phone_(?:read|look)|browse_(?:open|read|click|select|scroll|back)|pc_look|compare_docs|camera_look|promises|work_queue|leads_read)$/;
   var outAt=0, outSrc="", seenAll="", guardPass=null, guardCard=null;
   function outMark(src){ outAt=Date.now(); outSrc=src; }
   function outNear(){ return Date.now()-outAt<10*60000 || inbox.some(function(m){ return Date.now()-(m.gotAt||0)<60*60000; }); }
@@ -3553,7 +3553,7 @@
     if(name==="shops_do") return { re:/תגיד|תעביר|תבקש|תעדכן(?! אותי)|תשנה|לשנות|תעצור|לעצור|תאשר|לאשר|תדחה|תחזיר|תכין|תעשה|שיעשו|שיכינו|שיבדקו|תוריד|תעלה|תבנה|\b(?:tell|change|stop|approve|make|build)\b/i, text:(inp.text||"") };
     if(/^pc_(?:open|power|act|command)$/.test(name)) return { re:/תפתח|לפתוח|תפעיל|להפעיל|תסגור|לסגור|תכבה|לכבות|תנעל|לנעול|תקליד|תלחץ|תכתוב|תריץ|תעשה|תבדוק|תכין|תחפש|תראה לי|\b(?:open|close|lock|shut|type|press|run)\b/i, text:"" };
     if(name==="night_fix" && d==="upload") return { re:/תעלה|להעלות|תתקן|\bupload\b/i, text:"" };
-    if(name==="lessons" && d==="keep") return { re:/נכון|תשמור|לשמור|תלמד|תזכור|\b(?:keep|right)\b/i, text:"" };
+    if(name==="lessons" && d==="keep") return { re:/^t-/.test(String(inp.id||"")) ? /(?:^|[\s,.])(?:כן|נכון)(?=$|[\s,.!])|תעדכן(?! אותי)|לעדכן|תמחק|למחוק|תסדר|תוריד|\byes\b/i : /נכון|תשמור|לשמור|תלמד|תזכור|\b(?:keep|right)\b/i, text:"" };
     if(name==="vault_write" && inp.mode==="replace") return { re:/תעדכן(?! אותי)|תשנה|תתקן|תחליף|תכתוב|תרשום|תסדר|תוריד|תמחק|\b(?:update|change|fix|write|replace)\b/i, text:inp.content||"" };
     if(name==="phone_tap" || name==="browse_click"){
       var els=name==="phone_tap" ? phoneEls : (brLast && brLast.elements)||[], hit=(els||[]).filter(function(e){ return String(e.id)===String(inp.id); })[0], lab=hit && !FIELD.test(hit.kind||"") ? String(hit.label||hit.text||hit.name||"") : "";
@@ -3682,6 +3682,7 @@
       if(r===null) r=runLaterTool(name, input||{});
       if(r===null) r=runNowTool(name, input||{});
       if(r===null) r=runIdeaTool(name, input||{});
+      if(r===null) r=runRecallTool(name, input||{});
       if(r===null) r=runCloudTool(name, input||{});
       if(r===null) r=runBrowserTool(name, input||{});
       if(r===null) r=runReminderTool(name, input||{});
@@ -3843,6 +3844,8 @@
     if(name==="morning_wake") return ["calendar","HIS MORNING",[inp.time||inp.action||""]];
     if(name==="introduce_yourself") return ["memory","INTRODUCING HIMSELF",[]];
     if(name==="message_now") return ["task",L("MESSAGE","הודעה"),[String(inp.to||"")]];
+    if(name==="person_page") return ["memory",L("A PERSON","דף על אדם"),[String(inp.name||"").slice(0,40)]];
+    if(name==="recall") return ["memory",L("LOOKING BACK","מסתכל אחורה"),[]];
     if(name==="idea") return ["memory",L("IDEAS","רעיונות"),[String(inp.title||"").slice(0,40)]];
     if(name==="client_photo") return ["memory",L("CLIENT FILE","תיק לקוח"),[String(inp.name||"").slice(0,40)]];
     if(name==="message_later") return ["task","MESSAGE FOR LATER",[String(inp.to||""), String(inp.at||"").replace("T"," ")]];
@@ -4754,7 +4757,7 @@
     if(hasMorning) tools=tools.concat(MORNING_TOOLS);
     tools=tools.concat(INTRO_TOOLS);
     if(hasLater) tools=tools.concat(LATER_TOOLS, NOW_TOOLS);
-    if(stationOn()) tools=tools.concat(IDEA_TOOLS);
+    if(stationOn()) tools=tools.concat(IDEA_TOOLS).concat(RECALL_TOOLS);
     if(hasPlace) tools=tools.concat(PARK_TOOLS);
     if(hasTunes) tools=tools.concat(MUSIC_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
@@ -6329,7 +6332,7 @@
       var row=mk("div","msgmenu"), add=function(label, cls, act){ var b=mk("button",cls,label); b.type="button"; b.onclick=act; row.appendChild(b); };
       if(it.kind==="lesson"){
         var tell=function(act){ return function(ev){ var b=ev.currentTarget; b.disabled=true; station("/lessons", { do:act, id:it.id }, 15000).then(function(d){ if(!d || !d.ok) throw 0; readyDrop(it, act==="keep" ? "kept" : "refused"); if(act==="keep") vaultRefresh(); }).catch(function(){ b.disabled=false; b.textContent=L("Not saved. Try again","לא נשמר. נסה שוב"); }); }; };
-        add(L("Right, remember","נכון, תזכור"), "on", tell("keep")); add(L("Not right","לא נכון"), "", tell("drop")); c.appendChild(row); body.appendChild(c); return;
+        add(it.tidy ? L("Yes, update","כן, לעדכן") : L("Right, remember","נכון, תזכור"), "on", tell("keep")); add(it.tidy ? L("Leave it","להשאיר") : L("Not right","לא נכון"), "", tell("drop")); c.appendChild(row); body.appendChild(c); return;
       }
       if(it.text && it.phone) add(L("Open in WhatsApp","פתח בוואטסאפ"), "on", function(){ readyGo(it); });
       if(it.kind==="wait") add(L("Handled","טופל"), "", function(ev){ var b=ev.currentTarget; b.disabled=true; waitDone(it).then(function(){ ready=ready.filter(function(x){ return x.key!==it.key; }); if(!ready.length) readyOpen=false; readyDraw(); }, function(){ b.disabled=false; b.textContent=L("Not saved, try again","לא נשמר, נסה שוב"); }); });
@@ -6351,7 +6354,7 @@
       var Ls=a[2] && Array.isArray(a[2].waiting) ? a[2].waiting : [], P=a[1] && a[1].ok ? a[1] : null, d=a[0] && !a[0].error ? a[0] : P ? {} : null; readyBusy=false;
       if(!d){ readyAt=Date.now()-100*60000; dbg("ready", "no answer"); return; }     // again in twenty minutes
       if(readyOpen) return;                                                                     // never change it under his finger
-      ready=readyPick(d, false, P).concat(Ls.filter(function(x){ return !readyOff("l:"+x.id); }).slice(0,1).map(function(x){ return { key:"l:"+x.id, kind:"lesson", id:x.id, who:L("Learned from you","למדתי ממך"), line:L("You said: ","אמרת: ")+"«"+x.said+"»", text:x.text, phone:"", miss:"" }; })); dbg("ready", "n="+ready.length+(ready.length ? " "+ready.map(function(x){ return x.kind; }).join(",") : "")); readyDraw();
+      ready=readyPick(d, false, P).concat(Ls.filter(function(x){ return !readyOff("l:"+x.id); }).slice(0,1).map(function(x){ return { key:"l:"+x.id, kind:"lesson", id:x.id, who:L("Learned from you","למדתי ממך"), line:L("You said: ","אמרת: ")+"«"+x.said+"»", text:x.text, phone:"", miss:"" }; })); var Td=Ls.length || !(a[2] && Array.isArray(a[2].tidy)) ? [] : a[2].tidy.filter(function(x){ return !readyOff("l:"+x.id); }).slice(0,1); ready=ready.concat(Td.map(function(x){ return { key:"l:"+x.id, kind:"lesson", tidy:true, id:x.id, who:L("Out of date?","התיישן בזיכרון?"), line:L("In the note ","בפתק ")+"«"+x.note+"». "+x.why, text:tidyLine(x), phone:"", miss:"" }; })); dbg("ready", "n="+ready.length+(ready.length ? " "+ready.map(function(x){ return x.kind; }).join(",") : "")); readyDraw();
     }, function(){ readyBusy=false; readyAt=Date.now()-100*60000; dbg("ready", "no answer"); });
   }
   setTimeout(readyLook, 25000); setInterval(readyLook, 5*60000);
@@ -6389,12 +6392,18 @@
   function fxLesLoad(){ station("/lessons", {}, 15000).then(function(d){ if(d && Array.isArray(d.waiting) && Array.isArray(d.learned)){ var was=JSON.stringify(fx.les||0); fx.les=d; if(JSON.stringify(d)!==was){ fxBoards(); if(fx.open==="home") fxFocus(true); } } }, function(){}); }
   function fxLesDo(x, act){
     station("/lessons", { do:act, id:x.id }, 15000).then(function(d){
-      if(!d || !d.ok){ fxToast("זה לא נשמר. נסה שוב."); return; } dbg("lessons", act); fxLesLoad(); vaultRefresh();
-      fxToast(act==="keep" ? "נרשם. אטלס ינהג כך מהשיחה הבאה." : act==="drop" ? "נמחק, ולא יחזור." : "הוחזר לרשימה.", act==="back" ? null : function(){ fxLesDo(x,"back"); });
+      if(!d || !d.ok){ fxToast(d && /changed/.test(d.error||"") ? "השורה השתנתה בינתיים, לא נגעתי בפתק." : "זה לא נשמר. נסה שוב."); fxLesLoad(); return; } dbg("lessons", (/^t-/.test(x.id) ? "tidy " : "")+act); fxLesLoad(); vaultRefresh();
+      fxToast(/^t-/.test(x.id) ? (act==="keep" ? "הפתק עודכן." : act==="drop" ? "הפתק נשאר כמו שהוא." : "הפתק חזר למה שהיה.") : act==="keep" ? "נרשם. אטלס ינהג כך מהשיחה הבאה." : act==="drop" ? "נמחק, ולא יחזור." : "הוחזר לרשימה.", act==="back" ? null : function(){ fxLesDo(x,"back"); });
     }, function(){ fxToast("המחשב בבית לא ענה."); });
   }
+  function tidyLine(x){ var a="«"+x.was[0]+"»"; return x.act==="remove" ? "למחוק את "+a : x.act==="merge" ? "לאחד את "+a+" ואת «"+x.was[1]+"» לשורה אחת: «"+x.to+"»" : "במקום "+a+" לכתוב: «"+x.to+"»"; }
   function fxLessons(body){
-    var d=fx.les; if(!d || !(d.waiting.length || d.learned.length)) return;
+    var d=fx.les; if(d && d.tidy && (d.tidy.length || d.tidied.length)){
+      var tr=function(x, b){ var r=deskEl("div","fles"), o=deskEl("div","flb"); r.appendChild(deskEl("b","",desk.show ? tidyLine(x) : "שינוי בפתק «"+x.note+"»")); if(desk.show) r.appendChild(deskEl("span","","בפתק «"+x.note+"». "+x.why)); b.forEach(function(y){ o.appendChild(y); }); r.appendChild(o); body.appendChild(r); };
+      if(d.tidy.length){ fxSec(body,"התיישן בזיכרון?"); d.tidy.forEach(function(x){ tr(x,[fxBtn("כן, לעדכן","fp go",function(){ fxLesDo(x,"keep"); }), fxBtn("להשאיר","fp",function(){ fxLesDo(x,"drop"); })]); }); }
+      if(d.tidied.length){ fxSec(body,"עדכנתי בזיכרון"); d.tidied.slice(0,4).forEach(function(x){ tr(x,[fxBtn("להחזיר","fp",function(){ fxLesDo(x,"back"); })]); }); }
+    }
+    if(!d || !(d.waiting.length || d.learned.length)) return;
     var row=function(x, btns){ var r=deskEl("div","fles"), t=deskEl("b","",x.text), o=deskEl("div","flb"); r.appendChild(t); if(desk.show && x.said) r.appendChild(deskEl("span","","אמרת: «"+x.said+"»")); btns.forEach(function(b){ o.appendChild(b); }); r.appendChild(o); body.appendChild(r); };
     if(d.waiting.length){ fxSec(body,"למדתי ממך, נכון?"); d.waiting.forEach(function(x){ row(x,[fxBtn("נכון, תזכור","fp go",function(){ fxLesDo(x,"keep"); }), fxBtn("לא נכון","fp",function(){ fxLesDo(x,"drop"); })]); }); }
     if(d.learned.length){ fxSec(body,"מה שכבר למדתי"); d.learned.slice(0,8).forEach(function(x){ row(x,[fxBtn("תשכח","fp",function(){ fxLesDo(x,"drop"); })]); }); }
@@ -8757,6 +8766,36 @@
         meetNote("💡 "+d.idea.title+(d.idea.what ? "\n"+d.idea.what : "")+(d.idea.next_step ? "\n"+L("Next: ","הצעד הבא: ")+d.idea.next_step : ""), d.joined ? "" : L("Do not keep it","לא לשמור"), function(){ station("/ideas", { do:"undo", title:d.idea.title }).then(function(u){ meetNote(u && u.ok ? L("Not kept.","לא נשמר.") : L("It did not come off.","לא הצלחתי להוריד."), "", null); }, clFail); }); }
       return d;
     }, function(){ return { error:"The home computer did not answer, the idea was NOT kept. Say so, and offer to keep it as a task meanwhile." }; });
+  }
+
+  var RECALL_TOOLS=[
+    { name:"person_page", description:"A page about one person, put together at home from the diary, the meetings and what he owes: who it is, what was agreed, what is open, when they last spoke. Use it for מה אתה יודע על דנה, מה סיכמנו עם דנה, תעשה לי דף על דנה, or מה פתוח מול דנה. It takes about ten seconds and is kept at the end of that person's note. Say in two or three short sentences what matters most (what is open first); the whole page is on his screen, do not read it out. A line marked (לא בטוח) is said as not sure, never as a fact. If several fit, ask which one, with whole names. A client's policies and ID come from my_clients, the messages themselves from wa_read. do=remove takes the page out of the note, when he asks.",
+      input_schema:{ type:"object", properties:{ name:strProp("The name as he said it, whole if he said it whole"), "do":{ type:"string", enum:["show","remove"] } }, required:["name"] } },
+    { name:"recall", description:"what=where: he asks where he was or where you stopped (איפה הייתי, איפה עצרנו, על מה דיברנו קודם, מה עשיתי לפני). It returns his last talks with you before this one and what you did. Answer in one or two sentences: where it stopped, and the next step only if it is written there. what=story: he asks about you: what is new in you, what changed, how you have been working, how fast you are, how you began (מה חדש אצלך, מה השתנה בך, איך עבדת השבוע, ספר לי על עצמך כשהוא לבד). Say two or three things and at most two numbers, as they are returned. uploaded is not worked: say עלה, עוד לא ראיתי שזה עובד אצלך. What is not returned you do not know, and you say so. Only when he asks.",
+      input_schema:{ type:"object", properties:{ what:{ type:"string", enum:["where","story"] } }, required:["what"] } }
+  ];
+  // he asked to see it, so it stands in the talk itself and not among the side notes
+  function personCard(text, label, act){
+    var c=document.createElement("div"), p=document.createElement("div"), b=document.createElement("button"), r=document.createElement("div"); c.className="msg act personcard"; p.className="actprev"; p.dir="rtl"; p.textContent=text; c.appendChild(p);
+    r.className="msgmenu"; r.dir="rtl"; b.type="button"; b.textContent=label; b.onclick=function(){ r.remove(); act(); }; r.appendChild(b); c.appendChild(r); logEl.appendChild(c); logEl.scrollTop=logEl.scrollHeight;
+  }
+  function runRecallTool(name, inp){
+    if(name!=="person_page" && name!=="recall") return null;
+    if(!stationOn()) return { error:"The home station is not paired on this device." };
+    var no=function(){ return { error:"The home computer did not answer." }; };
+    if(name==="recall") return station("/recall", { what:inp.what }, 15000).then(function(d){
+      dbg("recall", inp.what+(d && d.ok ? "" : " none")); if(inp.what!=="where" || !d) return d;
+      d.what_you_did=(Array.isArray(mem.did) ? mem.did : []).slice(-6).map(function(x){ return { at:new Date(x.t).toLocaleString("he-IL",{ weekday:"short", hour:"2-digit", minute:"2-digit" }), what:String(x.s||"").slice(0,160) }; }); return d;
+    }, no);
+    return station("/person", { name:inp.name, "do":inp["do"]==="remove" ? "remove" : "" }, 90000).then(function(d){
+      dbg("person", d && d.ok ? (d.removed ? "removed" : "page") : d && d.several ? "several" : "none");
+      if(d && d.ok && !d.removed){
+        var part=function(h, l){ return l && l.length ? "\n\n"+h+"\n"+l.map(function(x){ return "• "+x; }).join("\n") : ""; };
+        personCard("\uD83D\uDC64 "+d.person+part("פתוח", d.open)+part("סוכם", d.agreed)+part("מי זה", d.about)+(d.last_whatsapp!=="not known" ? "\n\nהודעה אחרונה בוואטסאפ: "+d.last_whatsapp : ""), L("Not in the note","לא לשמור בפתק"), function(){
+          station("/person", { name:d.person, "do":"remove" }, 15000).then(function(u){ meetNote(u && u.ok ? L("Taken out of the note.","הוצאתי מהפתק.") : L("It did not come out.","לא הצלחתי להוציא."), "", null); }, clFail); });
+      }
+      return d;
+    }, no);
   }
 
   var INTRO_TOOLS=[
