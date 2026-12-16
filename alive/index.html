@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v240" />
+<meta name="jervis-build" content="v242" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -670,10 +670,6 @@
         <span>… גם ברמקול של הטלפון (כבוי = רק באוזניות או ברכב)</span>
         <label class="switch"><input type="checkbox" id="cfgSpeakerRead" /><span class="slider"></span></label>
       </div>
-      <div class="toggle" id="rowEarSign" hidden>
-        <span>כדור קטן שמראה שאני מקשיב, גם באפליקציות אחרות</span>
-        <label class="switch"><input type="checkbox" id="cfgEarSign" checked /><span class="slider"></span></label>
-      </div>
       <div class="toggle">
         <span>… ולפתוח מהן משימות לבד</span>
         <label class="switch"><input type="checkbox" id="cfgAutoTasks" checked /><span class="slider"></span></label>
@@ -681,6 +677,18 @@
       <div class="toggle">
         <span>… כולל קבוצות</span>
         <label class="switch"><input type="checkbox" id="cfgReadGroups" /><span class="slider"></span></label>
+      </div>
+      <div class="toggle" id="rowEarSign" hidden>
+        <span>כדור קטן שמראה שאני מקשיב, גם באפליקציות אחרות</span>
+        <label class="switch"><input type="checkbox" id="cfgEarSign" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle" id="rowDriveAuto" hidden>
+        <span>מצב נהיגה לבד, כשהטלפון מתחבר לרכב</span>
+        <label class="switch"><input type="checkbox" id="cfgDriveAuto" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle" id="rowAssist" hidden>
+        <span>פתיחה בלחיצה ארוכה על כפתור ההפעלה <small id="assistInfo"></small></span>
+        <button type="button" class="btn ghost" id="assistGo" style="flex:none;padding:8px 14px;font-size:13px">לבחור</button>
       </div>
 
       <h3>יכולות</h3>
@@ -1608,8 +1616,8 @@
       input_schema:{ type:"object", properties:{ what:strProp("What he wanted and what happened instead, in Hebrew") }, required:["what"] } }
   ];
   var SETTING_TOOLS=[
-    { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points, fewer is the same ball with fewer points (easier on the phone) and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","original"] }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+    { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points, fewer is the same ball with fewer points (easier on the phone) and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. drive_auto: whether driving mode goes on and off by itself when the phone connects to the car's screen (Android Auto); on from the start, false only when he asks to stop that. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
+      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","original"] }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Set an alarm in the phone's own clock, the kind that rings even when the phone is silent. Use it for waking up; for anything else during the day use reminder_set.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), label:strProp("A short label for the alarm") }, required:["time"] } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -1690,9 +1698,11 @@
         cfg.driveMusic="https://open.spotify.com/"+pl[1]+"/"+pl[2]; done.drive_music="set to that "+pl[1];
       }
     }
+    if(inp.drive_auto!==undefined){ cfg.driveAuto=!!inp.drive_auto; done.drive_auto=cfg.driveAuto; if(!cfg.driveAuto && cfg.driveBy==="car"){ cfg.driveBy=""; cfg.driveUntil=0; } }
     if(inp.driving!==undefined){
       var wasDriving=driving();
       cfg.driveUntil= inp.driving ? Date.now()+2*3600000 : 0; done.driving=!!inp.driving;
+      cfg.driveBy=""; cfg.carNo=!inp.driving && carSeen;
       // the drive begins: his music comes on by itself
       if(inp.driving && !wasDriving && cfg.driveMusic!=="off"){
         var mu=cfg.driveMusic || "https://open.spotify.com/collection/tracks", went=false;
@@ -3300,6 +3310,7 @@
     if(st && Array.isArray(mem.did)) mem.did=mem.did.filter(function(x){ return !(x.st==="asked" && x.n===name && x.ask===String(inp.text||"")); });
     if(held && inp.text) deedKeep({ t:Date.now(), n:name, st:"asked", ask:String(inp.text), s:"Waits for his yes, NOT sent: \""+String(inp.text).replace(/\s+/g," ").slice(0,160)+"\""+(inp.to ? " to "+String(inp.to).slice(0,60) : "") });
     if(!out || out.error) return;
+    if(/^(calendar_add|calendar_remove|task_add|task_done|task_remove|task_edit)$/.test(name)) dayChanged();
     if(/^(vault_write|goal_add)$/.test(name) && typeof deskLight==="function") setTimeout(deskLight, 400);      // the computer screen follows what he just said
     var cut=function(v, n){ return String(v||"").replace(/\s+/g," ").slice(0, n||120); }, line="";
     if(name==="send_reply" && out.sent) line="Sent his reply to "+out.to+": \""+cut(inp.text,200)+"\"";
@@ -4163,6 +4174,13 @@
   // when the app hears nothing from the page for a few seconds while Atlas is idle, it opens the ear for his name itself.
   function earBeat(){ try{ if(window.NovaNative && window.NovaNative.beat) window.NovaNative.beat(String(core.getAttribute("data-state")||"idle"), !!(nativeWake && cfg.always && !(meet && meet.on))); }catch(e){} }
   setInterval(earBeat, 2000);
+  function runSettingsDrive(on){ cfg.driveAuto=on; if(!on && cfg.driveBy==="car"){ cfg.driveBy=""; cfg.driveUntil=0; } }
+  function assistRow(){
+    var N=window.NovaNative, r=$("#rowAssist"); r.hidden=!(N && N.assistSettings); if(r.hidden) return;
+    var mine=false; try{ mine=!!N.assistMine(); }catch(e){}
+    $("#assistInfo").textContent= mine ? "(פועל)" : "(לא נבחר עדיין)"; $("#assistGo").textContent= mine ? "לשנות" : "לבחור";
+    $("#assistGo").onclick=function(){ try{ N.assistSettings(); }catch(e){} };
+  }
   function earSignSet(){ try{ if(window.NovaNative && window.NovaNative.earSign) window.NovaNative.earSign(cfg.earSign!==false); }catch(e){} }
   setTimeout(earSignSet, 1500);
   function setState(s, label){
@@ -5303,7 +5321,9 @@
       onEnd:function(){ var r=NativeSR.cur; if(r && r.onend) r.onend(); },
       onWake:function(){ heardName(); },
       onShare:function(){ takeShared(); },
-      onAlert:function(){ tappedAlert(); }
+      onAlert:function(){ tappedAlert(); },
+      onAssist:function(){ assistOpen(); },
+      onCar:function(n){ carTick(Number(n), true); }
     };
     window.SpeechRecognition=NativeSR;
   }
@@ -6061,6 +6081,54 @@
     v.push(readOut);
     v.end();
   }
+  // ---------- the power button ----------
+  // A long press brings him up already listening. It counts as a call by name: no name is needed, and no greeting is said.
+  function assistOpen(){
+    var a=false; try{ a=!!window.NovaNative.takeAssist(); }catch(e){}
+    if(!a) return;
+    var st=core.getAttribute("data-state");
+    if(onCall() || (meet && meet.on) || st==="thinking" || ((listening || starting) && !passive)){ dbg("assist", "left alone "+st); return; }
+    dbg("assist", st); beepOnOpen=true; listen();
+  }
+  // ---------- the car ----------
+  // While the phone is on the car's screen (Android Auto) he is driving, without saying so. Everything said by voice wins:
+  // "I'm not driving" holds until the car lets go. A cable that slips for less than three minutes changes nothing.
+  // cfg.driveAuto=false turns it all off.
+  var carSeen=false;
+  function carTick(n, live){
+    if(n!==0 && n!==2) return;
+    var now=Date.now();
+    if(n===2){
+      carSeen=true;
+      if(cfg.driveAuto===false || cfg.carNo || nightOn()) return;
+      var was=driving();
+      if(cfg.driveBy!=="car" || cfg.driveUntil<now+3600000){ cfg.driveBy="car"; cfg.driveUntil=now+6*3600000; save(); }
+      if(!was){ dbg("car", "drive on"+(live ? "" : " late")); noteLine("\uD83D\uDE97", L("Connected to the car: driving mode is on.","התחברת לרכב. מצב נהיגה פועל.")); if(live) carMusic(0, now); }
+      return;
+    }
+    var saw=carSeen; carSeen=false;
+    if(cfg.carNo){ cfg.carNo=false; save(); }
+    if(cfg.driveBy!=="car") return;
+    var on=driving(); cfg.driveBy="";
+    cfg.driveUntil= on && saw ? now+3*60000 : 0; save();
+    dbg("car", "drive off"+(saw ? "" : " unseen"));
+    if(!on || !saw || !hasPlace) return;             // the end was not seen: where the phone is now says nothing about the car
+    var k=mem.park; if(k && k.by==="said" && now-k.at<10*60000) return;      // he told where he parked, with his own words
+    var may=false; try{ may=!!window.NovaNative.placeAllowed(); }catch(e){}
+    if(may){ try{ parkSave("", "car"); }catch(e){} }
+  }
+  // His music goes on from where it stopped, only when nothing plays already. The car often starts it by itself, so it is
+  // given a moment, and a talk is never cut.
+  function carMusic(n, at){
+    setTimeout(function(){
+      if(cfg.driveMusic==="off" || cfg.driveBy!=="car" || !driving()) return;
+      var N=window.NovaNative, on=false; try{ on=!!N.musicPlaying() || nowPlaying().playing===true; }catch(e){}
+      if(core.getAttribute("data-state")!=="idle" || listening && !passive || onCall()){ if(n<5) carMusic(n+1, at); else dbg("car", "music skipped, busy"); return; }
+      if(on){ dbg("car", "music already on"); return; }
+      Promise.resolve(runMusicTool("music", { do:"play" })).then(function(r){ dbg("car", "music "+(r && r.ok ? "on" : "did not start")); }, function(){ dbg("car", "music failed"); });
+    }, n ? 10000 : 15000);
+  }
+  if(window.NovaNative && window.NovaNative.carState) setInterval(function(){ var c=-1; try{ c=Number(window.NovaNative.carState()); }catch(e){} carTick(c, false); }, 20000);
   function driving(){ return !!(cfg.driveUntil && Date.now()<cfg.driveUntil); }
   function nightOn(){ return !!(cfg.quietUntil && Date.now()<cfg.quietUntil); }
   function onCall(){ try{ return !!(window.NovaNative && window.NovaNative.inCall && window.NovaNative.inCall()); }catch(e){ return false; } }
@@ -6304,7 +6372,7 @@
     if(!fxOn() || !stationOn() || desk.busy || document.hidden) return;
     desk.busy=true; desk.at=Date.now();
     station("/screen", {}, 60000).then(function(d){
-      desk.busy=false; desk.fail=!(d && d.ok); if(d && d.ok){ desk.d=d; desk.good=Date.now(); if(d.queue && !readyOpen && deskOn()) ready=readyPick(d.queue); }
+      desk.busy=false; desk.fail=!(d && d.ok); if(d && d.ok){ dayOwn(d); desk.d=d; desk.good=Date.now(); if(d.queue && !readyOpen && deskOn()) ready=readyPick(d.queue); }
       dbg("desk", desk.fail ? "no answer" : "ok phone="+(d.phone ? 1 : 0)+" leads="+(d.leads ? 1 : 0)+" queue="+(d.queue ? 1 : 0)); deskDraw();
     }, function(){ desk.busy=false; desk.fail=true; dbg("desk", "no answer"); deskDraw(); });
   }
@@ -7199,7 +7267,7 @@
       var v=rows[k](), hot=Array.isArray(v), b=fxBtn("","phrow"+(hot ? " hot" : ""),function(){ fxShow(k); }), t=deskEl("div"); b.dataset.k=k; t.appendChild(deskEl("b","",FXN[k])); var s=deskEl("span","",(hot ? v[0] : v) || (desk.fail || !stationOn() ? "המחשב בבית לא עונה" : "טוען…")); s.dir="auto"; t.appendChild(s); b.appendChild(fxIcon(k)); b.appendChild(t); body.appendChild(b); });
   }
   function fxShow(k, from){
-    var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if(fx.form) fxFormEnd(fx.form); fx.row=""; fx.more=fx.all=false; fx.open=k; shops.on= k==="shop" || k==="bot"; shops.form=""; if(shops.on){ shops.msg={}; shopsLoad(); } if(k==="cli"){ fxCliLoad(); fxBookLoad(); }
+    var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if(fx.form) fxFormEnd(fx.form); fx.row=""; fx.more=fx.all=false; fx.open=k; if(k==="day") dayOwn(desk.d); shops.on= k==="shop" || k==="bot"; shops.form=""; if(shops.on){ shops.msg={}; shopsLoad(); } if(k==="cli"){ fxCliLoad(); fxBookLoad(); }
     dbg("desk", k==="shop" ? "shops" : "open "+k); document.body.classList.add("fxf"); f.hidden=false; fxFocus(true); f.scrollTop=0;
     if(r && r.width && f.animate){ var t=f.getBoundingClientRect(); f.animate([{ transform:"translate("+(r.left-t.left)+"px,"+(r.top-t.top)+"px) scale("+r.width/t.width+","+r.height/t.height+")", transformOrigin:"0 0", opacity:.2 },{ transform:"none", transformOrigin:"0 0", opacity:1 }],{ duration:460, easing:"cubic-bezier(.2,.8,.2,1)" }); }
     fxId("fxBack").focus({ preventScroll:true });
@@ -7357,7 +7425,7 @@
   function deskLight(){
     if(!fxOn() || !stationOn() || !desk.d || desk.lightBusy || document.hidden) return; desk.lightBusy=true; desk.lightAt=Date.now();
     station("/screen", { light:true }, 15000).then(function(d){
-      desk.lightBusy=false; if(!d || !d.ok || !desk.d) return; waitTake(d.waiting); var was=JSON.stringify([desk.d.goal,desk.d.phone,desk.d.tasks,desk.d.contacts,desk.d.events,desk.d.discounts,desk.d.aims]), g0=desk.d.goal && desk.d.goal.sum, up=!!(d.goal && g0 && d.goal.sum>g0); desk.d.goal=d.goal; desk.d.phone=d.phone; desk.d.night=d.night; desk.d.mood=d.mood; desk.d.tasks=d.tasks; desk.d.contacts=d.contacts; desk.d.events=d.events; desk.d.discounts=d.discounts; if(d.aims) desk.d.aims=d.aims; if(JSON.stringify([d.goal,d.phone,d.tasks,d.contacts,d.events,d.discounts,desk.d.aims])===was) return;
+      desk.lightBusy=false; if(!d || !d.ok || !desk.d) return; dayOwn(d); waitTake(d.waiting); var was=JSON.stringify([desk.d.goal,desk.d.phone,desk.d.tasks,desk.d.contacts,desk.d.events,desk.d.discounts,desk.d.aims]), g0=desk.d.goal && desk.d.goal.sum, up=!!(d.goal && g0 && d.goal.sum>g0); desk.d.goal=d.goal; desk.d.phone=d.phone; desk.d.night=d.night; desk.d.mood=d.mood; desk.d.tasks=d.tasks; desk.d.contacts=d.contacts; desk.d.events=d.events; desk.d.discounts=d.discounts; if(d.aims) desk.d.aims=d.aims; if(JSON.stringify([d.goal,d.phone,d.tasks,d.contacts,d.events,d.discounts,desk.d.aims])===was) return;
       dbg("desk","changed by itself"+(up ? ", goal up" : "")); deskDraw(); if(up) fxFly(fx.open==="goal" ? document.querySelector("#fxBody .fig") : fxId("fb-goal"),"goal");
     }, function(){ desk.lightBusy=false; });
   }
@@ -7590,18 +7658,30 @@
   function dayEv(e){ var o={ id:e.id, begin:e.begin, end:e.end, allDay:!!e.allDay, title:e.title||"", loc:e.location||"" }; if(e.lock!==undefined) o.lock=e.lock; return o; }
   // the event of a whole day is written in world time, so yesterday's would otherwise still show this morning
   function dayHas(e){ return !e.allDay || (new Date(e.begin).toISOString().slice(0,10)<=today() && new Date(Math.max(e.begin,e.end-1)).toISOString().slice(0,10)>=today()); }
-  function screenPush(){
-    if(!window.NovaNative || cfg.desk===false || !stationOn() || !vaultUp || pushBusy || convo || core.getAttribute("data-state")!=="idle" || Date.now()-pushAt<3*60000) return;
+  function screenDay(){
     var a=new Date(); a.setHours(0,0,0,0); var z0=a.getTime()+24*3600000, cal=calAllowed(), opened=mem.tasks.filter(function(t){ return !t.done; });
     var p={ day:today(), quiet:cfg.quietUntil||0, calendar:cal, open:opened.length, tasks:(taskIds(), opened).slice(-60).map(function(t){ return { id:t.id, text:t.text, due:t.due||"" }; }),
       events: cal ? calRead(a.getTime(), z0-1).filter(function(e){ return dayHas(e); }).slice(0,20).map(dayEv) : [], ahead: cal ? calRead(z0, z0+14*24*3600000).filter(function(e){ return e.allDay ? new Date(e.begin).toISOString().slice(0,10)>today() : e.begin>=z0; }).slice(0,40).map(dayEv) : [], edit:!!window.NovaNative.calendarChange,
       did: deskDid().filter(function(x){ return x.t>=a.getTime(); }).slice(-12) };
+    return p;
+  }
+  function screenPush(now){
+    if(!window.NovaNative || cfg.desk===false || !stationOn() || !vaultUp || pushBusy || now!==true && (convo || core.getAttribute("data-state")!=="idle" || Date.now()-pushAt<3*60000)) return;
+    var p=screenDay();
     var s=JSON.stringify(p); if(s===pushLast) return;
     pushBusy=true; pushAt=Date.now();
-    station("/screen", { phone:p }, 15000).then(function(d){ pushBusy=false; if(d && d.jobs) phoneTake(); if(d && d.ok){ pushLast=s; dbg("desk-push", "events="+p.events.length+" did="+p.did.length); } else pushAt=Date.now()+27*60000; },
+    station("/screen", { phone:p }, 15000).then(function(d){ pushBusy=false; if(d && d.jobs) phoneTake(); if(d && d.ok){ pushLast=s; if(now===true) setTimeout(deskLight, 300); dbg("desk-push", "events="+p.events.length+" did="+p.did.length); } else pushAt=Date.now()+27*60000; },
       function(){ pushBusy=false; });
   }
   setInterval(screenPush, 60000); setTimeout(screenPush, 20000);
+  // On his phone the calendar itself is at hand: the window never waits for the copy at home.
+  function dayOwn(d){
+    if(!d || !window.NovaNative || deskOn() || !calAllowed()) return false;
+    var lk=function(e){ if(e.lock===undefined) e.lock="unsure"; return e; };
+    try{ var p=screenDay(), was=JSON.stringify(d.phone||0), w=d.phone||{}; d.phone=Object.assign({}, w, { day:p.day, calendar:p.calendar, events:p.events.map(lk), ahead:p.ahead.map(lk), edit:p.edit }); if(!Array.isArray(d.phone.tasks)) d.phone.tasks=p.tasks; if(!Array.isArray(d.phone.did)) d.phone.did=p.did; return JSON.stringify(d.phone)!==was; }catch(e){ return false; }
+  }
+  var dayT=0;
+  function dayChanged(){ clearTimeout(dayT); if(dayOwn(desk.d)) deskDraw(); dayT=setTimeout(function(){ if(pushBusy){ dayChanged(); return; } screenPush(true); }, 1500); }
 
   setInterval(function(){ var s=showOn(); if(s!==readyHid){ readyHid=s; if(s) readyOpen=false; readyDraw(); } }, 1500);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(readyLook, 4000); });
@@ -8970,7 +9050,7 @@
   function openSettings(){
     try{ $("#cfgAdv").open=!stationOn(); }catch(e){}      // the keys stay folded away while everything is connected
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
-    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgEarSign").checked=cfg.earSign!==false; $("#rowEarSign").hidden=!(window.NovaNative && window.NovaNative.earSign); $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead; $("#cfgAutoTasks").checked=cfg.autoTasks;
+    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgEarSign").checked=cfg.earSign!==false; $("#rowEarSign").hidden=!(window.NovaNative && window.NovaNative.earSign); $("#cfgDriveAuto").checked=cfg.driveAuto!==false; $("#rowDriveAuto").hidden=!(window.NovaNative && window.NovaNative.carState); assistRow(); $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead; $("#cfgAutoTasks").checked=cfg.autoTasks;
     $("#cfgBrainKey").value=cfg.brainToken; $("#brainInfo").textContent= cloudOn() ? L("Connected.","מחובר.") : L("Not connected.","לא מחובר."); $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? (vaultUp ? L("Paired and reachable.","מחובר, והמחשב בבית עונה.") : L("Paired, but the computer is not answering right now.","מחובר, אבל המחשב בבית לא עונה כרגע."))+L(" Paste a new code to change it, or type OFF to unpair."," קוד חדש יחליף את החיבור, והמילה OFF תנתק.") : L("Not paired.","לא מחובר."); $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     try{ var bs=backupSpend(); $("#cfgBackup").value=cfg.backupKey||""; $("#backupInfo").textContent= !cfg.backupKey ? "לא מוגדר." : "היום "+bs.nis.toFixed(1)+" ₪ מתוך "+backupCap()+", החודש "+bs.mnis.toFixed(1)+" ₪ מתוך "+backupMonth()+" (הערכה)."; }catch(e){}
     $("#cfgGKey").value=cfg.gKey||""; $("#cfgGVoice").value=cfg.gVoice||"Charon";
@@ -9027,7 +9107,7 @@
   modal.addEventListener("click",function(e){ if(e.target===modal) modal.classList.remove("show"); });
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
-    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.earSign=$("#cfgEarSign").checked; earSignSet(); cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; cfg.autoTasks=$("#cfgAutoTasks").checked; if(!cfg.always && passive) closeMic();
+    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.earSign=$("#cfgEarSign").checked; earSignSet(); if($("#cfgDriveAuto").checked!==(cfg.driveAuto!==false)) runSettingsDrive($("#cfgDriveAuto").checked); cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; cfg.autoTasks=$("#cfgAutoTasks").checked; if(!cfg.always && passive) closeMic();
     cfg.brainToken=$("#cfgBrainKey").value.trim(); var pc=$("#cfgPair").value.trim(); if(/^off$/i.test(pc)){ cfg.stationUrl=""; cfg.stationToken=""; } else if(pc) pairStation(pc).then(function(ok){
       if(!ok){ addMsg("error",L("That pairing code is wrong, used or expired.","קוד הצימוד שגוי, כבר נוצל או שפג תוקפו.")); return; }
       vaultRefresh().then(function(){ addMsg("jervis", vaultUp ? L("Paired. My long memory is connected.","צומדתי. הזיכרון הארוך שלי מחובר.") : L("Paired, but the home computer is not answering right now.","צומדתי, אבל המחשב בבית לא עונה כרגע.")); });
@@ -9878,6 +9958,7 @@
       rearm(0);
     }, 4000); keepAwake();
     try{ if(window.NovaNative && window.NovaNative.takeShared) takeShared(); }catch(e){}
+    try{ if(window.NovaNative && window.NovaNative.takeAssist) setTimeout(assistOpen, 600); }catch(e){}
     syncAlarms(); setTimeout(tappedAlert, 1500); setTimeout(flushProblems, 8000);   // background listening restarts itself whenever he is idle
     document.addEventListener("pointerdown", function(){ keepAwake(); micBlocked=false; }, { passive:true });
     if(inApp && cfg.readMsgs && window.NovaNative.messagesEnabled){
