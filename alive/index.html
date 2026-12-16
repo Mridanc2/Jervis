@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v244" />
+<meta name="jervis-build" content="v245" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -106,6 +106,16 @@
   .ticker{display:none;font-family:var(--mono);font-size:9px;letter-spacing:.11em;color:var(--txt-dim);text-align:center;padding:8px 14px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ticker b{color:var(--cyan-soft);font-weight:500}
   .inmsg .actprev{cursor:pointer}
+  .jobcard .jt{font-weight:600;font-size:15px;margin-bottom:8px}
+  .jobcard .jr{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 8px}
+  .jobcard .jh{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.3;opacity:.92}
+  .jobcard .jb{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 50%,#6fe3ff 1.1px,transparent 1.6px) 0 0/6px 6px,radial-gradient(circle at 35% 30%,rgba(120,220,255,.35),rgba(30,70,120,.25) 60%,rgba(0,0,0,.2));box-shadow:0 0 10px rgba(90,210,255,.35)}
+  .jobcard .jb.w{animation:jbturn 2.4s linear infinite}
+  .jobcard .jb.d{background:radial-gradient(circle at 50% 50%,#ffc86b 1.1px,transparent 1.6px) 0 0/6px 6px,rgba(120,80,20,.25);box-shadow:0 0 8px rgba(255,190,90,.35)}
+  .jobcard .jb.f{opacity:.35;box-shadow:none}
+  @keyframes jbturn{to{background-position:24px 6px,0 0}}
+  @media (prefers-reduced-motion:reduce){.jobcard .jb.w{animation:none}}
+  .jobfull{position:fixed;inset:0;z-index:99998;background:#04101b;color:var(--txt,#e8f4fb);display:flex;flex-direction:column} .jobfull .jtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid rgba(120,200,240,.2);font-size:18px} .jobfull button{min-height:44px;padding:0 20px;border-radius:22px;border:1px solid rgba(120,200,240,.45);background:rgba(60,130,170,.22);color:inherit;font:inherit;font-size:15px} .jobfull .jbody{overflow:auto;padding:16px 18px 40px;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box} .jobfull .jfull{white-space:pre-wrap;font-size:16px;line-height:1.6;overflow-wrap:anywhere} .jobfull .jt{font-weight:600;margin:18px 0 4px} .jobfull .jl{display:block;color:#6fe3ff;font-size:15px;line-height:2.6;text-decoration:underline}
   .waiting{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid var(--line);background:rgba(8,20,34,.78);font-size:14px;flex:none}
   .waiting.has{display:block}
   .meetbar{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid rgba(255,90,90,.6);background:rgba(34,8,10,.78);font-size:14px;flex:none;padding:9px 12px;align-items:center;gap:10px;color:var(--txt)}
@@ -3684,6 +3694,7 @@
       if(r===null) r=runIdeaTool(name, input||{});
       if(r===null) r=runRecallTool(name, input||{});
       if(r===null) r=runGptTool(name, input||{});
+      if(r===null) r=runJobTool(name, input||{});
       if(r===null) r=runCloudTool(name, input||{});
       if(r===null) r=runBrowserTool(name, input||{});
       if(r===null) r=runReminderTool(name, input||{});
@@ -3845,6 +3856,7 @@
     if(name==="morning_wake") return ["calendar","HIS MORNING",[inp.time||inp.action||""]];
     if(name==="introduce_yourself") return ["memory","INTRODUCING HIMSELF",[]];
     if(name==="message_now") return ["task",L("MESSAGE","הודעה"),[String(inp.to||"")]];
+    if(name==="long_job") return ["memory",L("A LONG JOB","עבודה ארוכה"),[String(inp.title||"").slice(0,40)]];
     if(name==="second_opinion") return ["memory",L("ASKING GPT","מתייעץ עם GPT"),[]];
     if(name==="make_picture") return ["memory",L("A PICTURE","תמונה"),[String(inp.what||"").slice(0,40)]];
     if(name==="person_page") return ["memory",L("A PERSON","דף על אדם"),[String(inp.name||"").slice(0,40)]];
@@ -4760,7 +4772,7 @@
     if(hasMorning) tools=tools.concat(MORNING_TOOLS);
     tools=tools.concat(INTRO_TOOLS);
     if(hasLater) tools=tools.concat(LATER_TOOLS, NOW_TOOLS);
-    if(stationOn()) tools=tools.concat(IDEA_TOOLS).concat(RECALL_TOOLS).concat(GPT_TOOLS);
+    if(stationOn()) tools=tools.concat(IDEA_TOOLS).concat(RECALL_TOOLS).concat(GPT_TOOLS).concat(JOB_TOOLS);
     if(hasPlace) tools=tools.concat(PARK_TOOLS);
     if(hasTunes) tools=tools.concat(MUSIC_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
@@ -5046,6 +5058,7 @@
       if(name==="pc_open") return out.ok===true;
       if(name==="music") return out.ok===true && !out.unverified;
       if(name==="phone_close") return out.ok===true;
+      if(name==="long_job") return out.started===true;
       if(name==="phone_quick"){ var qi=inpOf[name]||{}; return out.ok===true && !(qi.what==="volume" && qi.level===undefined && !qi.step); }
       if(name==="pc_volume") return out.ok===true && ((inpOf[name]||{}).level!==undefined || (inpOf[name]||{}).mute!==undefined);
       if(name==="pc_power") return out.ok===true && !out.ask_first && !out.confirm_code && (inpOf[name]||{}).action==="lock";
@@ -8827,6 +8840,58 @@
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     if(name==="make_picture") return station("/gpt/picture", { "do":inp["do"]==="change" ? "change" : "make", what:inp.what }, 20000).then(function(d){ dbg("picture", d && d.started ? "started" : d && d.kept_home ? "held" : "no"); if(d && d.started) pictureWait(d.id, Date.now()); return d; }, function(){ return { error:"The home computer did not answer, no picture is being made." }; });
     return station("/gpt/ask", { "do":inp["do"], question:inp.question, asked:!!inp.asked }, 30000).then(function(d){ dbg("gpt", inp["do"]+" "+(d && d.gpt_says ? "answered" : d && d.kept_home ? "held" : d && d.ok ? "ok" : "none")+(inp.asked ? " asked" : "")); return d; }, function(){ return { error:"GPT did not answer. Stay with your own view"+(inp.asked ? " and tell him so." : " and do not mention it.") }; });
+  }
+
+  var JOB_TOOLS=[
+    { name:"long_job", description:"A job that takes minutes, worked on at home by up to three helpers while you and he go on talking. The helpers are temporary and nameless; they are not the shop or project agents (ECHO, SCOUT, JUDGE and the rest). Use it when he asks for real work: to compare several things before buying, to check a subject in depth, to gather from many places, to go through all his notes and talks, or when he says תבדוק לי לעומק, תעבוד על זה, קח את הזמן. NOT for a question one search answers, not for actions, not for a client's matter on the web, not for drives, messages or the calendar. If something that decides the job is missing (a budget, a size), ask one question first. do=start: goal = the whole job in Hebrew as a full order: what to find, the limits he gave, what he wants to get; title = two to four words; where = web, or notes when it is about what he said, promised or wrote. With web leave out every name, phone, number and health matter. First say in one short sentence that you are on it, and call this in the same reply. Helpers only read: they do not send, book or buy. do=state when he asks how it is going. do=stop when he says to stop it (תפסיק את העבודה). do=last to bring a finished job back (query = a word of it), and then say its short answer, never read out the whole. If sure is false, say what was not found. do=aloud or do=silent when he says whether you should tell him by voice when a job ends.",
+      input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["start","state","stop","last","list","aloud","silent"] }, goal:strProp("The whole job as a full order"), title:strProp("Two to four Hebrew words"), where:{ type:"string", enum:["web","notes"] }, query:strProp("last: a word of the job") }, required:["do"] } }
+  ];
+  var jobCards={}, jobT=0, jobSeen=(function(){ try{ return JSON.parse(localStorage.getItem("atlas-jobs-seen")||"[]"); }catch(e){ return []; } })();
+  function jobMark(id){ if(jobSeen.indexOf(id)<0){ jobSeen=jobSeen.concat(id).slice(-40); try{ localStorage.setItem("atlas-jobs-seen", JSON.stringify(jobSeen)); }catch(e){} } }
+  function jobEl(c, h, x){ var e=document.createElement(h); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
+  // small balls leave the big one when helpers really start, and only then
+  function jobFly(balls, back){
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches) return; var k=core.getBoundingClientRect(), cx=k.left+k.width/2, cy=k.top+k.height/2;
+    balls.forEach(function(b, i){ var r=b.getBoundingClientRect(); if(!r.width || !b.animate) return; var far={ transform:"translate("+(cx-r.left-13)+"px,"+(cy-r.top-13)+"px) scale(1.7)", opacity:.1 }, here={ transform:"none", opacity:1 }; b.animate(back ? [here, far] : [far, here], { duration:900, delay:i*140, easing:"cubic-bezier(.2,.8,.2,1)", fill:"backwards" }); });
+  }
+  function jobCard(id){ var d=jobCards[id]; if(!d){ d=jobCards[id]=jobEl("msg act jobcard","div"); d.dir="rtl"; logEl.appendChild(d); } return d; }
+  function jobDraw(j){
+    var d=jobCard(j.id); d._t=j.title; var had=d._n||0, end=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<60 || !d.firstChild; d.textContent="";
+    d.appendChild(jobEl("jt","div", j.title ? "עובד על זה: "+j.title : "מתחיל לעבוד על זה")); var r=jobEl("jr","div"), B=[]; r.setAttribute("aria-live","off");
+    j.helpers.forEach(function(h, i){ var x=jobEl("jh","div"), b=jobEl("jb "+(h.state==="working" ? "w" : h.state==="done" ? "d" : "f"),"span"); if(i>=had) B.push(b); x.appendChild(b); x.appendChild(jobEl("","span", h.name+(h.state==="failed" ? ": לא חזר" : h.state==="done" ? ": סיים" : h.looked ? ": "+h.looked+" חיפושים" : ""))); r.appendChild(x); });
+    d.appendChild(r); d._n=j.helpers.length; var m=jobEl("msgmenu","div"), s=jobEl("","button","לעצור את העבודה"); s.type="button"; s.onclick=function(){ s.disabled=true; s.textContent="עוצר…"; station("/jobs",{ "do":"stop" },15000).then(jobLook, jobLook); }; m.appendChild(s); d.appendChild(m);
+    if(end) logEl.scrollTop=logEl.scrollHeight; if(B.length) jobFly(B);
+  }
+  function jobDone(j, quiet){
+    var d=jobCard(j.id); if(d._done) return; d._done=true; d.textContent=""; jobMark(j.id); dbg("job", j.state+" min="+j.minutes);
+    if(j.state!=="done"){ d.appendChild(jobEl("jt","div",(j.title ? j.title+": " : "")+(j.state==="stopped" ? "העבודה נעצרה" : "העבודה לא הצליחה"))); d.appendChild(jobEl("actprev","div",(j.why||"")+". אין תשובה.")); logEl.scrollTop=logEl.scrollHeight; return; }
+    d.appendChild(jobEl("jt","div","סיימתי: "+j.title)); var s=jobEl("actprev","div",j.short); s.dir="rtl"; d.appendChild(s); if(j.sure===false) d.appendChild(jobEl("jh","div","לא הכול אומת. מה שחסר כתוב בפנים."));
+    var m=jobEl("msgmenu","div"), o=jobEl("","button","לקרוא הכול"); o.type="button";
+    o.onclick=function(){
+      var f=jobEl("jobfull","div"), h=jobEl("jtop","div"), x=jobEl("","button","לסגור"), b=jobEl("jbody","div"), w=jobEl("jfull","div",j.full); f.dir="rtl"; f.setAttribute("role","dialog"); f.setAttribute("aria-label",j.title); x.type="button"; x.onclick=function(){ f.remove(); o.focus(); };
+      h.appendChild(jobEl("","b",j.title)); h.appendChild(x); f.appendChild(h); b.appendChild(w); if((j.links||[]).length){ b.appendChild(jobEl("jt","div","מקורות")); j.links.forEach(function(l){ if(!/^https?:\/\//.test(l.url)) return; var a=jobEl("jl","a",l.name); a.href=l.url; a.target="_blank"; a.rel="noopener noreferrer"; b.appendChild(a); }); }
+      f.appendChild(b); f.onkeydown=function(e){ if(e.key==="Escape") x.onclick(); }; document.body.appendChild(f); x.focus();
+    };
+    m.appendChild(o); d.appendChild(m); logEl.scrollTop=logEl.scrollHeight; if(quiet) return;
+    var h=new Date().getHours(), rest=nightOn() || h>=22 || h<7;
+    if(hasAlerts && !rest){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow("job"+j.id, "אטלס · סיימתי: "+j.title, j.short); }catch(e){} }
+    if(cfg.jobSay!==false && !rest) jobSay(j, Date.now());
+  }
+  // aloud only if he chose it, never into a talk, a meeting or the night; after ten minutes it stays on the screen only
+  function jobSay(j, t0){
+    if(document.hidden || Date.now()-t0>600000) return; if(core.getAttribute("data-state")!=="idle" || meet.on || convo){ setTimeout(function(){ jobSay(j, t0); }, 8000); return; }
+    dbg("job","aloud"); meetTalk("[From the app, not typed by him] The long job he gave you has ended: "+j.title+". The answer: "+j.short+(j.sure===false ? " Not everything was verified." : "")+" Tell him in one or two short sentences that it is ready and what came out. The rest is on his screen. Call no tool and ask nothing.");
+  }
+  function jobLook(){
+    if(!stationOn()) return; clearTimeout(jobT);
+    return station("/jobs",{ "do":"state" },15000).then(function(d){ if(!d || !d.ok) return; (d.waiting||[]).forEach(function(j){ if(jobSeen.indexOf(j.id)<0) jobDone(j, !jobCards[j.id] && j.state!=="done"); }); Object.keys(jobCards).forEach(function(k){ if(!jobCards[k]._done && !(d.now && d.now.id===k)) jobDone({ id:k, state:"stopped", title:jobCards[k]._t||"", why:"הפסקת אותה", minutes:0 }, true); }); if(d.now){ jobDraw(d.now); jobT=setTimeout(jobLook, cfg.jobEvery||6000); } }, function(){ if(Object.keys(jobCards).some(function(k){ return !jobCards[k]._done; })) jobT=setTimeout(jobLook, 15000); });
+  }
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(jobLook, 2500); }); setTimeout(jobLook, 9000);
+  function runJobTool(name, inp){
+    if(name!=="long_job") return null; var act=inp["do"];
+    if(act==="aloud" || act==="silent"){ cfg.jobSay=act==="aloud"; save(); return { ok:true, aloud:cfg.jobSay }; }
+    if(!stationOn()) return { error:"The home station is not paired on this device." };
+    return station("/jobs",{ "do":act, goal:inp.goal, title:inp.title, where:inp.where, query:inp.query },20000).then(function(d){ dbg("job", act+" "+(d && d.ok ? "ok" : d && d.kept_home ? "kept" : "no")); if(act==="start" && d && d.started) setTimeout(jobLook, 300); if(act==="stop") setTimeout(jobLook, 600); return d; }, function(){ return { error: act==="start" ? "The home computer did not answer, the job was NOT started." : "The home computer did not answer." }; });
   }
 
   var INTRO_TOOLS=[
