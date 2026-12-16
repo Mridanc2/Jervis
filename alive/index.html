@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v239" />
+<meta name="jervis-build" content="v240" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -869,6 +869,7 @@
       (hasCal ? "HIS CALENDAR. You see the next day and a half every turn; calendar_list for further. When he asks to schedule something, calendar_add at once with sensible defaults (one hour unless he said otherwise) and say in one sentence what you added. Work out dates from the date and hour you are given; never guess a weekday. Delete an event only after he confirmed which one." : ""),
 
       "A QUESTION IS NOT AN ORDER. 'יש לי על זה משימה, לא?' asks whether it is written: look (leads_read, task_list, reminder_list, calendar_list) and answer, and add nothing. He speaks, he does not write: he often starts one sentence and turns it into another ('תפתח לי, יש לי על זה משימה, לא?'), and then the end is what he means. "+
+      "AN IDEA IS NOT A TASK. A thought he throws in the air ('יש לי רעיון', 'מה אם נעשה') is kept with the action idea, put in order, and you go on. "+
       "TIME AND TASKS. A task is something to do; a reminder is a moment. When he gives a time, reminder_set, and say back the hour in a few words; task_add when it is a piece of work or he commits to doing something. Tasks you were not asked to open are suggestions that wait for his yes. alarm_set is for waking up. settings_set changes how you behave when he tells you to (driving, the hours of the briefs, what you may say unasked, putting your screen away). list_edit for shopping and other lists. "+
       "Roads: for anything away from where he is, work the drive out with travel_time from where he will be before it, with arrive_by set to its start, and say 'about', it is an estimate. "+(hasHands ? "When he asks you to plan or save a drive in Waze: waze_find with the full address (from his calendar, his notes or what he said; never ask for an address you have), then instead of starting, choose to leave later (a button like 'מאוחר יותר' or 'תכנון נסיעה', or a small clock), set the arrival hour and save; do not type in Waze's own search field. Read the leaving hour and the duration off the screen and give those as Waze's figures. A drive is saved only when the screen you read after saving shows it as planned; until then you never say it is. If it will not save after a few tries, say so, fall back on travel_time and report the problem. " : "")+
       "One step ahead: when he tells you a fact that changes the next hours (he gets up at half past six, a meeting is in another town, the children are with him tonight), say the one consequence that matters, in a sentence. If nothing really follows, say nothing extra.",
@@ -1556,12 +1557,12 @@
     var p=proofOf(name, inp, out);
     if(p==="no") return "failed";
     if(name==="offer_action") return p==="yes" ? "done" : "asked";
-    if(out.waiting===true || LEADQ.test(name) || (name==="message_later" && out.set) || (name==="shops_do" && inp.do==="job")) return "queued";
+    if(out.waiting===true || LEADQ.test(name) || (/^message_(?:later|now)$/.test(name) && out.set) || (name==="shops_do" && inp.do==="job")) return "queued";
     if(p==="look") return "";
     return KEPT.test(name) || name==="music" ? "checked" : "done";
   }
   function traceOf(name, inp, out, ms){
-    return { n:name, k:proofOf(name, inp, out), st:stateOf(name, inp, out), at:(name==="message_later" && out && out.at) || undefined, ok:!(out && out.error), ms:ms, e: out && out.error ? String(out.error).replace(/\s+/g," ").slice(0,90) : undefined };
+    return { n:name, k:proofOf(name, inp, out), st:stateOf(name, inp, out), at:(/^message_(?:later|now)$/.test(name) && out && out.at) || undefined, ok:!(out && out.error), ms:ms, e: out && out.error ? String(out.error).replace(/\s+/g," ").slice(0,90) : undefined };
   }
   // What he must hear about a thing that was only taken in, when the words spoken left it out. "" when nothing is missing.
   var WAITS=/כשתפתח|שתפתח|תיכנס ל|בפעם הבאה|מחכ|ממתי[ןנ]|when you open|next time/i;
@@ -1578,7 +1579,7 @@
     return out.join(" ");
   }
   // One thing went through and another did not, and the words claim it all
-  var WRITES=/^(?:task_|reminder_|list_edit|leads_|call_summary|message_later|send_reply|mail_send|mail_draft|calendar_|vault_write|goal_|contact_save|alarm_set|shops_do)/;
+  var WRITES=/^(?:task_|reminder_|list_edit|leads_|call_summary|message_later|message_now|send_reply|mail_send|mail_draft|calendar_|vault_write|goal_|contact_save|alarm_set|shops_do)/;
   function halfDone(said){
     if(cfg.ledger===false || !claimOf(said) || /(?:^|[^א-ת])(?:לא|נכשל|אישור|תאשר)(?![א-ת])|\bnot\b|n't/i.test(String(said||""))) return false;
     return turnTrace.some(function(x, i){ return x.k==="no" && WRITES.test(x.n) && !turnTrace.slice(i+1).some(function(y){ return y.n===x.n && y.k!=="no"; }); });
@@ -2040,7 +2041,8 @@
       c.getContext("2d").drawImage(v,0,0,c.width,c.height);
       clearTimeout(camOffT); camOffT=setTimeout(camClose, 60000);
       dbg("camera", "look");
-      return { __image:c.toDataURL("image/jpeg",.82).split(",")[1], note:"One frame from the phone's back camera, taken just now." };
+      var one1=c.toDataURL("image/jpeg",.82).split(",")[1]; picsKeep([{ block:{ type:"image", source:{ data:one1, media_type:"image/jpeg" } }, name:"camera" }]);
+      return { __image:one1, note:"One frame from the phone's back camera, taken just now." };
     }, function(){ return { error:"The camera could not be opened. He may need to allow the camera for Atlas." }; });
   }
 
@@ -2373,7 +2375,7 @@
       input_schema:{ type:"object", properties:{ name:strProp("The person's name as he said it"), summary:strProp("What was said or agreed, short, in Hebrew, in his words"), status:{ type:"string", enum:LEAD_STATUSES, description:"The new status, only if he said it changed" }, next_step:strProp("The next step, short Hebrew starting with a verb, only if he gave one"), next_date:strProp("The date of the next step, YYYY-MM-DD, only if he gave one"), calendar_start:strProp("Only if he gave a day and an hour for the next meeting or call: local time, ISO format like 2026-12-14T10:00"), calendar_title:strProp("The calendar event's title, in Hebrew") }, required:["name","summary"] } },
     { name:"meeting_prep", description:"Get him ready for a meeting or a call with one person, in ONE action: the open lead in his leads app (status, next step, tasks), his last WhatsApp messages with that person and who owes whom an answer, the insurance papers on file, the client file, notes, recent emails that mention the person and the coming calendar events with them. Use it whenever he asks to be prepared for a meeting or a call, or asks what is going on with a named client or lead ('תכין אותי לפגישה עם דני', 'מה המצב עם דני'). Do not call leads_read, wa_read and the others one by one for this. Reading only. Then tell him as the result says in how_to_tell_him.",
       input_schema:{ type:"object", properties:{ name:strProp("The person's name as he said it") }, required:["name"] } },
-    { name:"leads_read", description:"Read his leads app (שווה בדיקה): the open tasks, the follow-ups on leads, and the open leads and clients with name, phone, status, insurance type, next step and its date, and each lead's id. It is the copy the app saved the last time he opened it. Use it when he asks about his leads or his clients in work (for what he has to do use promises, which holds these tasks too, without doubles), and always before leads_update, to find the right lead.",
+    { name:"leads_read", description:"Read his leads app (שווה בדיקה): the open tasks, the follow-ups on leads, and the open leads and clients with name, phone, status, insurance type, next step and its date, where it came from (source: מוקד AIG, or יזום שלו which he brought himself), and each lead's id. It is the copy the app saved the last time he opened it. Use it when he asks about his leads or his clients in work (for what he has to do use promises, which holds these tasks too, without doubles), and always before leads_update, to find the right lead.",
       input_schema:{ type:"object", properties:{ query:strProp("Part of a name or a word, to narrow what comes back. Leave out for everything open.") } } },
     { name:"leads_delete", description:"Delete a lead from his leads app for good, with the papers on its card. It cannot be undone, so it always takes two calls. First find the lead with leads_read and call with its id only: nothing is deleted, you get the lead's name and a confirm_code. Then ask him aloud, by the lead's name, whether to delete it for good, and wait. Only if he clearly says yes, call again with the same id and the confirm_code. Never make the second call in the same turn as the first, and never on a guess of what he meant. If he only wants it off his list, use leads_update with the status לא רלוונטי instead.", input_schema:{ type:"object", properties:{ leadId:{ type:"string" }, confirm_code:{ type:"string" } }, required:["leadId"] } },
     { name:"leads_connect", description:"Connect his leads app to his home computer, once, so that papers he puts on a lead in the app also reach home and a comparison can be made from them. It opens the leads app on this phone already connected; nothing else changes. Use it when he asks to connect the leads app, or when compare_make finds no papers for a lead although he says he put them on the lead in the app.", input_schema:{ type:"object", properties:{} } },
@@ -2384,7 +2386,7 @@
     { name:"leads_task_add", description:"Open a task in his leads app (שווה בדיקה). Use it when he asks for a task about a client, a lead or his insurance work, or says 'in the app'. A personal errand that is not about work stays in your own task list. It shows in the app the next time he opens it; tell him so in a few words.",
       input_schema:{ type:"object", properties:{ task:strProp("The task, short, in Hebrew, starting with a verb, with the person's name if there is one"), due:strProp("The date as YYYY-MM-DD, if he gave one"), phone:strProp("The client's phone, if known, so the task is tied to that lead") }, required:["task"] } },
     { name:"leads_lead_add", description:"Open a new lead or client in his leads app (שווה בדיקה), when he asks to. It needs a name, and a phone if he gave one; never guess a phone. If a lead with that phone is already open you are told, and then you update that one instead. It shows in the app the next time he opens it.",
-      input_schema:{ type:"object", properties:{ name:strProp("The person's full name as he said it"), phone:strProp("The phone number, if he gave it"), type:{ type:"string", enum:LEAD_TYPES, description:"The kind of insurance, if he said" }, note:strProp("What it is about, short, in Hebrew") }, required:["name"] } },
+      input_schema:{ type:"object", properties:{ name:strProp("The person's full name as he said it"), phone:strProp("The phone number, if he gave it"), type:{ type:"string", enum:LEAD_TYPES, description:"The kind of insurance, if he said" }, note:strProp("What it is about, short, in Hebrew"), source:{ type:"string", enum:["aig","own"], description:"Where it came from, only if he said: aig = the AIG call centre (מהמוקד, מ-AIG), own = he brought it himself (שלי, יזום, הפניה). Not said: leave it out, it is kept as his own; do not ask." } }, required:["name"] } },
     { name:"self_check", description:"Check for real, right now, whether you yourself are working: the home computer, your voice and hearing there, his WhatsApp link, and the Google connection. Call it when he asks how you are doing or whether everything works: 'אטלס, מה המצב?', 'מה המצב שלך?', 'הכול עובד?', 'אתה תקין?', 'יש תקלה?', 'למה אתה לא שומע/מדבר כרגיל?'. Not for 'מה המצב' about something else (a client, the traffic, the tasks, the battery). Answer from the result alone, in one short spoken sentence: all_good true = say that everything works, with your usual dry touch, and do not read out a list. Otherwise say what is broken, since when, what it means for him, and whether it comes back by itself or needs him; what could not be checked is said as not checked, never as working. Never call it on your own.", input_schema:{ type:"object", properties:{} } },
     { name:"goal_add", description:"He closed a deal and tells you its price (סגרתי, מכרתי, הפקתי): add it to the table of this month's goal. He always says the MONTHLY price, while his goal is counted by the YEARLY sum, so give the number exactly as he said it and home multiplies by twelve: never multiply yourself. yearly:true only if he himself said the sum is for a year. Never write a deal into the goal note with vault_write; only when he says his whole total (אני עומד על) write that total there as he said it, not multiplied. Afterwards say in one short line what was added for the year and the new total. If no price was said, ask for it. A meeting he recorded may already have put its deals in the table; when the tool says a deal is already there, tell him so in one line and add nothing.", input_schema:{ type:"object", properties:{ amount:{ type:"number", description:"The price as he said it, in shekels." }, another:{ type:"boolean", description:"True only after he said this is one more deal, separate from the one already in the table." }, yearly:{ type:"boolean" }, what:{ type:"string", description:"What was sold, short, without the client's name." }, client:{ type:"string", description:"The client's name, only if he said it. Never ask for it." }, discount:{ type:"string", description:"Only if he said he promised this client a discount: how much, as he said it. It needs the client's name." }, discount_due:{ type:"string", description:"The day the discount has to be given, YYYY-MM-DD, only if he said when." } }, required:["amount"] } },
     { name:"my_clients", description:"The clients he closed and looks after, with the details he needs of each: phone, ID number, the ID's issue date, birth date, and what they bought. Clients of closed deals are there by themselves. do: list (who is there and what is missing of each), get (one client's details, when he asks for one of them), save (write details he gives: who for a client that is there, name for a new one; only what he said), remove, back (undo of a removal, with its id). If several names fit you get them back: ask which. Say only the detail he asked for.",
@@ -2407,7 +2409,7 @@
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["add","list","cancel"] }, kind:{ type:"string", enum:["time","message","lead"] }, then:strProp("What he wants then, in his own words"), at:strProp("For time: YYYY-MM-DDTHH:MM, his local time"), label:strProp("For time: a short name for the moment, for example סוף הפגישה עם אבי"), phone:strProp("For message: the person's number"), name:strProp("For message: the person's name; for lead: the lead's name as in his leads app"), to_status:strProp("For lead: the status he named, or leave out"), id:strProp("For cancel") }, required:["do"] } },
     { name:"work_queue", description:"What waits for his decision in his insurance work, prepared on his home computer from his WhatsApp and his leads app: clients waiting for his answer, each with a draft reply; follow-ups planned for today, each with a ready message; leads that cooled, each with a check-in message; and suggested lead updates (a client sent papers, fixed a meeting, said no). Use it when he asks what is waiting for him, who waits, what there is to send, or to go over the suggestions (מה מחכה לי). The first call of a day can take up to a minute. Go through it one item at a time, clients who wait first: say who, read the draft as written, and ask yes or no. He may change the wording by voice. On yes for a message: offer_action with kind whatsapp, the phone and the text; that opens the chat with the text ready and HE presses send, so never say it was sent. On yes for a lead update: leads_update with the leadId or phone, the status and the note, then work_queue again with done set to that id. On no to a suggestion: also mark it done. A draft marked as leaving something out needs that detail from him first. Nothing here is ever sent or written by itself.", input_schema:{ type:"object", properties:{ done:{ type:"array", items:{type:"string"}, description:"ids of suggested lead updates that were handled (written or declined)" }, handled:{ type:"object", description:"One chat from waiting_for_his_answer that needs no answer, only when he says so (טופל, לא צריך לענות, תוריד). It leaves the list until that person writes again. Nothing is sent.", properties:{ phone:strProp("The phone from the list"), name:strProp("The name exactly as in the list"), back:{ type:"boolean", description:"true to put it back" } } } } } },
     { name:"leads_update", description:"Update an open lead in his leads app (שווה בדיקה) after a call or a meeting: add a note, and if he said so change the status, the next step and its date, or the kind of insurance. First find the lead with leads_read and pass its id (or its phone). Change only what he said. It is applied the next time he opens the app.",
-      input_schema:{ type:"object", properties:{ leadId:strProp("The lead's id from leads_read"), name:strProp("The lead's name"), phone:strProp("The lead's phone from leads_read"), note:strProp("A short Hebrew summary of what was said or agreed"), status:{ type:"string", enum:LEAD_STATUSES, description:"The new status, only if it changed" }, task:strProp("The next step, short Hebrew starting with a verb"), deadline:strProp("The date of the next step, YYYY-MM-DD"), type:{ type:"string", enum:LEAD_TYPES } }, required:["name"] } }
+      input_schema:{ type:"object", properties:{ leadId:strProp("The lead's id from leads_read"), name:strProp("The lead's name"), phone:strProp("The lead's phone from leads_read"), note:strProp("A short Hebrew summary of what was said or agreed"), status:{ type:"string", enum:LEAD_STATUSES, description:"The new status, only if it changed" }, task:strProp("The next step, short Hebrew starting with a verb"), deadline:strProp("The date of the next step, YYYY-MM-DD"), type:{ type:"string", enum:LEAD_TYPES }, source:{ type:"string", enum:["aig","own"], description:"Only when he says where the lead came from: aig = the AIG call centre (מוקד), own = he brought it himself (יזום)" } }, required:["name"] } }
   ];
   // Ready for a meeting: the home computer gathers what it knows about one person, and this phone adds its own part
   // (mail and calendar) at the same time, so he waits for one action and not for six.
@@ -3274,7 +3276,7 @@
     var set=function(x, st, s, h){ x.st=st; x.s=x.s0 ? x.s0+" "+s : s; if(h) x.h=h; hit++; dbg("deed", x.n+" "+st); };
     var gone=null, left=null; try{ if(hasLater){ gone=laterDone(); left=JSON.parse(window.NovaNative.laterList()); } }catch(e){ left=null; }
     q.forEach(function(x){
-      if(x.n==="message_later" && gone && left){
+      if(/^message_(?:later|now)$/.test(x.n) && gone && left){
         var g=gone.filter(function(y){ return y.id===x.ref; })[0];
         if(g) g.how==="sent" ? set(x, "checked", "It went out at its hour.", "ההודעה המתוזמנת יצאה") : set(x, "asked", "Its hour came, but it waits for his touch on a notification; it did not go out by itself.", "הודעה מתוזמנת מחכה לנגיעה שלך");
         else if(!left.some(function(y){ return y.id===x.ref; })) set(x, "cancelled", "It was cancelled and did not go out.", "הודעה מתוזמנת בוטלה");
@@ -3323,11 +3325,11 @@
     else if(name==="night_mode") line= out.night ? "Switched night mode on until "+cut(out.until,8) : "Switched night mode off";
     else if(name==="shops_do" && out.ok) line= inp.do==="job" ? "Passed a shop job to the boss, not running yet: "+cut(inp.text,120) : inp.do==="stop" ? "Stopped "+(out.stopped||[]).join(", ") : inp.do==="answer" ? out.done : (inp.do==="undo" ? "Brought back" : "Changed")+" Etsy listing "+inp.listing_id+": "+(out.changed||[]).join(", ");
     else if(st==="queued" && LEADQ.test(name)) line="Left for the leads app: "+(name==="leads_task_add" ? "a task, "+cut(inp.task) : name==="leads_lead_add" ? "a new lead, "+cut(inp.name,60) : "an update about "+cut(out.lead||inp.name||inp.phone,60)+", "+cut(inp.note||inp.summary||inp.task||inp.status));
-    else if(st==="queued" && name==="message_later") line="Timed a message to "+cut(out.to,60)+" for "+cut(out.at,40)+": \""+cut(inp.text,160)+"\"";
+    else if(st==="queued" && /^message_(?:later|now)$/.test(name)) line="Timed a message to "+cut(out.to,60)+" for "+cut(out.at,40)+": \""+cut(inp.text,160)+"\"";
     if(!line) return;
     if(st==="queued"){
-      var ref=LEADQ.test(name) ? out.id : name==="message_later" ? out.id : name==="vault_write" ? String(inp.path||"") : "";
-      var qh=LEADQ.test(name) ? ["מחכה שתפתח את הלידים", inp.task||inp.name||out.lead||""] : name==="message_later" ? ["תזמנתי הודעה", out.to] : name==="vault_write" ? ["מחכה למחשב בבית", String(inp.path||"").replace(/\.md$/,"")] : ["העברתי עבודה לבוס", inp.text];
+      var ref=LEADQ.test(name) ? out.id : /^message_(?:later|now)$/.test(name) ? out.id : name==="vault_write" ? String(inp.path||"") : "";
+      var qh=LEADQ.test(name) ? ["מחכה שתפתח את הלידים", inp.task||inp.name||out.lead||""] : name==="message_now" ? ["הודעה בדרך", out.to] : name==="message_later" ? ["תזמנתי הודעה", out.to] : name==="vault_write" ? ["מחכה למחשב בבית", String(inp.path||"").replace(/\.md$/,"")] : ["העברתי עבודה לבוס", inp.text];
       deedKeep({ t:Date.now(), n:name, st:st, ref:ref||undefined, s0:line+".", s:line, h:qh[0], d:cut(qh[1],110) }); return;
     }
     var HE={ shops_do:[{ job:"העברתי עבודה לבוס", stop:"עצרתי סוכן", answer:"עניתי לבקשה של סוכן", edit:"שיניתי מוצר ב-Etsy", undo:"החזרתי מוצר ב-Etsy" }[inp.do]||"פעולה בחנות", ""], send_reply:["שלחתי תשובה", out.to], mail_send:["שלחתי מייל", inp.to], mail_draft:["הכנתי טיוטת מייל", inp.subject], mail_organize:["סידרתי מיילים",""], mail_trash:["העברתי מיילים לאשפה",""],
@@ -3467,11 +3469,11 @@
         if(Date.now()-born>30*60000){ close(L("Too long ago, not sent.","עבר יותר מדי זמן, לא נשלח.")); return; }
         done=true; Array.prototype.forEach.call(row.children, function(b){ b.disabled=true; });
         dbg("send-lock", "his tap "+name);
-        var go; try{ go=name==="send_reply" ? runMessageTool(name, inp) : name==="message_later" ? runLaterTool(name, inp) : runCloudTool(name, inp); }catch(e){ go={ error:"x" }; }
+        var go; try{ go=name==="send_reply" ? runMessageTool(name, inp) : name==="message_later" ? runLaterTool(name, inp) : name==="message_now" ? runNowTool(name, inp) : runCloudTool(name, inp); }catch(e){ go={ error:"x" }; }
         Promise.resolve(go).then(function(out){
           var ok=out && !out.error; if(ok){ lockSent={ t:Date.now(), key:name+"|"+(inp.id||to)+"|"+text }; noteDone(name, inp, out); }
           dbg("send-lock", name+(ok ? " went" : " failed"));
-          close(ok ? (name==="message_later" ? L("Set.","נקבע.") : L("Sent.","נשלח.")) : L("It was not sent.","לא נשלח."));
+          close(ok ? (name==="message_now" ? L("On its way.","יוצאת עוד רגע.") : name==="message_later" ? L("Set.","נקבע.") : L("Sent.","נשלח.")) : L("It was not sent.","לא נשלח."));
         }, function(){ close(L("It was not sent.","לא נשלח.")); });
       });
       add(L("Do not send","לא לשלוח"), false, function(){ if(!done){ dbg("send-lock", "he said no"); close(L("Not sent.","לא נשלח.")); } });
@@ -3492,6 +3494,7 @@
     else if(name==="send_reply"){ var m=inbox.filter(function(x){ return x.id===inp.id; })[0]; if(!m || !String(inp.text||"").trim()) return null; to=m.from; text=inp.text; }
     else if(name==="mail_send"){ to=[inp.to, inp.cc, inp.bcc].filter(Boolean).join(", "); text=inp.text||inp.body||""; if(!to) return null; }
     else if(name==="message_later"){ if(String(inp.action||"")!=="set" || !inp.to || !String(inp.text||"").trim()) return null; to=inp.to; text=inp.text; }
+    else if(name==="message_now"){ return nowLock(inp||{}); }
     else if(name==="phone_tap"){ if(!pressSends(phoneEls, inp.id)) return null; screen=true; text=wordsOnScreen(phoneEls); to=phoneTop; }
     else if(name==="browse_click"){ var els=(brLast && brLast.elements)||[]; if(!pressSends(els, inp.id)) return null; screen=true; text=wordsOnScreen(els, true); to=String(brLast.title||brLast.url||""); }
     else return null;
@@ -3666,6 +3669,8 @@
       if(r===null) r=runMorningTool(name, input||{});
       if(r===null) r=runIntroTool(name, input||{});
       if(r===null) r=runLaterTool(name, input||{});
+      if(r===null) r=runNowTool(name, input||{});
+      if(r===null) r=runIdeaTool(name, input||{});
       if(r===null) r=runCloudTool(name, input||{});
       if(r===null) r=runBrowserTool(name, input||{});
       if(r===null) r=runReminderTool(name, input||{});
@@ -3826,6 +3831,9 @@
     if(name==="client_file") return ["memory","CLIENT FILE",[inp.name||""]];
     if(name==="morning_wake") return ["calendar","HIS MORNING",[inp.time||inp.action||""]];
     if(name==="introduce_yourself") return ["memory","INTRODUCING HIMSELF",[]];
+    if(name==="message_now") return ["task",L("MESSAGE","הודעה"),[String(inp.to||"")]];
+    if(name==="idea") return ["memory",L("IDEAS","רעיונות"),[String(inp.title||"").slice(0,40)]];
+    if(name==="client_photo") return ["memory",L("CLIENT FILE","תיק לקוח"),[String(inp.name||"").slice(0,40)]];
     if(name==="message_later") return ["task","MESSAGE FOR LATER",[String(inp.to||""), String(inp.at||"").replace("T"," ")]];
     if(name==="vault_write") return ["memory","WRITING TO LONG MEMORY",[inp.path]];
     if(name==="calendar_list") return ["calendar","READING CALENDAR",[up(inp.from||"")+" → "+up(inp.to||"")]];
@@ -4607,7 +4615,7 @@
     if(/^(phone_read|phone_look|pc_look|pc_screen|camera_look)$/.test(n)) return "see";
     if(/^(wa_(read|chats|search|brief)|leads_read|compare_docs|calendar_list|mail_(search|read)|contact_find|contacts_search|drive_search|vault_(search|read)|travel_time|meeting_prep|self_check|work_queue|task_list|reminder_list|pc_find|client_file)$/.test(n)) return "look";
     if(/^(leads_(task_add|update|lead_add)|task_edit|list_edit|note_write|vault_write|calendar_add|call_summary)$/.test(n)) return "write";
-    if(/^(compare_make|message_later)$/.test(n)) return "make";
+    if(/^(compare_make|message_later|client_photo)$/.test(n)) return "make";
     return "";                         // for the rest silence is right: it asks him something, or it is over in a moment
   }
   function ackFor(uses){
@@ -4727,7 +4735,8 @@
     if(stationOn()) tools=tools.concat(CLIENT_TOOLS);
     if(hasMorning) tools=tools.concat(MORNING_TOOLS);
     tools=tools.concat(INTRO_TOOLS);
-    if(hasLater) tools=tools.concat(LATER_TOOLS);
+    if(hasLater) tools=tools.concat(LATER_TOOLS, NOW_TOOLS);
+    if(stationOn()) tools=tools.concat(IDEA_TOOLS);
     if(hasPlace) tools=tools.concat(PARK_TOOLS);
     if(hasTunes) tools=tools.concat(MUSIC_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
@@ -4946,6 +4955,7 @@
     history=history.map(function(m){ return Array.isArray(m.content) ? { role:m.role, content:(m.content[m.content.length-1].text||"")+" [they showed you a file here earlier]" } : m; });
     var att= hidden ? [] : pending;
     if(att.length){ outMark("file"); clearTimeout(lookT); pending=[]; showAttach(); }
+    if(att.length) picsKeep(att);
     if(!hidden) addMsg("user", (att.length ? "📎"+(att.length>1 ? "×"+att.length : "")+" " : "")+text);
     var forBrain= hidden ? text : saidLately()+laterNews()+text;
     if(!hidden) setTimeout(function(){ wokeAt=0; }, 45000);
@@ -8184,10 +8194,52 @@
   function clientSync(){ if(hasPapers && stationOn()){ try{ window.NovaNative.clientSync(cfg.stationUrl, cfg.stationToken); }catch(e){} } }
   clientSync(); setInterval(clientSync, 30*60000);
   var CLIENT_TOOLS=[
+    { name:"client_photo", description:"File the picture, the pictures or the PDF he just gave you (attached, shared, or taken with camera_look) in one client's file at home, and on that client's card in his leads app when he is an open lead. Use it when he says תשים את זה בתיק של, תצרף לליד, תשמור את התמונה אצל, or when he answers yes after you asked. Give the client's name as he said it, and a short Hebrew title of what is in the picture that you can see yourself (תעודת זהות, רישיון רכב, פוליסה של הראל). If he did not say whose it is, ask; never guess from a name written on the paper, offer it as a question. If the answer says there is no such client, ask whether to open a new file.",
+      input_schema:{ type:"object", properties:{ name:strProp("The client's name as he said it"), title:strProp("What it is, two to four Hebrew words"), phone:strProp("Only when two leads share the name"), new_file:{ type:"boolean", description:"true only after he said yes to opening a new client file" } }, required:["name","title"] } },
     { name:"client_file", description:"The client files on his home computer: one per client, holding the papers the client sent (the policies he has at other companies, called counter-policies, and the Insurance Mountain report), which of the five products he offered that client, and a list of what the file still lacks. A file opens by itself when he records a meeting, and a card on his screen shows it; you do not need to open one after a recording. Actions: list (every file and what each lacks; use it for 'what is open in my files'), status (one client: products, papers, what is missing; also puts the card on his screen), open (a new file, only when he asks for one without a recording), products (set what he offered, as the full list in offered, and in none the products where the client has no policy anywhere), read_paper (the text of one paper in the file, by its file name from status; 40,000 characters a call, continue with from). When he asks what is missing for a client, call status and say it in one or two short sentences. details (the client's ID number, its issue date and birth date, for when he asks for one of them), set_details (write them into the file when he gives them: id, issued and born as 01.02.1980; open the file first if there is none). He can also type them into the card on his screen. Entering the insurance site is done by him.",
       input_schema:{ type:"object", properties:{ action:{ type:"string", enum:["list","status","open","products","read_paper","details","set_details"] }, name:strProp("The client's name, or part of it"), id:strProp("set_details: the ID number, 9 digits"), issued:strProp("set_details: the ID's issue date"), born:strProp("set_details: birth date"), offered:{ type:"array", items:{ type:"string", enum:CL_KEYS } }, none:{ type:"array", items:{ type:"string", enum:CL_KEYS } }, file:strProp("For read_paper: the paper's file name"), from:{ type:"number" } }, required:["action"] } }
   ];
+  // The pictures he gave last stay at hand for half an hour, so that "put it in Dani's file" works also two sentences later.
+  var lastPics=[], lastPicsAt=0;
+  function picsKeep(att){
+    var l=att.filter(function(x){ return x.block && x.block.source && x.block.source.data && /^(?:image|document)$/.test(x.block.type); }).map(function(x){ return { data:x.block.source.data, type:x.block.source.media_type||"image/jpeg" }; });
+    if(l.length){ lastPics=l; lastPicsAt=Date.now(); }
+  }
+  function picBytes(b64){ var s=atob(b64), a=new Uint8Array(s.length); for(var i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
+  function picSend(q, bytes){
+    var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 60000), u=Object.keys(q).filter(function(k){ return q[k]; }).map(function(k){ return k+"="+encodeURIComponent(q[k]); }).join("&");
+    return fetch(cfg.stationUrl.replace(/\/+$/,"")+"/client/photo?"+u, { method:"POST", headers:{ "content-type":"application/octet-stream", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" }, body:bytes, signal:ctl.signal })
+      .then(function(r){ return r.json(); }).then(function(d){ clearTimeout(timer); return d; }, function(e){ clearTimeout(timer); throw e; });
+  }
+  function picSmall(p){                 // his leads app keeps its papers inside the phone, so the card gets a lighter copy
+    if(p.type==="application/pdf") return Promise.resolve(p.data.length<3000000 ? picBytes(p.data) : null);
+    return new Promise(function(done){ var i=new Image(); i.onload=function(){ var k=Math.min(1,1280/Math.max(i.width,i.height)), c=document.createElement("canvas"); c.width=Math.round(i.width*k); c.height=Math.round(i.height*k); c.getContext("2d").drawImage(i,0,0,c.width,c.height); done(picBytes(c.toDataURL("image/jpeg",.7).split(",")[1])); }; i.onerror=function(){ done(null); }; i.src="data:"+p.type+";base64,"+p.data; });
+  }
+  function clientPhoto(inp){
+    if(!lastPics.length || Date.now()-lastPicsAt>30*60000) return { error:"There is no picture at hand. Ask him to add it with the camera button, or to share it to you." };
+    var who=String(inp.name||"").trim(), title=String(inp.title||"").trim(), pics=lastPics.slice(); if(!who) return { error:"Whose file is it? Ask him." };
+    var filed=[], cards=[], lead=null, to="", step=function(i){
+      if(i>=pics.length) return Promise.resolve(null);
+      var nm=(title||L("picture","תמונה"))+(pics.length>1 ? " "+(i+1) : "");
+      return picSend({ name:to||who, title:nm, phone:inp.phone, make:inp.new_file===true ? "1" : "" }, picBytes(pics[i].data)).then(function(d){
+        if(!d || !d.ok) return d || { error:"The home computer did not answer." };
+        filed.push(d.file); to=d.filed_to; lead=d.lead;
+        if(!d.lead) return step(i+1);
+        return picSmall(pics[i]).then(function(b){ return b ? picSend({ name:d.lead.name, phone:d.lead.phone, title:nm, card:"1" }, b) : null; }).then(function(c){ if(c && c.ok) cards.push(c.card); }, function(){}).then(function(){ return step(i+1); });
+      });
+    };
+    return step(0).then(function(bad){
+      if(!filed.length) return bad;
+      dbg("client", "pictures filed="+filed.length+" card="+cards.length+" of="+pics.length);
+      var all=filed.length===pics.length;
+      meetNote("\uD83D\uDCCE "+L("Filed with ","נשמר בתיק של ")+to+": "+(title||L("picture","תמונה"))+(filed.length>1 ? " ("+filed.length+")" : "")+(cards.length ? L(" And on the lead's card."," יופיע גם בכרטיס באפליקציית הלידים.") : ""), L("Not theirs","זה לא שלו"), function(){
+        Promise.all(filed.map(function(f){ return clCall("/client/unfile", { name:to, file:f }); }).concat(cards.map(function(c){ return station("/client/photo-back", { card:c }); }))).then(function(){ meetNote(L("Taken out of the file.","הוצאתי מהתיק."), "", null); }, clFail);
+      });
+      return { filed:true, client:to, pictures:filed.length, not_filed: all ? undefined : pics.length-filed.length, on_lead_card: cards.length ? "yes, it appears on the card the next time he opens the leads app" : lead ? "no, the card did not take it" : "he is not an open lead, so only in the client file", say:"One short sentence: what was filed and with whom." };
+    }, function(){ return { error: filed.length ? "Only "+filed.length+" of "+pics.length+" pictures were filed; then home stopped answering." : "The home computer did not answer, nothing was filed. The picture stays at hand for half an hour." }; });
+  }
   function runClientTool(name, inp){
+    if(name==="client_photo") return stationOn() ? clientPhoto(inp||{}) : { error:"The home station is not paired on this device." };
     if(name!=="client_file") return null;
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     var a=inp.action, call= a==="list" ? station("/client/list", {})
@@ -8525,6 +8577,106 @@
         how: out.hands ? "If his phone is unlocked at that hour you send it yourself; if it is locked he gets a notification and one touch sends it."
                        : "Phone control is switched off, so at that hour he gets a notification, and one touch opens the chat with the words ready for him to send. Say that in a few words." };
     }catch(e){ return { error:"The message could not be set." }; }
+  }
+
+  // ---------- a message that goes out now, on a spoken yes (item 10, 16 December 2026) ----------
+  // Always in two steps: the words and the name are read to him, and a card with the same words stands on the screen. A spoken yes sends only
+  // when he chose that person beforehand, the yes itself says to send ("כן, תשלח"), and it came within two minutes to these exact words.
+  // Anybody else, or any doubt: the card waits for his finger. After the yes there are twenty more seconds in which "stop" or the button stops it.
+  var NOW_TOOLS=[
+    { name:"message_now", description:"Send a WhatsApp message for him now, to anyone in his contacts. action send, with to (the name as he said it) and text (the exact words, as he would write them himself). The FIRST call never sends: it puts the message on his screen and tells you what to do. Then read him aloud the name and the exact words and ask whether to send. When he says כן, תשלח call it again with the very same to and text. Only for a person he allowed for a spoken yes does that send; for anyone else he touches the button, and you are told. After a yes it leaves in about twenty seconds, so do not say it was sent: say it is on its way and that he can say עצור. action stop: stop a message that is on its way (עצור, אל תשלח, רגע). To answer a message that just came in use send_reply; for a set hour use message_later.",
+      input_schema:{ type:"object", properties:{ action:{ type:"string", enum:["send","stop"] }, to:strProp("The person's name as he said it"), text:strProp("The exact words") }, required:["action"] } },
+    { name:"say_yes_people", description:"The people to whom a message may go out on his spoken yes, without a touch. Only he adds one, in his own words and by name (מותר לך לשלוח לבר כשאני אומר כן, תוסיף את דנה לאנשים שמותר). Never offer it more than once, never add anybody on your own. do: list, add, remove.",
+      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["list","add","remove"] }, name:strProp("The person's name as it is in his contacts") }, required:["do"] } }
+  ];
+  var nowOffer=null, nowGoing=null;
+  function nowPick(to){
+    to=String(to||"").trim(); if(!to) return { error:"Say who it goes to." };
+    var f; try{ f=JSON.parse(window.NovaNative.contactsFind(to)); }catch(e){ f={ error:"The contacts could not be read." }; }
+    if(f.error) return f; var l=f.found||[]; if(!l.length) return { error:"No contact named "+to+". Nothing was sent. Ask him for the name as it is saved in his phone." };
+    var ex=l.filter(function(c){ return String(c.name).trim()===to; }), pool=ex.length ? ex : l, seen={};
+    pool.forEach(function(c){ seen[c.name+"|"+String(c.number).replace(/\D/g,"").slice(-9)]=c; }); var k=Object.keys(seen);
+    if(k.length>1) return { error:"More than one fits. Nothing was sent. Ask him which one, by the full name.", contacts:k.slice(0,8).map(function(x){ return seen[x].name+" (…"+String(seen[x].number).replace(/\D/g,"").slice(-3)+")"; }) };
+    return { name:String(seen[k[0]].name).trim(), number:String(seen[k[0]].number) };
+  }
+  function nowTail(n){ return String(n||"").replace(/\D/g,"").slice(-9); }
+  function nowMay(p){ return (cfg.sayYes||[]).some(function(x){ return x.n===p.name && x.t===nowTail(p.number); }); }
+  // "" when his last words are a clear yes to sending. A bare yes, a question, a change or a long sentence is not.
+  function nowYes(){
+    var w=lockWords(hisNow), s=" "+w.join(" ")+" ";
+    if(!hisNow || w.length>7 || /[?؟]/.test(hisNow)) return "not a clear yes";
+    if(!/ (?:ת?שלח|תשלחי|שלחי|לשלוח|send) /.test(s) || SEND_NOT.test(s)) return "he did not say to send";
+    if(!(hisCalled && cfg.calledYes!==false) && typeof noisyTalk==="function" && noisyTalk()) return "a radio is playing, the yes may not be his";
+    return "";
+  }
+  function nowLock(inp){
+    if(inp.action!=="send") return null;
+    var text=String(inp.text||"").trim(); if(!text) return { error:"Say what the message should say." };
+    var p=nowPick(inp.to); if(p.error) return p;
+    var key=nowTail(p.number)+"|"+text, may=nowMay(p), o=nowOffer;
+    if(lockSent.key.slice(-text.length-1)==="|"+text && Date.now()-lockSent.t<10*60000) return { already:true, note:"This exact message already went out a moment ago, when he touched the button. Do not send it again." };
+    var why= !o || o.key!==key ? "first" : hisAt<=o.at ? "he did not answer yet" : hisAt-o.at>120000 ? "too late" : !may ? "this person waits for a touch" : nowYes();
+    if(!why){ nowOffer=null; dbg("send-lock", "open message_now by voice"); if(lockCard){ lockCard.remove(); lockCard=null; } return null; }
+    nowOffer={ key:key, at:Date.now() };
+    var r=lockHold("message_now", { action:"send", to:p.name, number:p.number, text:text }, p.name, text, why);
+    r.error="NOT SENT. A card with the exact words and a send button is on his screen. "+(why==="this person waits for a touch" ? "For "+p.name+" a spoken yes is not enough, because he has not chosen "+p.name+" for it: tell him in one short sentence to touch the button." :
+      (why==="first" || why==="too late" ? "" : "Reason: "+why+". ")+"Read him aloud, word for word, the name "+p.name+" and the message, and "+(may ? "ask: לשלוח? When he answers כן, תשלח call this again with the very same words. A bare כן is not enough." : "tell him to touch the button to send."))+" Do not look for another way, and do not say that it was sent.";
+    return r;
+  }
+  function nowStop(){
+    var g=nowGoing; if(!g) return { error:"Nothing is on its way. If it already went out, say so honestly." };
+    var ok=false; try{ ok=window.NovaNative.laterCancel(g.id); }catch(e){}
+    nowGoing=null; clearTimeout(g.t); dbg("now", ok ? "stopped" : "too late to stop");
+    if(g.p){ g.p.textContent= ok ? L("Stopped, not sent.","נעצרה, לא נשלחה.")+" "+g.to : L("Too late, it was already going out.","מאוחר מדי, היא כבר יצאה."); g.row.remove(); }
+    return ok ? { stopped:true, to:g.to } : { error:"Too late: it was already going out." };
+  }
+  function runNowTool(name, inp){
+    if(name==="say_yes_people"){
+      var l=(cfg.sayYes||[]).slice(), act=inp["do"];
+      if(act==="list") return { people:l.map(function(x){ return x.n; }), note: l.length ? undefined : "Nobody yet. Every message waits for his touch." };
+      var own=lockNames(String(inp.name||""), hisNow) && !onlyAsking(hisNow);
+      if(act==="remove"){ var k=l.filter(function(x){ return x.n.indexOf(String(inp.name||"").trim())<0; }); cfg.sayYes=k; save(); return { removed:l.length-k.length, people:k.map(function(x){ return x.n; }) }; }
+      if(!own || !/מותר|תרשה|מרשה|אפשר לשלוח|תוסיף|להוסיף|תכניס|תאשר|מאשר|allow|add/i.test(hisNow)) return { error:"NOT ADDED. Only his own words add a person, by name. Ask him to say it: אטלס, מותר לך לשלוח ל... כשאני אומר כן." };
+      var p=nowPick(inp.name); if(p.error) return p;
+      if(!nowMay(p)){ l.push({ n:p.name, t:nowTail(p.number) }); cfg.sayYes=l.slice(-30); save(); dbg("now", "people="+l.length); }
+      return { added:p.name, people:cfg.sayYes.map(function(x){ return x.n; }), say:"One short sentence: from now on a message to "+p.name+" goes out when he says כן, תשלח." };
+    }
+    if(name!=="message_now") return null;
+    if(inp.action==="stop") return nowStop();
+    if(!hasLater) return { error:"This needs the newest Atlas app on his phone." };
+    var p2= inp.number ? { name:inp.to, number:inp.number } : nowPick(inp.to); if(p2.error) return p2;
+    if(nowGoing) return { error:"Another message is still on its way. Wait a few seconds." };
+    var text=String(inp.text||"").trim().slice(0,1500), at=Date.now()+21500, id="n"+Date.now().toString(36), out;
+    try{ out=JSON.parse(window.NovaNative.laterSet(id, String(at), p2.name, p2.number, text)); }catch(e){ out={ error:"The phone did not take it." }; }
+    if(!out || out.error) return out || { error:"The phone did not take it." };
+    var d=document.createElement("div"); d.className="msg act lockcard nowcard"; d.dir=isHe() ? "rtl" : "ltr";
+    var p=document.createElement("div"); p.className="actprev"; p.dir="auto"; p.textContent=L("Going out in 20 seconds to ","יוצאת בעוד 20 שניות אל ")+p2.name+":\n"+text;
+    var row=document.createElement("div"), b=document.createElement("button"); row.className="msgmenu"; b.type="button"; b.textContent=L("Stop","עצור"); b.onclick=function(){ nowStop(); }; row.appendChild(b);
+    d.appendChild(p); d.appendChild(row); logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
+    var g=nowGoing={ id:id, to:p2.name, p:p, row:row, t:0 }, n=0, look=function(){
+      var x=laterDone().filter(function(y){ return y.id===id; })[0];
+      if(Date.now()>=at){ row.remove(); if(nowGoing===g) nowGoing=null; }
+      if(x){ p.textContent=(x.how==="sent" ? "✓ "+L("Sent to ","נשלחה אל ") : L("The phone was locked. A touch on the notification sends it to ","לא יצאה לבד. נגיעה בהתראה שולחת אותה אל "))+p2.name+":\n"+text; dbg("now", "ended "+x.how); try{ deedLook(); }catch(e){} return; }
+      if(++n<30) g.t=setTimeout(look, 3000); else p.textContent=L("I could not see whether it went out to ","לא ראיתי אם היא יצאה אל ")+p2.name+":\n"+text;
+    };
+    g.t=setTimeout(look, 22000); dbg("now", "set hands="+!!out.hands);
+    return { set:true, id:id, to:p2.name, at:whenText(at), text:text, how: out.hands ? "It leaves in about twenty seconds if his phone is unlocked; if it is locked he gets a notification and one touch sends it." : "Phone control is off, so in twenty seconds he gets a notification, and one touch opens the chat with the words ready.", say:"One short sentence: it is on its way to "+p2.name+", and he can say עצור." };
+  }
+
+  // ---------- a thrown thought, kept in order (item 26, 16 December 2026) ----------
+  var IDEA_TOOLS=[
+    { name:"idea", description:"His ideas, kept in order in one note at home. do add: when he throws a thought that is not a task and not a question (יש לי רעיון, חשבתי על, מה אם נעשה, אולי כדאי ש). Put it in order yourself, in plain Hebrew and only from what he said: title (two to five words), what (one or two clear sentences), next (one small first step, only if it follows from his words, otherwise leave it out), area (שווה בדיקה, החנות, אטלס, הבית, or what he named). His own words are kept beside it by themselves. If the thought joins an idea that is already there, use that same title. Then say in ONE short sentence under which title you kept it: no lecture, no plan, no questions, and never offer to start it. If it is clearly a thing to do by a day, it is a task, not an idea. do list: when he asks what ideas he has (query for one subject); say how many and the titles, one line each. done, drop (ירד מהפרק), back: only when he says so.",
+      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["add","list","done","drop","back"] }, title:strProp("Two to five Hebrew words"), what:strProp("What it is, one or two sentences"), next:strProp("The first small step, if there is one"), area:strProp("What it belongs to"), query:strProp("list: a word to look for") }, required:["do"] } }
+  ];
+  function runIdeaTool(name, inp){
+    if(name!=="idea") return null;
+    if(!stationOn()) return { error:"The home station is not paired on this device." };
+    var add=inp["do"]==="add"; if(add && onlyAsking(hisNow)===1 && !/רעיון|מה אם|אולי|חשבתי/.test(hisNow)) return { asking:true, error:"NOT KEPT: he asked a question, he did not throw an idea. Answer him." };
+    return station("/ideas", { do:inp["do"], title:inp.title, what:inp.what, next:inp.next, area:inp.area, query:inp.query, said:add ? hisNow : "" }, 9000).then(function(d){
+      if(add && d && d.ok){ dbg("idea", d.joined ? "joined" : "kept");
+        meetNote("💡 "+d.idea.title+(d.idea.what ? "\n"+d.idea.what : "")+(d.idea.next_step ? "\n"+L("Next: ","הצעד הבא: ")+d.idea.next_step : ""), d.joined ? "" : L("Do not keep it","לא לשמור"), function(){ station("/ideas", { do:"undo", title:d.idea.title }).then(function(u){ meetNote(u && u.ok ? L("Not kept.","לא נשמר.") : L("It did not come off.","לא הצלחתי להוריד."), "", null); }, clFail); }); }
+      return d;
+    }, function(){ return { error:"The home computer did not answer, the idea was NOT kept. Say so, and offer to keep it as a task meanwhile." }; });
   }
 
   var INTRO_TOOLS=[
