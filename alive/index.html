@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v247" />
+<meta name="jervis-build" content="v248" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -3871,6 +3871,7 @@
     if(name==="morning_wake") return ["calendar","HIS MORNING",[inp.time||inp.action||""]];
     if(name==="introduce_yourself") return ["memory","INTRODUCING HIMSELF",[]];
     if(name==="message_now") return ["task",L("MESSAGE","הודעה"),[String(inp.to||"")]];
+    if(name==="app_make") return ["memory",L("APP","אפליקציה"),[]];
     if(name==="kid_app") return ["memory",L("PRACTICE APP","אפליקציית תרגול"),[]];
     if(name==="long_job") return ["memory",L("A LONG JOB","עבודה ארוכה"),[String(inp.title||"").slice(0,40)]];
     if(name==="second_opinion") return ["memory",L("ASKING GPT","מתייעץ עם GPT"),[]];
@@ -5076,6 +5077,7 @@
       if(name==="music") return out.ok===true && !out.unverified;
       if(name==="phone_close") return out.ok===true;
       if(name==="long_job" || name==="kid_app") return out.started===true;
+      if(name==="app_make") return out.started===true || out.opened===true;
       if(name==="phone_quick"){ var qi=inpOf[name]||{}; return out.ok===true && !(qi.what==="volume" && qi.level===undefined && !qi.step); }
       if(name==="pc_volume") return out.ok===true && ((inpOf[name]||{}).level!==undefined || (inpOf[name]||{}).mute!==undefined);
       if(name==="pc_power") return out.ok===true && !out.ask_first && !out.confirm_code && (inpOf[name]||{}).action==="lock";
@@ -5824,7 +5826,7 @@
     if(!stationOn()){ draw(); return; } draw(true);
     var home=function(route, body, ok, no){ return station(route, body, 9000).then(function(d){ if(d && d.ok!==false && !d.error){ var s=ok(d); if(s) did.push(s); } }, function(){ bad.push(no); }); };
     var jobNow=Object.keys(jobCards).some(function(k){ return !jobCards[k]._done; });
-    Promise.all([ home("/kidapp",{ "do":"stop" }, function(d){ return d.stopped ? "הכנת התרגול נעצרה" : ""; }, ""), home("/jobs",{ "do":"stop" }, function(d){ return d.stopped ? "העבודה הארוכה נעצרה" : ""; }, jobNow ? "הבית לא ענה. ייתכן שהעבודה הארוכה ממשיכה" : "הבית לא ענה, ולא בדקתי אם משהו רץ שם"),
+    Promise.all([ home("/kidapp",{ "do":"stop" }, function(d){ return d.stopped ? "בניית האפליקציה נעצרה" : ""; }, ""), home("/jobs",{ "do":"stop" }, function(d){ return d.stopped ? "העבודה הארוכה נעצרה" : ""; }, jobNow ? "הבית לא ענה. ייתכן שהעבודה הארוכה ממשיכה" : "הבית לא ענה, ולא בדקתי אם משהו רץ שם"),
       home("/pc/hands/stop",{}, function(d){ return d.was ? "העכבר והמקלדת במחשב חזרו אליך" : ""; }, "") ]).then(function(){ bad=bad.filter(Boolean); draw(); jobLook(); });
   }
   var SHOW_END=/^(?:אטלס[\s,]*)?(?:די|מספיק|תפסיק|תעצור|עצור|תסיים|סיים|תסגור|נגמרה?)(?:\s+(?:עם|את|כבר|עכשיו))*\s+(?:ה?הצגה|ה?מופע|להציג|זה)(?:\s+(?:הזאת|הזה|עכשיו|כבר))?[\s.!]*$/;
@@ -8937,37 +8939,46 @@
   // ---- a practice app for the children (16 December 2026): he asked for one and got a list of questions to copy. It is built at home, as one file.
   var KID_TOOLS=[
     { name:"kid_app", description:"Builds a real practice APP for one of his children (Agam, a girl; Aviv, a boy): one HTML file with lessons, exercises, a trial test and a score, like the ones he always passes to them. This is what he means by תרגול, לתרגל, תכין לה למבחן, דף תרגול, חומר למבחן, משחק לימוד, אפליקציה לילדים, unless he clearly asks for text only. NEVER write the questions yourself in a message or a note instead, and never say you cannot make an app. do=start: goal = everything he gave, in Hebrew: which child, grade, subject, every topic by name, the date of the test, what he said about how it should be, and all the links he gave, letter for letter. pictures = how many of the last pictures and PDFs he attached belong to this (up to 14; 0 if none); they are sent along by themselves. Pictures must be attached BEFORE you start: if he says he has material and none is attached, ask him to attach it. Ask one short question only when the child or the subject is missing. A link to another claude.ai practice is only an example of the form, and that form is already built in, so it need not be opened. It takes several minutes: say one short sentence that you are building the app and that the file will come to his own WhatsApp, and call this in the same reply. do=state when he asks how it is going. do=stop to stop it. do=last to bring a finished one back on the screen (query = a word of its title). do=send to send a finished one to his own WhatsApp again. You do not send it to the child; he passes it on himself.",
-      input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["start","state","stop","last","send"] }, goal:strProp("Everything he gave, in Hebrew, with the links"), pictures:{ type:"integer", description:"How many of the last attached pictures or PDFs belong to it" }, query:strProp("last or send: a word of the title") }, required:["do"] } }
+      input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["start","state","stop","last","send"] }, goal:strProp("Everything he gave, in Hebrew, with the links"), pictures:{ type:"integer", description:"How many of the last attached pictures or PDFs belong to it" }, query:strProp("last or send: a word of the title") }, required:["do"] } },
+    { name:"app_make", description:"Builds a small real APP for him from his words: one HTML file that works on his phone and his computer, also with no internet, and keeps its data on that device. You build it yourself at home, it is really run and tested before it comes, and the file arrives in his own WhatsApp. Use it when he says תבנה לי אפליקציה, תכין לי אפליקציה, מחשבון, טופס, רשימה חכמה, משחק, כלי קטן שעושה כך וכך. NEVER answer such a request with text, code or a list of instructions instead. WHO BUILDS: (1) a practice for the children to learn: kid_app, not this. (2) an app to sell, or for the shop or Etsy: shops_do do=job, the boss and the agents. (3) one that needs several people seeing the same data, accounts, live information from the internet, messages sent by themselves, or days of work: shops_do do=job with to=projects, the projects chat. (4) everything else, for him or for home: this. CHANGING an app that exists (תוסיף באפליקציה של, תשנה ב, תתקן ב) is always this tool first, with change = the name he said: you made most of them and cannot know from memory which. Only when it answers that there is no such app, or when he says one of these exact names, אפליקציית הלידים, לוח הציוד, רגע לפני, or means yourself, pass it on with shops_do to=projects. If he names who should do it, do as he says. Always say in the same short sentence who is building it. do=start: goal = everything he said, whole, in Hebrew, with numbers and formulas as he gave them; if the one thing that decides what the app does is missing, ask one short question first, otherwise start and let sensible choices be made. pictures = how many of the last attached pictures or PDFs belong to it. change = the name of an app you made, when he wants something changed or fixed in it, with goal = what to change. Client names and details do not go into goal; he types them in the app himself. do=open opens a finished app on the screen at once (תפתח לי את האפליקציה של). do=list: the apps made so far. do=last brings its card back. do=send sends the file to his own WhatsApp again. do=state, do=stop. When it ends, tell him honestly what did not pass the tests, if anything.",
+      input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["start","state","stop","open","last","list","send"] }, goal:strProp("What the app should do, whole, or what to change"), change:strProp("The name of an app you made, only to change it"), pictures:{ type:"integer", description:"How many of the last attached pictures or PDFs belong to it" }, query:strProp("open, last or send: a word of the name") }, required:["do"] } }
   ];
+  // what an app keeps when it is opened here: its page has no place of its own, so it is kept for it under its own name
+  window.addEventListener("message", function(e){
+    if(!e.data || !e.data.appKeep || typeof e.data.appKeep!=="object") return; var w=[].slice.call(document.querySelectorAll(".jobfull iframe")).filter(function(x){ return x.contentWindow===e.source; })[0]; if(!w || !w._root) return;
+    try{ var s=JSON.stringify(e.data.appKeep); if(s.length<400000) localStorage.setItem("atlas-app-"+w._root, s); }catch(x){}
+  });
   var kidCards={}, kidT=0;
   function kidCard(id){ var d=kidCards[id]; if(!d){ d=kidCards[id]=jobEl("msg act jobcard kidcard","div"); d.dir="rtl"; logEl.appendChild(d); } return d; }
   function kidDraw(j){
     var d=kidCard(j.id), end=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<60 || !d.firstChild, sig=j.title+j.step; if(d._s===sig) return; d._s=sig; d._t=j.title; d.textContent="";
-    d.appendChild(jobEl("jt","div", j.title ? "בונה אפליקציה: "+j.title : "בונה אפליקציית תרגול")); var r=jobEl("jh","div"); r.appendChild(jobEl("jb w","span")); r.appendChild(jobEl("","span",j.step)); d.appendChild(r);
+    d.appendChild(jobEl("jt","div", j.title ? (j.kind==="app" && j.root && j.root!==j.id ? "משנה את האפליקציה: " : "בונה אפליקציה: ")+j.title : j.kind==="app" ? "בונה לך אפליקציה" : "בונה אפליקציית תרגול")); var r=jobEl("jh","div"); r.appendChild(jobEl("jb w","span")); r.appendChild(jobEl("","span",j.step)); d.appendChild(r);
     var m=jobEl("msgmenu","div"), s=jobEl("","button","לעצור"); s.type="button"; s.onclick=function(){ s.disabled=true; s.textContent="עוצר…"; station("/kidapp",{ "do":"stop" },15000).then(kidLook, kidLook); }; m.appendChild(s); d.appendChild(m); if(end) logEl.scrollTop=logEl.scrollHeight;
   }
   function kidOpen(j, back){
     back.disabled=true; return station("/kidapp",{ "do":"page", id:j.id },30000).then(function(p){
       back.disabled=false; if(!p || !p.html){ back.textContent="הקובץ לא נמצא"; return; }
-      var f=jobEl("jobfull","div"), h=jobEl("jtop","div"), x=jobEl("","button","לסגור"), w=document.createElement("iframe"); f.dir="rtl"; f.setAttribute("role","dialog"); f.setAttribute("aria-label",p.title); w.title=p.title; w.setAttribute("sandbox","allow-scripts"); w.srcdoc=p.html;      // its own closed room: it cannot reach Atlas
+      var f=jobEl("jobfull","div"), h=jobEl("jtop","div"), x=jobEl("","button","לסגור"), w=document.createElement("iframe"); f.dir="rtl"; f.setAttribute("role","dialog"); f.setAttribute("aria-label",p.title); w.title=p.title; w.setAttribute("sandbox","allow-scripts"); w._root=String(j.root||j.id).replace(/[^\w-]/g,""); var kept=null; try{ kept=localStorage.getItem("atlas-app-"+w._root); }catch(e){}
+      w.srcdoc=kept ? p.html.replace(/<head[^>]*>/i, function(m){ return m+"<script>window.__kept="+kept.replace(/</g,"\\u003c")+"<\/script>"; }) : p.html;      // its own closed room: it cannot reach Atlas
       x.type="button"; x.onclick=function(){ f.remove(); back.focus(); }; f.onkeydown=function(e){ if(e.key==="Escape") x.onclick(); }; h.appendChild(jobEl("","b",p.title)); h.appendChild(x); f.appendChild(h); f.appendChild(w); document.body.appendChild(f); x.focus();
     }, function(){ back.disabled=false; back.textContent="הבית לא ענה, לנסות שוב"; });
   }
   function kidSend(id, b){ if(b){ b.disabled=true; b.textContent="שולח…"; } return station("/kidapp",{ "do":"send", id:id },60000).then(function(r){ var ok=!!(r && r.sent); if(b){ b.disabled=false; b.textContent=ok ? "נשלח לוואטסאפ שלך ✓" : "לא נשלח, לנסות שוב"; } return r; }, function(){ if(b){ b.disabled=false; b.textContent="הבית לא ענה, לנסות שוב"; } return { error:"The home computer did not answer." }; }); }
   function kidDone(j, quiet){
     var d=kidCard(j.id); if(d._done) return; d._done=true; d.textContent=""; jobMark(j.id); dbg("kidapp", j.state+" q="+(j.questions||0));
-    if(j.state!=="done"){ d.appendChild(jobEl("jt","div",(j.title ? j.title+": " : "")+(j.state==="stopped" ? "הכנת התרגול נעצרה" : "לא הצלחתי להכין את התרגול"))); d.appendChild(jobEl("actprev","div",(j.why||"")+".")); logEl.scrollTop=logEl.scrollHeight; }
+    if(j.state!=="done"){ d.appendChild(jobEl("jt","div",(j.title ? j.title+": " : "")+(j.state==="stopped" ? (j.kind==="app" ? "בניית האפליקציה נעצרה" : "הכנת התרגול נעצרה") : (j.kind==="app" ? "לא בניתי את האפליקציה" : "לא הצלחתי להכין את התרגול")))); d.appendChild(jobEl("actprev","div",(j.why||"")+"."+(j.big ? " זה גדול יותר ממה שאני בונה לבד. אם תגיד לי, אעביר את זה לצ'אט הפרויקטים." : ""))); logEl.scrollTop=logEl.scrollHeight; }
     else {
-      d.appendChild(jobEl("jt","div","האפליקציה מוכנה: "+j.title)); d.appendChild(jobEl("actprev","div",j.questions+" שאלות: "+(j.topics||[]).join(", ")+".")); d.appendChild(jobEl("jh","div",(j.sent ? "הקובץ מחכה בוואטסאפ שלך, להעביר הלאה." : "הקובץ לא נשלח לוואטסאפ.")+(j.missed ? " "+(j.missed===1 ? "קישור אחד" : j.missed+" קישורים")+" לא נפתחו לי." : "")+(j.why ? " "+j.why+"." : "")));
+      d.appendChild(jobEl("jt","div","האפליקציה מוכנה: "+j.title)); d.appendChild(jobEl("actprev","div",j.kind==="app" ? (j.how||"") : j.questions+" שאלות: "+(j.topics||[]).join(", ")+".")); d.appendChild(jobEl("jh","div",(j.sent ? (j.kind==="app" ? "הקובץ מחכה בוואטסאפ שלך." : "הקובץ מחכה בוואטסאפ שלך, להעביר הלאה.") : "הקובץ לא נשלח לוואטסאפ.")+(j.missed ? " "+(j.missed===1 ? "קישור אחד" : j.missed+" קישורים")+" לא נפתחו לי." : "")+(j.why ? " "+j.why+"." : "")));
+      if(j.kind==="app"){ if(j.without) d.appendChild(jobEl("jh","div","מה אין בה: "+j.without)); d.appendChild(jobEl("jh","div","כדאי לפתוח אותה מכאן, ככה מה שתכתוב בה נשמר במכשיר הזה.")); d.appendChild(jobEl("jh","div", (j.left||[]).length ? "עברה "+j.passed+" מתוך "+j.tests+" בדיקות. משהו קטן עוד לא יושב, כדאי לנסות אותה לפני שסומכים עליה." : "נבדקה: עברה את כל "+j.tests+" הבדיקות.")); }
       var m=jobEl("msgmenu","div"), o=jobEl("","button","לפתוח"), s=jobEl("","button",j.sent ? "לשלוח שוב" : "לשלוח לוואטסאפ שלי"); o.type=s.type="button"; o.onclick=function(){ kidOpen(j, o); }; s.onclick=function(){ kidSend(j.id, s); }; m.appendChild(o); m.appendChild(s); d.appendChild(m); logEl.scrollTop=logEl.scrollHeight;
     }
-    if(quiet) return; var h=new Date().getHours(), rest=nightOn() || h>=22 || h<7, ok=j.state==="done", line=ok ? "האפליקציה מוכנה: "+j.title : "לא הצלחתי להכין את התרגול"; if(rest) return;
+    if(quiet) return; var h=new Date().getHours(), rest=nightOn() || h>=22 || h<7, ok=j.state==="done", line=ok ? "האפליקציה מוכנה: "+j.title : j.kind==="app" ? "לא בניתי את האפליקציה" : "לא הצלחתי להכין את התרגול"; if(rest) return;
     if(hasAlerts){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow("kid"+j.id, "אטלס · "+line, ok ? (j.sent ? "הקובץ בוואטסאפ שלך." : "אפשר לפתוח אותה אצלי.") : (j.why||"")); }catch(e){} }
     if(cfg.jobSay!==false) kidSay(j, line, Date.now());
   }
   function kidSay(j, line, t0){
     if(document.hidden || Date.now()-t0>600000) return; if(core.getAttribute("data-state")!=="idle" || meet.on || convo){ setTimeout(function(){ kidSay(j, line, t0); }, 8000); return; }
-    meetTalk("[From the app, not typed by him] The practice app he asked for has ended. "+(j.state==="done" ? "Ready: "+j.title+", "+j.questions+" questions. "+(j.sent ? "The file is in his own WhatsApp, to pass on." : "The file was not sent to WhatsApp; it opens from the card.") : "It failed: "+(j.why||"")+".")+" Tell him in one short sentence. Call no tool and ask nothing.");
+    meetTalk("[From the app, not typed by him] The app he asked for has ended. "+(j.state==="done" ? "Ready: "+j.title+(j.kind==="app" ? ". "+((j.left||[]).length ? "Not everything passed the tests ("+j.passed+" of "+j.tests+"), say so. " : "It passed all its tests. ") : ", "+j.questions+" questions. ")+(j.sent ? "The file is in his own WhatsApp"+(j.kind==="app" ? "." : ", to pass on.") : "The file was not sent to WhatsApp; it opens from the card.") : "It was not made: "+(j.why||"")+"."+(j.big ? " It is larger than what you build yourself: offer to pass it to the projects chat, and do it only if he says so." : ""))+" Tell him in one short sentence. Call no tool and ask nothing.");
   }
   function kidLook(){
     if(!stationOn()) return; clearTimeout(kidT);
@@ -8976,11 +8987,11 @@
   }
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(kidLook, 3000); }); setTimeout(kidLook, 11000);
   function runKidTool(name, inp){
-    if(name!=="kid_app") return null; var act=inp["do"], body={ "do":act, goal:inp.goal, query:inp.query };
+    if(name!=="kid_app" && name!=="app_make") return null; var mine=name==="app_make", act=inp["do"], open=act==="open", body={ "do":open ? "last" : act, goal:inp.goal, query:inp.query }; if(mine){ body.kind="app"; body.change=inp.change; }
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     if(act==="start"){ var have=kidPics.filter(function(x){ return Date.now()-x.at<45*60000; }), n=Math.max(0, Math.min(14, Number(inp.pictures)||0)); if(n && !have.length) return { error:"NOT STARTED. No picture is at hand any more. Ask him to attach them again, then start." }; body.files=n ? have.slice(-n).map(function(x){ return { data:x.data, type:x.type }; }) : []; }
     return station("/kidapp", body, act==="start" ? 90000 : 60000).then(function(d){ dbg("kidapp", act+" "+(d && d.ok ? "ok" : "no")+(body.files ? " files="+body.files.length : "")); if(act==="start" && d && d.started) setTimeout(kidLook, 300); if(act==="stop") setTimeout(kidLook, 600);
-      if(act==="last" && d && d.ok){ if(kidCards[d.id]){ kidCards[d.id].remove(); delete kidCards[d.id]; } kidDone(d, true); return { ok:true, title:d.title, questions:d.questions, on_screen:true, note:"Its card is on his screen with a button that opens it." }; } return d; }, function(){ return { error: act==="start" ? "The home computer did not answer, the app was NOT started." : "The home computer did not answer." }; });
+      if((act==="last" || open) && d && d.ok){ if(open){ var bk=jobEl("","button",""); return Promise.resolve(kidOpen(d, bk)).then(function(){ return document.querySelector(".jobfull iframe") ? { ok:true, title:d.title, opened:true } : { error:"It did not open." }; }); } if(kidCards[d.id]){ kidCards[d.id].remove(); delete kidCards[d.id]; } kidDone(d, true); return { ok:true, title:d.title, questions:d.questions, on_screen:true, note:"Its card is on his screen with a button that opens it." }; } return d; }, function(){ return { error: act==="start" ? "The home computer did not answer, the app was NOT started." : "The home computer did not answer." }; });
   }
 
   // Only what he would miss: home itself, WhatsApp at home, the hearing. The guard at home gets its chance first; one notice for one fall,
