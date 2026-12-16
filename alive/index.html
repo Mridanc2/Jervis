@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v243" />
+<meta name="jervis-build" content="v244" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1543,7 +1543,7 @@
     return !mine && claimsDone(t) ? "do" : "";
   }
   // What an action's own answer proves: "yes" it happened, "no" it did not, "look" it only read or showed, "note" a private note
-  var LOOKS=/^(?:browse_(?:open|read|scroll|back|close|select)|calendar_list|camera_\w+|client_file|compare_docs|contact_find|contacts_search|drive_search|leads_read|mail_(?:read|search|labels)|meeting_prep|parking_find|person_page|recall|pc_(?:find|look|screen)|phone_(?:read|look|back|scroll|return|setup)|reminder_list|self_check|shops_look|strong_brain|task_list|travel_time|vault_(?:read|search)|wa_(?:chats|read|search)|week_review|web_\w+|budget_status|board_open|introduce_yourself)$/;
+  var LOOKS=/^(?:browse_(?:open|read|scroll|back|close|select)|calendar_list|camera_\w+|client_file|compare_docs|contact_find|contacts_search|drive_search|leads_read|mail_(?:read|search|labels)|meeting_prep|parking_find|person_page|recall|second_opinion|pc_(?:find|look|screen)|phone_(?:read|look|back|scroll|return|setup)|reminder_list|self_check|shops_look|strong_brain|task_list|travel_time|vault_(?:read|search)|wa_(?:chats|read|search)|week_review|web_\w+|budget_status|board_open|introduce_yourself)$/;
   function proofOf(name, inp, out){
     inp=inp||{};
     if(!out || out.error || out.held || out.not_approved || out.ask_first || out.confirm_code || out.unverified || out.wrong_place) return "no";
@@ -3683,6 +3683,7 @@
       if(r===null) r=runNowTool(name, input||{});
       if(r===null) r=runIdeaTool(name, input||{});
       if(r===null) r=runRecallTool(name, input||{});
+      if(r===null) r=runGptTool(name, input||{});
       if(r===null) r=runCloudTool(name, input||{});
       if(r===null) r=runBrowserTool(name, input||{});
       if(r===null) r=runReminderTool(name, input||{});
@@ -3844,6 +3845,8 @@
     if(name==="morning_wake") return ["calendar","HIS MORNING",[inp.time||inp.action||""]];
     if(name==="introduce_yourself") return ["memory","INTRODUCING HIMSELF",[]];
     if(name==="message_now") return ["task",L("MESSAGE","הודעה"),[String(inp.to||"")]];
+    if(name==="second_opinion") return ["memory",L("ASKING GPT","מתייעץ עם GPT"),[]];
+    if(name==="make_picture") return ["memory",L("A PICTURE","תמונה"),[String(inp.what||"").slice(0,40)]];
     if(name==="person_page") return ["memory",L("A PERSON","דף על אדם"),[String(inp.name||"").slice(0,40)]];
     if(name==="recall") return ["memory",L("LOOKING BACK","מסתכל אחורה"),[]];
     if(name==="idea") return ["memory",L("IDEAS","רעיונות"),[String(inp.title||"").slice(0,40)]];
@@ -4757,7 +4760,7 @@
     if(hasMorning) tools=tools.concat(MORNING_TOOLS);
     tools=tools.concat(INTRO_TOOLS);
     if(hasLater) tools=tools.concat(LATER_TOOLS, NOW_TOOLS);
-    if(stationOn()) tools=tools.concat(IDEA_TOOLS).concat(RECALL_TOOLS);
+    if(stationOn()) tools=tools.concat(IDEA_TOOLS).concat(RECALL_TOOLS).concat(GPT_TOOLS);
     if(hasPlace) tools=tools.concat(PARK_TOOLS);
     if(hasTunes) tools=tools.concat(MUSIC_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
@@ -8796,6 +8799,34 @@
       }
       return d;
     }, no);
+  }
+
+  var GPT_TOOLS=[
+    { name:"second_opinion", description:"Ask GPT, another AI, for a second opinion. Do it by yourself, without being told, when he brings a real decision with consequences: money, a purchase, a price, choosing between options, a plan for the week or the business, or when you are truly unsure of your own view. Not for facts, small talk, actions, quick questions, health, or anything about a certain client or person. Also when he asks (תתייעץ עם GPT, מה GPT אומר): then asked=true. ORDER: in the same reply FIRST write your own view to him in two or three sentences, it is spoken at once, and only then call this; the answer comes while you speak. question: the whole question in Hebrew and in general words, with the facts that decide it and without your view. Leave out every name, phone, address, long number, health matter and anything from a message: code at home checks and refuses. Afterwards one or two sentences, saying GPT by name. do=off when he does not want you to consult (תפסיק להתייעץ), do=on to bring it back, do=list when he asks what you asked GPT or what went out.",
+      input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["ask","off","on","list"] }, question:strProp("The question, whole, in general words"), asked:{ type:"boolean", description:"true only when he himself asked for GPT" } }, required:["do"] } },
+    { name:"make_picture", description:"A picture made by GPT, only when he asks for one (תעשה לי תמונה של, תצייר לי, תכין רקע, הזמנה, כרטיס ברכה). do=make: what = a full description in your words: the subject, the style, the light, the shape, and any words that must stand in it exactly as he said them. do=change: a change to the last picture you made (תוסיף גשם, בלי האנשים), what = only the change. It takes about a minute and comes up on his screen by itself, so say in a few words that it is being made, never that it is ready. No names or details of clients in the description. It cannot change a photo of his own yet: say so. Not for photos of things he sells: those must be real. Six a day.",
+      input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["make","change"] }, what:strProp("The description, or the change") }, required:["do","what"] } }
+  ];
+  function pictureCard(id, data){
+    var c=document.createElement("div"), im=document.createElement("img"), r=document.createElement("div"), b=document.createElement("button"); c.className="msg act gptpic";
+    im.alt=L("The picture you asked for","התמונה שביקשת"); im.style.cssText="display:block;max-width:100%;max-height:min(21vh,420px);border-radius:14px;margin:4px 0 10px;cursor:pointer"; im.onclick=function(){ var f=document.createElement("div"), g=im.cloneNode(); f.className="picfull"; f.setAttribute("role","button"); f.setAttribute("aria-label",L("Close the picture","סגירת התמונה")); f.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,4,10,.94);display:flex;align-items:center;justify-content:center;cursor:pointer"; g.style.cssText="max-width:100vw;max-height:100vh;object-fit:contain"; f.appendChild(g); f.onclick=function(){ f.remove(); }; document.body.appendChild(f); }; im.onload=function(){ logEl.scrollTop=logEl.scrollHeight; }; im.src="data:image/png;base64,"+data; c.appendChild(im);
+    r.className="msgmenu"; r.dir="rtl"; b.type="button"; b.textContent=L("Send to my WhatsApp","לשלוח לי לוואטסאפ"); r.appendChild(b); c.appendChild(r); logEl.appendChild(c); logEl.scrollTop=logEl.scrollHeight;
+    b.onclick=function(){ b.disabled=true; b.textContent=L("Sending…","שולח…"); station("/gpt/picture-home", { id:id }, 40000).then(function(d){ dbg("picture", "home "+(d && d.ok ? "ok" : "no")); b.textContent=d && d.ok ? L("It is in your WhatsApp","נמצאת אצלך בוואטסאפ") : L("It was not sent. Try again","לא נשלחה. לנסות שוב"); b.disabled=!!(d && d.ok); }, function(){ b.disabled=false; b.textContent=L("It was not sent. Try again","לא נשלחה. לנסות שוב"); }); };
+  }
+  function pictureWait(id, t0){
+    setTimeout(function(){
+      station("/gpt/picture", { "do":"look", id:id }, 30000).then(function(d){
+        if(d && d.ready){ dbg("picture", "ready s="+Math.round((Date.now()-t0)/1000)); pictureCard(id, d.data); return; }
+        if(d && d.ok===false){ dbg("picture", "failed"); meetNote(L("The picture was not made.","התמונה לא נוצרה.")+(/allowance/.test(d.error||"") ? " "+L("GPT's allowance is used up for now.","המכסה של GPT נגמרה כרגע.") : /signed out/.test(d.error||"") ? " "+L("Sign in to GPT again on the PC.","צריך להיכנס שוב ל-GPT מהמחשב.") : ""), "", null); return; }
+        if(Date.now()-t0<300000) pictureWait(id, t0); else meetNote(L("The picture did not arrive.","התמונה לא הגיעה."), "", null);
+      }, function(){ if(Date.now()-t0<300000) pictureWait(id, t0); else meetNote(L("The picture did not arrive.","התמונה לא הגיעה."), "", null); });
+    }, cfg.picEvery||6000);
+  }
+  function runGptTool(name, inp){
+    if(name!=="second_opinion" && name!=="make_picture") return null;
+    if(!stationOn()) return { error:"The home station is not paired on this device." };
+    if(name==="make_picture") return station("/gpt/picture", { "do":inp["do"]==="change" ? "change" : "make", what:inp.what }, 20000).then(function(d){ dbg("picture", d && d.started ? "started" : d && d.kept_home ? "held" : "no"); if(d && d.started) pictureWait(d.id, Date.now()); return d; }, function(){ return { error:"The home computer did not answer, no picture is being made." }; });
+    return station("/gpt/ask", { "do":inp["do"], question:inp.question, asked:!!inp.asked }, 30000).then(function(d){ dbg("gpt", inp["do"]+" "+(d && d.gpt_says ? "answered" : d && d.kept_home ? "held" : d && d.ok ? "ok" : "none")+(inp.asked ? " asked" : "")); return d; }, function(){ return { error:"GPT did not answer. Stay with your own view"+(inp.asked ? " and tell him so." : " and do not mention it.") }; });
   }
 
   var INTRO_TOOLS=[
