@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v250" />
+<meta name="jervis-build" content="v251" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -6341,7 +6341,7 @@
     var mine=function(fit, most){
       var n=0; (all || !P || !Array.isArray(P.items) ? [] : P.items).forEach(function(x){
         var k="p:"+x.id, ph=String(x.phone||"").replace(/\D/g,"").slice(-9), who=ph||"n:"+x.name; if(out.length>=3 || n>=most || seen[who] || !x.what || !fit(x) || readyOff(k)) return;
-        seen[who]=1; n++; out.push({ key:k, kind:"promise", id:x.id, who:String(x.name||x.phone||L("someone","מישהו")), phone:ph.length<9 ? "" : x.phone, text:String(x.draft||"").trim(), miss:"",
+        seen[who]=1; n++; out.push({ key:k, kind:"promise", id:x.id, who:String(x.name||x.phone||L("someone","מישהו")), phone:ph.length<9 ? "" : x.phone, text:cfg.readyDrafts===true ? String(x.draft||"").trim() : "", miss:"",
           line:L("You promised: ","הבטחת: ")+x.what+" ("+(x.unsure ? L("maybe done already","אולי כבר טופל") : x.late ? L("late","באיחור") : x.today ? L("for today","להיום") : L("said on ","כתבת ב-")+x.said_at)+")" });
       });
     };
@@ -6355,9 +6355,11 @@
         seen[key]=1; n++; out.push({ key:key, kind:kind, who:String(x.name||x.phone), phone:ph.length<9 ? "" : x.phone, hk:x.key||"", hid:hide[key]||"", nm:String(x.name||""), old:kind==="wait" && x.days>=3, text:text, line:line(x), miss:String(x.draft_leaves_out||"").trim() });
       });
     };
+    if(all || cfg.readyDrafts===true){
     take(d.waiting_for_his_answer, "wait", 3, function(x){ return L("waiting since ","מחכה לתשובה מאז ")+String(x.waiting_since||""); });
     take(d.follow_ups_today, "follow", 2, function(x){ return L("planned for today: ","תכננת להיום: ")+String(x.planned_step||""); });
     take(d.cooled_leads, "cool", 1, function(x){ return x.days_without_progress ? L(x.days_without_progress+" days without progress","כבר "+x.days_without_progress+" ימים בלי התקדמות") : L("no progress lately","בלי התקדמות לאחרונה"); });
+    }
     mine(function(x){ return !x.due && x.kind==="work" && x.ts && Date.now()-x.ts*1000>2*864e5; }, 1);
     return out;
   }
@@ -6441,8 +6443,8 @@
     var mk=function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined){ e.textContent=text; e.dir="auto"; } return e; };
     var head=mk("button","whead"); head.type="button"; head.dir=isHe() ? "rtl" : "ltr";
     if(readyUndo){ var u=mk("div","rund"), ub=mk("button","",L("Undo","בטל")); u.dir=isHe() ? "rtl" : "ltr"; u.setAttribute("role","status"); ub.type="button"; ub.onclick=readyBack; u.appendChild(mk("span","",L("Marked done.","סומן בוצע."))); u.appendChild(ub); box.appendChild(u); if(!ready.length) return; }
-    var n=ready.length; head.appendChild(mk("b","",L("Prepared for you","הכנתי לך")));
-    head.appendChild(mk("span","", n===1 ? L("one thing is ready","דבר אחד מוכן") : L(n+" things are ready",n+" דברים מוכנים")));
+    var n=ready.length; var dr=cfg.readyDrafts===true; head.appendChild(mk("b","",dr ? L("Prepared for you","הכנתי לך") : L("Not to forget","לא לשכוח")));
+    head.appendChild(mk("span","", n===1 ? (dr ? L("one thing is ready","דבר אחד מוכן") : L("one thing","דבר אחד")) : dr ? L(n+" things are ready",n+" דברים מוכנים") : L(n+" things",n+" דברים")));
     head.appendChild(mk("em","",readyOpen ? "▴" : "▾"));
     head.onclick=function(){ readyOpen=!readyOpen; if(readyOpen){ dbg("ready", "looked n="+ready.length); waitAnswered(); } readyDraw(); };
     box.appendChild(head); if(!readyOpen) return;
@@ -6455,7 +6457,7 @@
         var tell=function(act){ return function(ev){ var b=ev.currentTarget; b.disabled=true; station("/lessons", { do:act, id:it.id }, 15000).then(function(d){ if(!d || !d.ok) throw 0; readyDrop(it, act==="keep" ? "kept" : "refused"); if(act==="keep") vaultRefresh(); }).catch(function(){ b.disabled=false; b.textContent=L("Not saved. Try again","לא נשמר. נסה שוב"); }); }; };
         add(it.tidy ? L("Yes, update","כן, לעדכן") : L("Right, remember","נכון, תזכור"), "on", tell("keep")); add(it.tidy ? L("Leave it","להשאיר") : L("Not right","לא נכון"), "", tell("drop")); c.appendChild(row); body.appendChild(c); return;
       }
-      if(it.text && it.phone) add(L("Open in WhatsApp","פתח בוואטסאפ"), "on", function(){ readyGo(it); });
+      if(it.phone && (it.text || it.kind==="promise")) add(it.text ? L("Open in WhatsApp","פתח בוואטסאפ") : L("Open the chat","פתח את השיחה"), "on", function(){ readyGo(it); });
       if(it.kind==="wait") add(L("Handled","טופל"), "", function(ev){ var b=ev.currentTarget; b.disabled=true; waitDone(it).then(function(){ ready=ready.filter(function(x){ return x.key!==it.key; }); if(!ready.length) readyOpen=false; readyDraw(); }, function(){ b.disabled=false; b.textContent=L("Not saved, try again","לא נשמר, נסה שוב"); }); });
       if(it.kind==="promise") add(L("Done","בוצע"), "", function(ev){ readyDone(it, ev.currentTarget); });
       add(L("Not now","לא עכשיו"), "", function(){ readyDrop(it, "later"); });
