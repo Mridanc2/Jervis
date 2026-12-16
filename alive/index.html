@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v251" />
+<meta name="jervis-build" content="v252" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -427,7 +427,7 @@
   body.deskhide #log{filter:blur(9px)}
   body.desk .fb>.fx-g{position:absolute;z-index:3;pointer-events:auto;touch-action:none} .g-n,.g-s{left:14px;right:14px;height:9px;cursor:ns-resize} .g-e,.g-w{top:14px;bottom:14px;width:9px;cursor:ew-resize} .g-n{top:0} .g-s{bottom:0} .g-e{right:0} .g-w{left:0} .g-ne,.g-nw,.g-se,.g-sw{width:16px;height:16px} .g-ne,.g-nw{top:0} .g-se,.g-sw{bottom:0} .g-ne,.g-se{right:0} .g-nw,.g-sw{left:0} .g-ne,.g-sw{cursor:nesw-resize} .g-nw,.g-se{cursor:nwse-resize} body.desk .fb>.fx-z,body.desk .fb>.fx-x{z-index:4}
   .fdisc{max-width:960px} .fdisc small{display:block} .fdam{color:var(--lit);font-weight:600;max-width:34%;overflow-wrap:anywhere} .fdl{flex:none!important;color:var(--soft)} .fdeal{flex-wrap:wrap} .fdeal [hidden]{display:none!important} .fdeal .fchk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
-  #fxDeal{flex-wrap:nowrap} #fxDeal input{flex:1 1 0;min-width:0} .fdeal .fp.go{margin-inline-start:auto} #fxBody input[type=date]{color-scheme:dark} .fdisc>.fdam{flex:0 0 190px} .fdisc>i{flex:0 0 64px}
+  #fxDeal{flex-wrap:nowrap} #fxDeal input{flex:1 1 0;min-width:0} .fdeal .fp.go{margin-inline-start:auto} #fxBody input[type=date]{color-scheme:dark} .fday2{margin-top:14px;padding-top:12px;border-top:1px solid rgb(255 255 255/.12)} .fday2 form{display:flex;gap:10px;margin-top:12px} .fday2 input{flex:1 1 0;min-width:0;min-height:46px;border:0;border-radius:12px;padding:8px 14px;background:rgb(0 0 0/.5);color:#eef6fb;font:inherit} .fday2 input:focus-visible{outline:2px solid rgb(var(--h));outline-offset:2px} .fp.on{outline:2px solid rgb(var(--h))} .fdisc>.fdam{flex:0 0 190px} .fdisc>i{flex:0 0 64px}
   body:is(.desk,.fxph) :is(.fb h2,.fb h4,.ffh h2,.fc h3,#fxBody h3,#fxBody h4,#fxShop h2,#fxShop h3){font-family:var(--ft);font-weight:400} body:is(.desk,.fxph) :is(.fb h2 span,#fxShop h2 small,#deskClock small){font-family:var(--fx)} body:is(.desk,.fxph) :is(.fig,.fbig,.fst b,.fstages b,.dkbig b,#deskClock){font-family:var(--ft);font-weight:400}
   body:is(.desk,.fxph) .fles{padding:14px 0;border-bottom:1px solid rgba(140,225,255,.14)} body:is(.desk,.fxph) .fles b{display:block;font-weight:400;font-size:17px;line-height:1.45;color:#eaf8ff} body:is(.desk,.fxph) .fles span{display:block;margin-top:4px;font-size:14px;color:#a9c6d3} body:is(.desk,.fxph) .fles .flb{display:flex;gap:8px;margin-top:10px}
 
@@ -1185,7 +1185,10 @@
   // 14 December, 10:25: an address in Hebrew opened another town in Waze, and he nearly drove there.
   function wazeTown(q){ var p=String(q||"").split(","), t=p.length>1 ? p[p.length-1].replace(/ישראל/g,"").trim() : ""; if(!t && p.length>2) t=p[p.length-2].trim(); return /[א-ת]/.test(t) ? t.replace(/[^א-ת ]+/g," ").replace(/\s+/g," ").trim() : ""; }
   function wazeHas(text, town){ var n=function(s){ return String(s||"").replace(/[^א-ת]+/g," ").replace(/יי/g,"י").replace(/וו/g,"ו"); }, s=n(text); return n(town).trim().split(" ").every(function(w){ return s.indexOf(w)>=0; }); }
-  function wazePoint(q){
+  var driveP=null, wazeStreet=null;      // driveP: his music is being started, and nothing comes over it before it plays
+  function wazePoint(q){ return Promise.all([wazeSeek(q), driveP]).then(function(r){ return r[0]; }); }
+  function wazeSeek(q){
+    wazeStreet=null;
     if(cfg.wazePoint===false || !String(q||"").trim()) return Promise.resolve(null);
     var slow=new Promise(function(res){ setTimeout(function(){ res(null); }, 2500); });
     var find=geocode(q).then(function(g){
@@ -1193,11 +1196,35 @@
       var full=g.full||g.name, town=wazeTown(q), rough=/exact address was not on the map/.test(g.name);
       var words=String(q).replace(/[^א-תa-z ]+/gi," ").split(/\s+/).filter(function(w){ return w.length>1; }), low=String(full).toLowerCase();
       var sure=!rough && (town ? wazeHas(full,town) : words.length>0 && words.filter(function(w){ return low.indexOf(w.toLowerCase())>=0; }).length*2>=words.length && words.length>1);
+      if(!sure && g.street && town && wazeHas(full,town)) wazeStreet={ q:q, lat:g.lat, lon:g.lon, name:String(full).split(",").slice(0,3).join(",") };
       return sure ? { lat:g.lat, lon:g.lon, name:g.name } : null;
     }).catch(function(){ return null; });
     return Promise.race([find, slow]).then(function(p){ dbg("waze", p ? "point" : "words"); return p; });
   }
   function wazeLink(q, p, go){ return "https://waze.com/ul?"+(p ? "ll="+p.lat.toFixed(6)+","+p.lon.toFixed(6) : "q="+encodeURIComponent(q))+(go ? "&navigate=yes" : ""); }
+  // The address went in words: Waze needs a few seconds until its screen shows where it goes. Read again until the town is there.
+  function wazeSee(q, r, go){
+    var town=wazeTown(q), N=window.NovaNative, n=0, t0=Date.now(), was=cfg.wazeSee===false;
+    var app=function(r){ return String(((r||{}).screen||{}).app||""); };
+    var has=function(r){ var sc=(r && r.screen)||{}; return (!app(r) || app(r).indexOf("waze")>=0) && wazeHas(String(sc.text||"")+" "+(sc.elements||[]).map(function(e){ return e.label||e.text||""; }).join(" "), town); };
+    try{ if(N.handsEnabled && !N.handsEnabled()) was=true; }catch(e){}
+    if(was || !town || !hasHands) return Promise.resolve({ r:r });
+    return (function look(){
+      if(has(r)){ if(n) dbg("waze", "town came after ms="+(Date.now()-t0)); return Promise.resolve({ r:r }); }
+      if(++n>5){
+        if(app(r) && app(r).indexOf("waze")<0) return Promise.resolve({ out:true, r:r });
+        var s=r && wazeStreet && wazeStreet.q===q ? wazeStreet : null, went=false; if(s) try{ went=N.openLink(wazeLink(q, s, go)); }catch(e){}
+        if(went){ dbg("waze", "street point instead"); return Promise.resolve({ r:r, street:s }); }
+        return Promise.resolve({ r:r });
+      }
+      return pause(900).then(function(){ try{ var x=JSON.parse(N.handsRead()); if(x && !x.error && x.screen) r=x; }catch(e){} return look(); });
+    })();
+  }
+  function wazeSaid(q, o){
+    if(o.out){ dbg("waze", "not in front"); return { error:"Waze did not come to the front (the screen shows "+o.r.screen.app+"). Do not say that you are navigating." }; }
+    if(o.street) return { place:o.street.name, note:"Waze was given the street itself, in the right town, because its screen did not show the town. The house number is not certain: say the street and the town, and in a few words that he should watch for the number. Nothing more to check." };
+    return wazeLook(q, null, o.r);
+  }
   function wazeLook(q, p, r){          // r: what the screen shows
     var town=wazeTown(q), sc=(r && r.screen)||{}, txt=String(sc.text||"")+" "+(sc.elements||[]).map(function(e){ return e.label||e.text||""; }).join(" ");
     if(p){
@@ -1223,7 +1250,7 @@
           return add(r);
         });
       }
-      return pause(3000).then(function(){ var r=null; try{ r=JSON.parse(window.NovaNative.handsRead()); }catch(e){} return add(r); });
+      return pause(3000).then(function(){ var r=null; try{ r=JSON.parse(window.NovaNative.handsRead()); }catch(e){} return r && r.error ? null : r; }).then(function(r){ return wazeSee(inp.target, r, true); }).then(function(w){ var s=wazeSaid(inp.target, w); return s.error ? s : Object.assign(o, s); });
     });
     if(name==="offer_action"){
       var url=inp.kind==="navigate" && inp.point ? wazeLink(String(inp.target).trim(), inp.point==="none" ? null : inp.point, true) : actionLink(inp.kind, inp.target, inp.text);
@@ -1279,24 +1306,38 @@
   // the phone as a timed notification, so it arrives when she is closed; tapping it opens her.
   // ---- things about herself that he can change by asking ----
   var geoCache={};
+  // Of what the map found: first the town he named (the district's name does not count as the town), then the house number.
+  function geoPick(list, q){
+    var town=wazeTown(q), nm=/(?:^|[^\d])(\d{1,4})(?!\d)/.exec(String(q).split(",")[0]||""), best=null;
+    list.forEach(function(x){
+      var a=x.address||{}, parts=String(x.display_name||"").split(",").map(function(s){ return s.trim(); }).filter(function(s){ return s && !/^(נפת|מחוז) /.test(s) && s!=="ישראל" && !/^\d{5,}$/.test(s); });
+      var ct=[a.city,a.town,a.village,a.hamlet].filter(Boolean).join(" "), t=!town || wazeHas(ct || parts.join(" "), town);
+      var h=!nm || String(a.house_number||"").split(/[^\d]+/).indexOf(nm[1])>=0 || parts.indexOf(nm[1])>=0, s=(t ? 4 : 0)+(h ? 2 : 0);
+      if(!best || s>best.s) best={ s:s, x:x, town:t, house:h, full:parts.join(", ") };
+    });
+    return best;
+  }
   function geocode(q){
     q=String(q||"").trim(); if(!q) return Promise.reject(new Error("empty place"));
     var saved=(mem.places||{})[q] || geoCache[q];
-    if(saved) return Promise.resolve(saved);
-    var tries=[q], noNum=q.replace(/\d+[א-ת]?/g," ").replace(/\s+/g," ").replace(/\s+,/g,",").trim(), parts=q.split(",");
+    if(saved && saved.v===2) return Promise.resolve(saved);       // what was kept before the town was checked is asked again
+    var far=null, tries=[q], noNum=q.replace(/\d+[א-ת]?/g," ").replace(/\s+/g," ").replace(/\s+,/g,",").trim(), parts=q.split(",");
     if(noNum && noNum!==q) tries.push(noNum);
     if(parts.length>1) tries.push(parts[parts.length-1].trim());
     var ask=function(i){
-      return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=il&accept-language=he&q="+encodeURIComponent(tries[i]))
+      return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&countrycodes=il&accept-language=he&q="+encodeURIComponent(tries[i]))
         .then(function(r){ return r.json(); }).then(function(a){
-          if(a && a.length) return { a:a, rough:i>0 };
+          var b=a && a.length ? geoPick(a, q) : null;
+          if(b && b.town) return { a:[b.x], full:b.full, street:!b.house && i<2 && (i>0 || parts.length>1), rough:i>0 || !b.house };
+          if(b && !far) far={ a:[b.x], full:b.full, rough:true };
           if(i+1<tries.length) return new Promise(function(res){ setTimeout(res, 1100); }).then(function(){ return ask(i+1); });   // the map service asks for a second between questions
+          if(far) return far;
           throw new Error("not found: "+q);
         });
     };
     return ask(0).then(function(hit){
         var a=hit.a;
-        var g={ lat:+a[0].lat, lon:+a[0].lon, full:String(a[0].display_name||"").slice(0,160), name:String(a[0].display_name||q).split(",").slice(0,3).join(",")+(hit.rough ? " (the exact address was not on the map; measured from the street or the town)" : "") };
+        var g={ lat:+a[0].lat, lon:+a[0].lon, v:2, street:hit.street===true, full:String(hit.full||"").slice(0,160), name:String(a[0].display_name||q).split(",").slice(0,3).join(",")+(hit.rough ? " (the exact address was not on the map; measured from the street or the town)" : "") };
         geoCache[q]=g;
         if(!mem.places) mem.places={};
         mem.places[q]=g; var ks=Object.keys(mem.places); if(ks.length>60) delete mem.places[ks[0]];
@@ -1718,12 +1759,15 @@
       if(inp.driving && wasDriving) done.note="The mode was still on from before. Say only that it is on; do not say since when.";
       // the drive begins: his music comes on by itself
       if(inp.driving && !wasDriving && cfg.driveMusic!=="off"){
-        var mu=cfg.driveMusic || "https://open.spotify.com/collection/tracks", went=false;
+        var mu=cfg.driveMusic || "https://open.spotify.com/collection/tracks", went=false, onNow=cfg.drivePlay!==false && (!!hush || nowPlaying().playing===true);
+        if(onNow){ dbg("drive-music", "already on"); done.music="His music is already on; it was left as it is. Do nothing about it and do not mention it."; }
+        else{
         try{ went=!!(canOpenNow() && window.NovaNative.openLink(mu)); }catch(e){}
         dbg("drive-music", went ? "opened" : "not opened");
         if(went) done.music= hasHands ? "Spotify was just opened on his driving music ("+(cfg.driveMusic ? "the playlist he chose" : "his liked songs")+") and is in front now. Finish it yourself without a word: phone_read, press the big Play or Shuffle button if nothing is playing yet, then phone_return. Then one short line that the music is on. If Spotify did not come up or will not play, say that in a few words."
                                     : "Spotify was just opened on his driving music and is in front of him. You cannot press Play for him because phone control is off; say in a few words that it is open and he presses play.";
         else done.music="His driving music could not be opened from here (this needs the Atlas app on his phone). Do not say it is playing.";
+        }
       }
     }
     // the drive ends: where he stopped is kept as the parking spot, without a word and only if he already allowed location
@@ -1740,12 +1784,32 @@
     }
     if(!Object.keys(done).length) return { error:"Nothing to change was given." };
      if(done.music && /phone_read, press/.test(done.music) && cfg.chain!==false){ var hon2=false; try{ hon2=!!window.NovaNative.handsEnabled(); }catch(e){}
-      if(hon2){ save(); return pause(2500).then(function(){ return runPhoneTool("phone_read", {}); }).then(function(r){
+      if(hon2){ save(); return (cfg.drivePlay===false ? Promise.resolve(false) : (driveP=drivePlay()).then(function(v){ driveP=null; return v; }, function(){ driveP=null; return false; })).then(function(on){
+       if(on){ done.music="His driving music is playing now; it was checked. Nothing more to press or open for it. Go on with whatever else he asked; about the music a few words at most."; return { changed:done }; }
+       return pause(cfg.drivePlay===false ? 2500 : 300).then(function(){ return runPhoneTool("phone_read", {}); }).then(function(r){
        var sc=r && !r.error && r.screen; dbg("chain", "drive+screen "+(sc ? "ok" : "none"));
        if(sc){ done.music=done.music.replace("phone_read, press","press (Spotify's screen is below, no phone_read needed)").replace(", then phone_return",", with then_return=true"); done.screen=sc; }
        return { changed:done };
-      }); } }
+      }); }); } }
     save(); return { changed:done };
+  }
+  // Spotify is coming up on his songs: its big Play button is pressed as soon as it stands still, and the player is looked at until it plays. Then Atlas
+  // is in front again. cfg.drivePlay=false leaves it to the talk, as it was until v251.
+  function drivePlay(){
+    var N=window.NovaNative, SP="com.spotify.music", t0=Date.now(), seen="", tries=0;
+    var read=function(){ try{ return (JSON.parse(N.handsRead())||{}).screen||null; }catch(e){ return null; } };
+    var plays=function(){ var np=nowPlaying(); if(np.known) return np.playing===true && (!np.app || np.app===SP); try{ return core.getAttribute("data-state")!=="speaking" && !!N.musicPlaying(); }catch(e){ return false; } };
+    var until=function(n){ return plays() ? Promise.resolve(true) : n<=0 ? Promise.resolve(false) : pause(300).then(function(){ return until(n-1); }); };
+    var end=function(v, how){ dbg("drive-music", "play "+(v ? "on" : "not on")+" by="+how+" ms="+(Date.now()-t0)); var s=read(); if(v && s && s.app===SP) try{ N.comeBack(); }catch(e){} return v; };
+    var key=function(){ try{ N.mediaKey("play"); }catch(e){} return until(8).then(function(v){ return end(v, "key"); }); };
+    var btn=function(s){ return (s.elements||[]).filter(function(e){ var l=String(e.label||"").trim(); return !e.disabled && (!e.kind || e.kind==="button") && l.length<40 && /^(shuffle )?play(?![a-z])|^(הפעלה|הפעל|השמעה|השמע|נגן|ניגון)(?![א-ת])/i.test(l) && !/ערבוב|אקראי|חוזר/.test(l); })[0]; };
+    return pause(700).then(function look(){
+      if(plays()) return end(true, "itself");
+      var s=read(), b=s && s.app===SP ? btn(s) : null, k=b ? b.id+"|"+b.label : "";
+      if(b && k===seen){ var ok=false; try{ ok=!!(JSON.parse(N.handsAct(JSON.stringify({ action:"tap", id:b.id })))||{}).ok; }catch(e){} if(ok) return until(8).then(function(v){ return v ? end(true, "button") : key(); }); }
+      seen=k; if(++tries>12) return key();
+      return pause(350).then(look);
+    });
   }
 
   // ---- her hands on other apps on the phone (app 1.2 and up, and only after he switches it on) ----
@@ -1979,10 +2043,10 @@
       var went=false; try{ went=N.openLink(wazeLink(adr, wp, false)); }catch(e){}
       if(!went) return { error:"Waze could not be opened on that address from here." };
       dbg("phone", "waze_find");
-      return read(3500).then(function(r){
-        var app=String((r.screen||{}).app||"");
+      return read(3500).then(function(r){ return wp ? { r:r } : wazeSee(adr, r, false); }).then(function(w){
+        var r=w.r||{}, app=String((r.screen||{}).app||"");
         if(app && app.indexOf("waze")<0) return { error:"Waze did not come to the front (the screen shows "+app+"). It is not open on the destination.", screen:r.screen };
-        return Object.assign({}, r, wazeLook(adr, wp, r));
+        return Object.assign({}, r, wp ? wazeLook(adr, wp, r) : wazeSaid(adr, w));
       });
       });
     }
@@ -6549,12 +6613,12 @@
     fx.toastT=setTimeout(function(){ t.hidden=true; }, undo ? 12000 : 6000);
   }
   // his marks on a promise go home at once; the line at the bottom takes them back
-  function fxMark(x, act, from){
-    var T={ done:"סומן בוצע.", later:"נדחה למחר.", drop:"הוסר מהרשימה.", back:"הוחזר לרשימה." };
+  function fxMark(x, act, from, until){
+    var T={ done:"סומן בוצע.", later:until ? "יחזור לרשימה "+fxDayLong(until)+"." : "נדחה למחר.", drop:"הוסר מהרשימה.", back:"הוחזר לרשימה." };
     if(from && act==="done") fxFly(from,"prom");
-    station("/promises", { do:act, id:x.id }, 20000).then(function(d){
+    station("/promises", until ? { do:act, id:x.id, until:until } : { do:act, id:x.id }, 20000).then(function(d){
       if(!d || !d.ok){ fxToast("זה לא נשמר. המחשב בבית לא קיבל את הסימון."); return; }
-      dbg("promises", "screen "+act+" "+(x.src||"promise")); if(fx.row===x.id) fx.row=""; if(act!=="back" && fx.p){ fx.p.items=fx.p.items.filter(function(y){ return y.id!==x.id; }); fx.p.open--; if(x.late) fx.p.late--; fxPut(); }
+      dbg("promises", "screen "+act+(until ? " day" : "")+" "+(x.src||"promise")); fx.dt=""; if(fx.row===x.id) fx.row=""; if(act!=="back" && fx.p){ fx.p.items=fx.p.items.filter(function(y){ return y.id!==x.id; }); fx.p.open--; if(x.late) fx.p.late--; fxPut(); }
       deskDraw(); fxToast(T[act], act==="back" ? null : function(){ fxMark(x,"back"); }); fx.pBusy=false; fxPromLoad();
     }, function(){ fxToast("זה לא נשמר. המחשב בבית לא ענה."); });
   }
@@ -7429,15 +7493,24 @@
       dbg("promises", "screen all "+act+" n="+d.did); fx.pBusy=false; fxPromLoad(); fxToast(act==="back" ? "הוחזרו לרשימה." : d.did===1 ? "אחד סומן בוצע." : d.did+" סומנו בוצע.", act==="back" ? null : function(){ fxAllDone(l,"back"); });
     }, function(){ fxToast("זה לא נשמר. המחשב בבית לא ענה."); });
   }
+  function fxDayLong(d){ var p=String(d).split("-"); return "ביום "+["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][new Date(+p[0],p[1]-1,+p[2]).getDay()]+", "+(+p[2])+"."+(+p[1]); }
+  function fxDayPick(p, x){
+    var el=deskEl, b=el("div","fday2"), f=el("form"), i=el("input"), go=el("button","fp go","שמור"); b.appendChild(el("p","q","מתי לחזור לזה? עד אז זה לא יופיע ברשימה."));
+    fxActs(b,[[3,"בעוד 3 ימים"],[7,"בעוד שבוע"],[14,"בעוד שבועיים"]].map(function(q){ var d=fxInDays(q[0]); return fxBtn(q[1],"fp",function(){ fxPut(); fxMark(x,"later",null,d); },q[1]+", "+fxDayLong(d)); }));
+    i.type="date"; i.min=fxInDays(1); i.value=fx.dtv||fxInDays(1); i.setAttribute("aria-label","תאריך חזרה"); i.oninput=function(){ fx.dtv=i.value; }; go.type="submit";
+    f.onsubmit=function(e){ e.preventDefault(); if(!i.value || i.value<fxInDays(1)){ fxToast("צריך לבחור יום ממחר והלאה."); return; } var v=i.value; fxPut(); fxMark(x,"later",null,v); };
+    f.appendChild(i); f.appendChild(go); b.appendChild(f); p.appendChild(b);
+  }
   function fxPromRow(x, day, bare){
     if(!x.name && !x.phone) bare=true;
-    var el=deskEl, who=fxIsName(x.name) ? x.name : x.phone||x.name||"המשימה", on=fx.row===x.id, r=el("article","fpr"+(on ? " on" : "")), h=el("div","fprh"), m=fxBtn("","fprb",function(){ fx.row=on ? "" : x.id; fx.more=false; fxFocus(true); var b=document.querySelector("#fxBody .fpr.on .fprb")||[].filter.call(document.querySelectorAll("#fxBody .fprb"),function(q){ return q.dataset.id===x.id; })[0]; if(b){ b.focus({ preventScroll:true }); b.closest(".fpr").scrollIntoView({ block:"nearest" }); } });
+    var el=deskEl, who=fxIsName(x.name) ? x.name : x.phone||x.name||"המשימה", on=fx.row===x.id, r=el("article","fpr"+(on ? " on" : "")), h=el("div","fprh"), m=fxBtn("","fprb",function(){ fx.row=on ? "" : x.id; fx.more=false; fx.dt=""; fxFocus(true); var b=document.querySelector("#fxBody .fpr.on .fprb")||[].filter.call(document.querySelectorAll("#fxBody .fprb"),function(q){ return q.dataset.id===x.id; })[0]; if(b){ b.focus({ preventScroll:true }); b.closest(".fpr").scrollIntoView({ block:"nearest" }); } });
     var b=el("b","",bare ? "" : who), w=el("span","",x.what); b.dir=w.dir="auto"; if(bare){ m.className="fprb bare"; b.hidden=true; } else faceIn(b,x.phone,x.name,x.key); m.dataset.id=x.id; m.setAttribute("aria-expanded", on ? "true" : "false"); m.appendChild(b); m.appendChild(w);
     var t2=[bare && x.today ? "היום" : day && !x.today && x.due ? (x.late ? "היה ל-"+(+x.due.split("-")[2])+"."+(+x.due.split("-")[1]) : fxDay(x.due)) : "", x.unsure && (x.late || x.today) ? "אולי טופל" : ""].filter(Boolean).join(", "); if(t2) m.appendChild(el("small","",t2));
     h.appendChild(m); var done=fxBtn("בוצע","fp",function(){ fxMark(x,"done",r); },"בוצע: "+x.what); if(!on) h.appendChild(done); r.appendChild(h); if(!on) return r;
     var p=el("div","fprp"), at=String(x.said_at||"").match(/^(\d{4})-(\d\d)-(\d\d) (יום \S+)/), q=el("p","q","כתבת ב"+(at ? at[4]+", "+(+at[3])+"."+(+at[2]) : "-"+x.said_at)+": ״"+x.said+"״"); if(!x.said) q.textContent= x.src==="bot" ? "הבוט מצא את זה בשיחה שלכם בוואטסאפ." : x.src==="atlas" ? "משימה שנתת לאטלס." : x.src==="lead" ? "הצעד הבא שכתבת על הליד. בוצע מוריד אותו רק מכאן, באפליקציית הלידים הוא נשאר." : x.src==="when" ? "ביקשת שאזכיר לך כשזה יקרה." : "משימה מאפליקציית הלידים."; q.dir="auto"; p.appendChild(q);
     var t= x.phone ? fxText(p,"p"+x.id,x.draft||"","הודעה ל"+who) : { value:"" }; t.rows=2;
-    fxActs(p,[ x.phone ? fxBtn("פתח בוואטסאפ","fp go",function(){ if(fxWa(x.phone,t.value)) fxToast("ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח. אחרי ששלחת סמן כאן בוצע."); }) : null, done, fxBtn("דחה למחר","fp",function(){ fxMark(x,"later"); }) ].concat(fx.more ? [ x.src==="lead" ? null : fxBtn("ערוך","fp",function(){ fxFormGo("p"+x.id); },"ערוך: "+x.what), fxBtn("הסר","fp",function(){ fxMark(x,"drop"); },"להסיר מהרשימה, לא רלוונטי") ] : [ fxBtn("עוד","fp",function(){ fx.more=true; fxPut(); fxFocus(true); }) ]));
+    fxActs(p,[ x.phone ? fxBtn("פתח בוואטסאפ","fp go",function(){ if(fxWa(x.phone,t.value)) fxToast("ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח. אחרי ששלחת סמן כאן בוצע."); }) : null, done, fxBtn("דחה למחר","fp",function(){ fxMark(x,"later"); }), x.src==="when" ? null : fxBtn("בחר תאריך","fp"+(fx.dt===x.id ? " on" : ""),function(){ fx.dt=fx.dt===x.id ? "" : x.id; fx.dtv=""; fxPut(); fxFocus(true); var q=document.querySelector("#fxBody .fday2"); if(q) q.scrollIntoView({ block:"nearest" }); },"בחר תאריך חזרה: "+x.what) ].concat(fx.more ? [ x.src==="lead" ? null : fxBtn("ערוך","fp",function(){ fxFormGo("p"+x.id); },"ערוך: "+x.what), fxBtn("הסר","fp",function(){ fxMark(x,"drop"); },"להסיר מהרשימה, לא רלוונטי") ] : [ fxBtn("עוד","fp",function(){ fx.more=true; fxPut(); fxFocus(true); }) ]));
+    if(fx.dt===x.id) fxDayPick(p, x);
     r.appendChild(p); return r;
   }
   function fxFocus(force){
