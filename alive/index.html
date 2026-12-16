@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v248" />
+<meta name="jervis-build" content="v249" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1714,7 +1714,8 @@
     if(inp.driving!==undefined){
       var wasDriving=driving();
       cfg.driveUntil= inp.driving ? Date.now()+2*3600000 : 0; done.driving=!!inp.driving;
-      cfg.driveBy=""; cfg.carNo=!inp.driving && carSeen;
+      cfg.driveBy=""; cfg.carNo=!inp.driving && carSeen; stillAt=null;
+      if(inp.driving && wasDriving) done.note="The mode was still on from before. Say only that it is on; do not say since when.";
       // the drive begins: his music comes on by itself
       if(inp.driving && !wasDriving && cfg.driveMusic!=="off"){
         var mu=cfg.driveMusic || "https://open.spotify.com/collection/tracks", went=false;
@@ -2931,6 +2932,7 @@
   function hushTick(){
     if(!hush) return;
     try{
+      if(onCall()){ if(!hush.born) hush.born=hush.at; if(Date.now()-hush.born<2*3600000) hush.at=Date.now(); }      // a call does not count, up to two hours
       if(Date.now()-hush.at>15*60000 || (meet && meet.on)){ hush=null; dbg("hush", "left paused"); return; }
       if(convo || listening || starting || onCall() || core.getAttribute("data-state")!=="idle"){ hush.calm=0; return; }
       if(++hush.calm<3) return;
@@ -6155,8 +6157,9 @@
   // While the phone is on the car's screen (Android Auto) he is driving, without saying so. Everything said by voice wins:
   // "I'm not driving" holds until the car lets go. A cable that slips for less than three minutes changes nothing.
   // cfg.driveAuto=false turns it all off.
-  var carSeen=false;
+  var carSeen=false, carWas=null;
   function carTick(n, live){
+    if(n!==carWas){ dbg("car", "state="+n+(live ? " live" : "")+" was="+carWas+" driving="+driving()+" by="+(cfg.driveBy||"voice")); carWas=n; }
     if(n!==0 && n!==2) return;
     var now=Date.now();
     if(n===2){
@@ -6191,6 +6194,23 @@
   }
   if(window.NovaNative && window.NovaNative.carState) setInterval(function(){ var c=-1; try{ c=Number(window.NovaNative.carState()); }catch(e){} carTick(c, false); }, 20000);
   function driving(){ return !!(cfg.driveUntil && Date.now()<cfg.driveUntil); }
+  // A drive he told about in words had no end but the clock: on 16 December he heard at nine that he had been driving for an hour, when he had
+  // only just sat in the car. So the place is looked at every five minutes, and twenty minutes within 150 metres end it, without a word. Only a sharp and
+  // fresh place counts, so an unknown place changes nothing. cfg.driveStill=false turns it off.
+  var stillAt=null, stillBusy=false;
+  function stillTick(){
+    if(cfg.driveStill===false || !hasPlace || !driving() || cfg.driveBy==="car" || carWas===2){ stillAt=null; return Promise.resolve("no"); }
+    var may=false; try{ may=!!window.NovaNative.placeAllowed(); }catch(e){} if(!may || stillBusy) return Promise.resolve("no"); stillBusy=true;
+    var until=cfg.driveUntil;
+    return placeGet(9000, 40).then(function(p){
+      stillBusy=false; if(!p || p.error || !(p.acc>=0 && p.acc<=80) || p.age>120) return "unknown";
+      if(cfg.driveUntil!==until || !driving() || cfg.driveBy==="car") { stillAt=null; return "changed"; }
+      if(!stillAt || metresBetween(p, stillAt)>150){ stillAt={ lat:p.lat, lon:p.lon, at:Date.now() }; return "moved"; }
+      if(Date.now()-stillAt.at<20*60000 || core.getAttribute("data-state")!=="idle" || convo) return "still";
+      cfg.driveUntil=0; cfg.driveBy=""; save(); stillAt=null; dbg("car", "drive off, in one place"); return "off";
+    }, function(){ stillBusy=false; return "unknown"; });
+  }
+  setInterval(function(){ stillTick(); }, 5*60000);
   function nightOn(){ return !!(cfg.quietUntil && Date.now()<cfg.quietUntil); }
   function onCall(){ try{ return !!(window.NovaNative && window.NovaNative.inCall && window.NovaNative.inCall()); }catch(e){ return false; } }
   function aloudOk(){ return !nightOn() && !onCall() && (cfg.speakerRead || driving() || privateAudio()); }
@@ -8731,10 +8751,10 @@
   // when he chose that person beforehand, the yes itself says to send ("כן, תשלח"), and it came within two minutes to these exact words.
   // Anybody else, or any doubt: the card waits for his finger. After the yes there are twenty more seconds in which "stop" or the button stops it.
   var NOW_TOOLS=[
-    { name:"message_now", description:"Send a WhatsApp message for him now, to anyone in his contacts. action send, with to (the name as he said it) and text (the exact words, as he would write them himself). The FIRST call never sends: it puts the message on his screen and tells you what to do. Then read him aloud the name and the exact words and ask whether to send. When he says כן, תשלח call it again with the very same to and text. Only for a person he allowed for a spoken yes does that send; for anyone else he touches the button, and you are told. After a yes it leaves in about twenty seconds, so do not say it was sent: say it is on its way and that he can say עצור. action stop: stop a message that is on its way (עצור, אל תשלח, רגע). To answer a message that just came in use send_reply; for a set hour use message_later.",
+    { name:"message_now", description:"Send a WhatsApp message for him now, to anyone in his contacts. action send, with to (the name as he said it) and text (the exact words, as he would write them himself). The FIRST call never sends: it puts the message on his screen and tells you what to do. Then read him aloud the name and the exact words and ask whether to send. When he says כן, תשלח call it again with the very same to and text. That sends it, to anyone in his contacts, because he heard the words first; so always read him the name and the whole message exactly, never a summary. If he chose a closed list, only people on it are sent so and the rest wait for his touch, and you are told. After a yes it leaves in about twenty seconds, so do not say it was sent: say it is on its way and that he can say עצור. action stop: stop a message that is on its way (עצור, אל תשלח, רגע). To answer a message that just came in use send_reply; for a set hour use message_later.",
       input_schema:{ type:"object", properties:{ action:{ type:"string", enum:["send","stop"] }, to:strProp("The person's name as he said it"), text:strProp("The exact words") }, required:["action"] } },
-    { name:"say_yes_people", description:"The people to whom a message may go out on his spoken yes, without a touch. Only he adds one, in his own words and by name (מותר לך לשלוח לבר כשאני אומר כן, תוסיף את דנה לאנשים שמותר). Never offer it more than once, never add anybody on your own. do: list, add, remove.",
-      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["list","add","remove"] }, name:strProp("The person's name as it is in his contacts") }, required:["do"] } }
+    { name:"say_yes_people", description:"To whom a message may go out on his spoken yes, without a touch. Now it is everyone in his contacts. do=closed: only the people on his list, when he asks for that (רק לאנשים ברשימה); do=everyone: back to all (לכולם, לכל אחד). add, remove, list: the list itself, only in his own words and by name (תוסיף את דנה לאנשים שמותר). Never offer any of it, never change it on your own.",
+      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["list","add","remove","everyone","closed"] }, name:strProp("The person's name as it is in his contacts") }, required:["do"] } }
   ];
   var nowOffer=null, nowGoing=null;
   function nowPick(to){
@@ -8747,7 +8767,16 @@
     return { name:String(seen[k[0]].name).trim(), number:String(seen[k[0]].number) };
   }
   function nowTail(n){ return String(n||"").replace(/\D/g,"").slice(-9); }
-  function nowMay(p){ return (cfg.sayYes||[]).some(function(x){ return x.n===p.name && x.t===nowTail(p.number); }); }
+  // Everybody in his contacts, unless he asked for a closed list. cfg.sayYesAll=false is the way back to the list.
+  function nowAll(){ return cfg.sayYesAll!==false; }
+  // was the message really read to him, with the name? His yes is a yes to what he heard.
+  function nowHeard(p, text){
+    var got="", n=0; for(var i=history.length-1;i>=0 && n<3;i--){ var m=history[i]; if(m.role!=="assistant") continue; n++; got+=" "+(typeof m.content==="string" ? m.content : (m.content||[]).map(function(b){ return b && b.type==="text" ? b.text : ""; }).join(" ")); }
+    var cl=function(s){ return String(s||"").replace(/[\u0591-\u05C7]/g,"").toLowerCase().split(/[^0-9a-z\u05d0-\u05ea]+/).filter(Boolean); }, g=cl(got), w=cl(text), hit=w.filter(function(x){ return g.indexOf(x)>=0; }).length, nm=cl(p.name)[0]||"";
+    return (!w.length || hit/w.length>=.8) && (!nm || g.some(function(x){ return x===nm || x.slice(1)===nm; }));
+  }
+  function nowMay(p){ return nowAll() || nowList(p); }
+  function nowList(p){ return (cfg.sayYes||[]).some(function(x){ return x.n===p.name && x.t===nowTail(p.number); }); }
   // "" when his last words are a clear yes to sending. A bare yes, a question, a change or a long sentence is not.
   function nowYes(){
     var w=lockWords(hisNow), s=" "+w.join(" ")+" ";
@@ -8762,7 +8791,7 @@
     var p=nowPick(inp.to); if(p.error) return p;
     var key=nowTail(p.number)+"|"+text, may=nowMay(p), o=nowOffer;
     if(lockSent.key.slice(-text.length-1)==="|"+text && Date.now()-lockSent.t<10*60000) return { already:true, note:"This exact message already went out a moment ago, when he touched the button. Do not send it again." };
-    var why= !o || o.key!==key ? "first" : hisAt<=o.at ? "he did not answer yet" : hisAt-o.at>120000 ? "too late" : !may ? "this person waits for a touch" : nowYes();
+    var why= !o || o.key!==key ? "first" : hisAt<=o.at ? "he did not answer yet" : hisAt-o.at>120000 ? "too late" : !may ? "this person waits for a touch" : nowYes() || (nowHeard(p, text) ? "" : "it was not read to him word for word with the name");
     if(!why){ nowOffer=null; dbg("send-lock", "open message_now by voice"); if(lockCard){ lockCard.remove(); lockCard=null; } return null; }
     nowOffer={ key:key, at:Date.now() };
     var r=lockHold("message_now", { action:"send", to:p.name, number:p.number, text:text }, p.name, text, why);
@@ -8780,12 +8809,17 @@
   function runNowTool(name, inp){
     if(name==="say_yes_people"){
       var l=(cfg.sayYes||[]).slice(), act=inp["do"];
+      if(act==="everyone" || act==="closed"){
+        if(onlyAsking(hisNow) || !(act==="everyone" ? /כולם|לכול|לכל |כל אחד|everyone|anyone/i : /רק |רשימה|אל תשלח|בלי אישור|נגיעה|only|list/i).test(hisNow)) return { error:"NOT CHANGED. Only his own words change this." };
+        cfg.sayYesAll= act==="everyone"; save(); dbg("now", "spoken yes "+act); return { changed:true, now: act==="everyone" ? "everyone in his contacts" : "only his list", people:l.map(function(x){ return x.n; }) };
+      }
+      if(act==="list" && nowAll()) return { everyone:true, note:"A spoken yes sends to anyone in his contacts, after you read the message to him." };
       if(act==="list") return { people:l.map(function(x){ return x.n; }), note: l.length ? undefined : "Nobody yet. Every message waits for his touch." };
       var own=lockNames(String(inp.name||""), hisNow) && !onlyAsking(hisNow);
       if(act==="remove"){ var k=l.filter(function(x){ return x.n.indexOf(String(inp.name||"").trim())<0; }); cfg.sayYes=k; save(); return { removed:l.length-k.length, people:k.map(function(x){ return x.n; }) }; }
       if(!own || !/מותר|תרשה|מרשה|אפשר לשלוח|תוסיף|להוסיף|תכניס|תאשר|מאשר|allow|add/i.test(hisNow)) return { error:"NOT ADDED. Only his own words add a person, by name. Ask him to say it: אטלס, מותר לך לשלוח ל... כשאני אומר כן." };
       var p=nowPick(inp.name); if(p.error) return p;
-      if(!nowMay(p)){ l.push({ n:p.name, t:nowTail(p.number) }); cfg.sayYes=l.slice(-30); save(); dbg("now", "people="+l.length); }
+      if(!nowList(p)){ l.push({ n:p.name, t:nowTail(p.number) }); cfg.sayYes=l.slice(-30); save(); dbg("now", "people="+l.length); }
       return { added:p.name, people:cfg.sayYes.map(function(x){ return x.n; }), say:"One short sentence: from now on a message to "+p.name+" goes out when he says כן, תשלח." };
     }
     if(name!=="message_now") return null;
