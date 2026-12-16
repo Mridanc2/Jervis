@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v238" />
+<meta name="jervis-build" content="v239" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -238,6 +238,7 @@
   .attach[hidden]{display:none}
   .attach button{background:none;border:1px solid var(--line);color:var(--txt-dim);width:28px;height:28px;cursor:pointer;flex:0 0 auto}
   .msg.act{align-self:flex-start;max-width:92%;padding:2px 0 2px 14px;border-left:2px solid var(--amber,#ffb454);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  bdi.ltr{white-space:nowrap;unicode-bidi:isolate;direction:ltr}
   .actprev{color:var(--txt);font-size:14.5px;line-height:1.5;white-space:pre-wrap}
   .actbtn{display:inline-block;background:rgba(88,214,255,.12);border:1px solid var(--cyan);color:var(--cyan);padding:11px 18px;font-size:15px;font-weight:600;text-decoration:none;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
   .actbtn:active{background:rgba(88,214,255,.3)}
@@ -669,6 +670,10 @@
         <span>… גם ברמקול של הטלפון (כבוי = רק באוזניות או ברכב)</span>
         <label class="switch"><input type="checkbox" id="cfgSpeakerRead" /><span class="slider"></span></label>
       </div>
+      <div class="toggle" id="rowEarSign" hidden>
+        <span>כדור קטן שמראה שאני מקשיב, גם באפליקציות אחרות</span>
+        <label class="switch"><input type="checkbox" id="cfgEarSign" checked /><span class="slider"></span></label>
+      </div>
       <div class="toggle">
         <span>… ולפתוח מהן משימות לבד</span>
         <label class="switch"><input type="checkbox" id="cfgAutoTasks" checked /><span class="slider"></span></label>
@@ -863,6 +868,7 @@
 
       (hasCal ? "HIS CALENDAR. You see the next day and a half every turn; calendar_list for further. When he asks to schedule something, calendar_add at once with sensible defaults (one hour unless he said otherwise) and say in one sentence what you added. Work out dates from the date and hour you are given; never guess a weekday. Delete an event only after he confirmed which one." : ""),
 
+      "A QUESTION IS NOT AN ORDER. 'יש לי על זה משימה, לא?' asks whether it is written: look (leads_read, task_list, reminder_list, calendar_list) and answer, and add nothing. He speaks, he does not write: he often starts one sentence and turns it into another ('תפתח לי, יש לי על זה משימה, לא?'), and then the end is what he means. "+
       "TIME AND TASKS. A task is something to do; a reminder is a moment. When he gives a time, reminder_set, and say back the hour in a few words; task_add when it is a piece of work or he commits to doing something. Tasks you were not asked to open are suggestions that wait for his yes. alarm_set is for waking up. settings_set changes how you behave when he tells you to (driving, the hours of the briefs, what you may say unasked, putting your screen away). list_edit for shopping and other lists. "+
       "Roads: for anything away from where he is, work the drive out with travel_time from where he will be before it, with arrive_by set to its start, and say 'about', it is an estimate. "+(hasHands ? "When he asks you to plan or save a drive in Waze: waze_find with the full address (from his calendar, his notes or what he said; never ask for an address you have), then instead of starting, choose to leave later (a button like 'מאוחר יותר' or 'תכנון נסיעה', or a small clock), set the arrival hour and save; do not type in Waze's own search field. Read the leaving hour and the duration off the screen and give those as Waze's figures. A drive is saved only when the screen you read after saving shows it as planned; until then you never say it is. If it will not save after a few tries, say so, fall back on travel_time and report the problem. " : "")+
       "One step ahead: when he tells you a fact that changes the next hours (he gets up at half past six, a meeting is in another town, the children are with him tonight), say the one consequence that matters, in a sentence. If nothing really follows, say nothing extra.",
@@ -2072,7 +2078,7 @@
         mem.reminders=(mem.reminders||[]).filter(function(x){ return x!==r; }); memSave(); dbg("truth", "reminder refused by the phone");
         return { error:"The phone did not take the reminder, so it was NOT set. Tell him." }; } }
       dbg("reminder", "set #"+r.id+" at="+dayKey(atD)+"T"+hm(atD));
-      return { set:true, id:r.id, at:whenText(at), day: dayKey(atD)===dayKey(nowD) ? "today" : (dayKey(atD)===dayKey(nextD) ? "tomorrow" : dayName(atD)), reaches_him: hasAlerts ? "as a phone notification at that time" : "only while this page is open, because this is not the Atlas app" };
+      return { set:true, id:r.id, at:whenText(at), day: dayKey(atD)===dayKey(nowD) ? "today" : (dayKey(atD)===dayKey(nextD) ? "tomorrow" : dayName(atD)), reaches_him: hasAlerts && alertsBlocked() ? "IT WILL NOT BE SEEN: "+alertsBlocked()+". Tell him this now, in one sentence" : hasAlerts ? "as a phone notification at that time" : "only while this page is open, because this is not the Atlas app" };
     }
     if(name==="reminder_cancel"){
       var hit=list.filter(function(x){ return x.id===parseInt(inp.id,10) && !x.fired; })[0];
@@ -2491,7 +2497,13 @@
   }
   // What he checks, on the screen, in the look of the introduction show (he asked for it on 13 December 2026). Every line waits
   // as "checking" and turns only when its own answer is in, so a tick is never drawn before it is true. It fades by itself.
-  var CHECK_ROWS=[["home","המחשב בבית"],["voice","הקול"],["ears","השמיעה"],["wa","הוואטסאפ"],["guard","השומר"],["backup","הגיבוי הלילי"],["google","המייל והקבצים בגוגל"],["cal","היומן בטלפון"]];
+  var CHECK_ROWS=[["home","המחשב בבית"],["voice","הקול"],["ears","השמיעה"],["wa","הוואטסאפ"],["guard","השומר"],["backup","הגיבוי הלילי"],["google","המייל והקבצים בגוגל"],["cal","היומן בטלפון"],["alerts","ההתראות בטלפון"]];
+  // What the phone itself says about his alerts: "" when they come through, or the reason they do not. null: an older app that cannot tell.
+  function alertsBlocked(){
+    var s; try{ if(!(window.NovaNative && window.NovaNative.alertState)) return null; s=JSON.parse(window.NovaNative.alertState()); }catch(e){ return null; }
+    return !s.on ? "ההתראות של אטלס כבויות בהגדרות הטלפון" : !s.channel ? "סוג ההתראה של אטלס כבוי בהגדרות הטלפון" : !s.exact ? "הטלפון לא מרשה לאטלס להתריע בשעה מדויקת" : "";
+  }
+  setTimeout(function(){ try{ var s=JSON.parse(window.NovaNative.alertState()); dbg("alerts", "on="+s.on+" channel="+s.channel+" exact="+s.exact+" dnd="+s.dnd); (s.fired||[]).forEach(function(f){ dbg("alerts", "fired "+f.id+" at="+hm(new Date(f.at))+" due="+hm(new Date(f.due))+" shown="+f.shown); }); }catch(e){} }, 6000);
   // each row: 1 works, 0 does not, -1 could not be checked
   function homeRows(home){
     if(home==="none") return { home:-1, voice:-1, ears:-1, wa:-1, guard:-1, backup:-1 };
@@ -2515,7 +2527,7 @@
       r.appendChild(a); r.appendChild(b); box.appendChild(r); return b;
     };
     row("ATLAS · "+BUILD, "בדיקה עצמית").style.color="#eaf8ff";
-    CHECK_ROWS.forEach(function(c){ if(c[0]!=="cal" || withCal) cells[c[0]]=row(c[1], "בודק…"); });
+    CHECK_ROWS.forEach(function(c){ if((c[0]!=="cal" || withCal) && (c[0]!=="alerts" || alertsBlocked()!==null)) cells[c[0]]=row(c[1], "בודק…"); });
     var sum=row("סיכום", "…");
     var step=function(){                                                    // one line at a time, so the eye can follow
       if(checkBox!==box) return;
@@ -2538,7 +2550,7 @@
   function selfCheck(){
     var t0=Date.now(), board={ set:function(){}, end:function(){} };
     try{ board=checkBoard(!!hasCal); }catch(e){ dbg("self-check", "no board"); }
-    if(hasCal) board.set("cal", calAllowed() ? 1 : 0);
+    if(hasCal) board.set("cal", calAllowed() ? 1 : 0); var noAl=alertsBlocked(); if(noAl!==null) board.set("alerts", noAl ? 0 : 1);
     var home= !stationOn() ? Promise.resolve("none") : station("/health", {}, 9000).then(function(d){ return d && !d.error && Array.isArray(d.parts) ? d : station("/ping", {}, 8000).then(function(p){ return p && p.ok ? { } : null; }); }).catch(function(){ return null; });
     var google= !cloudOn() ? Promise.resolve("off") : Promise.race([
       Promise.resolve(runCloudTool("mail_search", { q:"newer_than:2d", max:1 })).then(function(r){ return r && !r.error ? "ok" : /No answer/.test(String(r && r.error)) ? "slow" : "bad"; }, function(){ return "bad"; }),
@@ -2547,6 +2559,7 @@
     google.then(function(g){ board.set("google", g==="ok" ? 1 : g==="bad" ? 0 : -1); });
     return Promise.all([home, google]).then(function(r){
       var out=healthSum(r[0], r[1], hasCal ? calAllowed() : undefined);
+      if(noAl){ out.all_good=false; out.broken.push({ what:"his alerts on the phone", since:"unknown", means:noAl+". Reminders will not be seen on the phone or the watch", comes_back:"when he switches it on in the phone's settings, under notifications, Atlas" }); }
       dbg("self-check", "ms="+(Date.now()-t0)+" good="+out.all_good+" broken="+out.broken.map(function(b){ return b.what; }).join(", ").slice(0,160)+" unknown="+out.not_checked.length);
       board.end(out); out.on_screen="He sees every line and its tick on the screen, so do not list them.";
       return out;
@@ -3564,10 +3577,37 @@
     var w=inp.start ? "\n"+whenText(inp.start) : "", c=function(s){ return String(s||"").slice(0,200); };
     return ({ calendar_add:"להוסיף ליומן: "+c(inp.title)+w, calendar_remove:"למחוק אירוע מהיומן", leads_update:"לעדכן ליד: "+c(inp.name)+"\n"+c([inp.status,inp.task,inp.note].filter(Boolean).join(", ")), leads_delete:"למחוק ליד", leads_lead_add:"להוסיף ליד: "+c(inp.name), leads_task_add:"להוסיף משימה ללקוח: "+c(inp.task), my_clients:(inp["do"]==="remove" ? "להסיר מהלקוחות שלך: " : "לעדכן אצל הלקוחות שלך: ")+c(inp.name||inp.who), mail_trash:"להעביר לפח "+((inp.ids||[]).length||1)+" מיילים", mail_organize:"לסדר "+((inp.ids||[]).length||1)+" מיילים", mail_draft:"להכין טיוטת מייל אל "+c(inp.to), contact_save:"לשמור איש קשר: "+c(inp.name)+" "+c(inp.number), call_now:"להתקשר אל "+c(inp.name||inp.number), forget:"לשכוח: "+c(inp.text), shops_do:"פעולה בחנות: "+c(inp.text||inp.title||inp["do"]), pc_open:"לפתוח במחשב: "+c(inp.target), pc_power:"פעולה במחשב: "+c(inp.action), pc_act:"פעולה במחשב בבית", pc_command:"להריץ פקודה במחשב בבית", night_fix:"להעלות את התיקון של הלילה", lessons:"ללמוד לקח חדש", vault_write:"לשכתב את הפתק "+c(inp.path), browse_open:"לפתוח אתר ולהעביר אליו פרטים שקראתי: "+c(inp.url), offer_action:"לפתוח אתר ולהעביר אליו פרטים שקראתי: "+c(inp.target) })[name]||"";
   }
+  // 16 December 2026, 00:08: he began "open me", turned it into "I have a task for this, don't I?", and a new task was opened. The end of what he says counts. A question about what is
+  // already written is answered by looking; nothing is added or changed until he says so.
+  var ASK_ORDER=/(?:^|[\s,.])[וש]?(?:אז )?(?:ת(?:וסיף|רשום|כתוב|קבע|זכיר|פתח|שמור|עדכן(?! אותי)|סמן|סגור|מחק|בטל|כניס|שים|זיז|עביר|דחה|קדים|שנה|תקן|וריד|סיר|עשה|כין|דליק|כבה|עיר|טפל|שלח|קן|בנה|פעיל|עצור|ארגן|סדר|חליף|צרף|שריין)|(?:תוסיפי|תרשמי|תזכירי|תקבעי)|נ(?:וסיף|רשום|קבע|פתח|שים|עדכן|בטל)|ל(?:הוסיף|רשום|קבוע|הזכיר|פתוח|שמור|עדכן|סמן|סגור|מחוק|בטל|הכניס|הזיז|העביר|דחות|שנות|תקן|הוריד|הסיר)|(?:רשום|הוסף|קבע|הזכר|פתח|שמור|עדכן|סמן|מחק|בטל)(?= לי| את| משימה| תזכורת| פגישה)|צריך ש|רוצה ש|(?:add|set|open|write|remind|create|book|update|delete|cancel|mark|save)\b)/i;
+  var ASK_STATE=/(?:^|[\s,.])[וש]?(?:אין |יש )(?:לי|לנו|לו|לה|על|כבר|איזו|איזה|משהו|בכלל|עוד)(?=$|[\s,.?])|(?:^|\s)(?:רשומ?ה?|רשומים|רשומות|כתוב|כתובה|קבועה?|קבעתי|קבענו|קבעת|הוספת|הוספנו|רשמת|רשמנו|רשמתי|פתחת|פתחנו|שמת|הזכרת|מופיעה?|קיימת?|נשארו?|do i have|is there|did you|have we)(?=$|[\s,.?])/i;
+  var ASK_WORD=/^(?:(?:אטלס|רגע|אז|אוקיי|אוקי|טוב|ו|תגיד(?: לי)?|אה)[\s,]+)*(?:האם|מה|מתי|איפה|מי|איך|למה(?! לא(?:$|[\s?.]))|כמה|איזה|איזו|אילו|what|when|where|who|how|why|which)(?=\s)/i;
+  function onlyAsking(t){
+    t=String(t||"").replace(/[֑-ׇ]/g,"").trim(); if(!t || cfg.askOnly===false) return 0;
+    var mark=/[?؟][\s"']*$/.test(t), tag=/(?:^|[\s,])(?:לא|נכון|או שלא|או לא|right)[\s?.!]*$/i.test(t);
+    if(ASK_ORDER.test(" "+t)){                    // an order that turned into a question on the way: 2, look first
+      if(!mark && !tag) return 0; var at=-1, m, re=new RegExp(ASK_STATE.source,"gi"); while((m=re.exec(t))){ at=m.index; re.lastIndex=m.index+1; }
+      return at>=0 && !ASK_ORDER.test(" "+t.slice(at)) ? 2 : 0;
+    }
+    if(SEND_YES.test(lockWords(t).join(" ")) && lockWords(t).length<3) return 0;
+    return ASK_WORD.test(t) || (ASK_STATE.test(t) && (mark || tag)) ? 1 : 0;
+  }
+  var ASK_HOLD=/^(?:task_(?:add|done|remove|edit)|leads_(?:task_add|lead_add|update|delete)|reminder_(?:set|cancel)|calendar_(?:add|remove)|goal_(?:add|remove)|list_edit|alarm_set|contact_save|message_later|note_write)$/;
+  var askedAt=0, askTouch=0;
+  function askHold(name, inp){
+    var kind=0;
+    if(askTouch && Date.now()-askTouch<3000){ askTouch=0; return null; }      // his own touch on the card
+    if(!ASK_HOLD.test(name) || !hisNow || Date.now()-hisAt>10*60000 || !(kind=onlyAsking(hisNow))) return null;
+    if(name==="message_later" && String((inp||{}).action||"")!=="set") return null;
+    if(/[?؟]/.test(heardNow) && (lockWords(hisNow).length<4 || ASK_ORDER.test(" "+hisPrev))) return null;      // a few words that answer Atlas, or still inside something he ordered
+    if(kind===2 && askedAt===hisAt && turnTrace.some(function(x){ return LOOKS.test(x.n) || /_(?:list|read)$/.test(x.n); })) return null;      // he did order it too, and by now it was looked up
+    askedAt=hisAt; dbg("ask-only", "held "+name);
+    return { asking:true, error:"NOT DONE, and rightly so: "+(kind===2 ? "he began an order and turned it into a question; the end of the sentence is what he means." : "he asked a question, he did not give an order.")+" Look first where it would be written (leads_read and task_list for tasks, reminder_list for reminders, calendar_list for meetings) and answer what he asked: yes or no, and what is written there. Add or change nothing now. If it is not there, say so and ask in a few words whether to add it." };
+  }
   function guardLock(name, inp){
     if(cfg.guard===false) return null;
     var key=name+JSON.stringify(inp);
-    if(guardPass && guardPass.key===key && Date.now()-guardPass.t<60000){ guardPass=null; return null; }
+    if(guardPass && guardPass.key===key && Date.now()-guardPass.t<60000){ guardPass=null; askTouch=Date.now(); return null; }
     if(!outNear()) return null;
     var leak=guardLeak(name, inp), g=leak ? null : guardKind(name, inp), why="";
     if(leak){ if(!hisNow || !/[?؟]/.test(heardNow) || !SEND_YES.test(lockWords(hisNow).join(" "))) why=name==="browse_type" && /תמלא|למלא|תרשום אותי|תירשם|להירשם|תזמין|להזמין|תכניס|תקליד|תכתוב/.test(hisNow) ? "" : leak; }
@@ -3607,7 +3647,7 @@
       out=outSeen(name, out);
       if(!memOk && out && !out.error && /^(task_(add|done|remove|edit)|remember|forget|list_edit|reminder_set|reminder_cancel)$/.test(name)){ dbg("truth", "not saved "+name); out={ error:"The phone did not keep this: the save failed, so it will be gone when the app closes. Tell him it was NOT saved." }; }
       try{ turnTrace.push(traceOf(name, input, out, Math.round(performance.now()-toolT0))); }catch(e){}
-      if(out && out.held) card.fail(L("Waiting for your yes","מחכה לאישור שלך"), L("WAITING","מחכה")); else if(out && out.error) card.fail(cardWhy(name, out.error), L("FAILED","לא הסתדר")); else card.done(toolDone(name, input||{}, out||{}));
+      if(out && out.asking) card.fail("זו שאלה, אז קודם בודק", "בודק"); else if(out && out.held) card.fail(L("Waiting for your yes","מחכה לאישור שלך"), L("WAITING","מחכה")); else if(out && out.error) card.fail(cardWhy(name, out.error), L("FAILED","לא הסתדר")); else card.done(toolDone(name, input||{}, out||{}));
       try{ noteDone(name, input||{}, out||{}); }catch(e){}
       renderHud();
       return out;
@@ -3615,6 +3655,7 @@
     try{
       r=sendLock(name, input||{});
       if(r===null) r=guardLock(name, input||{});
+      if(r===null) r=askHold(name, input||{});
       if(r===null) r=runMemoryTool(name, input||{});
       if(r===null) r=runActionTool(name, input||{});
       if(r===null) r=runMessageTool(name, input||{});
@@ -4114,6 +4155,8 @@
   // when the app hears nothing from the page for a few seconds while Atlas is idle, it opens the ear for his name itself.
   function earBeat(){ try{ if(window.NovaNative && window.NovaNative.beat) window.NovaNative.beat(String(core.getAttribute("data-state")||"idle"), !!(nativeWake && cfg.always && !(meet && meet.on))); }catch(e){} }
   setInterval(earBeat, 2000);
+  function earSignSet(){ try{ if(window.NovaNative && window.NovaNative.earSign) window.NovaNative.earSign(cfg.earSign!==false); }catch(e){} }
+  setTimeout(earSignSet, 1500);
   function setState(s, label){
     core.setAttribute("data-state", s);
     earBeat();
@@ -4171,6 +4214,26 @@
   var brightT=0;
   function brighten(){ try{ var b=logBox(); b.classList.add("bright"); clearTimeout(brightT); brightT=setTimeout(function(){ b.classList.remove("bright"); }, 7000); }catch(e){} }
   setTimeout(function(){ try{ var b=logBox(); b.addEventListener("scroll", brighten, { passive:true }); b.addEventListener("touchstart", brighten, { passive:true }); }catch(e){} }, 0);
+  // A phone number inside Hebrew came out with its groups in the opposite order (15 December 2026). Each one gets a frame of its own that
+  // reads left to right, wherever it is written in the chat or in a window, also while the answer is still coming.
+  var PHONE_IN=/(?:\+|\b0|\b1-?[5-9]00|\b972)[\d\- ()\u2010-\u2015]{6,17}\d|\*\d{4}\b/g;
+  function phoneLtr(root){
+    if(cfg.phoneLtr===false || !root) return; var w=document.createTreeWalker(root, 4), n, L=[];
+    while(n=w.nextNode()){ if(n.nodeValue.length>4 && /\d{2}/.test(n.nodeValue) && !n.parentElement.closest("bdi.ltr,textarea,script,style,svg")) L.push(n); }
+    L.forEach(function(n){
+      var s=n.nodeValue, at=0, f=null, m; PHONE_IN.lastIndex=0;
+      while(m=PHONE_IN.exec(s)){
+        var d=m[0].replace(/\D/g,"").length; if(m[0][0]!=="*" && (d<9 || d>14)) continue;
+        if(!f) f=document.createDocumentFragment(); f.appendChild(document.createTextNode(s.slice(at, m.index)));
+        var b=document.createElement("bdi"); b.className="ltr"; b.dir="ltr"; b.textContent=m[0]; f.appendChild(b); at=m.index+m[0].length;
+      }
+      if(f){ f.appendChild(document.createTextNode(s.slice(at))); n.parentNode.replaceChild(f, n); }
+    });
+  }
+  setTimeout(function(){ try{
+    var go=new MutationObserver(function(l){ l.forEach(function(x){ if(x.type==="characterData"){ if(x.target.parentElement) phoneLtr(x.target.parentElement); } else x.addedNodes.forEach(function(n){ if(n.nodeType===1){ if(n.className!=="ltr") phoneLtr(n); } else if(n.nodeType===3 && n.parentElement) phoneLtr(n.parentElement); }); }); });
+    [logEl, document.getElementById("fxFocus"), document.getElementById("fxToast")].forEach(function(e){ if(e){ phoneLtr(e); go.observe(e, { childList:true, subtree:true, characterData:true }); } });
+  }catch(e){} }, 0);
   function addMsg(role, text){
     try{ if(logBox().classList.contains("drawer")) showSide(false); }catch(e){}
     setTimeout(dimOld, 0);
@@ -4549,6 +4612,7 @@
   }
   function ackFor(uses){
     if(cfg.ack===false || !isHe() || showOn()) return "";
+    if(uses.some(function(u){ return ASK_HOLD.test(u.name); }) && onlyAsking(hisNow)) return "";      // no "writing it down" before it is clear that he asked for it
     for(var k=0;k<uses.length;k++){ var a=ACKS[ackKind(uses[k].name)]; if(a) return a[(ackN++)%a.length]; }
     return "";
   }
@@ -4828,6 +4892,7 @@
     return /^(מה ה?מצב( שלך| אצלך| מערכת| המערכת)?|(האם )?(הכו?ל|אתה|כל המערכות) (עובדת?|עובדות|תקינות|תקין|פועל|פועלות)( אצלך| אצלנו)?|(תעשה |תריץ )?בדיקה עצמית|תבדוק (את )?עצמך|תבדוק שהכו?ל (עובד|תקין)|יש (לך )?תקלות?|מצב מערכת|self check|status check|system status)$/i.test(s);
   }
   var CHECK_HE={
+    "his alerts on the phone":["ההתראות בטלפון חסומות","אז תזכורות לא יגיעו לטלפון ולשעון. מדליקים בהגדרות הטלפון, התראות, אטלס"],
     "the home computer does not answer":["המחשב בבית לא עונה","אז אין לי זיכרון ארוך ואין וואטסאפ"],
     "the way from the phone to the home computer":["הדרך מהטלפון למחשב בבית נפלה",""],
     "his WhatsApp copy at home":["הוואטסאפ בבית לא עובד","אז הודעות חדשות לא נקראות"],
@@ -8753,7 +8818,7 @@
   function openSettings(){
     try{ $("#cfgAdv").open=!stationOn(); }catch(e){}      // the keys stay folded away while everything is connected
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
-    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead; $("#cfgAutoTasks").checked=cfg.autoTasks;
+    $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgEarSign").checked=cfg.earSign!==false; $("#rowEarSign").hidden=!(window.NovaNative && window.NovaNative.earSign); $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead; $("#cfgAutoTasks").checked=cfg.autoTasks;
     $("#cfgBrainKey").value=cfg.brainToken; $("#brainInfo").textContent= cloudOn() ? L("Connected.","מחובר.") : L("Not connected.","לא מחובר."); $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? (vaultUp ? L("Paired and reachable.","מחובר, והמחשב בבית עונה.") : L("Paired, but the computer is not answering right now.","מחובר, אבל המחשב בבית לא עונה כרגע."))+L(" Paste a new code to change it, or type OFF to unpair."," קוד חדש יחליף את החיבור, והמילה OFF תנתק.") : L("Not paired.","לא מחובר."); $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     try{ var bs=backupSpend(); $("#cfgBackup").value=cfg.backupKey||""; $("#backupInfo").textContent= !cfg.backupKey ? "לא מוגדר." : "היום "+bs.nis.toFixed(1)+" ₪ מתוך "+backupCap()+", החודש "+bs.mnis.toFixed(1)+" ₪ מתוך "+backupMonth()+" (הערכה)."; }catch(e){}
     $("#cfgGKey").value=cfg.gKey||""; $("#cfgGVoice").value=cfg.gVoice||"Charon";
@@ -8810,7 +8875,7 @@
   modal.addEventListener("click",function(e){ if(e.target===modal) modal.classList.remove("show"); });
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
-    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; cfg.autoTasks=$("#cfgAutoTasks").checked; if(!cfg.always && passive) closeMic();
+    cfg.name=$("#cfgName").value.trim()||"Commander"; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.earSign=$("#cfgEarSign").checked; earSignSet(); cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; cfg.autoTasks=$("#cfgAutoTasks").checked; if(!cfg.always && passive) closeMic();
     cfg.brainToken=$("#cfgBrainKey").value.trim(); var pc=$("#cfgPair").value.trim(); if(/^off$/i.test(pc)){ cfg.stationUrl=""; cfg.stationToken=""; } else if(pc) pairStation(pc).then(function(ok){
       if(!ok){ addMsg("error",L("That pairing code is wrong, used or expired.","קוד הצימוד שגוי, כבר נוצל או שפג תוקפו.")); return; }
       vaultRefresh().then(function(){ addMsg("jervis", vaultUp ? L("Paired. My long memory is connected.","צומדתי. הזיכרון הארוך שלי מחובר.") : L("Paired, but the home computer is not answering right now.","צומדתי, אבל המחשב בבית לא עונה כרגע.")); });
