@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v249" />
+<meta name="jervis-build" content="v250" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2950,6 +2950,17 @@
     }catch(e){ hush=null; }
   }
   setInterval(hushTick, 400);
+  var songOn=null, songOff=0, sentAt=0, songLogs=0;
+  function songWatch(){
+    try{
+      var N=window.NovaNative; if(!N || !N.musicPlaying) return;
+      var on=N.musicPlaying()===true, mine=!!hush || convo || listening || core.getAttribute("data-state")!=="idle"; if(on===songOn) return;
+      var was=songOn; songOn=on; if(was===null || songLogs>150) return; songLogs++;
+      if(!on){ songOff=Date.now(); dbg("song", "stopped by="+(mine ? "atlas" : "other")+" call="+(onCall() ? 1 : 0)+" car="+(driving() ? 1 : 0)+" sent="+(sentAt ? Math.round((Date.now()-sentAt)/1000) : "none")); }
+      else dbg("song", "on after="+(songOff ? Math.round((Date.now()-songOff)/1000) : "none")+" sent="+(sentAt ? Math.round((Date.now()-sentAt)/1000) : "none"));
+    }catch(e){}
+  }
+  setInterval(songWatch, 900);
   function nowPlaying(){ var o={}; try{ var N=window.NovaNative; if(N && N.musicNow) o=JSON.parse(N.musicNow())||{}; }catch(e){ o={}; } return o; }
   // looks at the player every 300 ms until it shows what was asked; null when the player cannot be seen at all
   // blind: a player that is still coming up cannot be seen yet, and that is no reason to stop looking (until v169 a closed
@@ -3566,8 +3577,11 @@
   var G_LEAD=/תוסיף|להוסיף|תעדכן(?! אותי)|עדכן(?! אותי)|לעדכן|תרשום|לרשום|רשום|תכניס|תכתוב|לכתוב|תפתח|תסגור|תסמן|תשנה|לשנות|תמחק|למחוק|תסיר|תעביר|תזכיר|להזכיר|תדחה|תקבע|תשמור|תטפל|סגרתי|\b(?:add|update|write|close|delete|mark|save)\b/i;
   var G_DROP=/תמחק|למחוק|תוריד|תסיר|להסיר|תעביר|להעביר|תסדר|לסדר|תנקה|לנקות|תתייג|תסמן|תארכב|לארכיון|לפח|תשכח|לשכוח|\b(?:delete|remove|clean|move|label|archive|forget)\b/i;
   var G_PRESS=/^\s*(?:מחק|מחיקה|למחוק|הסר|הסרה|הסר התקנה|התקן|התקנה|שלם|לתשלום|תשלום|קנה|קנה עכשיו|לרכישה|רכישה|delete|remove|uninstall|install|pay|pay now|buy|buy now|purchase|checkout|place order)(?:$|[\s,.(:])/i;
+  // "we do not have it in the calendar", "so that we do not forget it": an order without an order word
+  var G_NOTE=/(?:^|[\s,.])(?:אין|חסר|לא רשום|לא מופיע|לא נמצא)[^.?!,]{0,12}\s(?:זה|אותו|אותה)\s[^.?!,]{0,10}ביומן|שיהיה[^.?!,]{0,18}\sביומן|שלא (?:נשכח|אשכח)/;
   function guardKind(name, inp){
     var d=String(inp["do"]||"");
+    if(name==="calendar_add" && G_NOTE.test(" "+hisNow+" ")) return null;
     if(/^calendar_(?:add|remove)$/.test(name)) return { re:G_CAL, text:inp.title||"" };
     if(name==="leads_delete") return { re:/תמחק|למחוק|תסיר|להסיר|תוריד|\b(?:delete|remove)\b/i, text:"" };
     if(/^leads_(?:update|lead_add|task_add)$/.test(name)) return { re:G_LEAD, text:[inp.note, inp.task, name==="leads_lead_add" ? inp.name : ""].filter(Boolean).join(" "), told:!/^(?:נסגר|לא רלוונטי)/.test(inp.status||""), who:inp.name||"" };   // he tells how a talk went, and the update follows from it
@@ -3580,7 +3594,7 @@
     if(/^pc_(?:open|power|act|command)$/.test(name)) return { re:/תפתח|לפתוח|תפעיל|להפעיל|תסגור|לסגור|תכבה|לכבות|תנעל|לנעול|תקליד|תלחץ|תכתוב|תריץ|תעשה|תבדוק|תכין|תחפש|תראה לי|\b(?:open|close|lock|shut|type|press|run)\b/i, text:"" };
     if(name==="night_fix" && d==="upload") return { re:/תעלה|להעלות|תתקן|\bupload\b/i, text:"" };
     if(name==="lessons" && d==="keep") return { re:/^t-/.test(String(inp.id||"")) ? /(?:^|[\s,.])(?:כן|נכון)(?=$|[\s,.!])|תעדכן(?! אותי)|לעדכן|תמחק|למחוק|תסדר|תוריד|\byes\b/i : /נכון|תשמור|לשמור|תלמד|תזכור|\b(?:keep|right)\b/i, text:"" };
-    if(name==="vault_write" && inp.mode==="replace") return { re:/תעדכן(?! אותי)|תשנה|תתקן|תחליף|תכתוב|תרשום|תסדר|תוריד|תמחק|\b(?:update|change|fix|write|replace)\b/i, text:inp.content||"" };
+    if(name==="vault_write" && inp.mode==="replace") return { re:/תעדכן(?! אותי)|תשנה|תתקן|תחליף|תכתוב|תרשום|תסדר|תוריד|תמחק|תשמור|לשמור|תוסיף|להוסיף|שיהיה (?:(?:לך|לי|לנו) )?(?:רשום|ברישומים|בפתקים|בפנקס)|\b(?:update|change|fix|write|replace|save|add)\b/i, text:inp.content||"" };
     if(name==="phone_tap" || name==="browse_click"){
       var els=name==="phone_tap" ? phoneEls : (brLast && brLast.elements)||[], hit=(els||[]).filter(function(e){ return String(e.id)===String(inp.id); })[0], lab=hit && !FIELD.test(hit.kind||"") ? String(hit.label||hit.text||hit.name||"") : "";
       return G_PRESS.test(lab) ? { re:/תמחק|למחוק|תסיר|להסיר|תוריד|תתקין|להתקין|תשלם|לשלם|תקנה|לקנות|תזמין|להזמין|\b(?:delete|remove|install|pay|buy|order)\b/i, text:"", screen:lab } : null;
@@ -3644,7 +3658,23 @@
     askedAt=hisAt; dbg("ask-only", "held "+name);
     return { asking:true, error:"NOT DONE, and rightly so: "+(kind===2 ? "he began an order and turned it into a question; the end of the sentence is what he means." : "he asked a question, he did not give an order.")+" Look first where it would be written (leads_read and task_list for tasks, reminder_list for reminders, calendar_list for meetings) and answer what he asked: yes or no, and what is written there. Add or change nothing now. If it is not there, say so and ask in a few words whether to add it." };
   }
-  function guardLock(name, inp){
+  // Writing a whole note is stopped because it can wipe what was there. A new note, or one that keeps every old line, wipes nothing:
+  // it is written like any added line, and what came out of others' text is marked as such.
+  function guardAdds(inp){
+    var stop=function(){ var h=guardLock("vault_write", inp, true); return h===null ? runVaultTool("vault_write", inp) : h; };
+    return station("/read", { path:inp.path, full:true }, 5000).then(function(d){
+      var old=d && /no such note/i.test(String(d.error||"")) ? "" : d && typeof d.text==="string" && d.text.length<150000 ? d.text : null; if(old===null) return stop();
+      var cl=function(x){ return x.replace(/\s+$/,""); }, was=old.split("\n").map(cl).filter(function(x){ return x.trim(); }), now=String(inp.content||"").split("\n").map(cl);
+      if(!was.every(function(x){ return now.indexOf(x)>=0; })) return stop();
+      var fresh=now.filter(function(x){ return x.trim() && was.indexOf(x)<0; }), o=Object.assign({}, inp);
+      if(fresh.length && !lockCovers(fresh.join(" "), hisNow+" "+hisPrev, .5)){
+        var i=now.lastIndexOf(fresh[fresh.length-1]), tag="(מטקסט שקראתי, לא מפיו)"; if(/^\s*(?:\||#|[-*_]{3,}$)/.test(now[i])) now.push("", tag); else now[i]+=" "+tag;
+        o.content=now.join("\n"); dbg("guard", "marked vault_write lines="+fresh.length);
+      }
+      dbg("guard", "nothing lost vault_write "+(was.length ? "added" : "new")); return runVaultTool("vault_write", o);
+    }, stop);
+  }
+  function guardLock(name, inp, sure){
     if(cfg.guard===false) return null;
     var key=name+JSON.stringify(inp);
     if(guardPass && guardPass.key===key && Date.now()-guardPass.t<60000){ guardPass=null; askTouch=Date.now(); return null; }
@@ -3653,6 +3683,7 @@
     if(leak){ if(!hisNow || !/[?؟]/.test(heardNow) || !SEND_YES.test(lockWords(hisNow).join(" "))) why=name==="browse_type" && /תמלא|למלא|תרשום אותי|תירשם|להירשם|תזמין|להזמין|תכניס|תקליד|תכתוב/.test(hisNow) ? "" : leak; }
     else if(g) why=guardWhy(g);
     if(!why) return null;
+    if(name==="vault_write" && !sure && !leak && inp.path && cfg.guardAdds!==false) return guardAdds(inp);
     dbg("guard", "held "+name+": "+why+" after="+(Date.now()-outAt<10*60000 ? outSrc : "message"));
     var say=/^(?:phone_tap|browse_click|browse_type)$/.test(name) ? "" : guardSay(name, inp);
     if(guardCard){ guardCard.remove(); guardCard=null; }
@@ -4850,19 +4881,31 @@
   var OWN_NOTE=/\b(?:must be|should be|needs? to be|has to be|write|reply|answer|respond|switch(?:ing)? to|use)\b[^\n]{0,24}\bhebrew\b|\bhebrew (?:script|letters|only)\b|(?:^|[\n.!?]\s*)(?:wait|oops|hold on|scratch that)\b\s*[,.:;\u2014\u2013-]/i;
   var foreignText="", foreignOk=false;        // what was held back in this step; and whether English may pass now
   function allForeign(s){ return cfg.hebOnly!==false && isHe() && !/[\u05d0-\u05ea]/.test(s) && (String(s).replace(/https?:\S+/g,"").match(/[A-Za-z][A-Za-z'\u2019]+/g)||[]).length>=3; }
+  // A sentence to himself: English words outside the quotation marks, most of them not names (a song is written Like This).
+  function noQuotes(s){ return String(s).replace(/(^|[\s(])["\u201c\u201d\u201e\u05f4][^"\u201c\u201d\u201e\u05f4]*(?:["\u201c\u201d\u201e\u05f4]|$)/g,"$1 "); }
+  function selfNote(s){ s=noQuotes(s).replace(/https?:\S+/g,""); return !/[\u05d0-\u05ea]/.test(s) && (s.match(/[A-Za-z][A-Za-z'\u2019]+/g)||[]).length>=3 && (s.match(/(?:^|[^A-Za-z'\u2019])[a-z][a-z'\u2019]{2,}/g)||[]).length>=2; }
+  function wantsEnglish(){ return /אנגלית|תרגם|לתרגם|תרגום|\benglish\b|\btranslat/i.test(hisNow+" "+hisPrev) && !/(?:דיברת|מדבר|ענית|כתבת|אל תדבר|לא)[^.?!]{0,12}אנגלית/.test(hisNow); }
   function noteGateNew(out){
-    var held="", open=!isHe() || cfg.noteGate===false;
+    var held="", open=!isHe() || cfg.noteGate===false, cut="", lead=cfg.hebOnly!==false && !foreignOk && !wantsEnglish();
     return {
       push:function(s){
         if(open){ out(s); return s; }
         held+=s; var at=held.search(/[\u05d0-\u05ea]/);
+        if(lead && at>=0 && !OWN_NOTE.test(held.slice(0,at))){
+          for(var m; (m=held.match(/^[^\n.!?]*(?:[.!?]+(?=\s|$)|\n)\s*/)) && selfNote(m[0]); held=held.slice(m[0].length)){ cut+=m[0]; dbg("english", "dropped chars="+m[0].length); }
+          if(cut) held=held.replace(/^\s+/,"");
+          if(/^[\s*_(]*[A-Za-z]/.test(held) && !/[\u05d0-\u05ea]/.test(noQuotes(held)) && held.length<240) return "";      // still inside such a sentence
+          at=held.search(/[\u05d0-\u05ea]/);
+        }
         if(at<0) return "";
         open=true; var before=held.slice(0,at), all=held; held="";
         if(OWN_NOTE.test(before)){ dbg("own-note", "dropped chars="+at); all=all.slice(at); }
         out(all); return all;
       },
       end:function(){
-        if(open || !held) return ""; open=true; var all=held; held="";
+        if(open) return ""; if(!held && cut){ foreignText=cut; open=true; return ""; }
+        if(!held) return ""; open=true; var all=held; held="";
+        if(lead && /[\u05d0-\u05ea]/.test(all) && selfNote(all)){ foreignText=cut+all; dbg("english", "held chars="+all.length); return ""; }
         if(/\bhebrew (?:script|letters|only)\b|\bmust be (?:in )?hebrew\b/i.test(all)){ dbg("own-note", "dropped whole chars="+all.length); return ""; }
         if(!foreignOk && allForeign(all)){ foreignText=all; dbg("english", "held chars="+all.length); return ""; }
         out(all); return all;
@@ -7915,6 +7958,7 @@
       return (c.loose||[]).join("\n");
     };
     window.NovaBridge.onSent=function(c){
+      sentAt=Date.now();
       if(!cfg.readMsgs || cfg.followSent===false || !c) return;
       var who=String(c.chat||"").trim(), body=chatText(c);
       if(!body) return;
