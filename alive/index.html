@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v254" />
+<meta name="jervis-build" content="v256" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -7869,6 +7869,7 @@
     var a=new Date(); a.setHours(0,0,0,0); var z0=a.getTime()+24*3600000, cal=calAllowed(), opened=mem.tasks.filter(function(t){ return !t.done; });
     var p={ day:today(), quiet:cfg.quietUntil||0, calendar:cal, open:opened.length, tasks:(taskIds(), opened).slice(-60).map(function(t){ return { id:t.id, text:t.text, due:t.due||"" }; }),
       events: cal ? calRead(a.getTime(), z0-1).filter(function(e){ return dayHas(e); }).slice(0,20).map(dayEv) : [], ahead: cal ? calRead(z0, z0+14*24*3600000).filter(function(e){ return e.allDay ? new Date(e.begin).toISOString().slice(0,10)>today() : e.begin>=z0; }).slice(0,40).map(dayEv) : [], edit:!!window.NovaNative.calendarChange,
+      reminders: reminders().filter(function(r){ return !r.fired && r.at>Date.now()-3600000 && r.at<a.getTime()+15*864e5; }).slice(0,40).map(function(r){ return { text:r.text, at:r.at }; }),
       did: deskDid().filter(function(x){ return x.t>=a.getTime(); }).slice(-12) };
     return p;
   }
@@ -9186,11 +9187,12 @@
     { name:"family_asks", description:"What a person close to him whom he allowed (ברבי) asked of him through Atlas on WhatsApp: a request for time in his calendar that waits for his yes or no, and an urgent word. do=list reads them with ids (מה ברבי ביקשה, יש משהו מברבי). do=yes writes the time in his calendar and tells her, do=no tells her he cannot: both only after he said so clearly about that request, never on your own. do=seen: he knows about the urgent word. Things she asked him to buy or do are in his task list, not here. Say something was written or told only when the answer says so.",
       input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["list","yes","no","seen"] }, id:{ type:"string", description:"The id from the list. Not for list." } }, required:["do"] } }
   ];
-  var askWho=(function(){ try{ return JSON.parse(localStorage.getItem("atlas-askers")||"[]"); }catch(e){ return []; } })(), askOpen=[], askCards={}, askTold={}, askAt=0;
+  var askWho=(function(){ try{ return JSON.parse(localStorage.getItem("atlas-askers")||"[]"); }catch(e){ return []; } })(), askOpen=[], askCards={}, askTold={}, askAt=0, askNear=0;
   function askPost(body, ms){ return station("/asks", body, ms||20000); }
   function askAfter(id, how){ var c=askCards[id]; askOpen=askOpen.filter(function(x){ return x.id!==id; }); if(c){ var r=c.querySelector(".msgmenu"); if(r) r.remove(); r=c.querySelector(".askbad"); if(r) r.remove(); c.appendChild(jobEl("sl","div",how)); delete askCards[id]; } }
   function askBad(id, t){ var c=askCards[id]; if(!c) return; var o=c.querySelector(".askbad"); if(o) o.remove(); o=jobEl("sl bad askbad","div",t); o.setAttribute("role","status"); c.appendChild(o); logEl.scrollTop=logEl.scrollHeight; }
   function askAnswer(x, act, row){
+    if(act==="seen") try{ window.NovaNative.urgentStop(); }catch(e){} if(x.local){ askAfter(x.id, "✓ ראית."); return Promise.resolve({ ok:true }); }
     if(row) [].forEach.call(row.children, function(b){ b.disabled=true; });
     return askPost({ "do":act, id:x.id }, 45000).then(function(d){
       dbg("asks", act+" "+(d && d.ok ? "ok" : "no"));
@@ -9206,25 +9208,34 @@
     c.appendChild(row); logEl.appendChild(c); logEl.scrollTop=logEl.scrollHeight;
   }
   // why an urgent word must not be said aloud at this moment; empty when it may
+  // at night: is he up? Atlas is in front of him, or they talked in the last twenty minutes (after "good night" only the screen counts)
+  function askUp(now){ var on=false; try{ on=window.NovaNative.onScreen(); }catch(e){} return on || driving() || (!nightOn() && now-Math.max(askedAt||0, hisAt||0)<20*60000); }
+  function askSleeps(now){ var h=new Date(now).getHours(); return (nightOn() || h>=23 || h<7) && (!askUp(now) || !cfg.speak); }
+  function askRinger(){ try{ return window.NovaNative && window.NovaNative.urgentState ? JSON.parse(window.NovaNative.urgentState()) : null; }catch(e){ return null; } }
   function askBlock(now){
-    if(!cfg.speak) return "voice off"; if(nightOn()) return "night"; var h=new Date(now).getHours(); if(h>=23 || h<7) return "night"; if(showOn()) return "guests"; if(onCall()) return "call"; if(meet && meet.on) return "meeting";
-    if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking";
+    if(onCall()) return "call"; if(askSleeps(now)) return ""; if(!cfg.speak) return "voice off"; if(showOn()) return "guests"; if(meet && meet.on) return "meeting";
+    if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking"; var h=new Date(now).getHours(); if(h>=23 || h<7) return "";
     try{ var s=JSON.parse(window.NovaNative.alertState()); if(s.dnd>1) return "do not disturb"; }catch(e){}
     if(!driving() && calAllowed() && calRead(now-60000, now+60000).some(function(e){ return !e.allDay && e.begin<=now && (e.end||0)>now; })) return "in a meeting";
     return "";
   }
+  function askTaken(){ try{ window.NovaNative.urgentTaken(); }catch(e){} }
   function askSpeak(){
-    if(!inApp) return; var now=Date.now(); askOpen.filter(function(x){ return x.kind==="urgent" && !x.said && !askTold[x.id] && now-x.at<3*3600000; }).slice(0,1).forEach(function(x){
-      var b=askBlock(now); if(b){ if(x._b!==b){ x._b=b; dbg("asks", "urgent waits: "+b); } return; }
-      askTold[x.id]=1; x.said=true; dbg("asks", "urgent said aloud"); sayAloud(/דחוף/.test(x.text) ? x.text : x.name+" אומרת שזה דחוף: "+x.text); askPost({ "do":"said", id:x.id }).catch(function(){});
+    if(!inApp) return; var now=Date.now(), R=askRinger();
+    // "ראיתי" on the ringing screen, also when the phone rang by itself before home had the words
+    if(R) askOpen.slice().forEach(function(x){ if(x.kind==="urgent" && !x._seen && (R.seen||[]).some(function(s){ return s===x.id || (/^phone-/.test(s) && Math.abs(+s.slice(6)-x.at)<5*60000); })){ x._seen=1; askTold[x.id]=1; askAnswer(x, "seen", null).then(function(d){ if(!(d && d.ok)) x._seen=0; }); } }); askOpen.filter(function(x){ return x.kind==="urgent" && !x.said && !askTold[x.id] && now-x.at<3*3600000; }).slice(0,1).forEach(function(x){
+      var b=askBlock(now); if(b){ if(x._b!==b){ x._b=b; dbg("asks", "urgent waits: "+b); } askTaken(); return; }
+      askTold[x.id]=1; x.said=true; askTaken();
+      if(askSleeps(now) && R){ var rang=R.ringing; if(!rang) try{ rang=window.NovaNative.urgentRing(JSON.stringify({ id:x.id, title:x.name, text:x.text, say:/דחוף/.test(x.text) ? x.text : x.name+" אומרת שזה דחוף: "+x.text })); }catch(e){} if(rang){ dbg("asks", R.ringing ? "urgent rings already" : "urgent rings"); if(!x.local) askPost({ "do":"rang", id:x.id }).catch(function(){}); return; } }
+      dbg("asks", "urgent said aloud"); sayAloud(/דחוף/.test(x.text) ? x.text : x.name+" אומרת שזה דחוף: "+x.text); if(!x.local) askPost({ "do":"said", id:x.id }).catch(function(){});
     });
   }
   function askTake(d){
     if(!d || !d.ok || !Array.isArray(d.items)) return; askAt=Date.now();
-    if(Array.isArray(d.people)){ askWho=d.people; try{ localStorage.setItem("atlas-askers", JSON.stringify(askWho)); }catch(e){} }
-    var was=askOpen; askOpen=d.items; Object.keys(askCards).forEach(function(id){ if(!d.items.some(function(x){ return x.id===id; })) askAfter(id, "טופל."); });
+    if(Array.isArray(d.people)){ askWho=d.people; try{ localStorage.setItem("atlas-askers", JSON.stringify(askWho)); }catch(e){} try{ window.NovaNative.urgentPeople(JSON.stringify(askWho)); }catch(e){} }
+    var was=askOpen; d.items=d.items.concat(was.filter(function(x){ return x.local && !d.items.some(function(y){ return y.kind==="urgent" && y.at>x.at-20*60000; }); })); askOpen=d.items; Object.keys(askCards).forEach(function(id){ if(!d.items.some(function(x){ return x.id===id; })) askAfter(id, "טופל."); });
     d.items.forEach(function(x){
-      var fresh=!askCards[x.id]; askCard(x); if(!fresh || was.some(function(w){ return w.id===x.id; })) return; var known={}; try{ known=JSON.parse(localStorage.getItem("atlas-asks-told")||"{}"); }catch(e){}
+      var fresh=!askCards[x.id]; if(fresh && Date.now()-x.at<10*60000) askNear=Math.max(askNear, x.at); askCard(x); if(!fresh || was.some(function(w){ return w.id===x.id; })) return; var known={}; try{ known=JSON.parse(localStorage.getItem("atlas-asks-told")||"{}"); }catch(e){}
       if(known[x.id]) return; known[x.id]=Date.now(); Object.keys(known).forEach(function(k){ if(Date.now()-known[k]>14*864e5) delete known[k]; }); try{ localStorage.setItem("atlas-asks-told", JSON.stringify(known)); }catch(e){}
       dbg("asks", "new "+x.kind); var seen=false; try{ seen=window.NovaNative.onScreen(); }catch(e){} if(hasAlerts && !seen) try{ window.NovaNative.notifyNow("ask"+x.id, "אטלס · "+x.name+(x.kind==="urgent" ? ": דחוף" : " מבקשת זמן ביומן"), x.text); }catch(e){}
     }); askSpeak();
@@ -9234,10 +9245,10 @@
   function askHeard(m){
     var who=String(m && m.from || "").trim(); if(!stationOn() || !m || m.group || m.call || m.app==="Gmail" || askWho.indexOf(who)<0) return false;
     var toAtlas=/^(?:🎤\s*)?(?:(?:היי|הי|הלו|שלום|אהלן)[\s,!.]+)?אטלס(?![א-ת])/.test(String(m.text||"").trim()), got=false, T=cfg.askEvery||[15000,40000,90000];
-    T.forEach(function(ms,i){ setTimeout(function(){ askLook().then(function(d){ if(d) got=true; if(i===T.length-1 && !got && toAtlas){ dbg("asks", "home silent, read as a message"); msgQueue.push(m); pumpMessages(); } }); }, ms); });
+    askNear=Date.now(); T.forEach(function(ms,i){ setTimeout(function(){ askLook().then(function(d){ if(d) got=true; if(i===T.length-1 && !got && toAtlas){ dbg("asks", "home silent, read as a message"); msgQueue.push(m); pumpMessages(); if(/דחוף|דחופ|דחיפות/.test(m.text)){ var l={ id:"local-"+Date.now(), kind:"urgent", name:who.split(" ")[0], text:String(m.text).slice(0,200), at:Date.now(), local:true }; askOpen.push(l); askCard(l); askSpeak(); } } }); }, ms); });
     return toAtlas;
   }
-  setInterval(function(){ try{ askSpeak(); }catch(e){} }, 30000); setTimeout(askLook, 13000);
+  setInterval(function(){ try{ askSpeak(); if(Date.now()-askNear<10*60000 && Date.now()-askAt>40000) askLook(); }catch(e){} }, 15000); setTimeout(askLook, 13000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden && Date.now()-askAt>60000) setTimeout(askLook, 2500); });
   function runAskTool(name, inp){
     if(name!=="family_asks") return null; if(!stationOn()) return { error:"The home station is not paired on this device." }; var act=inp["do"];
