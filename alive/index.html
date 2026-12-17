@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v265" />
+<meta name="jervis-build" content="v267" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -931,7 +931,7 @@
 
       "A QUESTION IS NOT AN ORDER. 'יש לי על זה משימה, לא?' asks whether it is written: look (leads_read, task_list, reminder_list, calendar_list) and answer, and add nothing. He speaks, he does not write: he often starts one sentence and turns it into another ('תפתח לי, יש לי על זה משימה, לא?'), and then the end is what he means. "+
       "AN IDEA IS NOT A TASK. A thought he throws in the air ('יש לי רעיון', 'מה אם נעשה') is kept with the action idea, put in order, and you go on. "+
-      "TIME AND TASKS. A task is something to do; a reminder is a moment. When he gives a time, reminder_set, and say back the hour in a few words; task_add when it is a piece of work or he commits to doing something. Tasks you were not asked to open are suggestions that wait for his yes. alarm_set is for waking up. settings_set changes how you behave when he tells you to (driving, the hours of the briefs, what you may say unasked, putting your screen away). list_edit for shopping and other lists. "+
+      "TIME AND TASKS. A task is something to do; a reminder is a moment. When he gives a time, reminder_set, and say back the hour in a few words; task_add when it is a piece of work or he commits to doing something. Tasks you were not asked to open are suggestions that wait for his yes. alarm_set is for waking up, in two minutes just as tomorrow at six (תעיר אותי is never a timer or a reminder). settings_set changes how you behave when he tells you to (driving, the hours of the briefs, what you may say unasked, putting your screen away). list_edit for shopping and other lists. "+
       "Roads: for anything away from where he is, work the drive out with travel_time from where he will be before it, with arrive_by set to its start, and say 'about', it is an estimate. "+(hasHands ? "When he asks you to plan or save a drive in Waze: waze_find with the full address (from his calendar, his notes or what he said; never ask for an address you have), then instead of starting, choose to leave later (a button like 'מאוחר יותר' or 'תכנון נסיעה', or a small clock), set the arrival hour and save; do not type in Waze's own search field. Read the leaving hour and the duration off the screen and give those as Waze's figures. A drive is saved only when the screen you read after saving shows it as planned; until then you never say it is. If it will not save after a few tries, say so, fall back on travel_time and report the problem. " : "")+
       "One step ahead: when he tells you a fact that changes the next hours (he gets up at half past six, a meeting is in another town, the children are with him tonight), say the one consequence that matters, in a sentence. If nothing really follows, say nothing extra.",
 
@@ -1712,8 +1712,8 @@
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points, sea is ים של אור (the ball over a sea of light, with its reflection; only there is a sky: sky 'hour' follows the real hour with sunrise, day, sunset and night, 'night' is always night; sky_weather true shows the real clouds and rain where he is, found by the phone's own location), fewer is the same ball with fewer points (easier on the phone) and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. drive_auto: whether driving mode goes on and off by itself when the phone connects to the car's screen (Android Auto); on from the start, false only when he asks to stop that. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
       input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","original"] }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_weather:{ type:"boolean" }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
-    { name:"alarm_set", description:"Set an alarm in the phone's own clock, the kind that rings even when the phone is silent. Use it for waking up; for anything else during the day use reminder_set.",
-      input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), label:strProp("A short label for the alarm") }, required:["time"] } },
+    { name:"alarm_set", description:"Wake him: a ring that sounds even when the phone is silent, with the wake-up screen. For every request to be woken or to set an alarm clock (תעיר אותי, שעון מעורר), however near: 'wake me in two minutes' is alarm_set with in_minutes 2, never a timer and never a reminder. It rings once. For every morning at the same hour there is morning_wake. For anything that is not waking use reminder_set. off=true cancels: with time that one, without time all of them.",
+      input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), in_minutes:{ type:"number", description:"Instead of time, when he says how long from now" }, label:strProp("A short label for the alarm"), off:{ type:"boolean" } } } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
       input_schema:{ type:"object", properties:{ on:{ type:"boolean" }, wake:strProp("The hour he gets up, as HH:MM. Needed when switching on.") }, required:["on"] } },
     { name:"watch_add", description:"Start keeping an eye on something for him over the coming days: a price he is waiting to drop, tickets going on sale, a product coming back in stock, a result to be published. You check each watched thing with a web search during the morning brief.",
@@ -1737,7 +1737,18 @@
     var hmOf=function(v){ var x=/^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(v||"").trim()); return x ? [+x[1], +x[2]] : null; };
     var nextAt=function(t){ var d=new Date(); d.setHours(t[0], t[1], 0, 0); if(d.getTime()<=Date.now()) d.setDate(d.getDate()+1); return d.getTime(); };
     if(name==="alarm_set"){
-      var at=hmOf(inp.time); if(!at) return { error:"The time must look like 06:30." };
+      var z2=function(n){ return (n<10 ? "0" : "")+n; }, hmMs=function(ms){ var d=new Date(ms); return z2(d.getHours())+":"+z2(d.getMinutes()); }, N1=window.NovaNative, hasOnce=!!(N1 && N1.morningOnce), mins=Number(inp.in_minutes);
+      if(inp.off===true){
+        if(!hasOnce) return { error:"An alarm in the phone's clock can only be cancelled there. Tell him so." };
+        try{ var l0=JSON.parse(N1.morningState()).once||[], w0=hmOf(inp.time), cut0=l0.filter(function(ms){ return !w0 || hmMs(ms)===z2(w0[0])+":"+z2(w0[1]); }); cut0.forEach(function(ms){ N1.morningOnceOff(String(ms)); }); dbg("alarm","once off "+cut0.length); return cut0.length ? { ok:true, cancelled:cut0.map(hmMs) } : { error:"No such single ring is set.", set_now:l0.map(hmMs), daily:JSON.parse(N1.morningState()).on===true }; }catch(e){ return { error:"The phone did not answer." }; }
+      }
+      var ringAt=0; if(mins>0 && mins<=1440){ ringAt=Date.now()+mins*60000; inp.time=hmMs(ringAt); }
+      var at=hmOf(inp.time); if(!at) return { error:"Give time as 06:30, or in_minutes." }; if(!ringAt) ringAt=nextAt(at); inp.time=z2(at[0])+":"+z2(at[1]);
+      if(hasOnce) try{
+        var ds=JSON.parse(N1.morningState()); if(ds.on && ds.hour===at[0] && ds.minute===at[1] && ringAt===nextAt(at)) return { alarm_set:true, time:inp.time, note:"His daily ring is already at this hour, so nothing was added." };
+        morningSync(); var o1=JSON.parse(N1.morningOnce(String(Math.round(ringAt)))); if(o1.set===true && (o1.once||[]).indexOf(Math.round(ringAt))>=0){ dbg("alarm","once "+inp.time); return { alarm_set:true, time:inp.time, where:"his own ring with the wake-up screen, once" }; } dbg("alarm","once refused");
+      }catch(e){ dbg("alarm","once failed"); }
+      if(mins>0){ var up1=new Date(ringAt); if(up1.getSeconds()>0){ up1=new Date(Math.ceil(ringAt/60000)*60000); at=[up1.getHours(),up1.getMinutes()]; inp.time=z2(at[0])+":"+z2(at[1]); } }      // the phone's clock knows whole minutes only
       var set=false; try{ set=!!(window.NovaNative && window.NovaNative.setAlarm && window.NovaNative.setAlarm(at[0], at[1], String(inp.label||"Atlas"))); }catch(e){}
       if(set){ dbg("alarm", "set"); return { alarm_set:true, time:inp.time, where:"in the phone's clock app" }; }
       // no way to reach the clock from here: at least a notification at that time
@@ -1899,7 +1910,7 @@
   // ---- the phone's own basics: sound, silence, flashlight, brightness, a timer, each in one step (app 3.21) ----
   var hasQuick=false; try{ hasQuick=!!(window.NovaNative && window.NovaNative.quickSet); }catch(e){}
   var QUICK_TOOLS=[
-    { name:"phone_quick", description:"The phone's own basics, directly, in one step, never through its settings screens. what: volume (the sound level: level 0 to 100, or step up / down; stream media by default, which is the music and your own voice, or ring, or alarm), ringer (mode sound, vibrate or silent), dnd (do not disturb, on true or false; alarms still ring), torch (the flashlight, on true or false), brightness (the screen: level 0 to 100, step up / down, or auto true), timer (seconds, and a short label if he gave one; a kitchen timer in the phone's clock, not an alarm for an hour of the day). Use it whenever he asks for one of these on the phone; for the computer there is pc_volume, for the player itself there is music. Say one short line before you call it; that line is the whole reply.",
+    { name:"phone_quick", description:"The phone's own basics, directly, in one step, never through its settings screens. what: volume (the sound level: level 0 to 100, or step up / down; stream media by default, which is the music and your own voice, or ring, or alarm), ringer (mode sound, vibrate or silent), dnd (do not disturb, on true or false; alarms still ring), torch (the flashlight, on true or false), brightness (the screen: level 0 to 100, step up / down, or auto true), timer (seconds, and a short label if he gave one; a kitchen timer in the phone's clock, not an alarm for an hour of the day, and never for waking him: that is alarm_set). Use it whenever he asks for one of these on the phone; for the computer there is pc_volume, for the player itself there is music. Say one short line before you call it; that line is the whole reply.",
       input_schema:{ type:"object", properties:{ what:{ type:"string", enum:["volume","ringer","dnd","torch","brightness","timer"] }, level:{ type:"integer", description:"0 to 100" }, step:{ type:"string", enum:["up","down"] }, stream:{ type:"string", enum:["media","ring","alarm"] }, mode:{ type:"string", enum:["sound","vibrate","silent"] }, on:{ type:"boolean" }, auto:{ type:"boolean" }, seconds:{ type:"integer" }, label:strProp("For a timer: what it is for") }, required:["what"] } }
   ];
   function runQuickTool(name, inp){
@@ -2182,7 +2193,7 @@
   function reminders(){ if(!Array.isArray(mem.reminders)) mem.reminders=[]; return mem.reminders; }
   function whenText(ms){ return new Date(ms).toLocaleString(isHe() ? "he-IL" : "en-GB", { weekday:"short", day:"numeric", month:"numeric", hour:"2-digit", minute:"2-digit" }); }
   var REMINDER_TOOLS=[
-    { name:"reminder_set", description:"Set a reminder for an exact moment. It reaches him as a notification on his phone at that time, even when you are closed. Use it whenever he says 'remind me at...' or 'in an hour...', and for anything of his that has a clock time. Work the moment out yourself from the current date and time you were given.",
+    { name:"reminder_set", description:"Set a reminder for an exact moment. It reaches him as a notification on his phone at that time, even when you are closed. Use it whenever he says 'remind me at...' or 'in an hour...', and for anything of his that has a clock time, except waking him (תעיר אותי): that is alarm_set. Work the moment out yourself from the current date and time you were given.",
       input_schema:{ type:"object", properties:{ text:strProp("What to remind him of, in his language, as he will read it"), at:strProp("The local date and time, as YYYY-MM-DDTHH:MM"), sure:{ type:"boolean", description:"Only after this tool asked about the day, and he really named that later day" } }, required:["text","at"] } },
     { name:"reminder_list", description:"The reminders that are still waiting, with their numbers and times.",
       input_schema:{ type:"object", properties:{} } },
@@ -3534,6 +3545,14 @@
   // depend on Atlas remembering it (13 December 2026). Here, in plain code, a message goes out at once in two cases only:
   // the words and the person came from his own mouth, or Atlas read him the wording and his next words were a yes.
   // Anything else waits: a card with the exact words and one button, or his spoken yes after hearing them.
+  function wakeMean(b){
+    var s=String(hisNow||""), i=b && b.input; if(!i || !/(^|[\s,])(ש)?(תעיר|תעירי|להעיר|העיר) אותי(?=$|[\s,.!?])|(^|[\s,])(ל|ב|ה)?שעון ה?מעורר/.test(s) || /תזכיר|תזכורת|טיימר/.test(s)) return false;
+    var ms= b.name==="phone_quick" && i.what==="timer" ? Date.now()+Number(i.seconds)*1000 : b.name==="reminder_set" ? Date.parse(i.at) : 0; if(!(ms>Date.now()-60000 && ms<Date.now()+86400000)) return false;
+    dbg("alarm","meant a ring, not "+b.name); if(b.name==="phone_quick") b.input={ in_minutes:Math.max(.1,Number(i.seconds)/60) }; else { var d=new Date(ms), z=function(n){ return (n<10 ? "0" : "")+n; }; b.input={ time:z(d.getHours())+":"+z(d.getMinutes()) }; } b.name="alarm_set"; return true;
+  }
+  // "wake me in a quarter of an hour", said in full: no need to ask the brain
+  var MINW={ "דקה":1,"שתי דקות":2,"שתיים דקות":2,"שלוש דקות":3,"ארבע דקות":4,"חמש דקות":5,"שש דקות":6,"שבע דקות":7,"שמונה דקות":8,"תשע דקות":9,"עשר דקות":10,"עשרים דקות":20,"שלושים דקות":30,"ארבעים דקות":40,"חמישים דקות":50,"רבע שעה":15,"חצי שעה":30,"שלושת רבעי שעה":45,"שעה":60,"שעה וחצי":90,"שעתיים":120,"שעתיים וחצי":150 };
+  function wakeIn(s){ var m=/^(?:תעיר|תעירי) אותי (?:עוד|בעוד) (.+)$/.exec(s), n; if(!m) return 0; if(MINW[m[1]]) return MINW[m[1]]; n=/^(\d{1,3}) דק(?:ות|ה)$/.exec(m[1]); return n && +n[1]>0 && +n[1]<=600 ? +n[1] : 0; }
   var hisNow="", hisPrev="", hisAt=0, heardNow="", typedNow={ t:0, text:"" }, talkLog=[];
   var calledNow=false, hisCalled=false;        // these words came right after his name or a touch on the core, not from a microphone that opened by itself
   function hisTurn(text, hidden){
@@ -4885,6 +4904,7 @@
     if(cfg.direct===false || !isHe() || !hasHands || showOn()) return null;
     var s=String(text||"").toLowerCase().replace(/[.,!?؟"״'׳:;…]+/g," ").replace(/\s+/g," ").trim().replace(/^(אטלס|atlas) /,"").replace(/ (בבקשה|תודה|אחי)$/,"").replace(/^(בבקשה|אחי) /,"").trim();
     var mu=s.replace(/ (ב|של |ב-|דרך )?(ה)?ספוטי(פ|פי|פיי)$/,""), m, playing=function(){ try{ if(hush) return true; return !!(window.NovaNative && NovaNative.musicPlaying && NovaNative.musicPlaying()); }catch(e){ return false; } };
+    if((m=wakeIn(s)) && window.NovaNative && NovaNative.morningOnce) return { tool:"alarm_set", input:{ in_minutes:m } };
     if(/^((תדליק|הדלק|תפעיל|דלק)( לי)?( את)? ה?פנס|פנס)$/.test(s)) return { tool:"phone_quick", input:{ what:"torch", on:true } };
     if(/^(תכבה|כבה|תסגור|סגור)( לי)?( את)? ה?פנס$/.test(s)) return { tool:"phone_quick", input:{ what:"torch", on:false } };
     if(/^(תעצור|עצור|תפסיק|תשהה)( לי)?( את)? ה?(מוזיקה|שיר|ספוטיפיי)$/.test(mu) || (/^(תעצור|עצור|פאוז|תשהה)$/.test(s) && playing())) return { tool:"music", input:{ "do":"pause" } };
@@ -4910,7 +4930,7 @@
     if(n==="music") return ({ next:"עברתי הלאה.", previous:"חזרתי אחורה.", pause:"עצרתי.", play:"ממשיך." })[inp["do"]]||"";
     if(n==="phone_close") return "סגרתי.";
     if(n==="pc_volume") return inp.mute===true ? "המחשב מושתק." : inp.mute===undefined && inp.level>=0 ? inp.level+" אחוז במחשב." : "";
-    if(n==="alarm_set") return /^\d{1,2}:\d\d$/.test(String(inp.time||"")) ? "שעון מעורר ל-"+inp.time+"." : "";
+    if(n==="alarm_set") return /^\d{1,2}:\d\d$/.test(String(inp.time||"")) ? (out.where && /his own ring/.test(out.where) ? "אעיר אותך ב-" : "שעון מעורר ל-")+inp.time+"." : "";
     return "";
   }
   // The home voice needs about a second even for one word, so these few words are made ahead, in a quiet moment, and kept.
@@ -5424,6 +5444,7 @@
             }
             var one=function(b){
               if(born!==showKill) return Promise.resolve(null);
+              wakeMean(b);
               return Promise.resolve(runTool(b.name, b.input)).then(function(out){
                 inpOf[b.name]=b.input||{};
                 if(cfg.truth!==false && !hidden && out && !out.__image && !out.__images){
@@ -8772,6 +8793,7 @@
   // At the hour he chose the phone plays a piece of music he cut for himself. When he stops it, Atlas says good
   // morning: the weather in half a sentence and one sentence about the day. Nothing is said before he stops it.
   var hasMorning=inApp && !!window.NovaNative.morningSet;
+  (function(){ if(!hasMorning) return; var was=""; function tell(){ if(document.hidden) return; var s=morningState(); if(s.last===undefined || s.last===was) return; was=s.last; dbg("alarm","last "+String(s.last).replace(/\d{13}/g,function(x){ var d=new Date(+x); return d.toTimeString().slice(0,8); })+" waiting="+(s.once||[]).length+" daily="+!!s.on); } setTimeout(tell,9000); document.addEventListener("visibilitychange",function(){ if(!document.hidden) setTimeout(tell,2500); }); })();
   function morningState(){ try{ return JSON.parse(window.NovaNative.morningState()); }catch(e){ return {}; } }
   // While the music plays Atlas says good morning, the weather and the day, over it. The phone does that by itself
   // with the page closed, so the page hands it what it needs: the way to the home computer, the brain, his name, the place.
@@ -10006,10 +10028,26 @@
       return true;
     }
     // show a symbol on the core for a few seconds; false when it cannot be drawn
+    function shapeSea(sym){
+      var word=!/\p{Extended_Pictographic}/u.test(sym) && sym.length>1, Z=168, M=16384, c=document.createElement("canvas"), g, x, y, o, i; c.width=c.height=Z; g=c.getContext("2d",{ willReadFrequently:true }); g.textAlign="center"; g.textBaseline="middle"; g.fillStyle=word ? "#8fe2ff" : "#fff";
+      if(word){ var fs0=Math.round(Z*.5), F="px 'Orbitron','Segoe UI','Arial Black',sans-serif"; g.font="900 "+fs0+F; var mw=g.measureText(sym).width; if(mw>Z*.94){ fs0=Math.max(10,Math.floor(fs0*Z*.94/mw)); g.font="900 "+fs0+F; } g.fillText(sym,Z/2,Z/2); }
+      else { g.font=Math.round(Z*.76)+"px 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol',sans-serif"; g.fillText(sym,Z/2,Z/2+Z*.04); }
+      var d=g.getImageData(0,0,Z,Z).data, A=new Float32Array(Z*Z*4), w=new Float32Array(Z*Z), e=new Float32Array(Z*Z), x0=Z, x1=0, y0=Z, y1=0, sum=0;
+      for(i=0;i<d.length;i+=4){ var al=d[i+3]/255; A[i]=d[i]/255*al; A[i+1]=d[i+1]/255*al; A[i+2]=d[i+2]/255*al; A[i+3]=al; }
+      for(y=1;y<Z-1;y++) for(x=1;x<Z-1;x++){ o=y*Z+x; if(A[o*4+3]<.35) continue; var gr=0; for(i=0;i<4;i++){ var a=A[(o+1)*4+i]-A[(o-1)*4+i], b=A[(o+Z)*4+i]-A[(o-Z)*4+i]; gr=Math.max(gr,a*a+b*b); } e[o]=Math.min(1,Math.max(0,Math.sqrt(gr)-.10)*2.2); w[o]=.10+1.5*e[o]; sum+=w[o]; if(x<x0) x0=x; if(x>x1) x1=x; if(y<y0) y0=y; if(y>y1) y1=y; }
+      if(!(sum>30)) return null; var sp=Math.max(x1-x0,y1-y0)||1, mx=(x0+x1)/2, my=(y0+y1)/2, K=2.1/sp, P=new Float32Array(M*4), C=new Uint8Array(M*4), acc=0, k=0;
+      for(o=0;o<Z*Z && k<M;o++){ if(!w[o]) continue; acc+=w[o]; while(k<M && (k+.5)/M*sum<=acc){
+        P[k*4]=(o%Z-mx+Math.random()-.5)*K; P[k*4+1]=(my-Math.floor(o/Z)+Math.random()-.5)*K; P[k*4+3]=e[o];
+        var r=A[o*4]/A[o*4+3], gg=A[o*4+1]/A[o*4+3], bb=A[o*4+2]/A[o*4+3], l=.3*r+.59*gg+.11*bb, up=l<.42 ? .42-l : 0; r=r*r+up*.45; gg=gg*gg+up*.62; bb=bb*bb+up*.95;                        // dark parts become blue light, never a hole
+        C[k*4]=Math.min(255,r*255); C[k*4+1]=Math.min(255,gg*255); C[k*4+2]=Math.min(255,bb*255); C[k*4+3]=255; k++; } }
+      while(k<M && k>0){ P.copyWithin(k*4,(k-1)*4,k*4); C.copyWithin(k*4,(k-1)*4,k*4); k++; }
+      return { P:P, C:C, low:(y1-y0)*K/2, what:sym };
+    }
     window.coreShow=function(sym, ms){
       sym=String(sym||"").trim(); if(!sym || reduce) return false;
       var ok=false; try{ ok=shapeOf(sym); }catch(e){ ok=false; }
       if(!ok) return false;
+      if(sea.wanted()) try{ sea.picture(shapeSea(sym)); }catch(e){ sea.picture(null); try{ dbg("core-sea","no picture "+String(e && e.message||e).slice(0,120)); }catch(x){} }
       face.goal=1; face.on=true; face.what=sym; face.until=time+Math.max(2, (ms||4200)/1000);
       return true;
     };
@@ -10208,7 +10246,7 @@
 precision highp float;precision highp int;
 uniform vec2 uRes;uniform float uT,uV,uLo,uHi,uSp,uFl,uHz,uB,uFs;uniform float uVh[24];uniform vec4 uW[3];uniform vec2 uTr;
 float uI,uL,uK,uS,uE,front;
-void setW(float late){vec4 w=mix(mix(uW[0],uW[1],smoothstep(0.,.75,uTr.x-late)),uW[2],smoothstep(0.,.75,uTr.y-late));uI=w.x;uL=w.y;uK=w.z;uS=w.w;uE=dot(w,vec4(0.,.5,.8,.7));float q=(uTr.y-late-.30)*4.5;front=uFs*exp(-q*q)*exp(-max(uTr.y,0.)*.9);}uniform vec2 uLook;uniform vec4 uFg;uniform vec3 uC,uTint;uniform float uDay,uBall;
+void setW(float late){vec4 w=mix(mix(uW[0],uW[1],smoothstep(0.,.75,uTr.x-late)),uW[2],smoothstep(0.,.75,uTr.y-late));uI=w.x;uL=w.y;uK=w.z;uS=w.w;uE=dot(w,vec4(0.,.5,.8,.7));float q=(uTr.y-late-.30)*4.5;front=uFs*exp(-q*q)*exp(-max(uTr.y,0.)*.9);}uniform vec2 uLook;uniform vec4 uFg;uniform vec3 uC,uTint;uniform float uDay,uBall,uPm;
 const vec3 P[6]=vec3[6](vec3(.96,.72,.28),vec3(.18,.84,.76),vec3(.22,.68,1.),vec3(1.,.38,.26),vec3(.88,.26,.66),vec3(.28,.42,1.));
 vec3 pal(float u){u=fract(u)*6.;int i=int(u);vec3 c=mix(P[i],P[(i+1)%6],smoothstep(0.,1.,fract(u)));return c*c;}
 float vh(float x){x=clamp(x,0.,22.);int i=int(x);return mix(uVh[i],uVh[i+1],fract(x));}
@@ -10227,7 +10265,7 @@ vec4 nd(vec3 x){vec3 i=floor(x),f=fract(x),u=f*f*f*(f*(f*6.-15.)+10.),du=30.*f*f
       var QUAD=`#version 300 es
 out vec2 uv;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);uv=p*.5+.5;gl_Position=vec4(p,0,1);}`;
       var SILK=COMMON+`
-uniform float uN,uMode,uMir,uPx;out vec4 vC;
+uniform float uN,uMode,uMir,uPx;uniform vec3 uPic;uniform highp sampler2D uPp,uPq;uniform sampler2D uPc,uPd;out vec4 vC;
 void main(){setW(0.);
  float id=float(gl_VertexID),y=1.-2.*(id+.5)/uN,q=sqrt(1.-y*y),a=id*2.399963229728653;
  vec3 d=vec3(cos(a)*q,y,sin(a)*q),p=d;float r1=h11(id*.371+1.),r2=h11(id*.173+9.),r3=h11(id*.617+4.),T=uT;
@@ -10256,7 +10294,12 @@ if(now<.5)rad=uB<0.?rad*(1.+uB*.42):r1>.70?mix(rad,1.06+.62*uB+.05*r2,smoothstep
  p*=rad;
  float s=uSp+uLook.x+uK*1.1*sin(p.y*2.6+T*.9);p.xz=rot(s)*p.xz;p.yz=rot(.28+uLook.y)*p.yz;
  float f=3.2/max(3.2-p.z,.5),z=clamp(p.z*.5+.5,0.,1.6);
- vec2 o=p.xy*f*uC.z;o+=uC.xy*vec2(1,1);
+ vec2 o=p.xy*f*uC.z;o+=uC.xy*vec2(1,1);float pk=0.,ped=0.,al0=al;vec3 pcl=vec3(0);
+ if(uPic.x>.001&&r3<.955){pk=smoothstep(0.,1.,uPic.x*1.5-r1*.5);int pi0=int((id+.5)/uN*16384.);ivec2 pj=ivec2(pi0&127,pi0>>7);
+  vec4 a0=texelFetch(uPp,pj,0),c0=texelFetch(uPc,pj,0);float pm=smoothstep(0.,1.,uPic.y*1.4-r2*.4);if(pm<1.){a0=mix(texelFetch(uPq,pj,0),a0,pm);c0=mix(texelFetch(uPd,pj,0),c0,pm);}
+  ped=a0.w;vec3 g3=vec3(a0.xy+(vec2(r1,h11(id*.291+2.))-.5)*.007,(r2-.5)*.12);
+  g3.xy+=.010*vec2(sin(g3.y*9.+T*1.7+r1*2.),sin(g3.x*8.-T*1.4+r2*2.));g3*=1.+uS*uLo*.07;float ya=.34*sin(T*.8)+uLook.x*.6;g3.xz=rot(ya)*g3.xz;
+  float pf=3.2/(3.2-g3.z);vec2 po=g3.xy*pf*uC.z+uC.xy+vec2(0.,uC.z*uPic.z);vec2 sw=po-o;o=mix(o,po,pk)+vec2(-sw.y,sw.x)*sin(pk*3.14159)*.16*(r2-.3);pcl=c0.rgb;z=mix(z,.72,pk);}
  if(uMir>.5){float hy=uHz;o.y=2.*hy-o.y;o.y=hy+(o.y-hy)*.8;o.x+=sin(o.y*38.+T*2.)*.018*(.25+1.2*uE+3.*uV);al*=mix(.16,.34,uI);}
  if(uMir<.5&&uFg.z>.01){vec2 fg=uFg.xy-o;o+=fg*exp(-dot(fg,fg)/(uC.z*uC.z*.34))*uFg.z*.45*(.3+.7*z);}
  vec2 asp=uRes/min(uRes.x,uRes.y);
@@ -10265,10 +10308,11 @@ if(now<.5)rad=uB<0.?rad*(1.+uB*.42):r1>.70?mix(rad,1.06+.62*uB+.05*r2,smoothstep
  float sz=(now>.5?3.0+3.5*z:1.05+1.25*z+.8*thread)*uPx,blur=coc*1.5*uPx*step(.82,r1);
  float tot=sz+blur;float e=now>.5?.85:.20+.62*thread;
  al*=e*(.16+1.05*z*z+wave*1.1)*(1.+.7*uE+1.1*max(uB,0.)+1.6*max(-uB,0.)+.8*front)*mix(1.,.42+.10*sin(T*.9),uI*(1.-now))*pow(sz/tot,1.6);
+ if(pk>0.){float tw=.75+.25*sin(T*(1.4+2.*r1)+r2*40.),run=1.+.9*pow(.5+.5*sin(o.x*9./uC.z-T*2.6),8.);al=mix(al,(uMir>.5?al/max(al0,.001)*0.+.30:1.)*tw*run*mix(.085,.50,ped)*sqrt(38000./uN)*(1.+.5*uS*uV),pk);tot=mix(tot,(1.15+.8*ped)*uPx*1.15,pk);}
  float px=max(tot,1.4);al*=min(1.,tot*tot/(px*px));
  gl_PointSize=px;gl_Position=vec4(o/asp,0,1);
  col=mix(col,vec3(1.,.93,.84)*dot(col,vec3(.5))*1.8,thread*.22);
- vC=vec4((now>.5?col:grade(col))*al*(1.+1.5*uDay),1.);
+ vC=vec4((now>.5?col:mix(grade(col),pcl,pk))*al*(1.+1.5*uDay),1.);
 }`;
       var DOT=`#version 300 es
 precision mediump float;in vec4 vC;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;o=vec4(vC.rgb*(1.-smoothstep(.35,1.,d)),1);}`;
@@ -10296,9 +10340,9 @@ void main(){
       var SKY=COMMON+FR+`
 uniform float uMode;void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp,c=q-uC.xy;float r=length(c)/uC.z;setW(length(c)*.5);
  vec3 k=grade(pal(.45+uT*.008+c.y*.10))*.020*exp(-r*.9)*(1.+2.*uV*uS);
- {float an=nd(vec3(c/uC.z*.9,uT*.16)).x,br=.86+.14*sin(uT*.8);float a=exp(-max(r-.62+an*.55,0.)*1.75)*smoothstep(3.4,1.2,r)*mix(1.,mix(.03,1.,smoothstep(.90,1.16,r)),uBall);k+=grade(mix(pal(.46+an*.25+uT*.008),pal(.66),smoothstep(.8,2.,r)))*a*br*(.30*uI+.17*uL+.10*uK+uS*(.09+.12*uV));}      // the aura: light around the ball, breathing, no rays
+ {float an=nd(vec3(c/uC.z*.9,uT*.16)).x,br=.86+.14*sin(uT*.8);float a=exp(-max(r-.62+an*.55,0.)*1.75)*smoothstep(3.4,1.2,r)*mix(1.,mix(.03,1.,smoothstep(.90-.85*uPm,1.16+.75*uPm,r)),uBall);k+=grade(mix(pal(.46+an*.25+uT*.008),pal(.66),smoothstep(.8,2.,r)))*a*br*(.30*uI+.17*uL+.10*uK+uS*(.09+.12*uV));}      // the aura: light around the ball, breathing, no rays
  if(uMode>1.5){float hy=uHz;k+=grade(vec3(.014,.030,.050))*(1.-.35*uS+.5*uS*uV+.5*uK)*exp(-abs(q.y-hy)*6.)*2.;
-  if(q.y>hy){float n=nd(vec3(q.x*1.3+uFl*.6,uFl,q.y*.3)).x,n2=nd(vec3(q.x*5.+n*3.,uFl*2.4,1.)).x;float b=(q.y-hy)-.35-n*.6;k+=mix(1.,mix(.22,1.,smoothstep(.86,1.14,r)),uBall)*grade(mix(pal(.2),pal(.72),smoothstep(0.,1.2,b+.4)))*smoothstep(-.05,.1,b)*exp(-max(b,0.)*2.4)*(.5+n2)*(.15*uI+.07*uL+.22*uK+uS*(.05+.24*uLo));
+  if(q.y>hy){float n=nd(vec3(q.x*1.3+uFl*.6,uFl,q.y*.3)).x,n2=nd(vec3(q.x*5.+n*3.,uFl*2.4,1.)).x;float b=(q.y-hy)-.35-n*.6;k+=mix(1.,mix(.22,1.,smoothstep(.86-.8*uPm,1.14+.75*uPm,r)),uBall)*grade(mix(pal(.2),pal(.72),smoothstep(0.,1.2,b+.4)))*smoothstep(-.05,.1,b)*exp(-max(b,0.)*2.4)*(.5+n2)*(.15*uI+.07*uL+.22*uK+uS*(.05+.24*uLo));
    k+=stars(normalize(vec3(q,1.6)))*.35*smoothstep(0.,.5,q.y-hy);}}
  else k+=stars(normalize(vec3(q+uLook*.12,2.)))*.16;
  o=vec4(k,1);}`;
@@ -10417,7 +10461,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
  }else c=texture(sf,uv).rgb;
  if(uOld>.5){if(dy>0.)c=mix(c,uHor*.85,exp(-abs(dy)*26.)*.35);}else if(dy>0.)c=mix(c,texture(sk,vec2(uv.x,(hy+.02)/asp.y*.5+.5)).rgb,exp(-dy*30.)*.7);
  // the ball is a darker glass, so its light stays readable at noon
- float bd=length(q-uC.xy)/uC.z;if(dy>0.){float k=smoothstep(1.06,.80,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(.25+.66*uDay));}
+ float bd=length(q-uC.xy)/uC.z;if(dy>0.){float k=smoothstep(1.06+.75*uPm,.80-.6*uPm,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(.25+.66*uDay));}
  
  o=vec4(c,1);}`;
       var SILKW=SILK.replace(COMMON,function(){ return COMMON+WAVE; }).replace("uniform float uN,uMode,uMir,uPx;","uniform float uN,uMode,uMir,uPx,uOld;").replace(/ if\(uMir>\.5\)\{float hy=uHz;[^\n]*/,function(){ return ` if(uMir>.5){float hy=uHz;o.y=2.*hy-o.y;o.y=hy+(o.y-hy)*.8;if(uOld>.5)o.x+=sin(o.y*38.+T*2.)*.018*(.25+1.2*uE+3.*uV);else{float wz=min(.966/max(hy-o.y,.03),24.);vec3 sl=slope(vec2(o.x*wz*.667,wz),5,.02*wz);o.x+=sl.x*.40;o.y+=sl.y*.30;al*=clamp(.55+sl.y*3.5,.04,1.9)*1.25;}al*=mix(.16,.34,uI)*(1.-.5*uS-.4*uL);}`; });
@@ -10434,8 +10478,8 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
  float li=clamp(.42+(n-n2)*3.2,0.,1.);li*=mix(1.,.62,smoothstep(.55,.95,n)*uCov);
  vec3 k=mix(uClD,uClL,li)+sun*(1.-a*.55)*li*1.2;k=mix(mix(uHor,uMid,.4),k,smoothstep(.05,.5,dy)*.75+.25);c=mix(c,k,a);
  float nn=nd(vec3(q.x*1.3+uFl*.6,uFl,q.y*.3)).x,m=nd(vec3(q.x*5.+nn*3.,uFl*2.4,1.)).x,b=dy-.35-nn*.6;
- vec2 ac=q-uC.xy;float r=length(ac)/uC.z,an=nd(vec3(ac/uC.z*.9,uT*.16)).x,br=.86+.14*sin(uT*.8);float au=exp(-max(r-.62+an*.55,0.)*1.75)*smoothstep(3.4,1.2,r)*mix(1.,mix(.03,1.,smoothstep(.90,1.16,r)),uBall);c+=grade(mix(pal(.46+an*.25+uT*.008),pal(.66),smoothstep(.8,2.,r)))*au*br*(.30*uI+.17*uL+.10*uK+uS*(.09+.12*uV))*mix(1.,.45,uDay);
- c+=mix(1.,mix(.22,1.,smoothstep(.86,1.14,r)),uBall)*grade(mix(pal(.2),pal(.72),smoothstep(0.,1.2,b+.4)))*smoothstep(-.05,.1,b)*exp(-max(b,0.)*2.4)*(.5+m)*(.12*uI+.07*uL+.22*uK+uS*(.05+.22*uLo))*mix(.35,1.,uNight);
+ vec2 ac=q-uC.xy;float r=length(ac)/uC.z,an=nd(vec3(ac/uC.z*.9,uT*.16)).x,br=.86+.14*sin(uT*.8);float au=exp(-max(r-.62+an*.55,0.)*1.75)*smoothstep(3.4,1.2,r)*mix(1.,mix(.03,1.,smoothstep(.90-.85*uPm,1.16+.75*uPm,r)),uBall);c+=grade(mix(pal(.46+an*.25+uT*.008),pal(.66),smoothstep(.8,2.,r)))*au*br*(.30*uI+.17*uL+.10*uK+uS*(.09+.12*uV))*mix(1.,.45,uDay);
+ c+=mix(1.,mix(.22,1.,smoothstep(.86-.8*uPm,1.14+.75*uPm,r)),uBall)*grade(mix(pal(.2),pal(.72),smoothstep(0.,1.2,b+.4)))*smoothstep(-.05,.1,b)*exp(-max(b,0.)*2.4)*(.5+m)*(.12*uI+.07*uL+.22*uK+uS*(.05+.22*uLo))*mix(.35,1.,uNight);
  c+=grade(vec3(.014,.030,.050))*(.5*uI+1.6*uL+1.4*uK+uS*(.6+.8*uV))*exp(-dy*5.)*2.*(1.+.5*uDay);
  o=vec4(c,a);}`;
       var WATER=FB+`uniform sampler2D sk;
@@ -10459,7 +10503,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
   c*=mix(1.,.40,smoothstep(.15,1.05,-dy));}
  c=mix(c,uHor*.85,exp(-abs(dy)*26.)*.35);
  // the ball is a darker glass, so its light stays readable at noon
- float bd=length(q-uC.xy)/uC.z;if(dy>0.){float k=smoothstep(1.06,.80,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(.25+.66*uDay));}
+ float bd=length(q-uC.xy)/uC.z;if(dy>0.){float k=smoothstep(1.06+.75*uPm,.80-.6*uPm,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(.25+.66*uDay));}
  else{float k=smoothstep(1.1,.6,length((q-vec2(uC.x,hy-(uC.y-hy)*.8))*vec2(1.,1.25))/uC.z);c*=1.-.45*k*uDay*uBall;}
  o=vec4(c,1);}`;
       var RAIN=FB+`void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float a=0.;for(int i=0;i<3;i++){float f=float(i),s=13.+11.*f;vec2 p=vec2(q.x+q.y*.07,q.y)*vec2(s,1.1+.5*f);float cx=floor(p.x),h=h2(vec2(cx,f*7.));p.y+=uT*(3.4+1.2*h)+h*17.;float r=h2(vec2(cx,floor(p.y))+f*3.);float y=fract(p.y),x=abs(fract(p.x)-.5-(r-.5)*.5);a+=step(.62,r)*smoothstep(.055+.02*f,0.,x)*smoothstep(0.,.10,y)*smoothstep(.34,.12,y)*(.5-.11*f);}
@@ -10492,7 +10536,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       }
       function bind(x, n){ gl.activeTexture(gl.TEXTURE0+n); gl.bindTexture(gl.TEXTURE_2D,x.t); }
       function into(x){ gl.bindFramebuffer(gl.FRAMEBUFFER,x ? x.f : null); gl.viewport(0,0,x ? x.w : W,x ? x.h : H); }
-      function common(g){ var u=g.u, E=.5*A[1]+.8*A[2]+.7*A[3]; gl.useProgram(g.p); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uT,T); gl.uniform1f(u.uV,V); gl.uniform1f(u.uLo,Lo); gl.uniform4fv(u.uW,[].concat(W3[0],W3[1],W3[2])); gl.uniform2fv(u.uTr,tr); gl.uniform1f(u.uB,bv()); gl.uniform1f(u.uFs,fsn); gl.uniform1f(u.uSp,sp); gl.uniform1f(u.uFl,fl); gl.uniform1f(u.uHz,hz); gl.uniform1fv(u.uVh,vh); gl.uniform2f(u.uLook,seaLook[0],seaLook[1]); gl.uniform3f(u.uC,cx.x,cx.y,cx.z); gl.uniform4fv(u.uFg,fg); gl.uniform3fv(u.uTint,SK ? SK.tint : NT); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform1f(u.uBall,ball); return u; }
+      function common(g){ var u=g.u, E=.5*A[1]+.8*A[2]+.7*A[3]; gl.useProgram(g.p); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uT,T); gl.uniform1f(u.uV,V); gl.uniform1f(u.uLo,Lo); gl.uniform4fv(u.uW,[].concat(W3[0],W3[1],W3[2])); gl.uniform2fv(u.uTr,tr); gl.uniform1f(u.uB,bv()); gl.uniform1f(u.uFs,fsn); gl.uniform1f(u.uSp,sp); gl.uniform1f(u.uFl,fl); gl.uniform1f(u.uHz,hz); gl.uniform1fv(u.uVh,vh); gl.uniform2f(u.uLook,seaLook[0],seaLook[1]); gl.uniform3f(u.uC,cx.x,cx.y,cx.z); gl.uniform4fv(u.uFg,fg); gl.uniform3fv(u.uTint,SK ? SK.tint : NT); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform1f(u.uBall,ball); gl.uniform1f(u.uPm,pcs.m); return u; }
       var NT=[.16,.62,1.25], SK=null, air=null, skyOff=false, hs=-1, cov=.24, rain=0, gray=0, sun=null;
       var KT=[[-15,[.0015,.003,.011],[.003,.009,.024],[.009,.027,.056],[0,0,0],[.016,.026,.044],[.004,.007,.014],[.001,.004,.010]],
 [-8,[.003,.007,.034],[.010,.016,.070],[.075,.040,.115],[.45,.12,.20],[.055,.034,.095],[.010,.012,.032],[.0015,.005,.016]],
@@ -10522,7 +10566,22 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
         gl.uniform1f(u.uCov,cov); gl.uniform1f(u.uRain,rain); gl.uniform1f(u.uNight,SK.night); gl.uniform1f(u.uLow,SK.low);
       }
       function skyMake(){ if(G.air) return true; try{ var a=prog(QUAD,AIR), b=prog(QUAD,WATER), c=prog(QUAD,RAIN); G.air=a; G.water=b; G.rain=c; dbg("core-sea","sky on hour="+(cfg.skyHour===true ? 1 : 0)+" weather="+(cfg.skyWx===true ? 1 : 0)); return true; }catch(e){ skyOff=true; SK=null; document.body.classList.remove("skyday"); try{ dbg("core-sea","no sky "+String(e && e.message||e).slice(0,160)); }catch(x){} return false; } }
-      var seaLook=[0,0];
+      var seaLook=[0,0], pcs={ next:null, a:null, b:null, m:0, mix:1, low:1 };
+      function picTex(p){
+        var r=[0,1].map(function(i){ var x=gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D,x); gl.texStorage2D(gl.TEXTURE_2D,1,i ? gl.RGBA8 : gl.RGBA32F,128,128); [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(function(q){ gl.texParameteri(gl.TEXTURE_2D,q[0],q[1]); }); gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,128,128,gl.RGBA,i ? gl.UNSIGNED_BYTE : gl.FLOAT,i ? p.C : p.P); return x; });
+        return { p:r[0], c:r[1], low:p.low };
+      }
+      function picDrop(x){ if(x && gl && !gl.isContextLost()){ gl.deleteTexture(x.p); gl.deleteTexture(x.c); } }
+      // another picture while one is showing: the light flows from the one to the other
+      function picStep(dt, want){
+        if(pcs.next){ var old=pcs.b; pcs.b=pcs.m>.15 ? pcs.a : null; if(old!==pcs.b) picDrop(old); if(pcs.a && pcs.a!==pcs.b) picDrop(pcs.a); pcs.a=picTex(pcs.next); pcs.next=null; pcs.mix=pcs.b ? 0 : 1; if(!pcs.b) pcs.low=pcs.a.low; }
+        pcs.m=pcs.a ? want : 0; pcs.mix=Math.min(1,pcs.mix+dt/.8); if(pcs.a) pcs.low+=(pcs.a.low-pcs.low)*(1-Math.exp(-dt*5));
+        if(pcs.b && pcs.mix>=1){ picDrop(pcs.b); pcs.b=null; } if(pcs.a && !(want>0)){ picDrop(pcs.a); pcs.a=null; }
+      }
+      function picPut(u){
+        var on1=pcs.a && pcs.m>.001, R=cx.z||.4, lift=Math.max(0,(hz-cx.y)/R+pcs.low+.10);                                  // it stands on the water, it does not sink in it
+        gl.uniform3f(u.uPic,on1 ? pcs.m : 0,pcs.mix,Math.min(.6,lift)); [["uPp",7,"a","p"],["uPc",8,"a","c"],["uPq",9,"b","p"],["uPd",10,"b","c"]].forEach(function(q){ gl.uniform1i(u[q[0]],q[1]); if(on1){ gl.activeTexture(gl.TEXTURE0+q[1]); gl.bindTexture(gl.TEXTURE_2D,(pcs[q[2]] || pcs.a)[q[3]]); } }); gl.activeTexture(gl.TEXTURE0);
+      }
       function paint(){
         var n=levels()[lv][1], N=Math.round(n*.5), S2=Math.round(n*.8), px=Math.min(W,H)/760, u, i; function tri(){ gl.drawArrays(gl.TRIANGLES,0,3); }
         gl.disable(gl.BLEND);
@@ -10533,7 +10592,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
           } else { into(tex[0]); u=common(G.water); skyPut(u); bind(air,0); gl.uniform1i(u.sk,0); tri(); } }
         else { into(tex[0]); u=common(G.sky); gl.uniform1f(u.uMode,2); tri(); } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
         if(WT) S2=Math.round(n*.34); u=common(WT ? G.seaw : G.sea); gl.uniform1f(u.uN,S2); gl.uniform1f(u.uPx,WT ? px : px*Math.max(1,Math.sqrt((lite() ? 60800 : 120000)/S2))); gl.uniform3fv(u.uDp,drops[0].concat(drops[1],drops[2])); gl.drawArrays(gl.POINTS,0,S2);
-        if(ball>0){ var kz=cx.z, ky=cx.y; cx.z*=.3+.7*ball; cx.y-=(1-ball)*(cx.y-hz+cx.z*1.3); u=common(WT ? G.silkw : G.silk); if(WT) gl.uniform1f(u.uOld,0); gl.uniform1f(u.uN,N); gl.uniform1f(u.uMode,0); gl.uniform1f(u.uPx,px*.85*Math.max(1,Math.sqrt(70000/N))*Math.min(1,.55+cx.z)); gl.uniform1f(u.uMir,1); gl.drawArrays(gl.POINTS,0,N); gl.uniform1f(u.uMir,0); gl.drawArrays(gl.POINTS,0,N); cx.z=kz; cx.y=ky; } if(SK && rain>.02 && G.rain){ u=common(G.rain); skyPut(u); tri(); } gl.disable(gl.BLEND);
+        if(ball>0){ var kz=cx.z, ky=cx.y; cx.z*=.3+.7*ball; cx.y-=(1-ball)*(cx.y-hz+cx.z*1.3); u=common(WT ? G.silkw : G.silk); picPut(u); if(WT) gl.uniform1f(u.uOld,0); gl.uniform1f(u.uN,N); gl.uniform1f(u.uMode,0); gl.uniform1f(u.uPx,px*.85*Math.max(1,Math.sqrt(70000/N))*Math.min(1,.55+cx.z)); gl.uniform1f(u.uMir,1); gl.drawArrays(gl.POINTS,0,N); gl.uniform1f(u.uMir,0); gl.drawArrays(gl.POINTS,0,N); cx.z=kz; cx.y=ky; } if(SK && rain>.02 && G.rain){ u=common(G.rain); skyPut(u); tri(); } gl.disable(gl.BLEND);
         gl.useProgram(G.down.p); gl.uniform1i(G.down.u.s,0); for(i=1;i<=LV;i++){ into(tex[i]); bind(tex[i-1],0); gl.uniform2f(G.down.u.px,1/tex[i-1].w,1/tex[i-1].h); gl.uniform1f(G.down.u.th,i===1 ? .6 : 0); tri(); }
         gl.useProgram(G.up.p); gl.uniform1i(G.up.u.s,0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); for(i=LV;i>1;i--){ into(tex[i-1]); bind(tex[i],0); gl.uniform2f(G.up.u.px,1/tex[i].w,1/tex[i].h); tri(); } gl.disable(gl.BLEND);
         into(null); var gg=gn && G.glass ? G.glass : G.end; gl.useProgram(gg.p); u=gg.u; bind(tex[4],2); gl.uniform1i(u.b2,2); gl.uniform2f(u.uCalm,qt[0],qt[1]); if(gg===G.glass){ gl.uniform1i(u.uCnt,gn); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform4fv(u.uQ,gq); gl.uniform1fv(u.uOn,gon); gl.uniform1fv(u.uHot,gho); gl.uniform1fv(u.uTail,gta); gl.uniform3fv(u.uTint,tint); gl.uniform1f(u.uRad,22*W/window.innerWidth); gl.uniform1f(u.uFrost,window.glassFrost ? window.glassFrost() : .3); gl.uniform3f(u.uC,cx.x,cx.y,cx.z); } gl.uniform1f(u.uGlow,.12-.075*(SK ? SK.day : 0)); bind(tex[0],0); bind(tex[2],1); gl.uniform1i(u.s,0); gl.uniform1i(u.b,1); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uHz,hz); gl.uniform1f(u.uDim,dim); gl.uniform1f(u.uFade,fade); tri();
@@ -10578,11 +10637,12 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       return {
         wanted:function(){ return cfg.coreSea===true && cfg.coreDots!==false; },
         on:function(){ return on; }, n:function(){ return levels()[lv][1]; }, glass:function(){ return on && !!(G && G.glass) && cfg.seaGlass!==false; }, panes:function(){ return { n:gn, q:Array.from(gq), on:Array.from(gon), hot:Array.from(gho), ball:ball, busy:gBusy }; },
-        calm:function(){ return on && !gBusy && ball>.98 && seen==="idle" && rst>4 && burst>3; }, look:function(){ return { state:seen, A:A.slice(), V:V, hz:hz, c:[cx.x,cx.y,cx.z], fade:fade, lv:lv, off:off }; },
+        picture:function(p){ pcs.next=p || null; if(!p){ pcs.gone=true; } else pcs.gone=false; }, pictured:function(){ return !pcs.gone && !!(pcs.a || pcs.next); }, pic:function(){ return { m:pcs.m, mix:pcs.mix, a:!!pcs.a, b:!!pcs.b }; },
+        calm:function(){ return on && !gBusy && !pcs.a && ball>.98 && seen==="idle" && rst>4 && burst>3; }, look:function(){ return { state:seen, A:A.slice(), V:V, hz:hz, c:[cx.x,cx.y,cx.z], fade:fade, lv:lv, off:off }; },
         wet:function(){ return !!(SK && G && G.surf && wet()); }, sky:function(){ return SK ? { hour:hs, al:SK.al, day:SK.day, night:SK.night, cov:cov, rain:rain } : null; }, stop:function(){ show(false); document.body.classList.remove("skyday"); if(off!=="lost") off=off==="slow" ? "" : off; lv=0; },
         draw:function(dt, s){
           if(off){ show(false); return false; }
-          try{ if(!gl && !make()) return false; if(gl.isContextLost()) return false; if(!G) build(); size(); step(dt,s); paint(); show(true); return true; }catch(e){ quit("error "+String(e && e.message||e).slice(0,160)); return false; }
+          try{ if(!gl && !make()) return false; if(gl.isContextLost()) return false; if(!G) build(); size(); step(dt,s); picStep(dt,s.pic||0); paint(); show(true); return true; }catch(e){ quit("error "+String(e && e.message||e).slice(0,160)); return false; }
         },
         // only a slow picture while he is really looking counts. At night Android itself slows the page (80 ms a picture), and that says nothing about the card.
         watch:function(gap, quiet){
@@ -10608,7 +10668,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       if(window.deskBump){ MB=Math.max(MB,window.deskBump*.5); window.deskBump*=Math.exp(-dt*3); if(window.deskBump<.01) window.deskBump=0; }
       sea.nap=(sea.nap||0)+(nap-(sea.nap||0))*(dt ? 1-Math.exp(-dt*(nap ? .6 : 2.4)) : 1);
       if(state==="listening" && window.NovaNative && window.NovaNative.micLevel) try{ hear=Number(window.NovaNative.micLevel()); if(!isFinite(hear)) hear=-1; }catch(e){ hear=-1; }
-      var ok=sea.draw(dt, { quiet:seaQuiet(), line:sea.line||0, board:board, state:state, mic:window.micState ? window.micState() : 0, talk:talk, low:two ? two[0] : -1, hear:hear, beat:MB, stage:!!(window.coreStage && Date.now()<window.coreStage), feel:fk, no:no, shake:fk==="no" ? Math.sin((fa-.25)*11)*fUp(.2,.45,1.9,2.3,fa) : 0, boom:boom, nap:sea.nap, sleep:!!window.coreSleep, rect:r, look:[look.x*.5,look.y*.25], finger:[finger.x-W/2,finger.y-H/2,finger.a], text:document.body.classList.contains("chat"), desk:document.body.classList.contains("desk") }); return ok && !mini;
+      var ok=sea.draw(dt, { pic:FE, quiet:seaQuiet(), line:sea.line||0, board:board, state:state, mic:window.micState ? window.micState() : 0, talk:talk, low:two ? two[0] : -1, hear:hear, beat:MB, stage:!!(window.coreStage && Date.now()<window.coreStage), feel:fk, no:no, shake:fk==="no" ? Math.sin((fa-.25)*11)*fUp(.2,.45,1.9,2.3,fa) : 0, boom:boom, nap:sea.nap, sleep:!!window.coreSleep, rect:r, look:[look.x*.5,look.y*.25], finger:[finger.x-W/2,finger.y-H/2,finger.a], text:document.body.classList.contains("chat"), desk:document.body.classList.contains("desk") }); return ok && !mini;
     }
     function dotsDraw(dt, state, talk, A, beatUp){
       if(window.deskBump){ beatUp=Math.max(beatUp,window.deskBump); window.deskBump*=Math.exp(-dt*3); if(window.deskBump<.01) window.deskBump=0; }
@@ -10757,7 +10817,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       ctx.globalCompositeOperation="lighter";
       ctx.lineCap="round";
       var SEA_ON=false; if(sea.wanted()) SEA_ON=seaDraw(dt, state, talk, MB, FE); else sea.stop(); if(SEA_ON) dense.used=false;
-      if(SEA_ON && FE===0){ ctx.globalAlpha=1; ctx.globalCompositeOperation="source-over"; return; }
+      if(SEA_ON && (FE===0 || sea.pictured())){ ctx.globalAlpha=1; ctx.globalCompositeOperation="source-over"; return; }
       if(!SEA_ON && DM>0 && FE<1){ dotsDraw(dt, state, talk, DM*(1-FE), MB); if(DM===1 && FE===0){ ctx.globalAlpha=1; ctx.globalCompositeOperation="source-over"; return; } ctx.lineCap="round"; }
 
       // halo and a nucleus that wanders off-centre and swells unevenly
