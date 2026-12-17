@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v259" />
+<meta name="jervis-build" content="v261" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -101,6 +101,11 @@
   body.glass.fxph #fxFocus:not([hidden]){inset:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));border-radius:22px;padding:12px 14px 24px;background:rgb(2 11 20/.20);scrollbar-width:none;text-shadow:0 1px 4px rgb(1 8 14/.85)} body.glass.fxph #fxFocus::-webkit-scrollbar{display:none}
   body.glass.fxph .ffh{top:-12px;margin:-12px -14px 12px;padding:12px 16px 12px;background:linear-gradient(rgb(5 25 39/.97) 78%,rgb(5 25 39/0));border-radius:22px 22px 0 0} body.glass.fxmini .core{top:calc(env(safe-area-inset-top) + 17px)} body.glass.fxph #fxFocus .phrow{background:rgb(120 205 245/.10);box-shadow:inset 0 1px 0 rgb(210 242 255/.20),inset 0 0 0 1px rgb(140 225 255/.10)}
   body.glass :is(header,main .center>:not(.stage)){transition:opacity .35s} body.glass.fxph header,body.glass.fxph main .center>:not(.stage),body.glass.fxph .stage>:not(.core),body.glass.fxph .waiting{opacity:0!important;pointer-events:none}
+  body.sea .hud-frame{display:none} body.glass.sea:not(.desk) .ticker{background:none;border-radius:0} body.glass.sea:not(.desk) .ticker .tile{background:none;border:0!important;text-shadow:0 0 5px #01060c,0 0 12px #01060c,0 1px 2px #01060c} body.glass:not(.desk) .ticker .tile i{color:#e3f1fa}
+  body.glass:not(.desk) main .center>:is(.waiting,.ownline){background:rgb(2 11 20/.20)!important;border:0!important;box-shadow:none!important;border-radius:22px;width:min(736px,calc(100% - 20px));margin-top:10px;overflow:hidden;text-shadow:0 1px 4px rgb(1 8 14/.9)} body.glass:not(.desk) main .center>.ownline{margin-bottom:0;padding:14px 18px} body.glass:not(.desk) .waiting .whead{padding:14px 18px} body.glass:not(.desk) .waiting .wp{padding:12px 18px;border-color:rgb(190 230 255/.12)} body.glass:not(.desk) .waiting .wbody{border-color:rgb(190 230 255/.14)} body.glass:not(.desk) .waiting.fresh{box-shadow:inset 0 0 0 1px rgb(255 179 71/.6)!important} body.glass:not(.desk) .waiting .whead span,body.glass:not(.desk) .waiting :is(.wt,.wn i,.rwhy){color:#bdd5e0}
+  body.glass:not(.desk) :is(.msgmenu button,.rund button,.chips .chip){border:0!important;border-radius:20px;clip-path:none!important;background:rgb(140 215 250/.15);color:#eaf6fc} body.glass:not(.desk) .msgmenu button.on{background:var(--cyan);color:#04222c}
+  body.glass:not(.desk) .bar :is(.mic,.send,input){clip-path:none;border:0;background:none} body.glass:not(.desk) .bar :is(.mic,.send){border-radius:50%} body.glass:not(.desk) .bar .mic.live,body.glass:not(.desk) .bar .send.full{background:var(--cyan);color:#04222c} body.glass:not(.desk) .bar input{border-radius:20px;background:rgb(1 8 15/.34)} body.glass:not(.desk) .bar input:focus{background:rgb(1 8 15/.5);box-shadow:inset 0 0 0 1px rgb(88 214 255/.5)} body.glass:not(.desk) .bar input::placeholder{color:#bdd5e0}
+  body.glass:not(.desk) .hcard .hbody{clip-path:none!important;border:0!important;border-radius:18px;background:rgb(120 205 245/.11);box-shadow:inset 0 1px 0 rgb(210 242 255/.22)} body.glass:not(.desk) .meetbar.on{border-radius:20px}
   #sea{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none} body.sea #sea{display:block;animation:seain .8s ease both} @keyframes seain{from{opacity:0}} body.sea::before,body.sea .scan,body.sea.desk #dkSky{display:none!important}
   body.sea .status,body.sea .ticker,body.sea .log .msg{text-shadow:0 0 6px #01060c,0 1px 12px #01060c} body.sea .status{color:#e3f1fa} body.sea .ticker,body.sea .ticker span,body.sea.desk .log .msg{background:rgb(2 9 18/.62);border-radius:14px;padding-block:8px;padding-inline:16px} body.sea.desk .status{background:rgb(2 9 18/.6);border-radius:16px;padding:7px 18px;color:#e3f1fa} body.sea.desk .fb{background-color:rgb(3 14 26/.5)} body.sea .msg.you,body.sea .ticker .tile i{color:#d3e4ef} body.sea .ticker .tile{background:rgb(3 12 22/.5)} body.sea #log:not(.drawer):not(.bright) .msg.old1{opacity:.88} body.sea #log:not(.drawer):not(.bright) .msg.old2{opacity:.7}
   .core canvas{position:absolute;left:-22%;top:-22%;width:144%;height:144%;pointer-events:none}
@@ -6244,7 +6249,7 @@
     dbg("call", "missed");
     // once more, and only once, if nothing was done about it
     setTimeout(function(){
-      if(st.handled || nightOn()) return;
+      if(st.handled || nightOn() || spokeWith(who, st.t)) return;
       st.handled=true;
       var again=L("You have not called ","עוד לא חזרת ל")+who+L(" back.",".");
       noteLine("📞", again); say(again); push("call2"+m.id, again);
@@ -6503,6 +6508,35 @@
       ready=ready.filter(function(x){ return x.kind!=="wait" || on[x.key]; }); if(ready.length!==n0){ dbg("waiting", "answered left the card "+(n0-ready.length)); if(!ready.length) readyOpen=false; readyDraw(); }
     }, function(){});
   }
+  // ---- he talked with them: the message no longer waits ----
+  // Only answered calls of ten seconds and more, by phone or on WhatsApp. The numbers are compared here, and only one that already waits goes home.
+  var spokeBusy=false, spokeTold={};
+  function spokeList(from){ var N=window.NovaNative; try{ return N && N.talks ? JSON.parse(N.talks(String(from))) : null; }catch(e){ return null; } }
+  function spokeWith(who, from){ var r=spokeList(from); return !!(r && (r.list||[]).some(function(x){ return x.name && sameWho(x.name, who); })); }
+  function spokeLook(){
+    if(cfg.spokeClears===false || spokeBusy || convo || listening) return; var r=spokeList(Date.now()-14*864e5); if(!r) return;
+    if(r.state==="permission" && !document.hidden && !cfg.callsAsked && !onCall()){ cfg.callsAsked=Date.now(); save(); dbg("spoke","asking"); try{ window.NovaNative.talksAsk(); }catch(e){} }
+    var l=r.list||[]; if(!l.length) return;
+    // the messages on the phone's own screen go by the name
+    l.forEach(function(x){
+      if(!x.name) return; var before=function(m){ return sameWho(m.from, x.name) && (m.gotAt||0)<x.at; };
+      inbox.forEach(function(m){ if(before(m) && !m.answered && !m.self){ m.self="opened"; m.told=true; } }); waitQ=waitQ.filter(function(m){ return !before(m); });
+      var n=waiting.length; waiting=waiting.filter(function(w){ return !(sameWho(w.who, x.name) && ((w.m||{}).gotAt||0)<x.at); }); if(waiting.length!==n) waitDraw();
+    });
+    if(!stationOn()) return; spokeBusy=true;
+    station("/work/queue", { waiting:true }, 12000).then(function(d){
+      var out=[]; ((d && d.waiting)||[]).forEach(function(w){
+        var k=String(w.phone||"").replace(/\D/g,"").slice(-9), at=0; if(k.length<9) return;
+        l.forEach(function(x){ if((x.n||[]).indexOf(k)>=0 && x.at>at) at=x.at; }); if(at && spokeTold[k]!==at+"|"+(w.since||"")) out.push({ phone:k, at:at, s:w.since||"" });
+      });
+      if(!out.length) return;
+      return station("/work/queue", { spoke:out.map(function(x){ return { phone:x.phone, at:x.at }; }) }, 12000).then(function(a){
+        if(!a || !a.ok) return; out.forEach(function(x){ spokeTold[x.phone]=x.at+"|"+x.s; }); dbg("spoke","talked since, closed "+a.closed+" of "+out.length); if(!a.closed) return;
+        var gone={}; (a.phones||[]).forEach(function(p){ gone[p]=1; }); var Q=desk.d && desk.d.queue; if(Q && Array.isArray(Q.waiting_for_his_answer)){ Q.waiting_for_his_answer=Q.waiting_for_his_answer.filter(function(y){ return !gone[waitKey(y)]; }); deskDraw(); }
+      });
+    }).catch(function(){}).then(function(){ spokeBusy=false; });
+  }
+  if(window.NovaNative){ setTimeout(spokeLook, 20000); setInterval(spokeLook, 2*60000); document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(spokeLook, 2500); }); }
   function waitKey(x){ var p=String(x.phone||"").replace(/\D/g,"").slice(-9); return p.length<9 ? "n:"+x.name : p; }
   function readyGo(it){
     var url=actionLink("whatsapp", it.phone, it.text), went=false;
@@ -7163,9 +7197,8 @@
   function fxFull(k, b, small){
     var d=desk.d||{}, open=desk.show, nis=function(v){ return Math.round(v).toLocaleString("en-US")+" ₪"; }, add=function(r, t, c){ if(t){ var s=deskEl("span",c||"",t); s.dir="auto"; r.children[1].appendChild(s); } }, Ph=d.phone;
     if(k==="prom" && fx.p){
-      var U=fxUrgent(), uk={}, A=fx.p.aside||[]; U.forEach(function(x){ uk[fxPersonKey(x)]=1; }); var rest=fxByPerson(fxSure().filter(function(x){ return !uk[fxPersonKey(x)]; })); if(rest.length) fxSec(b,"עוד דברים פתוחים");
+      var U=fxUrgent(), uk={}; U.forEach(function(x){ uk[fxPersonKey(x)]=1; }); var rest=fxByPerson(fxSure().filter(function(x){ return !uk[fxPersonKey(x)]; })); if(rest.length) fxSec(b,"עוד דברים פתוחים");
       rest.forEach(function(l){ var x=l[0]; add(fxFace(fxRow(b, open ? x.name||x.phone||"משימה" : "לקוח", (open ? x.what : "דבר פתוח")+(l.length>1 ? ", "+fxMore(l.length-1) : ""), fxDue(x)||"בלי תאריך", "cy"),x.phone,x.name,x.key), open && x.said ? "כתבת ב-"+x.said_at+": ״"+x.said+"״" : ""); });
-      if(A.length) b.appendChild(deskEl("p","fnote", A.length===1 ? "אחת נדחתה או סומנה." : A.length+" נדחו או סומנו."));
     }
     if(k==="day"){
       var all=(Ph && Ph.events || []).filter(function(e){ return e.allDay; }), T=d.tasks||Ph && Ph.tasks||[], L=d.leads && d.leads.today||[], z=new Date(); z.setHours(0,0,0,0); var did=(Ph && Ph.did||[]).concat(deskDid()).filter(function(x){ return x.t>=z.getTime(); }).sort(function(p,q){ return q.t-p.t; });
@@ -7423,7 +7456,10 @@
   window.glassFrost=function(){ return deskOn() ? .10+.0042*win.alpha : .62; };
   window.glassPanes=function(){
     var L=[], f=fxId("fxFocus"), hid=document.body.classList.contains("fxf"), put=function(k, e, on, z, now){ var j=win.jobs.filter(function(x){ return x.sea && x.b===e; })[0]; L.push({ k:k, el:e, p:j ? j.p : -1, out:j ? j.out : false, on:on, z:z, now:now }); };
-    if(deskOn()) Object.keys(win.els).forEach(function(k, i){ if(win.els[k].isConnected) put(k, win.els[k], !hid, (+win.els[k].style.zIndex||0)*20+i); }); if(f && !f.hidden) put("focus", f, true, 1e6, true); return L;
+    if(deskOn()) Object.keys(win.els).forEach(function(k, i){ if(win.els[k].isConnected) put(k, win.els[k], !hid, (+win.els[k].style.zIndex||0)*20+i); }); if(f && !f.hidden) put("focus", f, true, 1e6, true);
+    if(!deskOn()) document.querySelectorAll("main .center>:is(.waiting,.ownline,.bar)").forEach(function(e, i){
+      if(!e.offsetWidth || !fx.ph && e.checkVisibility && !e.checkVisibility({ checkVisibilityCSS:true })) return; L.push({ k:"h"+(e.id||(e.classList.contains("bar") ? "bar" : "own")), el:e, p:-1, on:!fx.ph, z:i, pad:e.classList.contains("bar") ? 6 : 0 });
+    }); return L;
   };
   function seaStep(j, dt){ j.t+=dt; j.p=Math.max(0,Math.min(1,j.out ? 1-j.t/.85 : j.t/1.3)); var a=Math.max(0,Math.min(1,(j.p-.74)/.24)); j.b.style.opacity=(a*a*(3-2*a)).toFixed(3); return j.out ? j.p<=0 : j.p>=1; }
   function winPaint(dt){
@@ -7623,10 +7659,6 @@
         mr.appendChild(fxBtn(fx.may ? "הסתר" : "הצג","fp",function(){ fx.may=!fx.may; fxFocus(true); })); mr.appendChild(fxBtn(maybe.length===1 ? "סמן בוצע" : "סמן הכול בוצע","fp",function(){ fxAllDone(maybe,"done"); })); body.appendChild(mr);
         if(fx.may) fxByPerson(maybe).forEach(function(l){ var x=l[0]; if(l.length>1) body.appendChild(fxPersonRow(l)); else if(fx.form==="p"+x.id) body.appendChild(fxPromForm(x)); else body.appendChild(fxPromRow(x, true)); });
       }
-      var Z0=P.aside||[], Z=cfg.asideAll ? Z0 : Z0.filter(function(x){ return x.do==="later" || !x.at || Date.now()-x.at<2*864e5; }), Zold=Z0.length-Z.length;   // only the last two days; older marks stay saved (his complaint 15 Dec 2026)
-      if(!Z.length && Zold) sec("נדחו וסומנו");
-      if(Z.length){ sec("נדחו וסומנו"); Z.forEach(function(x){ var r=el("div","frow"); r.appendChild(el("span","",(x.name||x.phone ? (x.name||x.phone)+": " : "")+x.what+" ("+({ done:"בוצע", drop:"לא רלוונטי" }[x.do]||"נדחה ל-"+fxDay(x.until).replace(/^היום$/,"להיום"))+")")); r.appendChild(fxBtn("החזר","fp",function(){ fxMark(x,"back"); },"החזר: "+x.what)); body.appendChild(r); }); }
-      if(Zold) body.appendChild(el("p","fnote",Zold===1 ? "עוד אחד ישן יותר שמור, לא מוצג." : "עוד "+Zold+" ישנים יותר שמורים, לא מוצגים."));
       var e=say("נקרא "+(P.read_at ? "ב-"+P.read_at : "עוד לא")+" מהשיחות הפרטיות של 14 הימים האחרונים"+(P.app_read_at ? " ומהמשימות באפליקציית הלידים" : "")+". הקלטות וקבוצות לא נקראות."); e.style.marginTop="22px";
     }
     if(k==="msg"){
@@ -10127,17 +10159,17 @@ void main(){vec3 c=g(vec2(0))*.25+(g(vec2(1,1))+g(vec2(-1,1))+g(vec2(1,-1))+g(ve
 precision highp float;uniform sampler2D s;uniform vec2 px;in vec2 uv;out vec4 o;vec3 g(float x,float y){return texture(s,uv+vec2(x,y)*px).rgb;}
 void main(){o=vec4((g(0.,0.)*4.+2.*(g(1.,0.)+g(-1.,0.)+g(0.,1.)+g(0.,-1.))+g(1.,1.)+g(-1.,1.)+g(1.,-1.)+g(-1.,-1.))/16.,1);}`;
       var END=`#version 300 es
-precision highp float;uniform sampler2D s,b;uniform vec2 uRes;uniform float uFade,uDim,uHz;in vec2 uv;out vec4 o;
+precision highp float;uniform sampler2D s,b,b2;uniform vec2 uRes,uCalm;uniform float uFade,uDim,uHz;in vec2 uv;out vec4 o;
 vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){vec3 c=texture(s,uv).rgb+texture(b,uv).rgb*.12;float y=(uv.y*2.-1.)*uRes.y/min(uRes.x,uRes.y);
+void main(){float q=uCalm.x*smoothstep(uCalm.y,uCalm.y-.07,uv.y);vec3 c=texture(s,uv).rgb*(1.-.9*q)+texture(b,uv).rgb*.12+texture(b2,uv).rgb*.30*q;float y=(uv.y*2.-1.)*uRes.y/min(uRes.x,uRes.y);
  c*=mix(1.,uDim,smoothstep(uHz-.02,uHz-.42,y));vec2 w=uv-.5;c*=1.-.55*dot(w,w);c=pow(aces(c*1.12),vec3(1./2.2));
  float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5);o=vec4((c+(g-.5)/170.)*uFade,1);}`;
       var GLASS=`#version 300 es
-precision highp float;uniform sampler2D s,b,b2;uniform vec2 uRes;uniform vec4 uQ[10];uniform float uOn[10],uHot[10],uTail[10],uDim,uHz,uFrost;uniform int uCnt;uniform vec3 uTint;uniform float uGlow,uRad,uFade;uniform vec3 uC;in vec2 uv;out vec4 o;
+precision highp float;uniform sampler2D s,b,b2;uniform vec2 uRes;uniform vec4 uQ[10];uniform float uOn[10],uHot[10],uTail[10],uDim,uHz,uFrost;uniform vec2 uCalm;uniform int uCnt;uniform vec3 uTint;uniform float uGlow,uRad,uFade;uniform vec3 uC;in vec2 uv;out vec4 o;
 float bx(vec2 p,vec2 h,float r){vec2 d=abs(p)-h+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
 float shp(vec2 p,vec2 h,float r,float s){if(s>.01&&p.y<0.){float k=clamp(-p.y/(h.y*(1.+2.2*s)),0.,1.);p.x/=mix(1.,.16,s*k*(2.-k)*.95);p.y/=1.+2.2*s;}return bx(p,h,r);}
 float dm(vec2 u){return mix(1.,uDim,smoothstep(uHz-.02,uHz-.42,(u.y*2.-1.)*uRes.y/min(uRes.x,uRes.y)));}
-vec3 sc(vec2 u){return (texture(s,u).rgb+texture(b,u).rgb*uGlow)*dm(u);}
+vec3 sc(vec2 u){float q=uCalm.x*smoothstep(uCalm.y,uCalm.y-.07,u.y);return (texture(s,u).rgb*(1.-.9*q)+texture(b,u).rgb*uGlow+texture(b2,u).rgb*.30*q)*dm(u);}
 vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec3 c=sc(uv);vec2 f=uv*uRes;float uRad0=uRad;
  for(int i=0;i<uCnt;i++){vec2 m=uQ[i].xy,h=uQ[i].zw,p=f-m;float R=min(uRad0,min(h.x,h.y)),on=uOn[i],ho=uHot[i],tl=uTail[i];if(on<.01||abs(p.x)>h.x+R*3.||p.y>h.y+R*3.||p.y<-h.y*(1.+2.2*tl)-R*3.)continue;float d=shp(p,h,R,tl);
@@ -10197,14 +10229,14 @@ void main(){vec3 c=sc(uv);vec2 f=uv*uRes;float uRad0=uRad;
         if(ball>0){ var kz=cx.z, ky=cx.y; cx.z*=.3+.7*ball; cx.y-=(1-ball)*(cx.y-hz+cx.z*1.3); u=common(G.silk); gl.uniform1f(u.uN,N); gl.uniform1f(u.uMode,0); gl.uniform1f(u.uPx,px*.85*Math.max(1,Math.sqrt(70000/N))*Math.min(1,.55+cx.z)); gl.uniform1f(u.uMir,1); gl.drawArrays(gl.POINTS,0,N); gl.uniform1f(u.uMir,0); gl.drawArrays(gl.POINTS,0,N); cx.z=kz; cx.y=ky; } gl.disable(gl.BLEND);
         gl.useProgram(G.down.p); gl.uniform1i(G.down.u.s,0); for(i=1;i<=LV;i++){ into(tex[i]); bind(tex[i-1],0); gl.uniform2f(G.down.u.px,1/tex[i-1].w,1/tex[i-1].h); gl.uniform1f(G.down.u.th,i===1 ? .6 : 0); tri(); }
         gl.useProgram(G.up.p); gl.uniform1i(G.up.u.s,0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); for(i=LV;i>1;i--){ into(tex[i-1]); bind(tex[i],0); gl.uniform2f(G.up.u.px,1/tex[i].w,1/tex[i].h); tri(); } gl.disable(gl.BLEND);
-        into(null); var gg=gn && G.glass ? G.glass : G.end; gl.useProgram(gg.p); u=gg.u; if(gg===G.glass){ bind(tex[4],2); gl.uniform1i(u.b2,2); gl.uniform1i(u.uCnt,gn); gl.uniform4fv(u.uQ,gq); gl.uniform1fv(u.uOn,gon); gl.uniform1fv(u.uHot,gho); gl.uniform1fv(u.uTail,gta); gl.uniform3fv(u.uTint,tint); gl.uniform1f(u.uGlow,.12); gl.uniform1f(u.uRad,22*W/window.innerWidth); gl.uniform1f(u.uFrost,window.glassFrost ? window.glassFrost() : .3); gl.uniform3f(u.uC,cx.x,cx.y,cx.z); } bind(tex[0],0); bind(tex[2],1); gl.uniform1i(u.s,0); gl.uniform1i(u.b,1); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uHz,hz); gl.uniform1f(u.uDim,dim); gl.uniform1f(u.uFade,fade); tri();
+        into(null); var gg=gn && G.glass ? G.glass : G.end; gl.useProgram(gg.p); u=gg.u; bind(tex[4],2); gl.uniform1i(u.b2,2); gl.uniform2f(u.uCalm,qt[0],qt[1]); if(gg===G.glass){ gl.uniform1i(u.uCnt,gn); gl.uniform4fv(u.uQ,gq); gl.uniform1fv(u.uOn,gon); gl.uniform1fv(u.uHot,gho); gl.uniform1fv(u.uTail,gta); gl.uniform3fv(u.uTint,tint); gl.uniform1f(u.uGlow,.12); gl.uniform1f(u.uRad,22*W/window.innerWidth); gl.uniform1f(u.uFrost,window.glassFrost ? window.glassFrost() : .3); gl.uniform3f(u.uC,cx.x,cx.y,cx.z); } bind(tex[0],0); bind(tex[2],1); gl.uniform1i(u.s,0); gl.uniform1i(u.b,1); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uHz,hz); gl.uniform1f(u.uDim,dim); gl.uniform1f(u.uFade,fade); tri();
       }
-      var NG=10, P={}, gq=new Float32Array(NG*4), gon=new Float32Array(NG), gho=new Float32Array(NG), gta=new Float32Array(NG), gn=0, gBusy=0, drops=[[0,9,0],[0,9,0],[0,9,0]], dn=0, ball=1, tint=[.4,.5,.6], was={};
+      var NG=10, P={}, gq=new Float32Array(NG*4), gon=new Float32Array(NG), gho=new Float32Array(NG), gta=new Float32Array(NG), gn=0, gBusy=0, drops=[[0,9,0],[0,9,0],[0,9,0]], dn=0, ball=1, qt=[0,.5], tint=[.4,.5,.6], was={};
       function back(x){ x=cl(x)-1; return 1+1.7*x*x*x+.7*x*x; }
       function panes(dt){
         var L=window.glassPanes ? window.glassPanes() : [], vw=window.innerWidth, vh0=window.innerHeight, d=W/vw, m=Math.min(vw,vh0)/2, here={}, i, n=0; drops.forEach(function(x){ x[1]+=dt; }); gBusy=Math.max(0,gBusy-dt);
         L.forEach(function(x){
-          var q=x.el.getBoundingClientRect(), s=P[x.k]; here[x.k]=1; if(!q.width) return; if(!s || s.el!==x.el) s=P[x.k]={ el:x.el, on:x.p>=0 || x.now ? 1 : 0, p:x.p>=0 ? x.p : 1, tail:0, y:0 };
+          var q=x.el.getBoundingClientRect(), s=P[x.k]; if(x.pad && q.width){ var cs=getComputedStyle(x.el), pl=parseFloat(cs.paddingLeft)-x.pad, pt=parseFloat(cs.paddingTop)-x.pad, pr=parseFloat(cs.paddingRight)-x.pad, pb=parseFloat(cs.paddingBottom)-x.pad; q={ left:q.left+pl, top:q.top+pt, width:q.width-pl-pr, height:q.height-pt-pb }; } here[x.k]=1; if(!q.width) return; if(!s || s.el!==x.el) s=P[x.k]={ el:x.el, on:x.p>=0 || x.now ? 1 : 0, p:x.p>=0 ? x.p : 1, tail:0, y:0 };
           if(s.r && (Math.abs(s.r[0]-q.left)+Math.abs(s.r[1]-q.top)+Math.abs(s.r[2]-q.width)+Math.abs(s.r[3]-q.height)>.4) || x.p>=0) gBusy=.4; s.r=[q.left,q.top,q.width,q.height]; s.z=x.z||0; s.was=s.p; s.p=x.p>=0 ? x.p : 1; s.out=!!x.out; s.want=x.on ? 1 : 0;
         });
         Object.keys(P).forEach(function(k){ var s=P[k]; if(!here[k]) s.want=0; s.on+=(s.want-s.on)*(dt ? 1-Math.exp(-dt*(s.want ? 10 : 12)) : 1); if(Math.abs(s.want-s.on)>.02) gBusy=Math.max(gBusy,.1); if(!here[k] && (s.p<.1 || s.on<.02)) delete P[k]; });
@@ -10230,7 +10262,7 @@ void main(){vec3 c=sc(uv);vec2 f=uv*uRes;float uRad0=uRad;
         sp+=dt*(.05+.04*A[1]+.75*A[2]+.12*A[3])*(1-.7*s.nap); fl+=dt*(.022+.02*A[1]+.15*A[2]+.07*A[3])*(1-.6*s.nap); vt+=dt; while(vt>.06){ vt-=.06; vh.copyWithin(1,0); vh[0]=V*A[3]; }
         var r=s.rect, m=Math.min(window.innerWidth,window.innerHeight)/2, R0=r.width/2/m*.80, y0=(window.innerHeight/2-(r.top+r.height/2))/m, x0=(r.left+r.width/2-window.innerWidth/2)/m, hg=y0-R0*1.42, R=R0*{ idle:.80, listen:.86, think:.94, speak:1.12 }[seen]*(1-.05*s.nap), y={ idle:hg+R*.98, listen:y0-R0*.05, think:y0+R0*.14, speak:y0+R0*.05 }[seen];
         var far=!set || Math.abs(x0-cx.x)+Math.abs(hg-hz)>.9; set=true; if(far){ cx.x=x0; hz=hg; cx.z=R; cx.y=y; } else { cx.x+=(x0-cx.x)*e(6); hz+=(hg-hz)*e(5); cx.z+=(R-cx.z)*e(3); cx.y+=(y-cx.y)*e(3.2); }
-        var l0=.514, tc=[.46,.60,.70], mx=function(g, k){ for(var z=0;z<3;z++) tc[z]+=(g[z]*l0-tc[z])*k; }; mx([.16,.62,1.25],A[0]*.55); mx([2.3,1.25,.34],A[1]*.9); mx([1.25,.34,2.3],A[2]*.75); tint=tc;
+        qt[0]+=((s.quiet || 0)-qt[0])*e(3); if(s.line>0) qt[1]+=(1-s.line/window.innerHeight-qt[1])*(qt[0]<.05 ? 1 : e(6)); var l0=.514, tc=[.46,.60,.70], mx=function(g, k){ for(var z=0;z<3;z++) tc[z]+=(g[z]*l0-tc[z])*k; }; mx([.16,.62,1.25],A[0]*.55); mx([2.3,1.25,.34],A[1]*.9); mx([1.25,.34,2.3],A[2]*.75); tint=tc;
         ball+=((s.board ? 0 : 1)-ball)*e(s.board ? 5 : 2.6); if(ball<.004) ball=0; panes(dt);
         seaLook[0]=s.look[0]+s.shake*.8; seaLook[1]=s.look[1];
         fg[0]=(r.left+r.width/2-window.innerWidth/2+s.finger[0])/m; fg[1]=y0-s.finger[1]/m; fg[2]=s.finger[2];
@@ -10255,6 +10287,11 @@ void main(){vec3 c=sc(uv);vec2 f=uv*uRes;float uRad0=uRad;
       };
     })();
     window.coreSea=sea;
+    // where the words begin on the phone: from there down the water is calm
+    function seaQuiet(){
+      var b=document.body.classList, e=document.getElementById("ticker"); if(b.contains("desk") || b.contains("fxph") || cfg.seaGlass===false){ return 0; }
+      var r=e && e.getBoundingClientRect(), l=document.getElementById("log"); if(!r || !r.height) r=l && l.getBoundingClientRect(); if(!r || !r.width) return 0; sea.line=r.height && e && e.offsetHeight ? r.bottom : r.top; return b.contains("chat") ? 1 : .8;
+    }
     function seaDraw(dt, state, talk, MB, FE){
       var mini=document.body.classList.contains("fxmini"), board=sea.glass() && document.body.classList.contains("fxph") && !sea.stopped && !!(window.glassBoard && window.glassBoard());
       if(mini && !board){ sea.stopped=true; if(sea.on()) document.body.classList.remove("sea"); return false; }
@@ -10264,7 +10301,7 @@ void main(){vec3 c=sc(uv);vec2 f=uv*uRes;float uRad0=uRad;
       if(window.deskBump){ MB=Math.max(MB,window.deskBump*.5); window.deskBump*=Math.exp(-dt*3); if(window.deskBump<.01) window.deskBump=0; }
       sea.nap=(sea.nap||0)+(nap-(sea.nap||0))*(dt ? 1-Math.exp(-dt*(nap ? .6 : 2.4)) : 1);
       if(state==="listening" && window.NovaNative && window.NovaNative.micLevel) try{ hear=Number(window.NovaNative.micLevel()); if(!isFinite(hear)) hear=-1; }catch(e){ hear=-1; }
-      var ok=sea.draw(dt, { board:board, state:state, mic:window.micState ? window.micState() : 0, talk:talk, low:two ? two[0] : -1, hear:hear, beat:MB, stage:!!(window.coreStage && Date.now()<window.coreStage), feel:fk, no:no, shake:fk==="no" ? Math.sin((fa-.25)*11)*fUp(.2,.45,1.9,2.3,fa) : 0, boom:boom, nap:sea.nap, sleep:!!window.coreSleep, rect:r, look:[look.x*.5,look.y*.25], finger:[finger.x-W/2,finger.y-H/2,finger.a], text:document.body.classList.contains("chat"), desk:document.body.classList.contains("desk") }); return ok && !mini;
+      var ok=sea.draw(dt, { quiet:seaQuiet(), line:sea.line||0, board:board, state:state, mic:window.micState ? window.micState() : 0, talk:talk, low:two ? two[0] : -1, hear:hear, beat:MB, stage:!!(window.coreStage && Date.now()<window.coreStage), feel:fk, no:no, shake:fk==="no" ? Math.sin((fa-.25)*11)*fUp(.2,.45,1.9,2.3,fa) : 0, boom:boom, nap:sea.nap, sleep:!!window.coreSleep, rect:r, look:[look.x*.5,look.y*.25], finger:[finger.x-W/2,finger.y-H/2,finger.a], text:document.body.classList.contains("chat"), desk:document.body.classList.contains("desk") }); return ok && !mini;
     }
     function dotsDraw(dt, state, talk, A, beatUp){
       if(window.deskBump){ beatUp=Math.max(beatUp,window.deskBump); window.deskBump*=Math.exp(-dt*3); if(window.deskBump<.01) window.deskBump=0; }
