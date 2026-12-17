@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v263" />
+<meta name="jervis-build" content="v264" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -677,6 +677,7 @@
         <select id="cfgCore"><option value="">כדור הנקודות</option><option value="sea">ים של אור</option><option value="few">כדור הנקודות, פחות נקודות</option><option value="orig">הליבה המקורית</option></select>
       </div>
       <div id="cfgSkyBox">
+        <div class="field"><label for="cfgSea">הים</label><select id="cfgSea"><option value="">מים אמיתיים</option><option value="dots">נקודות אור, כמו קודם</option></select></div>
         <div class="field"><label for="cfgSky">השמיים מעל הים</label><select id="cfgSky"><option value="">תמיד לילה</option><option value="hour">לפי השעה: זריחה, יום, שקיעה ולילה</option></select></div>
         <div class="field"><label for="cfgSkyWx">מזג האוויר בשמיים</label><select id="cfgSkyWx"><option value="">כבוי</option><option value="on">עננים וגשם, לפי המקום שלך</option></select></div>
         <div class="field" id="cfgTownBox"><label for="cfgTown">עיר, רק אם המיקום כבוי (לא חובה)</label><input id="cfgTown" type="text" dir="rtl" autocomplete="off" placeholder="שם העיר"></div>
@@ -1706,7 +1707,7 @@
   ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points, sea is ים של אור (the ball over a sea of light, with its reflection; only there is a sky: sky 'hour' follows the real hour with sunrise, day, sunset and night, 'night' is always night; sky_weather true shows the real clouds and rain where he is, found by the phone's own location), fewer is the same ball with fewer points (easier on the phone) and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. drive_auto: whether driving mode goes on and off by itself when the phone connects to the car's screen (Android Auto); on from the start, false only when he asks to stop that. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","original"] }, sky:{ type:"string", enum:["hour","night"] }, sky_weather:{ type:"boolean" }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","original"] }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_weather:{ type:"boolean" }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Set an alarm in the phone's own clock, the kind that rings even when the phone is silent. Use it for waking up; for anything else during the day use reminder_set.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), label:strProp("A short label for the alarm") }, required:["time"] } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -1750,6 +1751,7 @@
     var done={};
     if(inp.show){ showMe(); done.screen="brought to the front"; }
     if(inp.core!==undefined){ if(!/^(dots|fewer|original|sea)$/.test(inp.core)) return { error:"core is 'dots', 'fewer', 'sea' or 'original'." }; cfg.coreDots= inp.core!=="original"; cfg.coreSea= inp.core==="sea"; if(cfg.coreDots) cfg.coreDense= inp.core!=="fewer"; done.core=inp.core; }
+    if(inp.sea!==undefined){ if(!/^(water|dots)$/.test(inp.sea)) return { error:"sea is 'water' or 'dots'." }; cfg.seaDots= inp.sea==="dots"; done.sea=inp.sea; if(!cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.sky!==undefined){ if(!/^(hour|night)$/.test(inp.sky)) return { error:"sky is 'hour' or 'night'." }; cfg.skyHour= inp.sky==="hour"; done.sky=inp.sky; if(!cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.sky_weather!==undefined){ cfg.skyWx=inp.sky_weather===true; done.sky_weather=cfg.skyWx; skyW.at=skyW.tried=0; if(cfg.skyWx && !mem.wakePlace && window.NovaNative && !skyMay()) done.weather_note="The phone does not let you see his location and no town is set, so the sky stays clear. Ask him which town, then call morning_wake with action place."; if(cfg.skyWx && !cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.next_card!==undefined){ cfg.nextCard=inp.next_card!==false; done.next_card=cfg.nextCard; nextLook(); }
@@ -9767,7 +9769,7 @@
       }, function(err){ info.textContent=L("Failed: ","נכשל: ")+String((err && err.message) || err).slice(0,160); });
     };
     $("#cfgCore").value=cfg.coreDots===false ? "orig" : cfg.coreSea===true ? "sea" : cfg.coreDense===false ? "few" : ""; $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
-    $("#cfgSky").value=cfg.skyHour===true ? "hour" : ""; $("#cfgSkyWx").value=cfg.skyWx===true ? "on" : ""; $("#cfgTown").value=(mem.wakePlace && mem.wakePlace.name)||""; $("#cfgNext").checked=cfg.nextCard!==false; var skyRows=function(){ $("#cfgSkyBox").hidden=$("#cfgCore").value!=="sea"; $("#cfgTownBox").hidden=$("#cfgSkyWx").value!=="on"; }; $("#cfgCore").onchange=$("#cfgSkyWx").onchange=skyRows; skyRows();
+    $("#cfgSea").value=cfg.seaDots===true ? "dots" : ""; $("#cfgSky").value=cfg.skyHour===true ? "hour" : ""; $("#cfgSkyWx").value=cfg.skyWx===true ? "on" : ""; $("#cfgTown").value=(mem.wakePlace && mem.wakePlace.name)||""; $("#cfgNext").checked=cfg.nextCard!==false; var skyRows=function(){ $("#cfgSkyBox").hidden=$("#cfgCore").value!=="sea"; $("#cfgTownBox").hidden=$("#cfgSkyWx").value!=="on"; }; $("#cfgCore").onchange=$("#cfgSkyWx").onchange=skyRows; skyRows();
     var openN=mem.tasks.filter(function(t){ return !t.done; }).length;
     $("#memInfo").textContent=L("Atlas remembers "+mem.facts.length+" facts and "+openN+" open tasks. Kept in this browser and sent to Anthropic with each message.","אטלס זוכר "+mem.facts.length+" דברים ו-"+openN+" משימות פתוחות. נשמר בדפדפן הזה, ונשלח ל-Anthropic עם כל הודעה.");
     try{
@@ -9819,7 +9821,7 @@
     cfg.gKey=$("#cfgGKey").value.trim(); cfg.gVoice=$("#cfgGVoice").value||"Charon"; gDown=0;
     try{ cfg.pVoice=$("#cfgPVoice").value||""; pVoiceSet(cfg.pVoice); }catch(e){}
     cfg.coreDots= $("#cfgCore").value!=="orig"; cfg.coreDense= $("#cfgCore").value!=="few"; cfg.coreSea= $("#cfgCore").value==="sea"; cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
-    cfg.skyHour=$("#cfgSky").value==="hour"; cfg.skyWx=$("#cfgSkyWx").value==="on"; cfg.nextCard=$("#cfgNext").checked; skyTown(); nextLook();
+    cfg.seaDots=$("#cfgSea").value==="dots"; cfg.skyHour=$("#cfgSky").value==="hour"; cfg.skyWx=$("#cfgSkyWx").value==="on"; cfg.nextCard=$("#cfgNext").checked; skyTown(); nextLook();
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
     muteBtn.innerHTML=cfg.speak ? MUTE_ON : MUTE_OFF; muteBtn.classList.toggle("on",cfg.speak);
     modal.classList.remove("show");
@@ -10206,7 +10208,7 @@ void main(){setW(0.);
 if(now<.5)rad=uB<0.?rad*(1.+uB*.42):r1>.70?mix(rad,1.06+.62*uB+.05*r2,smoothstep(0.,.25,uB)):rad*(1.+uB*.13);
  p*=rad;
  float s=uSp+uLook.x+uK*1.1*sin(p.y*2.6+T*.9);p.xz=rot(s)*p.xz;p.yz=rot(.28+uLook.y)*p.yz;
- float f=3.2/(3.2-p.z),z=p.z*.5+.5;
+ float f=3.2/max(3.2-p.z,.5),z=clamp(p.z*.5+.5,0.,1.6);
  vec2 o=p.xy*f*uC.z;o+=uC.xy*vec2(1,1);
  if(uMir>.5){float hy=uHz;o.y=2.*hy-o.y;o.y=hy+(o.y-hy)*.8;o.x+=sin(o.y*38.+T*2.)*.018*(.25+1.2*uE+3.*uV);al*=mix(.16,.34,uI);}
  if(uMir<.5&&uFg.z>.01){vec2 fg=uFg.xy-o;o+=fg*exp(-dot(fg,fg)/(uC.z*uC.z*.34))*uFg.z*.45*(.3+.7*z);}
@@ -10301,6 +10303,76 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 const mat2 M=mat2(.8,.6,-.6,.8);
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=M*p*2.03+7.1;a*=.5;}return s;}
 `;
+      // ---- real water (his choice, 17 December): waves that bend the light of the ball and of the sky, sparks only on the crests
+      var WAVE=`float hgt(vec2 p,int n){float f=.62,a=1.,s=0.,t=0.,b=.75;vec2 q=p;
+ for(int i=0;i<n;i++){vec2 d=vec2(cos(b),sin(b));float x=dot(d,q)*f+uT*(.35+.62*sqrt(f)),w=exp(sin(x)-1.);s+=w*a;t+=a;q-=d*w*cos(x)*a*.42/f*.5;a*=.74;f*=1.46;b+=2.17;}
+ float h=(s/t-.46)*(.50+.06*uL+.55*uK+.16*uS),r=length(p-vec2(uC.x*3.467,5.2)),an=atan(p.x-uC.x*3.467,p.y-5.2);
+ h+=uS*vh(r*3.2)*.62*exp(-r*.17);h+=uL*.15*(pow(.5+.5*sin(r*3.1+uT*4.2),3.)-.3)*exp(-r*.13);h+=uK*(-.55*exp(-r*r*.35)+.17*sin(an*3.+r*2.4+uT*4.)*exp(-r*.2));
+ h+=front*.22;return h*smoothstep(.2,2.2,p.y)*exp(-p.y*.018);}
+vec3 slope(vec2 p,int n,float e){float c=hgt(p,n);return vec3(hgt(p+vec2(e,0),n)-c,hgt(p+vec2(0,e),n)-c,c*e)/e;}
+vec2 rip(vec2 p,float z){vec2 g=vec2(0),q=p+.10*sin(p.yx*2.3+uT*.3);float f=7.,b=0.;for(int i=0;i<6;i++){b=1.571+.75*sin(float(i)*2.4+.6);vec2 d=vec2(cos(b),sin(b));float x=dot(d,q)*f+uT*(.5+.75*sqrt(f)),k=exp(sin(x)-1.)*cos(x);g+=d*k*smoothstep(3.2,.5,f*z*.016*z);q+=d*k*.22/f;f*=1.5;}return g;}
+`;
+      var SEAW=COMMON+WAVE+`
+uniform float uN,uPx;uniform vec3 uDp[3];out vec4 vC;
+void main(){float id=float(gl_VertexID),r1=h11(id*.731+2.),r2=h11(id*.317+5.),r3=h11(id*.529+8.),hy=uHz,T=uT;
+ float z=.55+pow(r1,1.9)*15.,x=(r2-.5)*(2.*z+1.6)*max(1.,uRes.x/min(uRes.x,uRes.y)*.95);x+=.12*sin(T*.5+id);z+=.10*cos(T*.43+id*1.7);
+ float d=length(vec2(x,z-5.2));setW(d*.125);float h=hgt(vec2(x,z),5);
+ float ring=0.;for(int i=0;i<3;i++){float g=uDp[i].y,dd=length(vec2(x-uDp[i].x,z-2.3)),k=(dd-g*1.5)*3.2;ring+=uDp[i].z*exp(-k*k)*exp(-g*1.5);}
+ vec2 o=vec2(x*1.5/z,hy+(h+ring*.10-.92)*1.05/z);
+ float cr=smoothstep(.015,.20,h),tw=pow(.5+.5*sin(T*(1.2+2.6*r3)+id),6.),near=exp(-d*.30);
+ float al=(cr*cr*(.10+.95*tw)*(.35+1.5*near)+(.05+.30*uL+.22*uI)*tw*(.4+.6*near)+ring*.8+front*.5*cr)*(1.+.8*uE)*smoothstep(16.,9.,z)*smoothstep(.5,1.5,z);
+ al*=mix(1.,.65,smoothstep(.35,.95,hy-o.y))*(1.-.5*uDay);
+ vec3 c=mix(pal(.40+x*.03),pal(.60+h*1.3+T*.008),.5);float sz=(1.1+2.6*r3*r3+2.2/z)*uPx;
+ gl_PointSize=max(sz,1.4);gl_Position=vec4(o/(uRes/min(uRes.x,uRes.y)),0,1);vC=vec4(grade(c)*al*1.9,1);}`;
+      var SURF=FB+WAVE+`uniform sampler2D sk;uniform float uOld;
+void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.y-hy;if(dy>.02){o=vec4(0);return;}dy=min(dy,-.0035);
+ if(uOld>.5){setW(0.);o=vec4(grade(vec3(.014,.030,.050))*exp(dy*6.)*2.*(.5*uI+1.6*uL+1.4*uK+uS),1);return;}
+ float a=dy/1.05,A=.30,z0=(.92-A)/-a,z1=min((.92+A)/-a,60.),z=z0;z0=min(z0,44.);
+ setW(length(vec2(q.x*.97/-dy*.667,.97/-dy-5.2))*.125);
+ // walk along the line of sight until it meets a wave
+ float st=(z1-z0)/9.,pz=z0,pd=.92+a*z0-hgt(vec2(q.x*z0*.667,z0),4);z=z1;
+ for(int i=1;i<=9;i++){float zz=z0+st*float(i),g=.92+a*zz-hgt(vec2(q.x*zz*.667,zz),4);if(g<0.){z=mix(pz,zz,pd/(pd-g));break;}pz=zz;pd=g;}
+ vec2 P=vec2(q.x*z*.667,z);vec3 sl=slope(P,8,.006+.0065*z);sl.xy+=rip(P,z)*(.085+.05*uL+.05*uS*uV+.07*uK)*(.55+.9*vn(P*.8+uT*.06));float h=sl.z,far=exp(-z*.045);
+ vec3 rd=normalize(vec3(q.x*.667,a,1.)),n=normalize(vec3(-sl.x*far,1.,-sl.y*far)),R=reflect(rd,n);R.y=abs(R.y);float rz=max(R.z,.18);
+ vec2 qr=vec2(R.x/rz*1.5,hy+.015+R.y/rz*1.05);vec3 sky=texture(sk,clamp(qr/asp*.5+.5,vec2(.01),vec2(.99))).rgb;
+ float F=.03+.97*pow(clamp(1.-dot(n,-rd),0.,1.),4.2);vec3 c=mix(uDeep,sky*1.08,F);
+ // the ball is the lamp of this sea: each wave throws its light back in pieces
+ vec3 C=vec3(uC.x*3.467,.92+(hy<uC.y?uC.y-hy:0.)*4.952,5.2),X=vec3(P.x,h,z),L=C-X;float Rd=uC.z*3.467,tb=max(dot(L,R),0.),dd=length(L-R*tb)/Rd;
+ vec3 lamp=grade(mix(pal(.44+q.x*.10+uT*.008),pal(.60+dd*.22+q.x*.25),uS));float pw=.62*uI+.95*uL+.75*uK+uS*(.50+.95*uV);pw*=uBall;lamp*=mix(.25,1.,uBall);
+ vec2 gp=P*vec2(5.,11.)/(.6+z*.22);float gl=pow(max(0.,1.-abs(2.*vn(gp+vec2(uT*.25,-uT*.7)+sl.xy*3.)-1.)),5.);
+ lamp=mix(vec3(dot(lamp,vec3(.33))),lamp,.82);float body=(exp(-dd*dd*1.5)*.5+.16*exp(-dd*1.4))*(.30+2.1*gl);c+=lamp*body*pw*(.10+1.35*F)*1.25;
+ float wide=exp(-abs(q.x)*.35)*smoothstep(-1.5,-.1,dy),rp=clamp(.5+sl.y*2.2,0.,1.6);
+ float pat=gl*smoothstep(.45,.75,vn(P*vec2(.9,1.6)+uT*.12));
+ c+=(vec3(1.,.56,.13)*uL*(.05+.34*rp*rp*rp+.55*pat)*.62+vec3(.13,.40,.80)*uI*(.03+.20*rp*rp*rp+.50*pat)*.50)*(.35+.65*wide)*mix(.30,1.,uNight);
+ // light that passes through the thin top of a wave
+ float top=smoothstep(.0,.21,h),dc=length(X.xz-C.xz),face=clamp(.5-sl.y*1.1,0.,1.4);
+ c+=lamp*top*top*face*exp(-dc*.20)*(.10+.34*pw)*smoothstep(.6,2.2,z)*.85;
+ c+=mix(vec3(.02,.16,.20),uHor*.35,.3)*uDay*top*.35*face;
+ // glowing thread on the sharp edge of the crest
+ float edge=smoothstep(.07,.17,h)*smoothstep(.30,.0,abs(sl.y))*(.35+.65*vn(P*vec2(2.2,5.)+uT*.3));c+=lamp*edge*edge*(.10+.30*pw)*exp(-dc*.16)*far;
+ // moon and sun
+ vec2 su=(qr-uSun.xy)*vec2(1.,.42);c+=uSunC*uSun.z*(exp(-dot(su,su)*46.)*2.0+exp(-dot(su,su)*7.)*.22)*F*(1.-.8*uCov*uCov)*2.2;
+ vec2 mo=(qr-uMoon.xy)*vec2(1.,.40);c+=vec3(.62,.78,1.)*uNight*uMoon.w*(exp(-dot(mo,mo)*70.)*1.7*smoothstep(.9,3.5,z)+exp(-dot(mo,mo)*9.)*.06)*(.06+F)*(1.-uCov*.9);
+ // the far edge melts into mist instead of a hard line
+ vec3 edgeC=texture(sk,vec2(uv.x,(hy+.02)/asp.y*.5+.5)).rgb;c=mix(c,edgeC,exp(dy*(19.-6.*uDay))*.92);
+ c*=mix(1.,mix(.62,.9,max(uL,uI*.8)),smoothstep(.35,1.2,-dy));o=vec4(clamp(c,0.,8.),1);}`;
+      var WATERW=FB+WAVE+`uniform sampler2D sk,sf;uniform float uOld;
+vec3 stars(vec2 q){vec3 c=vec3(0);vec3 d=normalize(vec3(q,1.6));for(int k=0;k<2;k++){float s=k==0?46.:90.;vec3 z=d*s,i=floor(z);vec3 r=hh(i);float m=length(fract(z)-.5-r*.3);c+=step(.80,r.x)*exp(-m*m*(k==0?240.:180.))*mix(vec3(.6,.8,1.),vec3(1.,.8,.6),r.y*.5+.5)*(k==0?1.7:.6)*(.7+.3*sin(uT*2.+r.z*40.));}return c;}
+void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.y-hy;vec3 c;
+ if(dy>0.){vec4 s=texture(sk,uv);c=s.rgb;float cl=1.-s.a;c+=stars(q)*uNight*cl*.55*smoothstep(0.,.5,dy);
+  c+=uSunC*uSun.z*smoothstep(uSun.w,uSun.w*.86,length(q-uSun.xy))*(.25+cl*cl)*2.6;
+  vec2 m=(q-uMoon.xy)/.105;float r=dot(m,m);c+=vec3(.5,.66,.9)*exp(-sqrt(r)*1.25)*.045*uNight*(.35+.65*cl)*uMoon.w;
+  if(r<1.){vec3 n=vec3(m,sqrt(1.-r));float a=uMoon.z*6.28318,l=smoothstep(0.,.35,dot(n,vec3(sin(a),0.,-cos(a))));c+=vec3(.95,.97,1.)*l*(.62+.5*vn(m*3.+5.))*.9*uNight*cl*smoothstep(1.,.93,r);}
+ }else c=texture(sf,uv).rgb;
+ if(uOld>.5){if(dy>0.)c=mix(c,uHor*.85,exp(-abs(dy)*26.)*.35);}else if(dy>0.)c=mix(c,texture(sk,vec2(uv.x,(hy+.02)/asp.y*.5+.5)).rgb,exp(-dy*30.)*.7);
+ // the ball is a darker glass, so its light stays readable at noon
+ float bd=length(q-uC.xy)/uC.z;if(dy>0.){float k=smoothstep(1.06,.80,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(.25+.66*uDay));}
+ 
+ o=vec4(c,1);}`;
+      var SILKW=SILK.replace(COMMON,function(){ return COMMON+WAVE; }).replace("uniform float uN,uMode,uMir,uPx;","uniform float uN,uMode,uMir,uPx,uOld;").replace(/ if\(uMir>\.5\)\{float hy=uHz;[^\n]*/,function(){ return ` if(uMir>.5){float hy=uHz;o.y=2.*hy-o.y;o.y=hy+(o.y-hy)*.8;if(uOld>.5)o.x+=sin(o.y*38.+T*2.)*.018*(.25+1.2*uE+3.*uV);else{float wz=min(.966/max(hy-o.y,.03),24.);vec3 sl=slope(vec2(o.x*wz*.667,wz),5,.02*wz);o.x+=sl.x*.40;o.y+=sl.y*.30;al*=clamp(.55+sl.y*3.5,.04,1.9)*1.25;}al*=mix(.16,.34,uI)*(1.-.5*uS-.4*uL);}`; });
+      var surf=null, wetOff=false;
+      function wet(){ return cfg.seaDots!==true && !wetOff && !skyOff; }
+      function wetMake(){ if(G.surf) return true; try{ var a=prog(QUAD,SURF), b=prog(QUAD,WATERW), c=prog(SEAW,DOT), d=prog(SILKW,DOT); G.surf=a; G.waterw=b; G.seaw=c; G.silkw=d; dbg("core-sea","water on"); return true; }catch(e){ wetOff=true; try{ dbg("core-sea","no water "+String(e && e.message||e).slice(0,160)); }catch(x){} return false; } }
       var AIR=FB+`void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.y-hy;setW(length(q-uC.xy)*.5);if(dy<-.06){o=vec4(0);return;}dy=max(dy,0.);
  vec3 c=mix(uHor,uMid,1.-exp(-dy*3.1));c=mix(c,uZen,smoothstep(.25,1.9,dy));
  vec2 sd=q-uSun.xy;float d=length(sd);vec3 sun=uSunC*(.55*exp(-d*6.)+.20*exp(-d*2.))*uSun.z+uSunC*uLow*.34*exp(-dy*5.5)*exp(-abs(sd.x)*1.3);
@@ -10343,13 +10415,13 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       function levels(){ return lite() ? [[.8,76000],[.66,42000],[.52,22000]] : [[.9,150000],[.75,84000],[.6,42000]]; }
       function cl(x){ return Math.max(0,Math.min(1,x)); } function sm(x){ x=cl(x); return x*x*(3-2*x); }
       function bv(){ return burst<.26 ? -Math.sin(burst/.26*Math.PI*.5) : burst<.36 ? -1+(burst-.26)*19 : .9*Math.exp(-(burst-.36)*2.3); }
-      function quit(why){ off=why; G=null; tex=[]; air=null; SK=null; document.body.classList.remove("skyday"); W=H=0; show(false); try{ dbg("core-sea","off "+why); }catch(e){} }
+      function quit(why){ off=why; G=null; tex=[]; air=surf=null; SK=null; document.body.classList.remove("skyday"); W=H=0; show(false); try{ dbg("core-sea","off "+why); }catch(e){} }
       function prog(v, f){
         var p=gl.createProgram(); [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(function(q){ var h=gl.createShader(q[0]); gl.shaderSource(h,q[1]); gl.compileShader(h); if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)) throw new Error("shader "+gl.getShaderInfoLog(h)); gl.attachShader(p,h); });
         gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error("link"); var u={}, i, n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS); for(i=0;i<n;i++){ var k=gl.getActiveUniform(p,i).name.replace("[0]",""); u[k]=gl.getUniformLocation(p,k); } return { p:p, u:u };
       }
       function build(){
-        HDR=gl.getExtension("EXT_color_buffer_float"); G={ silk:prog(SILK,DOT), sea:prog(SEA,DOT), sky:prog(QUAD,SKY), down:prog(QUAD,DOWN), up:prog(QUAD,UP), end:prog(QUAD,END), glass:null }; try{ G.glass=prog(QUAD,GLASS); air=null; }catch(e){ try{ dbg("core-sea","no glass "+String(e && e.message||e).slice(0,120)); }catch(x){} } gl.bindVertexArray(gl.createVertexArray()); W=H=0; tex=[];
+        HDR=gl.getExtension("EXT_color_buffer_float"); G={ silk:prog(SILK,DOT), sea:prog(SEA,DOT), sky:prog(QUAD,SKY), down:prog(QUAD,DOWN), up:prog(QUAD,UP), end:prog(QUAD,END), glass:null }; try{ G.glass=prog(QUAD,GLASS); air=surf=null; }catch(e){ try{ dbg("core-sea","no glass "+String(e && e.message||e).slice(0,120)); }catch(x){} } gl.bindVertexArray(gl.createVertexArray()); W=H=0; tex=[];
         try{ dbg("core-sea","on n="+levels()[lv][1]+" deep="+(HDR ? 1 : 0)); }catch(e){}
       }
       function make(){
@@ -10361,7 +10433,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       function target(w, h){ var x=gl.createTexture(), f=gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D,x); gl.texStorage2D(gl.TEXTURE_2D,1,HDR ? gl.RGBA16F : gl.RGBA8,w,h); [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(function(q){ gl.texParameteri(gl.TEXTURE_2D,q[0],q[1]); }); gl.bindFramebuffer(gl.FRAMEBUFFER,f); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,x,0); return { t:x, f:f, w:w, h:h }; }
       function size(){
         var d=Math.min(window.devicePixelRatio||1,2)*levels()[lv][0], w=Math.max(8,Math.round(window.innerWidth*d)), h=Math.max(8,Math.round(window.innerHeight*d)), i; if(w===W && h===H) return;
-        W=w; H=h; el.width=w; el.height=h; tex.concat(air ? [air] : []).forEach(function(x){ gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); }); air=null; tex=[target(w,h)]; for(i=1;i<=LV;i++) tex.push(target(Math.max(2,w>>i),Math.max(2,h>>i)));
+        W=w; H=h; el.width=w; el.height=h; tex.concat(air ? [air] : [], surf ? [surf] : []).forEach(function(x){ gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); }); air=surf=null; tex=[target(w,h)]; for(i=1;i<=LV;i++) tex.push(target(Math.max(2,w>>i),Math.max(2,h>>i)));
       }
       function bind(x, n){ gl.activeTexture(gl.TEXTURE0+n); gl.bindTexture(gl.TEXTURE_2D,x.t); }
       function into(x){ gl.bindFramebuffer(gl.FRAMEBUFFER,x ? x.f : null); gl.viewport(0,0,x ? x.w : W,x ? x.h : H); }
@@ -10380,7 +10452,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
         var half=Math.acos((Math.sin(-.0145)-Math.sin(LAT)*Math.sin(dec))/(Math.cos(LAT)*Math.cos(dec)))*12/Math.PI; return sun={ key:key, noon:noon, rise:noon-half, set:noon+half, moon:((n-Date.UTC(2000,0,6,18,14))/864e5/29.530588)%1, alt:function(h){ return Math.asin(Math.sin(LAT)*Math.sin(dec)+Math.cos(LAT)*Math.cos(dec)*Math.cos((h-noon)*Math.PI/12))*180/Math.PI; } };
       }
       function skyStep(dt){
-        var want=!skyOff && (cfg.skyHour===true || cfg.skyWx===true); if(!want){ if(SK){ SK=null; hs=-1; document.body.classList.remove("skyday"); } return; }
+        var want=!skyOff && (cfg.skyHour===true || cfg.skyWx===true || wet()); if(!want){ if(SK){ SK=null; hs=-1; document.body.classList.remove("skyday"); } return; }
         var D=sunDay(), n=new Date(), h=window.skyTest && window.skyTest.hour!==undefined ? window.skyTest.hour : n.getHours()+n.getMinutes()/60, w=cfg.skyWx!==true ? null : window.skyTest && window.skyTest.wx || (window.skyWeather ? window.skyWeather() : null), e=dt ? 1-Math.exp(-dt*1.4) : 1, first=!SK; if(cfg.skyHour!==true) h=(D.noon+12)%24;
         if(hs<0 || first) hs=h; var d=((h-hs+36)%24)-12; hs=(hs+d*(dt ? 1-Math.exp(-dt*2.6) : 1)+24)%24; if(first) e=1;
         var C=w ? w.cov : .24, R=w ? w.rain : 0, Y=w ? w.gray : 0; cov+=(C-cov)*e; rain+=(R-rain)*e; gray+=(Y-gray)*e;
@@ -10399,10 +10471,14 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       function paint(){
         var n=levels()[lv][1], N=Math.round(n*.5), S2=Math.round(n*.8), px=Math.min(W,H)/760, u, i; function tri(){ gl.drawArrays(gl.TRIANGLES,0,3); }
         gl.disable(gl.BLEND);
-        if(SK && skyMake()){ if(!air){ var ak=Math.min(.5,Math.sqrt(420000/(W*H))); air=target(Math.max(2,Math.round(W*ak)),Math.max(2,Math.round(H*ak))); } into(air); u=common(G.air); skyPut(u); tri(); into(tex[0]); u=common(G.water); skyPut(u); bind(air,0); gl.uniform1i(u.sk,0); tri(); }
+        var WT=!!(SK && wet() && skyMake() && wetMake());
+        if(SK && skyMake()){ if(!air){ var ak=Math.min(.5,Math.sqrt(420000/(W*H))); air=target(Math.max(2,Math.round(W*ak)),Math.max(2,Math.round(H*ak))); } into(air); u=common(G.air); skyPut(u); tri(); if(WT){
+            if(!surf){ var sk0=Math.min(1,Math.sqrt((lite() ? 900000 : 1500000)*[1,.6,.35][lv]/(W*H))); surf=target(Math.max(2,Math.round(W*sk0)),Math.max(2,Math.round(H*sk0))); }
+            into(surf); u=common(G.surf); skyPut(u); gl.uniform1f(u.uOld,0); bind(air,0); gl.uniform1i(u.sk,0); tri(); into(tex[0]); u=common(G.waterw); skyPut(u); gl.uniform1f(u.uOld,0); bind(air,0); bind(surf,1); gl.uniform1i(u.sk,0); gl.uniform1i(u.sf,1); tri();
+          } else { into(tex[0]); u=common(G.water); skyPut(u); bind(air,0); gl.uniform1i(u.sk,0); tri(); } }
         else { into(tex[0]); u=common(G.sky); gl.uniform1f(u.uMode,2); tri(); } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
-        u=common(G.sea); gl.uniform1f(u.uN,S2); gl.uniform1f(u.uPx,px*Math.max(1,Math.sqrt((lite() ? 60800 : 120000)/S2))); gl.uniform3fv(u.uDp,drops[0].concat(drops[1],drops[2])); gl.drawArrays(gl.POINTS,0,S2);
-        if(ball>0){ var kz=cx.z, ky=cx.y; cx.z*=.3+.7*ball; cx.y-=(1-ball)*(cx.y-hz+cx.z*1.3); u=common(G.silk); gl.uniform1f(u.uN,N); gl.uniform1f(u.uMode,0); gl.uniform1f(u.uPx,px*.85*Math.max(1,Math.sqrt(70000/N))*Math.min(1,.55+cx.z)); gl.uniform1f(u.uMir,1); gl.drawArrays(gl.POINTS,0,N); gl.uniform1f(u.uMir,0); gl.drawArrays(gl.POINTS,0,N); cx.z=kz; cx.y=ky; } if(SK && rain>.02 && G.rain){ u=common(G.rain); skyPut(u); tri(); } gl.disable(gl.BLEND);
+        if(WT) S2=Math.round(n*.34); u=common(WT ? G.seaw : G.sea); gl.uniform1f(u.uN,S2); gl.uniform1f(u.uPx,WT ? px : px*Math.max(1,Math.sqrt((lite() ? 60800 : 120000)/S2))); gl.uniform3fv(u.uDp,drops[0].concat(drops[1],drops[2])); gl.drawArrays(gl.POINTS,0,S2);
+        if(ball>0){ var kz=cx.z, ky=cx.y; cx.z*=.3+.7*ball; cx.y-=(1-ball)*(cx.y-hz+cx.z*1.3); u=common(WT ? G.silkw : G.silk); if(WT) gl.uniform1f(u.uOld,0); gl.uniform1f(u.uN,N); gl.uniform1f(u.uMode,0); gl.uniform1f(u.uPx,px*.85*Math.max(1,Math.sqrt(70000/N))*Math.min(1,.55+cx.z)); gl.uniform1f(u.uMir,1); gl.drawArrays(gl.POINTS,0,N); gl.uniform1f(u.uMir,0); gl.drawArrays(gl.POINTS,0,N); cx.z=kz; cx.y=ky; } if(SK && rain>.02 && G.rain){ u=common(G.rain); skyPut(u); tri(); } gl.disable(gl.BLEND);
         gl.useProgram(G.down.p); gl.uniform1i(G.down.u.s,0); for(i=1;i<=LV;i++){ into(tex[i]); bind(tex[i-1],0); gl.uniform2f(G.down.u.px,1/tex[i-1].w,1/tex[i-1].h); gl.uniform1f(G.down.u.th,i===1 ? .6 : 0); tri(); }
         gl.useProgram(G.up.p); gl.uniform1i(G.up.u.s,0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); for(i=LV;i>1;i--){ into(tex[i-1]); bind(tex[i],0); gl.uniform2f(G.up.u.px,1/tex[i].w,1/tex[i].h); tri(); } gl.disable(gl.BLEND);
         into(null); var gg=gn && G.glass ? G.glass : G.end; gl.useProgram(gg.p); u=gg.u; bind(tex[4],2); gl.uniform1i(u.b2,2); gl.uniform2f(u.uCalm,qt[0],qt[1]); if(gg===G.glass){ gl.uniform1i(u.uCnt,gn); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform4fv(u.uQ,gq); gl.uniform1fv(u.uOn,gon); gl.uniform1fv(u.uHot,gho); gl.uniform1fv(u.uTail,gta); gl.uniform3fv(u.uTint,tint); gl.uniform1f(u.uRad,22*W/window.innerWidth); gl.uniform1f(u.uFrost,window.glassFrost ? window.glassFrost() : .3); gl.uniform3f(u.uC,cx.x,cx.y,cx.z); } gl.uniform1f(u.uGlow,.12-.075*(SK ? SK.day : 0)); bind(tex[0],0); bind(tex[2],1); gl.uniform1i(u.s,0); gl.uniform1i(u.b,1); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uHz,hz); gl.uniform1f(u.uDim,dim); gl.uniform1f(u.uFade,fade); tri();
@@ -10442,13 +10518,13 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
         ball+=((s.board ? 0 : 1)-ball)*e(s.board ? 5 : 2.6); if(ball<.004) ball=0; panes(dt); skyStep(dt);
         seaLook[0]=s.look[0]+s.shake*.8; seaLook[1]=s.look[1];
         fg[0]=(r.left+r.width/2-window.innerWidth/2+s.finger[0])/m; fg[1]=y0-s.finger[1]/m; fg[2]=s.finger[2];
-        var bright=(1-.45*s.nap)*(s.sleep ? .38 : 1)*(s.mic===1 ? .74 : 1)*(1-.3*s.no); fade+=(bright-fade)*e(3); dim+=((s.board ? .7 : s.text ? .13 : s.desk ? .5 : .34)-dim)*e(3);
+        var bright=(1-.45*s.nap)*(s.sleep ? .38 : 1)*(s.mic===1 ? .74 : 1)*(1-.3*s.no); fade+=(bright-fade)*e(3); dim+=((s.board ? .7 : s.text ? (SK && wet() ? .20 : .13) : s.desk ? (SK && wet() ? .72 : .5) : SK && wet() ? .62 : .34)-dim)*e(3);
       }
       return {
         wanted:function(){ return cfg.coreSea===true && cfg.coreDots!==false; },
         on:function(){ return on; }, n:function(){ return levels()[lv][1]; }, glass:function(){ return on && !!(G && G.glass) && cfg.seaGlass!==false; }, panes:function(){ return { n:gn, q:Array.from(gq), on:Array.from(gon), hot:Array.from(gho), ball:ball, busy:gBusy }; },
         calm:function(){ return on && !gBusy && ball>.98 && seen==="idle" && rst>4 && burst>3; }, look:function(){ return { state:seen, A:A.slice(), V:V, hz:hz, c:[cx.x,cx.y,cx.z], fade:fade, lv:lv, off:off }; },
-        sky:function(){ return SK ? { hour:hs, al:SK.al, day:SK.day, night:SK.night, cov:cov, rain:rain } : null; }, stop:function(){ show(false); document.body.classList.remove("skyday"); if(off!=="lost") off=off==="slow" ? "" : off; lv=0; },
+        wet:function(){ return !!(SK && G && G.surf && wet()); }, sky:function(){ return SK ? { hour:hs, al:SK.al, day:SK.day, night:SK.night, cov:cov, rain:rain } : null; }, stop:function(){ show(false); document.body.classList.remove("skyday"); if(off!=="lost") off=off==="slow" ? "" : off; lv=0; },
         draw:function(dt, s){
           if(off){ show(false); return false; }
           try{ if(!gl && !make()) return false; if(gl.isContextLost()) return false; if(!G) build(); size(); step(dt,s); paint(); show(true); return true; }catch(e){ quit("error "+String(e && e.message||e).slice(0,160)); return false; }
@@ -10458,7 +10534,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
           if(!on || !quiet || !(gap>0) || gap>=60 || document.hidden){ sum=cnt=0; return; }
           if(lv && Date.now()-downAt>900000){ lv--; downAt=Date.now(); return; }
           sum+=gap; if(++cnt<150) return; var ms=sum/cnt; sum=cnt=0; bad= ms>26 ? bad+1 : 0; if(bad<2) return; bad=0; downAt=Date.now();
-          if(lv<levels().length-1) lv++; else { off="slow"; show(false); } try{ dbg("core-sea","slow ms="+Math.round(ms)+" n="+(off ? 0 : levels()[lv][1])); }catch(e){}
+          if(lv<levels().length-1) lv++; else if(SK && wet()){ wetOff=true; lv=0; dbg("core-sea","water too slow, the points are back"); } else { off="slow"; show(false); } try{ dbg("core-sea","slow ms="+Math.round(ms)+" n="+(off ? 0 : levels()[lv][1])); }catch(e){}
         }
       };
     })();
