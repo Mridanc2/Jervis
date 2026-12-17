@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v267" />
+<meta name="jervis-build" content="v268" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -335,6 +335,9 @@
   .hcard.done .hstate{color:var(--cyan-soft)} .hcard.fail .hstate{color:var(--red)}
   .hline{font-size:12.5px;line-height:1.4;color:var(--hi);margin-top:7px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .hmeta{font-family:var(--mono);font-size:8px;letter-spacing:.14em;line-height:1.5;color:var(--txt-dim);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .deeds ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;direction:rtl} .deeds li{display:flex;gap:10px;align-items:flex-start;text-align:right} .deeds .hfoot,.deeds .hhead svg{display:none}
+  .deeds li i{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 system-ui,sans-serif;font-style:normal;color:#04222c;background:#62efb0} .deeds li.wait i,.deeds li.ask i{background:#ffc861} .deeds li.no i{background:#ff8f88}
+  .deeds .dx{min-width:0;display:grid;gap:2px} .deeds b{font:600 16px/1.3 "Varela Round",Heebo,system-ui,sans-serif;color:#f2fbff;overflow-wrap:anywhere} .deeds small{font:400 13px/1.35 "Varela Round",Heebo,system-ui,sans-serif;color:#b9d3df} .deeds li.no small{color:#ffb3ad}
   .hbar{flex:1;height:2px;background:rgba(88,214,255,.14);overflow:hidden}
   .hbar i{display:block;height:100%;width:40%;background:var(--k);box-shadow:0 0 8px var(--k);animation:hscan 1s linear infinite}
   .hcard.done .hbar i,.hcard.fail .hbar i{width:100%;animation:none}
@@ -346,7 +349,7 @@
     .holo{position:static;display:flex;gap:10px;overflow-x:auto;width:100%;padding:10px 16px 0;scrollbar-width:none}
     .holo::-webkit-scrollbar{display:none} .holo:empty{display:none}
     .hcard{position:static;flex:0 0 212px;width:212px;animation:none} .hcard::after{display:none}
-    :lang(he) .holo{direction:rtl} :lang(he) .hcard{flex:1 0 212px}
+    :lang(he) .holo{direction:rtl} :lang(he) .hcard{flex:1 0 212px} .holo .hcard.deeds,:lang(he) .holo .hcard.deeds{flex:1 0 min(100%,300px);width:auto}
     :lang(he) .hbody{border-left:1px solid rgba(88,214,255,.32);border-right:2px solid var(--k);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
     :lang(he) .htitle{font-size:13px;letter-spacing:0} :lang(he) .hstate{font-size:12px;letter-spacing:0}
   }
@@ -899,7 +902,7 @@
 
       "UNDERSTANDING HIM. Before you answer, place his words in the moment: what you last said to him, what he last asked, the hour, and what comes next in his calendar. A short answer (yes, no, later, a name, an hour) answers the last thing you asked or said; never reply to it by asking what it refers to. 'The meeting' is the next one on his calendar. When his words can mean two things, take the one that fits the moment and act; ask only when both fit equally and the wrong one would cost him something. "+
       "What reaches you is a transcript of his speech and it often gets a word wrong: when a word makes no sense where it stands, take the word that sounds like it and fits ('תלבט אותי לפגישה' is 'תנווט אותי לפגישה') and act without remarking on it. He talks like a friend, not in commands, so many phrasings mean one thing. When he talks about a client, 'his wife', 'her', 'the husband' are the client's people, never his own: say אשתו and בעלה, never אשתך: "+
-      "going somewhere (נווט, תיקח אותי, קח אותי, יאללה ל, בוא ניסע ל, אני יוצא ל, שים וויז, איך מגיעים ל): open Waze on the place at once; 'הביתה', 'למשרד' are in your notes on places, 'לפגישה' is the next meeting's address, a person's name alone is where he is meeting that person; 'כמה זמן ל' wants the time. Calling (תתקשר, חייג, תרים טלפון ל, תשיג לי את, תחזור אל). Writing to someone (תכתוב ל, שלח ל, תגיד ל, תודיע ל, תענה לו, תחזיר לו). Remembering (תזכיר לי, אל תיתן לי לשכוח, תרשום, שים לי, תקבע, תעיר אותי ב). Getting ready (תדרך אותי, תכין אותי, מי זה, מה סגרנו איתו, איפה עמדנו). The picture of now (מה קורה, מה המצב, מה חדש, מה פספסתי, מה נשאר לי): the next thing on his day first, then briefly what piled up. Showing and finding (תפתח, תעלה לי, תראה לי, תביא לי, תמצא לי). Enough (די, עזוב, שחרר, לא משנה, הבנתי, אחר כך, לא עכשיו): stop at once, two words at most, no 'why'. "+
+      "going somewhere (נווט, תיקח אותי, קח אותי, יאללה ל, בוא ניסע ל, אני יוצא ל, שים וויז, איך מגיעים ל): open Waze on the place at once, one call and never a second one for the same drive; 'הביתה' is offer_action navigate with place 'home'; 'למשרד' is in your notes on places, 'לפגישה' is the next meeting's address, a person's name alone is where he is meeting that person; 'כמה זמן ל' wants the time. Calling (תתקשר, חייג, תרים טלפון ל, תשיג לי את, תחזור אל). Writing to someone (תכתוב ל, שלח ל, תגיד ל, תודיע ל, תענה לו, תחזיר לו). Remembering (תזכיר לי, אל תיתן לי לשכוח, תרשום, שים לי, תקבע, תעיר אותי ב). Getting ready (תדרך אותי, תכין אותי, מי זה, מה סגרנו איתו, איפה עמדנו). The picture of now (מה קורה, מה המצב, מה חדש, מה פספסתי, מה נשאר לי): the next thing on his day first, then briefly what piled up. Showing and finding (תפתח, תעלה לי, תראה לי, תביא לי, תמצא לי). Enough (די, עזוב, שחרר, לא משנה, הבנתי, אחר כך, לא עכשיו): stop at once, two words at most, no 'why'. "+
       "His state changes how you behave and needs no question back: אני נוהג, נכנסתי לאוטו (short, by voice, switch driving on); אני בפגישה, אני עם לקוח (silent until he speaks; hold what is not urgent); הגעתי, יצאתי, סיימתי (go on to what is next); לילה טוב (good night, below); קמתי, בוקר טוב (the morning, below). "+
       "WORDS THAT ARE NOT FOR YOU: the microphone also catches a client on his phone, a call-centre recording, the radio, the children, half a sentence that fits nothing. When what reached you is plainly not addressed to you, or is a fragment that answers nothing and asks nothing, reply with the single word QUIET and nothing else. Do not ask what he meant and do not use it to bring something up. When it could well be for you, it is for you.",
 
@@ -1196,6 +1199,7 @@
         kind:{ type:"string", enum:["navigate","call","whatsapp","sms","email","web"] },
         later:{ type:"boolean", description:"true = only put a button on screen and open nothing. For something he did not ask for." },
         target:strProp("Place or address, phone number, email address or https URL. May be empty for whatsapp."),
+        place:{ type:"string", enum:["home"], description:"navigate only: he goes to his own home (הביתה). Waze then uses the home saved in it, at once. Give his home address from your notes as target too." },
         text:strProp("The message text for whatsapp, sms or email"),
         label:strProp("Short button label in the user's language, e.g. 'נווט לעבודה' or 'שלח בוואטסאפ'") }, required:["kind","label"] } },
     { name:"list_edit", description:"Add items to or remove items from one of the user's lists (shopping, ideas, packing, anything). Lists are created on first use and kept between conversations.",
@@ -1243,6 +1247,49 @@
     return Promise.race([find, slow]).then(function(p){ dbg("waze", p ? "point" : "words"); return p; });
   }
   function wazeLink(q, p, go){ return "https://waze.com/ul?"+(p ? "ll="+p.lat.toFixed(6)+","+p.lon.toFixed(6) : "q="+encodeURIComponent(q))+(go ? "&navigate=yes" : ""); }
+  // 16 and 17 December 2026, "הביתה": the address went in words, its town was not seen on the screen, Waze was opened a second time and that entry wiped
+  // the route that was already running: 21 and 33 seconds. His own home goes by the home saved in Waze, and before any second opening the screen is read again.
+  var wazeRun=null, WAZE_HOME="https://waze.com/ul?favorite=home&navigate=yes";
+  var WAZE_WAY=/(?:^|[^א-ת])(?:דק(?:['׳]|ות|ה)?|ק["״]?מ|הגעה|שע(?:ה|ות))(?![א-ת"״])|\b(?:min|km|ETA|Go now)\b|צאו? עכשיו/, WAZE_NOHOME=/(?:הוס(?:ף|פת|יפו|יפי)|הגדר(?:ת|ה)?|קבע|קביעת)[^.]{0,14}(?:בית|הבית)(?![א-ת])|\b(?:set|add)\b.{0,10}\bhome\b/i;
+  function goesHome(inp){
+    if(cfg.wazeHome===false || !inp || inp.kind!=="navigate") return false;
+    if(Date.now()-(mem.wazeNoHome||0)<14*86400000) return false;          // Waze asked for a home address: for now by the address
+    if(inp.place==="home") return true;
+    var s=" "+lockWords(hisNow).join(" ")+" "; return Date.now()-hisAt<120000 && s.split(" ").length<=8 && / (?:הביתה|לבית שלי|home) /.test(s) && !/ (?:הביתה|home) (?:של|ל\S|אצל|to) | (?:דרך|אחרי|ואז|קודם|אצל) /.test(s);
+  }
+  function wazeNow(){ var r=null; try{ r=JSON.parse(window.NovaNative.handsRead()); }catch(e){} return r && !r.error && r.screen ? r : null; }
+  function wazeText(r){ var sc=(r && r.screen)||{}; return String(sc.text||"")+" "+(sc.elements||[]).map(function(e){ return e.label||e.text||""; }).join(" "); }
+  function wazeFront(r){ return String(((r||{}).screen||{}).app||"").indexOf("waze")>=0; }
+  // was Waze already sent on this drive, within this very request? Then look before touching it again.
+  function wazeAgain(q){
+    var w=wazeRun; if(!w || !hisAt || cfg.wazeOnce===false || !hasHands || w.his!==hisAt || Date.now()-w.t>90000) return Promise.resolve(null);
+    var n=0, town=w.home ? "" : wazeTown(w.q);
+    return (function look(){
+      var r=wazeNow(), txt=wazeText(r);
+      if(wazeFront(r) && (w.home ? !WAZE_NOHOME.test(txt) : !!town && wazeHas(txt, town))){ dbg("waze","already there, not opened again"); return Promise.resolve({ opened:true, already:true, place:w.home ? "his home" : w.q, note:"Waze is already on this drive from the first opening, so it was not opened again: a second entry cancels the route. Say in a few words that it is on." }); }
+      if(++n>3) return Promise.resolve(null);
+      return pause(700).then(look);
+    })();
+  }
+  function wazeHome(inp){
+    var N=window.NovaNative;
+    return Promise.resolve(driveP).then(function(){
+      var went=false; try{ went=N.openLink(WAZE_HOME); }catch(e){}
+      if(!went) return null;
+      wazeRun={ t:Date.now(), his:hisAt, q:String(inp.target||""), home:true, go:true }; dbg("waze","home by its own home");
+      var on=hasHands; try{ if(N.handsEnabled && !N.handsEnabled()) on=false; }catch(e){}
+      if(!on) return { opened:true, place:"his home", note:"Waze was opened on the home saved in it." };
+      var n=0, t0=Date.now();
+      return pause(1300).then(function look(){
+        var r=wazeNow(), f=wazeFront(r), txt=wazeText(r);
+        if(f && WAZE_NOHOME.test(txt)){ dbg("waze","no home saved in it"); mem.wazeNoHome=Date.now(); memSave(); wazeRun=null; return String(inp.target||"").trim() ? null : { error:"Waze has no home saved in it. Call offer_action navigate again with his full home address as target." }; }
+        if(f && WAZE_WAY.test(txt)){ dbg("waze","home route seen ms="+(Date.now()-t0)); return { opened:true, place:"his home", note:"Waze is on the way home, by the home saved in it. Nothing more to check or open: a few words are enough." }; }
+        if(++n<(f || !r ? 4 : 9)) return pause(800).then(look);
+        if(r && !f){ dbg("waze","not in front"); return { error:"Waze did not come to the front (the screen shows "+r.screen.app+"). Do not say that you are navigating." }; }
+        dbg("waze","home, route not seen"); return { opened:true, place:"his home", note:"Waze is open on the home saved in it. Its screen did not show the route in words, which is common. Say that Waze is open on home; do not open it again." };
+      });
+    });
+  }
   // The address went in words: Waze needs a few seconds until its screen shows where it goes. Read again until the town is there.
   function wazeSee(q, r, go){
     var town=wazeTown(q), N=window.NovaNative, n=0, t0=Date.now(), was=cfg.wazeSee===false;
@@ -1279,9 +1326,12 @@
     return { wrong_place:true, warning:"The screen does NOT show "+town+". Waze may have taken another town. Do not say that you are navigating there. Call waze_find again with the address in English letters (street number, then the town), and look again; if the town is still missing, tell him plainly to check it." };
   }
   function runActionTool(name, inp){
-    if(name==="offer_action" && inp.kind==="navigate" && !inp.point && String(inp.target||"").trim()) return wazePoint(inp.target).then(function(p){
+    if(name==="offer_action" && inp.kind==="navigate" && !inp.point && (String(inp.target||"").trim() || inp.place==="home")) return (inp.later===true || offerMany || !canOpenNow() ? Promise.resolve(null) : wazeAgain(inp.target)).then(function(a){
+      return a || (goesHome(inp) && inp.later!==true && !offerMany && canOpenNow() ? wazeHome(inp) : null);
+    }).then(function(a){ if(a) return a; if(!String(inp.target||"").trim()) return { error:"Give his home address, from your notes, as target." }; return wazePoint(inp.target).then(function(p){
       var o=runActionTool(name, Object.assign({}, inp, { point:p||"none" }));
       if(!o.opened) return o;
+      wazeRun={ t:Date.now(), his:hisAt, q:String(inp.target), go:true };
       var add=function(r){ return Object.assign(o, wazeLook(inp.target, p, r)); };
       if(!hasHands || (p && cfg.truth===false)) return add(null);
       if(p){
@@ -1292,7 +1342,7 @@
         });
       }
       return pause(3000).then(function(){ var r=null; try{ r=JSON.parse(window.NovaNative.handsRead()); }catch(e){} return r && r.error ? null : r; }).then(function(r){ return wazeSee(inp.target, r, true); }).then(function(w){ var s=wazeSaid(inp.target, w); return s.error ? s : Object.assign(o, s); });
-    });
+    }); });
     if(name==="offer_action"){
       var url=inp.kind==="navigate" && inp.point ? wazeLink(String(inp.target).trim(), inp.point==="none" ? null : inp.point, true) : actionLink(inp.kind, inp.target, inp.text);
       if(!url) return { error:"Missing or invalid target for "+inp.kind+"." };
@@ -1681,10 +1731,30 @@
     return out.join(" ");
   }
   // One thing went through and another did not, and the words claim it all
-  var WRITES=/^(?:task_|reminder_|list_edit|leads_|call_summary|message_later|message_now|send_reply|mail_send|mail_draft|calendar_|vault_write|goal_|contact_save|alarm_set|shops_do)/;
+  var WRITES=/^(?:task_(?!list)|reminder_(?!list)|list_edit|leads_|call_summary|message_later|message_now|send_reply|mail_send|mail_draft|calendar_|vault_write|goal_|contact_save|alarm_set|shops_do)/;
   function halfDone(said){
     if(cfg.ledger===false || !claimOf(said) || /(?:^|[^א-ת])(?:לא|נכשל|אישור|תאשר)(?![א-ת])|\bnot\b|n't/i.test(String(said||""))) return false;
     return turnTrace.some(function(x, i){ return x.k==="no" && WRITES.test(x.n) && !turnTrace.slice(i+1).some(function(y){ return y.n===x.n && y.k!=="no"; }); });
+  }
+  // 16 December 2026, 20:52: he asked for two reminders, the request ended the moment the first was saved, and Atlas said both were set.
+  // How many things did he ask for? Only what can be counted for sure: a number, several orders, two hours joined by "and"; or the number Atlas himself claims.
+  var NUMW={ "שני":2,"שתי":2,"שתיים":2,"2":2,"שלוש":3,"שלושה":3,"שלושת":3,"3":3,"ארבע":4,"ארבעה":4,"ארבעת":4,"4":4,"חמש":5,"חמישה":5,"5":5 };
+  var MANYW=/(?:^|[\s,.])(שני|שתי|שתיים|שלושה|שלושת|שלוש|ארבעה|ארבעת|ארבע|חמישה|חמש|[2-5])\s+ה?(?:תזכורות|משימות|פגישות|אירועים|הודעות|שעונים|לידים)(?![א-ת])/g;
+  var ORDERW=/(?:^|[\s,.])(?:וגם |ו)?(?:תזכיר|תזכירי|תוסיף|תוסיפי|תרשום|תרשמי|תקבע|תקבעי|תבטל|תמחק|תסמן|תעדכן(?! אותי)|תעיר|תשים (?:לי )?(?:[א-ת]+ )?(?:תזכורת|תזכורות|שעון|שעונים))(?=[\s,.]|$)/g;
+  var HOURW="(?:ב-?\\s?(?:שעה\\s)?\\d{1,2}(?::\\d\\d)?(?!\\d)|ב(?:שעה\\s)?(?:אחת|שתיים|שתים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע|עשר)(?![א-ת]))", HOURS2=new RegExp(HOURW+"[^.?!]{0,60}?\\sו(?:עוד אחת |אחת |גם |שוב |(?:גם )?ל[א-ת]{2,}[^.?!]{0,40}?\\s)?"+HOURW);
+  function wantCount(his, said){
+    his=String(his||""); said=String(said||"").replace(/(^|[^א-ת])(?:עוד |עדיין )?לא\s+[א-ת]+/g,"$1 "); var n=0, m;
+    if(!his || onlyAsking(his)) return 0;
+    var order=his.match(ORDERW)||[]; if(order.length){ n=order.length; MANYW.lastIndex=0; while((m=MANYW.exec(his))) n=Math.max(n,NUMW[m[1]]||0); if(/תזכיר|תזכורת|תעיר|שעון/.test(his) && HOURS2.test(his)) n=Math.max(n,2); }
+    if(claimOf(said)){ MANYW.lastIndex=0; while((m=MANYW.exec(said))) n=Math.max(n,NUMW[m[1]]||0); if(/(?:^|[^א-ת])(?:שתיהן|שניהם|שתיהם)(?![א-ת])/.test(said)) n=Math.max(n,2); if(/(?:^|[^א-ת])שלושת[ןם](?![א-ת])/.test(said)) n=Math.max(n,3); }
+    return n;
+  }
+  var COUNTS=/^(?:remember|phone_note|note_write|forget|person_page|morning_wake|night_mode|goal_aim|my_clients|contact_save)$/, lackAsked=false;
+  function wrote(){ return turnTrace.filter(function(x){ return x.k!=="look" && (WRITES.test(x.n) || COUNTS.test(x.n)); }).reduce(function(s, x){ return s+(x.c||1); }, 0); }
+  // how many he asked for, when fewer were even tried; 0 when nothing is missing
+  function lacking(said){
+    if(cfg.receipt===false || lackAsked || showOn() || !hisNow || Date.now()-hisAt>10*60000) return 0;
+    var n=wrote(), w=n ? wantCount(hisNow, said) : 0; return w>n ? w : 0;
   }
   // Were words of "done" spoken with nothing behind them in this request?
   function emptyClaim(said){
@@ -2095,8 +2165,9 @@
     }
     if(name==="waze_find"){
       var adr=String(inp.address||"").trim(); if(!adr) return { error:"Give the destination address." };
-      return wazePoint(adr).then(function(wp){
-      var went=false; try{ went=N.openLink(wazeLink(adr, wp, false)); }catch(e){}
+      return wazeAgain(adr).then(function(already){ if(already) return already; return wazePoint(adr).then(function(wp){
+      var drive=!!(wazeRun && wazeRun.go && wazeRun.his===hisAt && Date.now()-wazeRun.t<90000);      // he asked to drive: a second opening carries the route too
+      var went=false; try{ went=N.openLink(wazeLink(adr, wp, drive)); }catch(e){}
       if(!went) return { error:"Waze could not be opened on that address from here." };
       dbg("phone", "waze_find");
       return read(3500).then(function(r){ return wp ? { r:r } : wazeSee(adr, r, false); }).then(function(w){
@@ -2104,7 +2175,7 @@
         if(app && app.indexOf("waze")<0) return { error:"Waze did not come to the front (the screen shows "+app+"). It is not open on the destination.", screen:r.screen };
         return Object.assign({}, r, wp ? wazeLook(adr, wp, r) : wazeSaid(adr, w));
       });
-      });
+      }); });
     }
     if(name==="phone_open") return openIt().then(function(o){
       if(o.error){ dbg("phone", "open error: "+String(o.error).slice(0,80)); return o; }
@@ -3538,6 +3609,7 @@
     lastTurn={ how:how, at:Date.now(), ms:Math.round(performance.now()-turnT0), use:turnUse, chars:chars||0, tools:turnTrace.slice(0,40) };
     dbg("turn", JSON.stringify(lastTurn).slice(0,560));
     try{ renderHud(); }catch(e){}
+    try{ deedShow(); }catch(e){ dbg("receipt","failed "+String(e && e.message||e).slice(0,80)); }
     turnT0=0;
   }
   // ---------- the send lock ----------
@@ -3570,6 +3642,20 @@
   var SEND_YES=/^(?:(?:היי )?אטלס )?(?:כן|יאללה|שלח|תשלח|שלחי|תשלחי|לשלוח|בטח|ברור|סבבה|אוקיי|אוקי|מאשר|מאושר|מעולה|מצוין|בסדר|תענה לו ככה|תענה לה ככה|yes|yeah|ok|okay|sure|send)(?: |$)/i;
   var SEND_NOT=/(?:^| )(?:לא|אל|רגע|אבל|תשנה|שנה|תוסיף|תוריד|תמחק|תחליף|במקום|עזוב|עזבי|חכה|תחכה|עדיין|בלי|no|not|don't|dont|wait|but|change|instead)(?: |$)/i;
   var SEND_ASK=/(?:^| )[ושה]?(?:תשלח|תשלחי|שלח|לשלוח|תכתוב|תכתבי|כתוב|לכתוב|תגיד|תגידי|להגיד|תענה|תעני|ענה|לענות|תודיע|תודיעי|להודיע|תשיב|להשיב|תמסור|למסור|תאשר|send|tell|write|text|reply|answer|let)(?: |$)/i;
+  // 17 December 2026, 16:37: Atlas asked whether to call a number, he answered "כן, זה" and a name, and it dialled. A yes that tells who or what it is
+  // answers "who is it", it does not approve.
+  var SAYS_WHO=/^(?:זה|זו|זאת|הוא|היא|מדובר|קוראים|השם|its|it s|thats|that s|this is|he|she)(?: |$)/i, SAYS_FINE=/^(?:זה|זו|זאת|its|it s|thats|that s)(?: (?:זה|הוא|היא|בסדר|טוב|מצוין|מעולה|נכון|אחלה|סבבה|מושלם|מאושר|בדיוק|מדויק|fine|good|right|ok)(?: |$)| מה ש)/i;
+  var CALL_SAY=/(?:^| )[ושה]?(?:תתקשר|תתקשרי|להתקשר|נתקשר|תחייג|לחייג|חייג|תצלצל|לצלצל|צלצל|תרים|להרים|תשיג|להשיג|תחזור|לחזור|טלפון|שיחה|call|dial|ring|phone)(?: |$)/i;
+  function saysWho(s){
+    var r=lockWords(s).join(" ").replace(/^(?:(?:היי )?אטלס )?(?:(?:כן|נכון|אה|yes|yeah)(?: |$))*/i,"");
+    return !(typeof cfg!=="undefined" && cfg.yesWho===false) && SAYS_WHO.test(r) && !SAYS_FINE.test(r) && !SEND_ASK.test(" "+r+" ") && !CALL_SAY.test(r);
+  }
+  function callHold(name, inp){
+    if(!(name==="call_now" || (name==="offer_action" && (inp||{}).kind==="call" && inp.later!==true)) || showOn() || !hisNow || Date.now()-hisAt>10*60000) return null;
+    if(!saysWho(hisNow) || CALL_SAY.test(lockWords(hisPrev).join(" "))) return null;       // "call Danny" and then "yes, that is him": he did order it
+    dbg("call","held, he only said who it is");
+    return { explained:true, error:"NOT DIALLED, and rightly so: he told you who it is, he did not ask you to call. Take in what he said and answer in a few words. Do not call, and do not ask again whether to call: when he wants it he says so." };
+  }
   function lockWords(s){
     return String(s||"").toLowerCase().replace(/[֑-ׇ]/g,"").replace(/(\d)[:.,](?=\d)/g,"$1_").replace(/['"׳״`]/g,"").replace(/[^a-z0-9_א-ת]+/g," ").trim().split(" ").filter(Boolean);
   }
@@ -3625,7 +3711,7 @@
   // "" when it may go; otherwise why not
   function lockWhy(to, text, onScreen){
     if(!hisNow || Date.now()-hisAt>10*60000) return "nobody asked";
-    var now=lockWords(hisNow).join(" "), prev=hisPrev, yes=SEND_YES.test(now) && !SEND_NOT.test(now);
+    var now=lockWords(hisNow).join(" "), prev=hisPrev, yes=SEND_YES.test(now) && !SEND_NOT.test(now) && !saysWho(now);
     if(yes && !onScreen && !(hisCalled && cfg.calledYes!==false) && typeof noisyTalk==="function" && noisyTalk() && !sendClear()) return "a radio is playing, the yes may not be his";
     if(!String(text||"").trim()) return yes && /[?؟]/.test(heardNow) ? "" : "no words to check";
     if(yes && !onScreen && String(text).length && lockPast(to, text)) return "";
@@ -3898,8 +3984,8 @@
     var finish=function(out){
       out=outSeen(name, out);
       if(!memOk && out && !out.error && /^(task_(add|done|remove|edit)|remember|forget|list_edit|reminder_set|reminder_cancel)$/.test(name)){ dbg("truth", "not saved "+name); out={ error:"The phone did not keep this: the save failed, so it will be gone when the app closes. Tell him it was NOT saved." }; }
-      try{ turnTrace.push(traceOf(name, input, out, Math.round(performance.now()-toolT0))); }catch(e){}
-      if(out && out.asking) card.fail("זו שאלה, אז קודם בודק", "בודק"); else if(out && out.held) card.fail(L("Waiting for your yes","מחכה לאישור שלך"), L("WAITING","מחכה")); else if(out && out.error) card.fail(cardWhy(name, out.error), L("FAILED","לא הסתדר")); else card.done(toolDone(name, input||{}, out||{}));
+      try{ var tr0=traceOf(name, input, out, Math.round(performance.now()-toolT0)), many0=Math.max(Number(out && out.affected)||0, name==="list_edit" ? (input.add||[]).length+(input.remove||[]).length : 0); if(many0>1) tr0.c=many0; turnTrace.push(tr0); deedPut(name, input||{}, out, tr0, card.el); }catch(e){}
+      if(out && out.explained) card.fail("לא חייגתי, רק אמרת מי זה", "לא חויג"); else if(out && out.asking) card.fail("זו שאלה, אז קודם בודק", "בודק"); else if(out && out.held) card.fail(L("Waiting for your yes","מחכה לאישור שלך"), L("WAITING","מחכה")); else if(out && out.error) card.fail(cardWhy(name, out.error), L("FAILED","לא הסתדר")); else card.done(toolDone(name, input||{}, out||{}));
       try{ noteDone(name, input||{}, out||{}); }catch(e){}
       if(out && !out.error && (mem.offers||[]).length) try{ offerDone(name, input||{}); }catch(e){}
       renderHud();
@@ -3909,6 +3995,7 @@
       r=sendLock(name, input||{});
       if(r===null) r=guardLock(name, input||{});
       if(r===null) r=askHold(name, input||{});
+      if(r===null) r=callHold(name, input||{});
       if(r===null) r=runMemoryTool(name, input||{});
       if(r===null) r=runActionTool(name, input||{});
       if(r===null) r=runMessageTool(name, input||{});
@@ -3939,6 +4026,66 @@
     }catch(e){ r={ error:String(e&&e.message||e) }; }
     if(r && typeof r.then==="function") return r.then(finish, function(e){ return finish({ error:String(e&&e.message||e) }); });
     return finish(r);
+  }
+
+  // ---------- the receipt: a line for each thing he asked for ----------
+  // The tick comes from what is stored, read back, and never from what Atlas said.
+  var turnDeeds=null;
+  function deedKept(name, inp, out){
+    if(name==="reminder_set") return (mem.reminders||[]).some(function(x){ return x.id===out.id && !x.fired; });
+    if(name==="reminder_cancel") return !(mem.reminders||[]).some(function(x){ return !x.fired && x.id===(+inp.id||(out.cancelled||{}).id); });
+    if(name==="task_add") return !!out.already_exists || (mem.tasks||[]).some(function(x){ return x.id===out.id; });
+    return true;
+  }
+  function deedName(name, inp, out){
+    var c=function(s){ s=String(s||"").replace(/\s+/g," ").trim(); return s.length>70 ? s.slice(0,68)+"…" : s; }, d=inp["do"], list=function(a){ return c((a||[]).map(function(x){ return x.text; }).join(", ")); };
+    var at=function(s){ return s ? c(whenText(s)) : ""; };
+    switch(name){
+      case "task_add": return [c(inp.text),"משימה",inp.due ? at(inp.due) : ""];
+      case "task_done": return [list(out.done)||c(inp.text),"סומן שבוצע"];
+      case "task_remove": return [list(out.removed)||c(inp.text),"משימה נמחקה"];
+      case "task_edit": return [c((out.task||{}).text||inp.text),"משימה עודכנה"];
+      case "reminder_set": return [c(inp.text),"תזכורת",c(out.at)||at(inp.at)];
+      case "reminder_cancel": return [c((out.cancelled||{}).text),"תזכורת בוטלה"];
+      case "list_edit": return [c([].concat(inp.add||[], inp.remove||[]).join(", ")||inp.list),"רשימה"];
+      case "leads_task_add": return [c(inp.task),"משימה ללקוח"];
+      case "leads_lead_add": return [c(inp.name),"ליד חדש"];
+      case "leads_update": case "call_summary": return [c(out.lead||inp.name||inp.phone),"עדכון לקוח"];
+      case "leads_delete": return [c(inp.name||out.name),"ליד נמחק"];
+      case "message_later": return String(inp.action||"")==="set" ? [c(out.to||inp.to),"הודעה מתוזמנת",c(out.at)] : [c(out.to||inp.to),"הודעה מתוזמנת"];
+      case "message_now": case "send_reply": return [c(out.to||inp.to),"הודעה"];
+      case "mail_send": return [c(inp.subject||inp.to),"מייל"];
+      case "mail_draft": return [c(inp.subject||inp.to),"טיוטת מייל"];
+      case "calendar_add": return [c(inp.title),"ביומן",c(out.when)||at(inp.start)];
+      case "calendar_remove": return [c(out.title||inp.title),"הוסר מהיומן"];
+      case "goal_add": return [c(inp.client||inp.what),"עסקה ליעד"];
+      case "contact_save": return [c(inp.name),"איש קשר"];
+      case "alarm_set": return [inp.off ? "" : c(inp.time)||(inp.in_minutes ? "בעוד "+inp.in_minutes+" דקות" : ""),inp.off ? "שעון מעורר בוטל" : "שעון מעורר"];
+      case "vault_write": return [c(String(inp.path||"").split("/").pop().replace(/\.md$/,"")),"בפנקס"];
+      case "shops_do": return [c(inp.text),d==="job" ? "עבודה לבוס" : "חנות"];
+    }
+    return null;
+  }
+  function deedPut(name, inp, out, tr, el){
+    if(!turnDeeds || cfg.receipt===false || !out || out.asking || out.explained || tr.k==="look" || (name==="message_later" && String(inp.action||"")!=="set")) return;
+    var d=deedName(name, inp, out); if(!d) return;
+    var s= tr.st==="queued" ? "wait" : tr.st==="asked" ? "ask" : out.already_exists ? "was" : tr.k==="no" ? "no" : deedKept(name, inp, out) ? "ok" : "no";
+    if(s==="no" && tr.k==="yes") dbg("receipt","not found after saving "+name);
+    for(var i=turnDeeds.length-1;i>=0;i--) if(turnDeeds[i].n===name && turnDeeds[i].s==="no" && s!=="no"){ if(turnDeeds[i].el) deedOff(turnDeeds[i].el); turnDeeds.splice(i,1); break; }      // it went through on the second try
+    turnDeeds.push({ n:name, s:s, t:d[0]||d[1], k:d[0] ? d[1] : "", w:d[2]||"", el:el });
+  }
+  function deedOff(el){ for(var i=0;i<holoSlots.length;i++) if(holoSlots[i] && holoSlots[i].el===el) holoSlots[i]=null; try{ el.remove(); }catch(e){} }
+  function deedShow(){
+    var L0=turnDeeds; turnDeeds=null; if(!L0 || !L0.length || cfg.receipt===false || showOn() || !isHe()) return;
+    var got=wrote(), want=wantCount(hisNow, ""), bad=L0.filter(function(x){ return x.s==="no"; }).length; L0=L0.slice(0,6);
+    L0.forEach(function(x){ if(x.el) deedOff(x.el); });
+    var c=holoCard("task","מה נעשה",[]), box=c.el.querySelector(".hbody"), ul=document.createElement("ul"); c.el.classList.add("deeds"); if(bad) c.el.classList.add("half");
+    var mk=function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; };
+    var row=function(s, t, sub){ var li=mk("li",s), p=mk("span","dx"); p.appendChild(mk("b","",t)); if(sub) p.appendChild(mk("small","",sub)); li.appendChild(mk("i","",({ ok:"✓", was:"✓", wait:"◷", ask:"?", no:"✕" })[s])); li.appendChild(p); ul.appendChild(li); };
+    L0.forEach(function(x){ row(x.s, x.t, [x.k, x.w, ({ was:"כבר היה רשום", wait:"מחכה, עוד לא בוצע", ask:"מחכה לאישור שלך", no:"לא נשמר" })[x.s]].filter(Boolean).join(" · ")); });
+    if(want>got && /(?:^|\s)(?:שתי|שני|שלוש|שלושה|ארבע|ארבעה|[2-5])\s/.test(hisNow)) row("no","ביקשת "+want+", טופלו "+got,"תגיד לי מה חסר");
+    box.insertBefore(ul, box.lastChild); c.done();
+    dbg("receipt","ok="+L0.filter(function(x){ return x.s==="ok" || x.s==="was"; }).length+" wait="+L0.filter(function(x){ return x.s==="wait" || x.s==="ask"; }).length+" no="+bad+" want="+want);
   }
 
   // ---------- holographic action cards ----------
@@ -5270,7 +5417,7 @@
     if(back) dbg("backup", "straight");
     var tools=toolsFor(turnModel, canClimb, back);
     var hops=0; // guards the budget tool loop
-    turnTrace=[]; turnT0=performance.now(); turnUse={ n:0, full:0, read:0, write:0 };
+    turnTrace=[]; lackAsked=false; turnDeeds=hidden ? null : []; turnT0=performance.now(); turnUse={ n:0, full:0, read:0, write:0 };
     var voice= cfg.speak ? Speaker() : null, live="", streamed=false;
 
     var useModel=turnModel, lvNow=spendLevel(), goOn=/בכל זאת|תמשיך|go on anyway/i.test(String(text||""));
@@ -5467,6 +5614,11 @@
               : Promise.all(uses.map(one));
             all.then(function(results){
               if(born!==showKill) return;
+              var lk=hidden || unsettled ? 0 : lacking(clean(hopSaid)), lr=lk && results[results.length-1];
+              if(lk && lr && typeof lr.content==="string") try{
+                var lo=JSON.parse(lr.content); lo.still_missing="He asked for "+lk+" things in this request and so far only "+wrote()+" was done. Do the missing ones now, each with its own action. Only if this one action already covers everything he asked, or he asked for one thing, leave it as it is. When nothing is missing any more, say one short word in Hebrew and nothing else."+(clean(hopSaid).trim() ? " He already heard you say: \""+clean(hopSaid).trim().slice(0,160)+"\"." : "");
+                lr.content=JSON.stringify(lo); lackAsked=true; unsettled=true; dbg("receipt","one missing want="+lk+" did="+wrote());
+              }catch(e){}
               if(!unsettled && clean(hopSaid).trim().length>1 && cfg.fastDone!==false){ fast=true; dbg("fast-done", uses.map(function(b){ return b.name; }).join(",")); finish(); return; }
               if(!unsettled && !streamed && !hidden && dones.length && dones.every(Boolean) && cfg.fastDone!==false){
                 fast=true; quick=dones.join(" "); streamed=true; markText(); if(voice) voice.push(quick);
@@ -5492,11 +5644,13 @@
         // "the message is set for 22:49", "I wrote the problem down" - neither had happened.)
         if(!proving && !proved && !fast && !hidden && cfg.proveDone!==false && data.stop_reason==="end_turn"){
           var said0=takeFace((data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim()).trim();
-          if(emptyClaim(said0) || halfDone(said0)){
+          var lk0=lacking(said0);
+          if(emptyClaim(said0) || halfDone(said0) || lk0){
             var fell=turnTrace.filter(function(x){ return x.k==="no"; }).map(function(x){ return x.n+(x.e ? " ("+x.e+")" : ""); }).join("; ");
             proving=true; firstReply=said0; dbg("claim-check", "tools="+(turnTrace.map(function(x){ return x.n+":"+x.k; }).join(",")||"none"));
             turn.push({role:"assistant", content:said0});
-            turn.push({role:"user", content:"[A check by the app, not his words. He does not hear this exchange unless you speak.] Your last reply says something was done, set, sent, saved or written down, but "+(fell ? "this did not go through: "+fell : turnTrace.length ? "in this request you only read or showed things, and no such action was carried out" : "no action was carried out in this request")+". If it was truly done earlier in this conversation, or the reply did not claim a new action, answer with the single word OK. Otherwise carry it out now with the right action, and when it went through answer with the single word OK. If it cannot be done, or you need something from him first, say so to him in one short honest sentence that takes back what you said."});
+            if(lk0){ lackAsked=true; dbg("receipt","one missing at the end want="+lk0+" did="+wrote()); }
+            turn.push({role:"user", content:lk0 && !fell ? "[A check by the app, not his words. He does not hear this exchange unless you speak.] He asked for "+lk0+" things in this request and only "+wrote()+" was carried out. Carry out the missing ones now, each with its own action, and when they went through answer with the single word OK. If one action already covered everything, or he asked for one thing, answer with the single word OK. If something cannot be done, or you need a detail from him, say so to him in one short honest sentence." : "[A check by the app, not his words. He does not hear this exchange unless you speak.] Your last reply says something was done, set, sent, saved or written down, but "+(fell ? "this did not go through: "+fell : turnTrace.length ? "in this request you only read or showed things, and no such action was carried out" : "no action was carried out in this request")+". If it was truly done earlier in this conversation, or the reply did not claim a new action, answer with the single word OK. Otherwise carry it out now with the right action, and when it went through answer with the single word OK. If it cannot be done, or you need something from him first, say so to him in one short honest sentence that takes back what you said."});
             send(); return;
           }
         }
@@ -6193,6 +6347,8 @@
     var now=Date.now(); if(now-alive.at<250) return alive.v; alive.at=now;
     try{ alive.v=window.NovaNative && window.NovaNative.micAlive ? Number(window.NovaNative.micAlive()) : -1; }catch(e){ alive.v=-1; } if(!isFinite(alive.v)) alive.v=-1; return alive.v;
   }
+  // how long since his last word, while the microphone is open and he has already said something; -1 otherwise
+  window.saidGap=function(){ return listening && !passive && heard.trim() && wordAt ? performance.now()-wordAt : -1; };
   window.micState=function(){
     if(cfg.coreGold===false || passive) return 0; var s=core.getAttribute("data-state");
     if(starting && (s==="idle" || s==="listening")) return 1;
@@ -10246,7 +10402,7 @@
 precision highp float;precision highp int;
 uniform vec2 uRes;uniform float uT,uV,uLo,uHi,uSp,uFl,uHz,uB,uFs;uniform float uVh[24];uniform vec4 uW[3];uniform vec2 uTr;
 float uI,uL,uK,uS,uE,front;
-void setW(float late){vec4 w=mix(mix(uW[0],uW[1],smoothstep(0.,.75,uTr.x-late)),uW[2],smoothstep(0.,.75,uTr.y-late));uI=w.x;uL=w.y;uK=w.z;uS=w.w;uE=dot(w,vec4(0.,.5,.8,.7));float q=(uTr.y-late-.30)*4.5;front=uFs*exp(-q*q)*exp(-max(uTr.y,0.)*.9);}uniform vec2 uLook;uniform vec4 uFg;uniform vec3 uC,uTint;uniform float uDay,uBall,uPm;
+void setW(float late){vec4 w=mix(mix(uW[0],uW[1],smoothstep(0.,.75,uTr.x-late)),uW[2],smoothstep(0.,.75,uTr.y-late));uI=w.x;uL=w.y;uK=w.z;uS=w.w;uE=dot(w,vec4(0.,.5,.8,.7));float q=(uTr.y-late-.30)*4.5;front=uFs*exp(-q*q)*exp(-max(uTr.y,0.)*.9);}uniform vec2 uLook;uniform vec4 uFg;uniform vec3 uC,uTint;uniform float uDay,uBall,uPm,uGa;
 const vec3 P[6]=vec3[6](vec3(.96,.72,.28),vec3(.18,.84,.76),vec3(.22,.68,1.),vec3(1.,.38,.26),vec3(.88,.26,.66),vec3(.28,.42,1.));
 vec3 pal(float u){u=fract(u)*6.;int i=int(u);vec3 c=mix(P[i],P[(i+1)%6],smoothstep(0.,1.,fract(u)));return c*c;}
 float vh(float x){x=clamp(x,0.,22.);int i=int(x);return mix(uVh[i],uVh[i+1],fract(x));}
@@ -10291,6 +10447,7 @@ void main(){setW(0.);
   col=pal((y+1.)*.46+.09*sin(lon*2.+T*.12)+.0);
  }
 if(now<.5)rad=uB<0.?rad*(1.+uB*.42):r1>.70?mix(rad,1.06+.62*uB+.05*r2,smoothstep(0.,.25,uB)):rad*(1.+uB*.13);
+ if(uGa>.001){rad=mix(rad,(r3>.93?.90:.96)+.05*r2,uGa*.82);al=mix(al,1.,uGa*.6);col*=1.+.55*uGa;}      // he stopped talking: all the light gathers in
  p*=rad;
  float s=uSp+uLook.x+uK*1.1*sin(p.y*2.6+T*.9);p.xz=rot(s)*p.xz;p.yz=rot(.28+uLook.y)*p.yz;
  float f=3.2/max(3.2-p.z,.5),z=clamp(p.z*.5+.5,0.,1.6);
@@ -10324,7 +10481,7 @@ void main(){
  float T=uT,cz=5.2,d=length(vec2(x,z-cz));setW(d*.125);float amp=.030*uI+.030*uL+.075*uK+.05*uS,an=atan(x,z-cz);
  float h=amp*(sin(x*1.3+T*.8)+sin(z*1.7-T*1.1+x*.5)+.6*sin(x*3.1-z*2.3+T*1.7))+nd(vec3(x*.9,z*.9-T*.25,T*.2)).x*(.035+.06*uI+.05*uL+.24*uK+.12*uS);
  float lz=log(z),bend=x/(z+.6),sw=sin(lz*5.2+T*.95+bend*1.1+1.3*sin(bend*1.7+T*.23)),s2=sin(lz*11.+T*1.6-bend*2.3);h+=(uI+.7*uL)*(.085*sw+.030*s2);      // a slow swell that comes in from the far side
- h+=uS*vh(d*3.2)*.95*exp(-d*.16);h+=uL*.17*pow(.5+.5*sin(d*3.4+T*5.),4.)*exp(-d*.14);h+=uK*(-.75*exp(-d*d*.35)+.20*sin(an*3.+d*2.6+T*4.5)*exp(-d*.2));h*=smoothstep(.4,3.2,z);h+=front*.30*smoothstep(.4,2.,z);
+ h+=uS*vh(d*3.2)*.95*exp(-d*.16);h+=uL*(1.-.9*uGa)*.17*pow(.5+.5*sin(d*3.4+T*5.),4.)*exp(-d*.14);h+=uK*(-.75*exp(-d*d*.35)+.20*sin(an*3.+d*2.6+T*4.5)*exp(-d*.2));h*=smoothstep(.4,3.2,z);h+=front*.30*smoothstep(.4,2.,z);
  float ring=0.;for(int i=0;i<3;i++){float g=uDp[i].y,dd=length(vec2(x-uDp[i].x,z-2.3)),k=(dd-g*1.5)*3.2;ring+=uDp[i].z*exp(-k*k)*exp(-g*1.5);}h+=ring*.16;
  vec2 asp=uRes/min(uRes.x,uRes.y);float hy=uHz;
  vec2 o=vec2(uC.x+x*1.5/z,hy+(h-.92)*1.05/z);
@@ -10398,7 +10555,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=M*p*2.03+7.1
       var WAVE=`float hgt(vec2 p,int n){float f=.62,a=1.,s=0.,t=0.,b=.75;vec2 q=p;
  for(int i=0;i<n;i++){vec2 d=vec2(cos(b),sin(b));float x=dot(d,q)*f+uT*(.35+.62*sqrt(f)),w=exp(sin(x)-1.);s+=w*a;t+=a;q-=d*w*cos(x)*a*.42/f*.5;a*=.74;f*=1.46;b+=2.17;}
  float h=(s/t-.46)*(.50+.06*uL+.55*uK+.16*uS),r=length(p-vec2(uC.x*3.467,5.2)),an=atan(p.x-uC.x*3.467,p.y-5.2);
- h+=uS*vh(r*3.2)*.62*exp(-r*.17);h+=uL*.15*(pow(.5+.5*sin(r*3.1+uT*4.2),3.)-.3)*exp(-r*.13);h+=uK*(-.55*exp(-r*r*.35)+.17*sin(an*3.+r*2.4+uT*4.)*exp(-r*.2));
+ h+=uS*vh(r*3.2)*.62*exp(-r*.17);h+=uL*(1.-.9*uGa)*.15*(pow(.5+.5*sin(r*3.1+uT*4.2),3.)-.3)*exp(-r*.13);h+=uK*(-.55*exp(-r*r*.35)+.17*sin(an*3.+r*2.4+uT*4.)*exp(-r*.2));
  h+=front*.22;return h*smoothstep(.2,2.2,p.y)*exp(-p.y*.018);}
 vec3 slope(vec2 p,int n,float e){float c=hgt(p,n);return vec3(hgt(p+vec2(e,0),n)-c,hgt(p+vec2(0,e),n)-c,c*e)/e;}
 vec2 rip(vec2 p,float z){vec2 g=vec2(0),q=p+.10*sin(p.yx*2.3+uT*.3);float f=7.,b=0.;for(int i=0;i<6;i++){b=1.571+.75*sin(float(i)*2.4+.6);vec2 d=vec2(cos(b),sin(b));float x=dot(d,q)*f+uT*(.5+.75*sqrt(f)),k=exp(sin(x)-1.)*cos(x);g+=d*k*smoothstep(3.2,.5,f*z*.016*z);q+=d*k*.22/f;f*=1.5;}return g;}
@@ -10536,7 +10693,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       }
       function bind(x, n){ gl.activeTexture(gl.TEXTURE0+n); gl.bindTexture(gl.TEXTURE_2D,x.t); }
       function into(x){ gl.bindFramebuffer(gl.FRAMEBUFFER,x ? x.f : null); gl.viewport(0,0,x ? x.w : W,x ? x.h : H); }
-      function common(g){ var u=g.u, E=.5*A[1]+.8*A[2]+.7*A[3]; gl.useProgram(g.p); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uT,T); gl.uniform1f(u.uV,V); gl.uniform1f(u.uLo,Lo); gl.uniform4fv(u.uW,[].concat(W3[0],W3[1],W3[2])); gl.uniform2fv(u.uTr,tr); gl.uniform1f(u.uB,bv()); gl.uniform1f(u.uFs,fsn); gl.uniform1f(u.uSp,sp); gl.uniform1f(u.uFl,fl); gl.uniform1f(u.uHz,hz); gl.uniform1fv(u.uVh,vh); gl.uniform2f(u.uLook,seaLook[0],seaLook[1]); gl.uniform3f(u.uC,cx.x,cx.y,cx.z); gl.uniform4fv(u.uFg,fg); gl.uniform3fv(u.uTint,SK ? SK.tint : NT); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform1f(u.uBall,ball); gl.uniform1f(u.uPm,pcs.m); return u; }
+      function common(g){ var u=g.u, E=.5*A[1]+.8*A[2]+.7*A[3]; gl.useProgram(g.p); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uT,T); gl.uniform1f(u.uV,V); gl.uniform1f(u.uLo,Lo); gl.uniform4fv(u.uW,[].concat(W3[0],W3[1],W3[2])); gl.uniform2fv(u.uTr,tr); gl.uniform1f(u.uB,bv()); gl.uniform1f(u.uFs,fsn); gl.uniform1f(u.uSp,sp); gl.uniform1f(u.uFl,fl); gl.uniform1f(u.uHz,hz); gl.uniform1fv(u.uVh,vh); gl.uniform2f(u.uLook,seaLook[0],seaLook[1]); gl.uniform3f(u.uC,cx.x,cx.y,cx.z*(1-.28*ga)); gl.uniform1f(u.uGa,ga); gl.uniform4fv(u.uFg,fg); gl.uniform3fv(u.uTint,SK ? SK.tint : NT); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform1f(u.uBall,ball); gl.uniform1f(u.uPm,pcs.m); return u; }
       var NT=[.16,.62,1.25], SK=null, air=null, skyOff=false, hs=-1, cov=.24, rain=0, gray=0, sun=null;
       var KT=[[-15,[.0015,.003,.011],[.003,.009,.024],[.009,.027,.056],[0,0,0],[.016,.026,.044],[.004,.007,.014],[.001,.004,.010]],
 [-8,[.003,.007,.034],[.010,.016,.070],[.075,.040,.115],[.45,.12,.20],[.055,.034,.095],[.010,.012,.032],[.0015,.005,.016]],
@@ -10566,7 +10723,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
         gl.uniform1f(u.uCov,cov); gl.uniform1f(u.uRain,rain); gl.uniform1f(u.uNight,SK.night); gl.uniform1f(u.uLow,SK.low);
       }
       function skyMake(){ if(G.air) return true; try{ var a=prog(QUAD,AIR), b=prog(QUAD,WATER), c=prog(QUAD,RAIN); G.air=a; G.water=b; G.rain=c; dbg("core-sea","sky on hour="+(cfg.skyHour===true ? 1 : 0)+" weather="+(cfg.skyWx===true ? 1 : 0)); return true; }catch(e){ skyOff=true; SK=null; document.body.classList.remove("skyday"); try{ dbg("core-sea","no sky "+String(e && e.message||e).slice(0,160)); }catch(x){} return false; } }
-      var seaLook=[0,0], pcs={ next:null, a:null, b:null, m:0, mix:1, low:1 };
+      var ga=0, seaLook=[0,0], pcs={ next:null, a:null, b:null, m:0, mix:1, low:1 };
       function picTex(p){
         var r=[0,1].map(function(i){ var x=gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D,x); gl.texStorage2D(gl.TEXTURE_2D,1,i ? gl.RGBA8 : gl.RGBA32F,128,128); [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(function(q){ gl.texParameteri(gl.TEXTURE_2D,q[0],q[1]); }); gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,128,128,gl.RGBA,i ? gl.UNSIGNED_BYTE : gl.FLOAT,i ? p.C : p.P); return x; });
         return { p:r[0], c:r[1], low:p.low };
@@ -10595,7 +10752,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
         if(ball>0){ var kz=cx.z, ky=cx.y; cx.z*=.3+.7*ball; cx.y-=(1-ball)*(cx.y-hz+cx.z*1.3); u=common(WT ? G.silkw : G.silk); picPut(u); if(WT) gl.uniform1f(u.uOld,0); gl.uniform1f(u.uN,N); gl.uniform1f(u.uMode,0); gl.uniform1f(u.uPx,px*.85*Math.max(1,Math.sqrt(70000/N))*Math.min(1,.55+cx.z)); gl.uniform1f(u.uMir,1); gl.drawArrays(gl.POINTS,0,N); gl.uniform1f(u.uMir,0); gl.drawArrays(gl.POINTS,0,N); cx.z=kz; cx.y=ky; } if(SK && rain>.02 && G.rain){ u=common(G.rain); skyPut(u); tri(); } gl.disable(gl.BLEND);
         gl.useProgram(G.down.p); gl.uniform1i(G.down.u.s,0); for(i=1;i<=LV;i++){ into(tex[i]); bind(tex[i-1],0); gl.uniform2f(G.down.u.px,1/tex[i-1].w,1/tex[i-1].h); gl.uniform1f(G.down.u.th,i===1 ? .6 : 0); tri(); }
         gl.useProgram(G.up.p); gl.uniform1i(G.up.u.s,0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); for(i=LV;i>1;i--){ into(tex[i-1]); bind(tex[i],0); gl.uniform2f(G.up.u.px,1/tex[i].w,1/tex[i].h); tri(); } gl.disable(gl.BLEND);
-        into(null); var gg=gn && G.glass ? G.glass : G.end; gl.useProgram(gg.p); u=gg.u; bind(tex[4],2); gl.uniform1i(u.b2,2); gl.uniform2f(u.uCalm,qt[0],qt[1]); if(gg===G.glass){ gl.uniform1i(u.uCnt,gn); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform4fv(u.uQ,gq); gl.uniform1fv(u.uOn,gon); gl.uniform1fv(u.uHot,gho); gl.uniform1fv(u.uTail,gta); gl.uniform3fv(u.uTint,tint); gl.uniform1f(u.uRad,22*W/window.innerWidth); gl.uniform1f(u.uFrost,window.glassFrost ? window.glassFrost() : .3); gl.uniform3f(u.uC,cx.x,cx.y,cx.z); } gl.uniform1f(u.uGlow,.12-.075*(SK ? SK.day : 0)); bind(tex[0],0); bind(tex[2],1); gl.uniform1i(u.s,0); gl.uniform1i(u.b,1); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uHz,hz); gl.uniform1f(u.uDim,dim); gl.uniform1f(u.uFade,fade); tri();
+        into(null); var gg=gn && G.glass ? G.glass : G.end; gl.useProgram(gg.p); u=gg.u; bind(tex[4],2); gl.uniform1i(u.b2,2); gl.uniform2f(u.uCalm,qt[0],qt[1]); if(gg===G.glass){ gl.uniform1i(u.uCnt,gn); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform4fv(u.uQ,gq); gl.uniform1fv(u.uOn,gon); gl.uniform1fv(u.uHot,gho); gl.uniform1fv(u.uTail,gta); gl.uniform3fv(u.uTint,tint); gl.uniform1f(u.uRad,22*W/window.innerWidth); gl.uniform1f(u.uFrost,window.glassFrost ? window.glassFrost() : .3); gl.uniform3f(u.uC,cx.x,cx.y,cx.z*(1-.28*ga)); } gl.uniform1f(u.uGlow,.12-.075*(SK ? SK.day : 0)); bind(tex[0],0); bind(tex[2],1); gl.uniform1i(u.s,0); gl.uniform1i(u.b,1); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uHz,hz); gl.uniform1f(u.uDim,dim); gl.uniform1f(u.uFade,fade); tri();
       }
       var NG=10, P={}, gq=new Float32Array(NG*4), gon=new Float32Array(NG), gho=new Float32Array(NG), gta=new Float32Array(NG), gn=0, gBusy=0, drops=[[0,9,0],[0,9,0],[0,9,0]], dn=0, ball=1, qt=[0,.5], tint=[.4,.5,.6], was={};
       function back(x){ x=cl(x)-1; return 1+1.7*x*x*x+.7*x*x; }
@@ -10621,7 +10778,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
         if(s.feel!==felt){ felt=s.feel; if(felt==="yes" || felt==="deal"){ burst=0; tr=[tr[1],-.28]; W3[0]=W3[1]; W3[1]=W3[2].slice(); fsn=1.6; } }
         if(s.boom>.5 && burst>1.2) burst=.2;
         if(seen!==st){ var found=seen==="think" && st==="speak"; W3[0]=W3[1]; W3[1]=W3[2].slice(); tr=[tr[1],found ? -.28 : 0]; burst=found ? 0 : 9; fsn={ idle:.25, listen:.8, think:.45, speak:found ? 1.5 : .8 }[st]; held=0; seen=st; rst=0; }
-        tr[0]+=dt; tr[1]+=dt; burst+=dt; held+=dt; rst+=dt;
+        ga=s.gather||0; tr[0]+=dt; tr[1]+=dt; burst+=dt; held+=dt; rst+=dt;
         var kk=.34+.66*sm((held-2)/3); W3[2]={ idle:[1,0,0,0], listen:[0,1,0,0], think:[1-kk,0,kk,0], speak:[0,0,0,1] }[st];
         var a1=sm(tr[0]/.75), a2=sm(tr[1]/.75); for(i=0;i<4;i++){ var a=W3[0][i]+(W3[1][i]-W3[0][i])*a1; A[i]=a+(W3[2][i]-a)*a2; }
         var want= st==="speak" ? Math.max(s.talk,s.beat) : st==="listen" ? (s.hear>=0 ? s.hear*.8 : .10+.05*Math.sin(T*2.1)) : 0; V+=(want-V)*e(want>V ? 22 : 7); Lo+=((s.low>=0 ? s.low*.55+V*.45 : V)-Lo)*e(s.low>=0 ? 14 : 7);
@@ -10638,7 +10795,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
         wanted:function(){ return cfg.coreSea===true && cfg.coreDots!==false; },
         on:function(){ return on; }, n:function(){ return levels()[lv][1]; }, glass:function(){ return on && !!(G && G.glass) && cfg.seaGlass!==false; }, panes:function(){ return { n:gn, q:Array.from(gq), on:Array.from(gon), hot:Array.from(gho), ball:ball, busy:gBusy }; },
         picture:function(p){ pcs.next=p || null; if(!p){ pcs.gone=true; } else pcs.gone=false; }, pictured:function(){ return !pcs.gone && !!(pcs.a || pcs.next); }, pic:function(){ return { m:pcs.m, mix:pcs.mix, a:!!pcs.a, b:!!pcs.b }; },
-        calm:function(){ return on && !gBusy && !pcs.a && ball>.98 && seen==="idle" && rst>4 && burst>3; }, look:function(){ return { state:seen, A:A.slice(), V:V, hz:hz, c:[cx.x,cx.y,cx.z], fade:fade, lv:lv, off:off }; },
+        calm:function(){ return on && !gBusy && !pcs.a && ball>.98 && seen==="idle" && rst>4 && burst>3; }, look:function(){ return { gather:ga, state:seen, A:A.slice(), V:V, hz:hz, c:[cx.x,cx.y,cx.z], fade:fade, lv:lv, off:off }; },
         wet:function(){ return !!(SK && G && G.surf && wet()); }, sky:function(){ return SK ? { hour:hs, al:SK.al, day:SK.day, night:SK.night, cov:cov, rain:rain } : null; }, stop:function(){ show(false); document.body.classList.remove("skyday"); if(off!=="lost") off=off==="slow" ? "" : off; lv=0; },
         draw:function(dt, s){
           if(off){ show(false); return false; }
@@ -10659,6 +10816,12 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       var b=document.body.classList, e=document.getElementById("ticker"); if(b.contains("desk") || b.contains("fxph") || cfg.seaGlass===false){ return 0; }
       var r=e && e.getBoundingClientRect(), l=document.getElementById("log"); if(!r || !r.height) r=l && l.getBoundingClientRect(); if(!r || !r.width) return 0; sea.line=r.height && e && e.offsetHeight ? r.bottom : r.top; return b.contains("chat") ? .45 : .22;
     }
+    // 142: the moment he stops talking the ball gathers, and it opens again if he goes on. A sign only: the wait for the end of his words is as it was.
+    var gather={ v:0, loud:-9, on:false };
+    function gatherStep(dt, state){
+      var gap=state==="listening" && window.saidGap && cfg.gather!==false ? window.saidGap() : -1, still=time-gather.loud>.3, w=gap>1000 || (gap>420 && still) ? 1 : 0;
+      gather.on=!!w; gather.v+=(w-gather.v)*(dt ? 1-Math.exp(-dt*(w ? 8 : state==="listening" ? 11 : 2.6)) : 1); if(gather.v<.003) gather.v=0;
+    }
     function seaDraw(dt, state, talk, MB, FE){
       var mini=document.body.classList.contains("fxmini"), board=sea.glass() && document.body.classList.contains("fxph") && !sea.stopped && !!(window.glassBoard && window.glassBoard());
       if(mini && !board){ sea.stopped=true; if(sea.on()) document.body.classList.remove("sea"); return false; }
@@ -10668,7 +10831,8 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       if(window.deskBump){ MB=Math.max(MB,window.deskBump*.5); window.deskBump*=Math.exp(-dt*3); if(window.deskBump<.01) window.deskBump=0; }
       sea.nap=(sea.nap||0)+(nap-(sea.nap||0))*(dt ? 1-Math.exp(-dt*(nap ? .6 : 2.4)) : 1);
       if(state==="listening" && window.NovaNative && window.NovaNative.micLevel) try{ hear=Number(window.NovaNative.micLevel()); if(!isFinite(hear)) hear=-1; }catch(e){ hear=-1; }
-      var ok=sea.draw(dt, { pic:FE, quiet:seaQuiet(), line:sea.line||0, board:board, state:state, mic:window.micState ? window.micState() : 0, talk:talk, low:two ? two[0] : -1, hear:hear, beat:MB, stage:!!(window.coreStage && Date.now()<window.coreStage), feel:fk, no:no, shake:fk==="no" ? Math.sin((fa-.25)*11)*fUp(.2,.45,1.9,2.3,fa) : 0, boom:boom, nap:sea.nap, sleep:!!window.coreSleep, rect:r, look:[look.x*.5,look.y*.25], finger:[finger.x-W/2,finger.y-H/2,finger.a], text:document.body.classList.contains("chat"), desk:document.body.classList.contains("desk") }); return ok && !mini;
+      if(hear>.16) gather.loud=time;
+      var ok=sea.draw(dt, { gather:gather.v, pic:FE, quiet:seaQuiet(), line:sea.line||0, board:board, state:state, mic:window.micState ? window.micState() : 0, talk:talk, low:two ? two[0] : -1, hear:hear, beat:MB, stage:!!(window.coreStage && Date.now()<window.coreStage), feel:fk, no:no, shake:fk==="no" ? Math.sin((fa-.25)*11)*fUp(.2,.45,1.9,2.3,fa) : 0, boom:boom, nap:sea.nap, sleep:!!window.coreSleep, rect:r, look:[look.x*.5,look.y*.25], finger:[finger.x-W/2,finger.y-H/2,finger.a], text:document.body.classList.contains("chat"), desk:document.body.classList.contains("desk") }); return ok && !mini;
     }
     function dotsDraw(dt, state, talk, A, beatUp){
       if(window.deskBump){ beatUp=Math.max(beatUp,window.deskBump); window.deskBump*=Math.exp(-dt*3); if(window.deskBump<.01) window.deskBump=0; }
@@ -10754,7 +10918,9 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       var MB=Math.max(0, Math.min(1, window.coreBeatAmp||0)); if(MB>.01){ R*=1+.085*MB; E+=.5*MB; unit=R/100; }
       talkEase+=(( state==="speaking" ? talk : 0)-talkEase)*Math.min(1,dt*14); if(talkEase>.01){ R*=1+.12*talkEase; E+=.5*talkEase; unit=R/100; }
       // while he listens the body breathes in a clear slow rhythm, so it is plain that the turn is yours
-      hear+=((state==="listening" ? 1 : 0)-hear)*Math.min(1,dt*5); if(hear>.01){ R*=1+.055*hear*Math.sin(time*4.2); unit=R/100; }
+      gatherStep(dt, state);
+      hear+=((state==="listening" ? 1 : 0)-hear)*Math.min(1,dt*5); if(hear>.01){ R*=1+.055*hear*Math.sin(time*4.2)*(1-gather.v); unit=R/100; }
+      if(gather.v>.003){ R*=1-.16*gather.v; unit=R/100; }
       if(state!==lastState){ if(state==="listening" || state==="thinking") boom=Math.max(boom,.14); lastState=state; }
       boom*=Math.exp(-dt*2.4); if(boom<.004) boom=0;
       var cx=W/2+R*.05*Math.sin(time*.4), cy=H/2+R*.06*Math.sin(time*.27+2);
