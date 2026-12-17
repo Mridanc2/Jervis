@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v264" />
+<meta name="jervis-build" content="v265" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -497,6 +497,10 @@
   .ftwo .fhrs{margin:4px 2px 18px;max-width:640px}
   .fstg{display:flex;gap:3px;height:14px;margin:5px 0 9px} .fstg u{border-radius:4px;min-width:7px} .fslg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:.86em} .fslg div{display:flex;align-items:center;gap:6px;white-space:nowrap} .fslg i{flex:none;width:9px;height:9px;border-radius:3px} .fslg span{color:var(--soft)} .fslg b{font-weight:500;font-variant-numeric:tabular-nums} .fslg .none{opacity:.6} #fxBody>.fstg{max-width:1100px;height:16px;margin:0 0 14px}
   .fcrew{display:flex;flex:none;gap:6px;align-self:center} .fcrew i{width:10px;height:10px;border-radius:50%;background:var(--ag,var(--vi));opacity:.42} .fcrew i.on{opacity:1;box-shadow:0 0 10px var(--ag,var(--vi))}
+  .phhero{border-radius:26px;padding:16px 18px 14px;margin:2px 0 14px;background:linear-gradient(rgb(190 230 255/.16),rgb(120 190 235/.08));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 34%,rgb(190 230 255/.2)),inset 0 1px 0 rgb(255 255 255/.22)} .phh{display:flex;gap:16px;align-items:center;min-height:84px} .phh>b{flex:none;font:400 60px/1 var(--ft);color:color-mix(in srgb,var(--c) 55%,#fff);font-variant-numeric:tabular-nums} .phh>b.t{font-size:40px} body.fxph #fxFocus .phht{flex:1;min-width:0;min-height:60px;padding:0;border:0;background:none;color:#fff;text-align:right;cursor:pointer} .phht span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:19px;line-height:1.34;text-align:right} .phht small{display:block;margin-top:4px;font-size:15px;color:#c5d8e8;text-align:right} .phha{display:flex;gap:8px;margin-top:12px} body.fxph #fxFocus .phha .fp{flex:1 1 auto;min-height:46px;padding:8px 14px} body.fxph #fxFocus .phha .fp.go{background:#eef8ff;color:#06182a}
+  body.fxph #fxFocus .phln{display:flex;width:100%;min-height:56px;padding:6px 8px;border:0;border-radius:10px;background:none;color:#fff;justify-content:space-between;align-items:center;gap:18px;font-size:18px;cursor:pointer;text-align:right} .phln b{flex:none;font-weight:400} .phln span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;color:#cfe1ef} .phln.hot span{color:#ffc2b8} .phln[aria-expanded=true] span{opacity:.6} body.fxph #fxFocus :is(.phln,.phht):focus-visible{outline:1.5px solid rgb(143 224 255/.6);outline-offset:-2px;box-shadow:none}
+  .phpk{padding:2px 8px 14px} .phpk p{margin:0;padding:5px 0;font-size:16px;line-height:1.45;color:#d6e6f2;overflow-wrap:anywhere} .phpk p b{font-weight:400;color:#fff;margin-inline-end:10px} body.fxph #fxFocus .phpk .fp{margin-top:8px} .phbar{height:3px;margin:-5px 8px 10px;border-radius:2px;background:rgb(215 238 255/.2)} .phbar i{display:block;height:100%;border-radius:2px;background:#8fe0ff}
+  .phq{margin:16px 8px 8px!important;font-size:15px;color:#b5c9d8} .phqs{display:flex;flex-wrap:wrap;gap:8px} body.fxph #fxFocus .phqs .fp{flex:1 1 30%;min-height:48px;background:rgb(215 238 255/.12);font-size:16px}
   .phtop,.phold{display:none} body.fxph #fxFocus .phtop{display:flex;width:100%;align-items:center;gap:16px;min-height:92px;margin:0 0 11px;padding:12px 18px;border:0;border-radius:20px;background:color-mix(in srgb,var(--c) 13%,rgb(12 52 74));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent);color:#fff;text-align:right;cursor:pointer} .phtop>b{flex:none;font:400 54px/1 var(--ft);color:color-mix(in srgb,var(--c) 70%,#fff);font-variant-numeric:tabular-nums} .phtop div{flex:1;min-width:0} .phtop span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:20px;line-height:1.28;text-align:right} .phtop small{display:block;margin-top:4px;font-size:14.5px;color:var(--soft)} body.fxph .phold{display:block;margin:0 4px 10px;color:var(--am)}
 
   body.desk .fb.need:not(.moving):not(.sizing){box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--nc) 72%,transparent),0 0 30px color-mix(in srgb,var(--nc) 20%,transparent);background-color:color-mix(in srgb,var(--nc) 9%,transparent)} .fb.need h2 .wi{color:var(--nc)}
@@ -7590,7 +7594,7 @@
   function phEnd(){ win.jobs.splice(0).forEach(function(j){ j.done(); }); }      // one movement at a time
   function fxPhOn(k){
     if(deskOn()){ fxShow(k==="bot" ? "shop" : k); return true; } if(!isHe()) return false;
-    var fresh=!fx.ph; if(fresh){ phEnd(); fx.ph=true; fx.was=desk.show; desk.show=true; document.body.classList.add("fxph"); dbg("board", "open "+(k||"all")); }
+    var fresh=!fx.ph; if(fresh){ phEnd(); fx.hero=0; fx.peek=""; fx.ph=true; fx.was=desk.show; desk.show=true; document.body.classList.add("fxph"); dbg("board", "open "+(k||"all")); }
     if(Date.now()-desk.at>60000 || !desk.d) deskLoad(); else deskLight(); if(Date.now()-fx.pAt>60000) fxPromLoad(); if(Date.now()-shops.at>60000) shopsLoad();
     fxShow(FXN[k] ? k : "all"); if(fresh) phBurst(false, function(){ phMini(true); }); return true;
   }
@@ -7636,6 +7640,7 @@
       bot:function(){ if(!S) return ""; if(!S.starnet) return "StarNet סגור במחשב"; var w=0; S.rooms.forEach(function(r){ r.agents.forEach(function(a){ if(a.status!=="idle") w++; }); }); return S.requests.length ? "סוכן מחכה לבוס" : S.boss && S.boss.waiting.length ? "עבודה מחכה לבדיקה של הבוס" : w ? n(w,"סוכן אחד עובד","סוכנים עובדים") : "כולם פנויים"; },
       shop:function(){ var s=S && S.shop; return !s || !s.ok ? "" : n(s.shop.sales,"מכירה אחת","מכירות")+", "+s.listings.reduce(function(m,x){ return m+x.views; },0)+" צפיות"; },
       home:function(){ var b=fxHouse().filter(function(x){ return !x[1]; }), l=fx.les && fx.les.waiting.length; return !desk.d && !desk.fail ? "" : b.length ? [b[0][0]+" לא עובד",1] : l ? "הכול עובד, "+n(l,"לקח אחד לאישור","לקחים לאישור") : "הכול עובד"; } };
+    if(fx.ph && cfg.boardCalm!==false){ fxCalm(body, rows); return; }
     // one or two things that cannot wait are large on top, with one number and when it was read. Nothing urgent: nothing large.
     var top=fxTop().slice(0,2);
     top.forEach(function(x){
@@ -7646,8 +7651,50 @@
       if(big.indexOf(k)>=0) return;
       var v=rows[k](), hot=Array.isArray(v), b=fxBtn("","phrow"+(hot ? " hot" : ""),function(){ fxShow(k); }), t=deskEl("div"); b.dataset.k=k; t.appendChild(deskEl("b","",FXN[k])); var s=deskEl("span","",(hot ? v[0] : v) || (desk.fail || !stationOn() ? "המחשב בבית לא עונה" : "טוען…")); s.dir="auto"; t.appendChild(s); b.appendChild(fxIcon(k)); b.appendChild(t); body.appendChild(b); });
   }
+  function fxShopSeen(set){ var s=shops.d && shops.d.shop, v=s && s.ok ? Number(s.shop.sales)||0 : -1, was=null; if(v<0) return 0; try{ was=localStorage.getItem("atlas-shop-seen"); if(set || was===null) localStorage.setItem("atlas-shop-seen", String(v)); }catch(e){} return was===null ? 0 : Math.max(0, v-Number(was)); }
+  // what a line shows when it is opened in its place: a few things, and the way to the whole window
+  function fxPeek(k){
+    var d=desk.d||{}, o=[], t=function(a, b){ o.push([String(a||""), String(b||"")]); };
+    if(k==="prom"){ fxReqs().slice(0,2).forEach(function(x){ t("", x.text); }); fxSure().slice(0,4).forEach(function(x){ t(fxIsName(x.name) ? x.name : "", x.what); }); }
+    if(k==="day"){ fxNext().slice(0,4).forEach(function(e){ t(hm(new Date(e.begin)), e.title); }); var n=(d.tasks || d.phone && d.phone.tasks || []).length; if(n) t("", n===1 ? "משימה אחת פתוחה" : n+" משימות פתוחות"); }
+    if(k==="msg") (fxLive()||[]).slice(0,4).forEach(function(x){ t(x.who, x.line); });
+    if(k==="cli" && d.leads) d.leads.by_status.filter(function(x){ return x[1]; }).forEach(function(x){ t(x[1], x[0]); });
+    if(k==="goal" && d.goal && d.goal.target){ t("", Math.round(d.goal.sum).toLocaleString("en-US")+" ₪ מתוך "+Math.round(d.goal.target).toLocaleString("en-US")); var m=Math.round(d.goal.target-d.goal.sum); t("", m>0 ? "חסרים "+m.toLocaleString("en-US")+" ₪" : "היעד הושג"); }
+    if(k==="disc"){ var l=fxDiscs(); (l ? l.open : []).slice(0,4).forEach(function(x){ t(x.client, [x.amount, x.what].filter(Boolean).join(", ")); }); }
+    // the agents line has no short version: a touch always opens the whole room, with Atlas, the two bosses and the team
+    if(k==="home"){ fxHouse().forEach(function(x){ if(!x[1]) t(x[0], "לא עובד"); }); }
+    return o;
+  }
+  function fxCalm(body, rows){
+    var el=deskEl, d=desk.d||{}, S=shops.d, top=fxTop(), u=fxUrgent(), has=function(k){ return top.some(function(x){ return x[0]===k; }); }, sold=fxShopSeen(), busy=0, fault=has("home");
+    if(S && S.starnet) S.rooms.forEach(function(r){ r.agents.forEach(function(a){ if(a.status!=="idle") busy++; }); });
+    var botNews=!!(S && S.starnet && (busy || S.requests.length || S.boss && S.boss.waiting.length)), hero="", gen=top.filter(function(x){ return x[0]!=="home" && (x[0]!=="prom" || !u.length); })[0];
+    var H=el("article","phhero"), r=el("div","phh"), acts=el("div","phha"), words=function(num, text, small, k, tone){
+      H.dataset.k=k; H.style.setProperty("--c","var(--"+tone+")"); var nb=el("b","",String(num)), m=fxBtn("","phht",function(){ fxShow(k); },text+". לפתוח את "+FXN[k]), w=el("span","",text), sm=el("small","",small); if(/\D/.test(String(num))) nb.className="t"; w.dir=sm.dir="auto"; m.appendChild(w); if(small) m.appendChild(sm); r.appendChild(nb); r.appendChild(m); H.appendChild(r); H.appendChild(acts); body.appendChild(H); if(k!=="day") fxNum("top-"+k, num, nb); hero=k; };
+    if(u.length){
+      var i=(fx.hero||0)%u.length, x=u[i], late=u.filter(function(y){ return y.late; }).length; words(late||u.length, x.what, [fxIsName(x.name) ? x.name : "", x.late && x.due ? "היה ל-"+(+x.due.split("-")[2])+"."+(+x.due.split("-")[1]) : x.late ? "באיחור" : "להיום"].filter(Boolean).join(", "), "prom", late ? "rd" : "cy");
+      acts.appendChild(fxBtn("בוצע","fp go",function(){ if(fx.heroBusy===x.id) return; fx.heroBusy=x.id; setTimeout(function(){ if(fx.heroBusy===x.id) fx.heroBusy=""; }, 4000); dbg("board","hero done"); fxMark(x,"done"); },"בוצע: "+x.what));
+      if(u.length>1) acts.appendChild(fxBtn("הבא","fp",function(){ fx.hero=(i+1)%u.length; dbg("board","hero next"); fxFocus(true); }));
+      acts.appendChild(fxBtn("כל הרשימה","fp",function(){ fxShow("prom"); }));
+    } else if(gen){ words(gen[1][0], gen[1][1], FXN[gen[0]], gen[0], gen[1][2]); acts.appendChild(fxBtn("לפתוח","fp go",function(){ fxShow(gen[0]); })); }
+    else if(desk.d && !desk.fail){ var e=fxNext()[0]; if(e){ words(hm(new Date(e.begin)), e.title||"אירוע", fxIn(Math.round((e.begin-Date.now())/60000)), "day", "cy"); acts.appendChild(fxBtn("לפתוח את היום","fp",function(){ fxShow("day"); })); } }
+    if(fx.calmSaid!==hero+fault && desk.d && fx.p){ fx.calmSaid=hero+fault; dbg("desk","board calm top="+(hero||"none")+(fault ? " fault" : "")); }
+    if(fxOld()) body.appendChild(el("p","fnote phold","המחשב בבית לא ענה מאז. המספרים "+fxOld()+"."));
+    // a fault is first, then what is moving now, then the day; the rest waits quietly below
+    var line=(fault || !desk.d ? ["home"] : []).concat(botNews ? ["bot"] : [], sold ? ["shop"] : [], ["prom","day","msg","cli","goal","disc"]).filter(function(k){ return k!==hero || k==="prom" && fxReqs().length>0; }).filter(function(k){
+      if(k==="prom") return !fx.p || fxSure().length || fxReqs().length; if(k==="disc") return has("disc"); return true; }), L=el("div","phl");
+    line.forEach(function(k){
+      var v=rows[k](), hot=Array.isArray(v) || has(k) || k==="shop", val=(Array.isArray(v) ? v[0] : v) || (desk.fail || !stationOn() ? "המחשב בבית לא עונה" : "טוען…"), P=fxPeek(k), on=fx.peek===k && P.length>0, b=fxBtn("","phln"+(hot ? " hot" : ""),function(){
+        if(!P.length){ fxShow(k); return; } fx.peek= fx.peek===k ? "" : k; dbg("board","line "+k+(fx.peek ? " open" : " shut")); fxFocus(true); var q=document.querySelector("#fxBody .phln[data-k="+k+"]"); if(q){ q.focus({ preventScroll:true }); (q.nextSibling && q.nextSibling.className==="phpk" ? q.nextSibling : q).scrollIntoView({ block:"nearest" }); } });
+      if(k==="shop") val=sold===1 ? "מכירה חדשה" : sold+" מכירות חדשות"; b.dataset.k=k; if(P.length) b.setAttribute("aria-expanded", on ? "true" : "false"); b.appendChild(el("b","",FXN[k])); var s=el("span","",val); s.dir="auto"; b.appendChild(s); L.appendChild(b);
+      if(on){ var g=el("div","phpk"); P.forEach(function(x){ var p=el("p"); p.dir="rtl"; if(x[0]) p.appendChild(el("b","",x[0])); p.appendChild(el("span","",x[1])); g.appendChild(p); }); g.appendChild(fxBtn("לחלון המלא","fp",function(){ fxShow(k); },"לפתוח את "+FXN[k])); L.appendChild(g); }
+      if(k==="goal" && d.goal && d.goal.target){ var tr=el("div","phbar"), fi=el("i"); fi.style.width=Math.max(1,Math.min(100,100*d.goal.sum/d.goal.target))+"%"; tr.appendChild(fi); L.appendChild(tr); }
+    });
+    body.appendChild(L);
+    var rest=FXK.filter(function(k){ return k!==hero && line.indexOf(k)<0; }); if(!rest.length) return; body.appendChild(el("p","phq","שקט עכשיו")); var q=el("div","phqs"); rest.forEach(function(k){ var b=fxBtn(FXN[k],"fp",function(){ fxShow(k); }); b.dataset.k=k; q.appendChild(b); }); body.appendChild(q);
+  }
   function fxShow(k, from){
-    var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if(fx.form) fxFormEnd(fx.form); fx.row=""; fx.more=fx.all=false; fx.open=k; if(k==="day") dayOwn(desk.d); shops.on= k==="shop" || k==="bot"; shops.form=""; if(shops.on){ shops.msg={}; shopsLoad(); } if(k==="cli"){ fxCliLoad(); fxBookLoad(); }
+    var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if(fx.form) fxFormEnd(fx.form); fx.row=""; fx.more=fx.all=false; fx.open=k; if(k==="day") dayOwn(desk.d); if(k==="shop") fxShopSeen(true); shops.on= k==="shop" || k==="bot"; shops.form=""; if(shops.on){ shops.msg={}; shopsLoad(); } if(k==="cli"){ fxCliLoad(); fxBookLoad(); }
     dbg("desk", k==="shop" ? "shops" : "open "+k); document.body.classList.add("fxf"); f.hidden=false; fxFocus(true); f.scrollTop=0;
     if(r && r.width && f.animate){ var t=f.getBoundingClientRect(); f.animate([{ transform:"translate("+(r.left-t.left)+"px,"+(r.top-t.top)+"px) scale("+r.width/t.width+","+r.height/t.height+")", transformOrigin:"0 0", opacity:.2 },{ transform:"none", transformOrigin:"0 0", opacity:1 }],{ duration:460, easing:"cubic-bezier(.2,.8,.2,1)" }); }
     fxId("fxBack").focus({ preventScroll:true });
@@ -10361,8 +10408,12 @@ vec3 stars(vec2 q){vec3 c=vec3(0);vec3 d=normalize(vec3(q,1.6));for(int k=0;k<2;
 void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.y-hy;vec3 c;
  if(dy>0.){vec4 s=texture(sk,uv);c=s.rgb;float cl=1.-s.a;c+=stars(q)*uNight*cl*.55*smoothstep(0.,.5,dy);
   c+=uSunC*uSun.z*smoothstep(uSun.w,uSun.w*.86,length(q-uSun.xy))*(.25+cl*cl)*2.6;
-  vec2 m=(q-uMoon.xy)/.105;float r=dot(m,m);c+=vec3(.5,.66,.9)*exp(-sqrt(r)*1.25)*.045*uNight*(.35+.65*cl)*uMoon.w;
-  if(r<1.){vec3 n=vec3(m,sqrt(1.-r));float a=uMoon.z*6.28318,l=smoothstep(0.,.35,dot(n,vec3(sin(a),0.,-cos(a))));c+=vec3(.95,.97,1.)*l*(.62+.5*vn(m*3.+5.))*.9*uNight*cl*smoothstep(1.,.93,r);}
+  vec2 m=(q-uMoon.xy)/.130;m=mat2(.9287,-.3709,.3709,.9287)*m;float r=length(m);vec3 warm=vec3(1.,.95,.87);
+  c+=warm*(exp(-max(r-1.,0.)*3.2)*.075+exp(-max(r-1.,0.)*.85)*.030)*uNight*mix(.45,1.,uMoon.w)*(.3+.7*cl)*smoothstep(.96,1.03,r)*clamp(.62+.55*m.x/max(r,.01)*sign(.5-uMoon.z),.12,1.2);
+  if(r<1.01){vec3 n=vec3(m,sqrt(max(1.-r*r,0.)));float a=uMoon.z*6.28318,l=smoothstep(-.10,.55,dot(n,vec3(sin(a),0.,-cos(a))));
+   vec2 s=n.xy/(.55+.45*n.z);float sea=smoothstep(.40,.56,fbm(s*1.55+vec2(3.1,8.4))),cr=vn(s*9.+2.)*.5+vn(s*21.)*.5,ray=pow(max(0.,1.-length(s-vec2(.22,-.62))*1.5),3.);
+   float alb=mix(1.,.36,sea)*(.78+.40*cr)+.22*ray;vec3 moon=warm*alb*(l*.80+.016)*mix(.80,1.,pow(n.z,.4));
+   c=mix(c,c*mix(1.25,.3,l)+moon,smoothstep(1.01,.965,r)*uNight*mix(.25,1.,cl));}
  }else c=texture(sf,uv).rgb;
  if(uOld>.5){if(dy>0.)c=mix(c,uHor*.85,exp(-abs(dy)*26.)*.35);}else if(dy>0.)c=mix(c,texture(sk,vec2(uv.x,(hy+.02)/asp.y*.5+.5)).rgb,exp(-dy*30.)*.7);
  // the ball is a darker glass, so its light stays readable at noon
@@ -10392,8 +10443,12 @@ vec3 stars(vec2 q){vec3 c=vec3(0);vec3 d=normalize(vec3(q,1.6));for(int k=0;k<2;
 void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.y-hy;vec3 c;
  if(dy>0.){vec4 s=texture(sk,uv);c=s.rgb;float cl=1.-s.a;c+=stars(q)*uNight*cl*.55*smoothstep(0.,.5,dy);
   c+=uSunC*uSun.z*smoothstep(uSun.w,uSun.w*.86,length(q-uSun.xy))*(.25+cl*cl)*2.6;
-  vec2 m=(q-uMoon.xy)/.105;float r=dot(m,m);c+=vec3(.5,.66,.9)*exp(-sqrt(r)*1.25)*.045*uNight*(.35+.65*cl)*uMoon.w;
-  if(r<1.){vec3 n=vec3(m,sqrt(1.-r));float a=uMoon.z*6.28318,l=smoothstep(0.,.35,dot(n,vec3(sin(a),0.,-cos(a))));c+=vec3(.95,.97,1.)*l*(.62+.5*vn(m*3.+5.))*.9*uNight*cl*smoothstep(1.,.93,r);}
+  vec2 m=(q-uMoon.xy)/.130;m=mat2(.9287,-.3709,.3709,.9287)*m;float r=length(m);vec3 warm=vec3(1.,.95,.87);
+  c+=warm*(exp(-max(r-1.,0.)*3.2)*.075+exp(-max(r-1.,0.)*.85)*.030)*uNight*mix(.45,1.,uMoon.w)*(.3+.7*cl)*smoothstep(.96,1.03,r)*clamp(.62+.55*m.x/max(r,.01)*sign(.5-uMoon.z),.12,1.2);
+  if(r<1.01){vec3 n=vec3(m,sqrt(max(1.-r*r,0.)));float a=uMoon.z*6.28318,l=smoothstep(-.10,.55,dot(n,vec3(sin(a),0.,-cos(a))));
+   vec2 s=n.xy/(.55+.45*n.z);float sea=smoothstep(.40,.56,fbm(s*1.55+vec2(3.1,8.4))),cr=vn(s*9.+2.)*.5+vn(s*21.)*.5,ray=pow(max(0.,1.-length(s-vec2(.22,-.62))*1.5),3.);
+   float alb=mix(1.,.36,sea)*(.78+.40*cr)+.22*ray;vec3 moon=warm*alb*(l*.80+.016)*mix(.80,1.,pow(n.z,.4));
+   c=mix(c,c*mix(1.25,.3,l)+moon,smoothstep(1.01,.965,r)*uNight*mix(.25,1.,cl));}
  }else{float z=.97/max(-dy,.004),x=q.x*z*.667,T=uT;vec2 p=vec2(x*1.6,z*2.2-T*.35);float far=exp(-z*.035);
   float n=(vn(p*1.3+T*.2)-.5+.5*(vn(p*3.1-T*.3)-.5)+.25*(vn(p*7.+T*.5)-.5))*far;
   vec2 rq=vec2(q.x+n*(.05+.10*-dy),hy-dy*.95+abs(n)*.10+n*(.10+.5*-dy));vec3 rf=texture(sk,clamp(rq/asp*.5+.5,0.,1.)).rgb;
