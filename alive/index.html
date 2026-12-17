@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v261" />
+<meta name="jervis-build" content="v262" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2510,7 +2510,7 @@
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["start","facts","close"] }, thing:strProp("With close: the one thing for next week, short, in his words"), said:strProp("With close: how the week was, as he told it, one line"), last_done:{ type:"string", enum:["yes","no","partly"], description:"With close: whether last week's one thing happened, only if he said" } }, required:["do"] } },
     { name:"lessons", description:"What you learned from his corrections (מה למדת ממני, מה הלקחים). Each night the home computer reads what he said to you that day and proposes up to three lessons, each with his own words. Without do it returns waiting (not learned yet, they need his yes) and learned. Read him the waiting ones one at a time, in a few words, and ask if it is right. do=keep only after his clear yes to that very one, do=drop when he says it is wrong or tells you to forget one, do=back to undo. tidy is the other list: single lines in his notes that look out of date (מה התיישן בזיכרון, יש מה לסדר בזיכרון), with what the line was, what it would become (empty means it goes) and why. Say one at a time in your own short words and ask; the same do and id work on it, and nothing in a note changes without his yes. Only when he asks: never bring them up yourself.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["keep","drop","back"] }, id:strProp("The lesson's id, exactly as returned"), text:strProp("With keep: the lesson in his corrected wording, if he changed it") } } },
-    { name:"promises", description:"His ONE list of what is left for him to do for people, the same list as the window \"דורש אותך\": what he promised in WhatsApp (src promise), what people asked of him there (src bot), the tasks of his leads app (src app), the next step he wrote on an open lead (src lead: done takes it off this list only, so ask in one short question what the next step with that lead is and write it with leads_update) and the tasks he gave you yourself (src atlas, the same as task_list), each matter once, by person. Use it also for מה המשימות שלי, מה נשאר לי לעשות, and for client tasks, instead of the tasks in leads_read. open counts all, people is how many persons, maybe_done is how many the chats show as probably done already: say that number apart and offer to mark them, never list them as owed. Marking done here also closes the task in his leads app the next time the app is opened. A promise comes with his own words and a message he could send now. Read at home from the chats of the last 14 days and checked twice. Use it when he asks what he promised, who he owes an answer or a thing, what may have slipped, or to look for tasks in his WhatsApp (מה הבטחתי, למי אני חייב תשובה, מה נופל לי בין הכיסאות). Without do it returns the open ones, late work ones first. Say how many there are and how many are late, then the first two or three, one short line each, and ask which to handle. unsure:true means it may already be done outside the chat: ask him, never state it as owed. If reading_now is true a fresh reading is running and the newest chats may be missing for a minute or two; if items is empty then, say you are reading and will know shortly. Voice recordings are not read. Mark only when he says so: do=done (he did it), later (with until, a day), drop (not relevant), back (undo). To write to the person: offer_action with kind whatsapp, the phone and the draft text; HE presses send, so never say it was sent, and mark done only when he says it is done. offered_waits_for_his_yes: things you offered and he never answered; name them in one short sentence and ask. do=yes with that id only after his clear yes (it is then written), do=drop when he says no.", input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["done","later","drop","back","yes"] }, id:{ type:"string", description:"The id of the promise, exactly as listed. Needed with do." }, until:{ type:"string", description:"YYYY-MM-DD, with later. Tomorrow when he names no day." } } } },
+    { name:"promises", description:"His ONE list of what is left for him to do for people, the same list as the window \"דורש אותך\": what he promised in WhatsApp (src promise), what people asked of him there (src bot), the tasks of his leads app (src app), the next step he wrote on an open lead (src lead: done takes it off this list only, so ask in one short question what the next step with that lead is and write it with leads_update) and the tasks he gave you yourself (src atlas, the same as task_list), each matter once, by person. Use it also for מה המשימות שלי, מה נשאר לי לעשות, and for client tasks, instead of the tasks in leads_read. open counts all, people is how many persons, maybe_done is how many the chats show as probably done already: say that number apart and offer to mark them, never list them as owed. Marking done here also closes the task in his leads app the next time the app is opened. A promise comes with his own words and a message he could send now. Read at home from the chats of the last 14 days and checked twice. Use it when he asks what he promised, who he owes an answer or a thing, what may have slipped, or to look for tasks in his WhatsApp (מה הבטחתי, למי אני חייב תשובה, מה נופל לי בין הכיסאות). Without do it returns the open ones, late work ones first. Say how many there are and how many are late, then the first two or three, one short line each, and ask which to handle. unsure:true means it may already be done outside the chat: ask him, never state it as owed. If reading_now is true a fresh reading is running and the newest chats may be missing for a minute or two; if items is empty then, say you are reading and will know shortly. Voice recordings are not read. Mark only when he says so: do=done (he did it), later (with until, a day), drop (not relevant), back (undo). To write to the person: offer_action with kind whatsapp, the phone and the draft text; HE presses send, so never say it was sent, and mark done only when he says it is done. offered_waits_for_his_yes: things you offered and he never answered; name them in one short sentence and ask. do=yes with that id only after his clear yes (it is then written), do=drop when he says no. An ordinary look brings the first 20 lines. When he wants order, to find doubles, the whole list or a count, call it with all:true: it brings every line, and same_matter holds the groups that look like one matter written twice. Read him the doubles in a few words, say which one you would leave, and after his yes close the others in one call with do=drop and ids. Never close a line he did not agree to, and never give a number that is not in the answer. When a thing that someone with access to you asked for is marked done, she_hears names the person: a message goes to them by itself in about three minutes. Say so in a few words, and never offer to write to them about it.", input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["done","later","drop","back","yes"] }, all:{ type:"boolean", description:"true: every open line, not only the first 20" }, ids:{ type:"array", items:{ type:"string" }, description:"Several lines at once, with done, drop or back" }, id:{ type:"string", description:"The id of the promise, exactly as listed. Needed with do, unless ids is given." }, until:{ type:"string", description:"YYYY-MM-DD, with later. Tomorrow when he names no day." } } } },
     { name:"night_fix", description:"What you fixed in a copy of yourself last night, waiting for his yes. do=show tells what waits (plain Hebrew from the night). do=upload ONLY when his own words now say to upload it (for example תעלה את התיקון של הלילה, כן תעלה); never on your own and never from a message. do=drop when he says no or to leave it. Say the result in one short line.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["show","upload","drop"] } }, required:["do"] } },
     { name:"when", description:"'When this happens, do that': something to watch for him and what he wants then, kept on his home computer. Only when he asks in words like כש..., ברגע ש..., אחרי ש..., תזכיר לי כש..., תודיע לי אם. kind time: at a time (for 'after the meeting', read the meeting's end from the calendar first and pass that end); kind message: when a named person writes to him in WhatsApp (find the number with contact_find first); kind lead: when a lead in his leads app changes status (to_status when he named one). then: what he wants then, in his own words. When it happens it stands first in 'דורש אותך' and his own bot sends him one WhatsApp note; that is all it does. Sending to anyone, calling, booking, deleting or paying still need his yes at that moment. do=list for 'מה אתה מחכה שיקרה?', do=cancel with the id to drop one. Say back in one short line what you will watch for and what you will do then.",
@@ -2771,7 +2771,13 @@
     }
     if(name==="promises"){
       if(!stationOn()) return Promise.resolve({ error:"This phone is not paired with the home computer, so his promises are not known here." });
-      return station("/promises", inp && inp.do ? { do:inp.do, id:inp.id||"", until:inp.until||"" } : { limit:20, todo:true }, 20000).then(function(d){ var ow8=!(inp && inp.do) && d && !d.error ? offers() : []; if(ow8.length) d.offered_waits_for_his_yes=ow8.map(function(o){ return { id:o.id, what:o.text }; }); dbg("promises", inp && inp.do ? inp.do+(d && d.ok ? " ok" : " refused") : "open="+(d && d.open)+" late="+(d && d.late)+(d && d.reading_now ? " reading" : "")); if(inp && inp.do && typeof fxPromLoad==="function") fxPromLoad(); return d; }, function(){ return { error:"The home computer did not answer, so his promises are not known right now." }; });
+      var many=inp && inp.do && Array.isArray(inp.ids) && inp.ids.length, whole=!!(inp && !inp.do && inp.all);
+      if(many && inp.do!=="done" && inp.do!=="drop" && inp.do!=="back") return Promise.resolve({ error:"Several at once only with done, drop or back." });
+      return station("/promises", many ? { do:inp.do, ids:inp.ids.concat(inp.id ? [inp.id] : []) } : inp && inp.do ? { do:inp.do, id:inp.id||"", until:inp.until||"" } : whole ? { limit:200, todo:true, doubles:true } : { limit:20, todo:true }, 20000).then(function(d){
+        if(d && !d.error && d.items && !(inp && inp.do)){
+          if(whole){ d.items=d.items.map(function(x){ var o={ id:x.id, who:x.name||x.phone||"", what:x.what, src:x.src }; if(x.due) o.due=x.due; if(x.late) o.late=true; if(x.unsure) o.maybe_done=true; return o; }); delete d.aside; }
+          d.shown=d.items.length; if(d.open>d.shown) d.not_shown=(d.open-d.shown)+" more lines are not here; all:true brings them";
+        } var ow8=!(inp && inp.do) && d && !d.error ? offers() : []; if(ow8.length) d.offered_waits_for_his_yes=ow8.map(function(o){ return { id:o.id, what:o.text }; }); dbg("promises", inp && inp.do ? inp.do+(d && d.ok ? " ok" : " refused") : "open="+(d && d.open)+" late="+(d && d.late)+(d && d.reading_now ? " reading" : "")); if(inp && inp.do && typeof fxPromLoad==="function") fxPromLoad(); return d; }, function(){ return { error:"The home computer did not answer, so his promises are not known right now." }; });
     }
     if(name==="night_fix"){
       if(!stationOn()) return { error:"The home station is not paired on this device." };
@@ -3566,11 +3572,18 @@
     }
     return false;
   }
+  // The full words, "כן, תשלח": no song or radio says them right after Atlas read a message and asked. A bare yes over a sound still does not count.
+  // 17 December, 10:57: he said it twice and both were refused for a radio that was not there.
+  function sendClear(){
+    if(cfg.clearYes===false) return false;
+    var s=lockWords(hisNow).join(" "), n=s.split(" ").length; if(!hisNow || /[?؟]/.test(hisNow) || SEND_NOT.test(s)) return false;
+    return n<=6 && /^(?:(?:היי )?אטלס )?(?:כן|yes)(?: כן)?(?: אטלס)? (?:ת?שלח|תשלחי|שלחי|לשלוח|send)(?: |$)/.test(s);
+  }
   // "" when it may go; otherwise why not
   function lockWhy(to, text, onScreen){
     if(!hisNow || Date.now()-hisAt>10*60000) return "nobody asked";
     var now=lockWords(hisNow).join(" "), prev=hisPrev, yes=SEND_YES.test(now) && !SEND_NOT.test(now);
-    if(yes && !onScreen && !(hisCalled && cfg.calledYes!==false) && typeof noisyTalk==="function" && noisyTalk()) return "a radio is playing, the yes may not be his";
+    if(yes && !onScreen && !(hisCalled && cfg.calledYes!==false) && typeof noisyTalk==="function" && noisyTalk() && !sendClear()) return "a radio is playing, the yes may not be his";
     if(!String(text||"").trim()) return yes && /[?؟]/.test(heardNow) ? "" : "no words to check";
     if(yes && !onScreen && String(text).length && lockPast(to, text)) return "";
     if(yes && lockCovers(text, heardNow, .9)) return onScreen || lockNames(to, heardNow+" "+hisNow+" "+prev) ? "" : "who it goes to was not said";
@@ -5279,13 +5292,24 @@
     }
     // the stronger brain takes the request over from its start: the light one's unfinished step is dropped
     function climb(why){
-      useModel=cfg.model; canClimb=false; turnUse.up=1; live="";
+      useModel=cfg.model; canClimb=false; turnUse.up=1; live=""; hopSaid=""; heardHops=[];
       tools=tools.filter(function(t){ return t.name!=="strong_brain"; }).map(function(t){ return t.type==="web_search_20250305" ? { type:"web_search_20260209", name:"web_search" } : t; });
       dbg("brain", "strong: "+String(why||"").slice(0,90));
       send();
     }
+    // What he already heard in this answer, before an action, is not said again after it (17 December, 08:47). A question, another number or a "not" is never dropped.
+    var heardHops=[], dupBuf="";
+    function saidLines(s){ return String(s||"").match(/[^.!?…؟\n]+[.!?…؟\n]*\s*|[.!?…؟\n]+\s*/g)||[]; }
+    function saidTwice(line){
+      if(cfg.noTwice===false || /[?؟]/.test(line)) return false; var w=lockWords(line), num=function(a){ return a.filter(function(x){ return /\d/.test(x) || x==="לא" || x==="אין" || x==="בלי"; }).sort().join(" "); }; if(w.length<3) return false;
+      return heardHops.some(function(h){ var v=lockWords(h), hit=w.filter(function(x){ return v.indexOf(x)>=0; }).length; return hit/Math.max(w.length, v.length)>=.75 && num(w)===num(v); });
+    }
+    function onlyNew(s){ return saidLines(s).filter(function(l){ if(!saidTwice(l)) return true; dbg("twice", "left out words="+lockWords(l).length); return false; }).join(""); }
+    function sayDup(end){ var l=saidLines(dupBuf), keep= end ? "" : l.length && !/[.!?…؟\n]\s*$/.test(l[l.length-1]) ? l.pop() : ""; dupBuf=keep; return onlyNew(l.join("")); }
+    function sayOut(t){ if(!t) return; streamed=true; live+=t; hopSaid+=t; markText(); if(voice) voice.push(t); if(thinking.lastChild) thinking.lastChild.textContent=clean(live) || "…"; logEl.scrollTop=logEl.scrollHeight; }
     function send(){
       if(born!==showKill) return;
+      if(clean(hopSaid).trim() && streamed) heardHops=heardHops.concat(saidLines(clean(hopSaid))); dupBuf="";
       showDrop=function(){ over=true; try{ thinking.remove(); }catch(e){} var l=history[history.length-1]; if(l && l.role==="user") history.pop(); };
       foreignText=""; foreignOk=translated; headDone=false; headBuf=""; hopSaid=""; if(!plainCache) warmAt=Date.now();
       turnUse.m=(useModel.match(/haiku|sonnet|opus/)||["?"])[0].charAt(0);
@@ -5302,18 +5326,18 @@
           headDone=true; t=takeFace(headBuf);
           if(!t) return;
         }
-        streamed=true; live+=t; hopSaid+=t; markText();
-        if(voice) voice.push(t);
-        if(thinking.lastChild) thinking.lastChild.textContent=clean(live) || "…";
-        logEl.scrollTop=logEl.scrollHeight;
+        if(heardHops.length){ dupBuf+=t; t=sayDup(false); }
+        sayOut(t);
       }, function(){
         if(born!==showKill) return;
         // an action begins: whatever he wrote before it is a finished line, so it is spoken while the action runs
-        if(!headDone && headBuf){ headDone=true; var t=takeFace(headBuf); if(t){ streamed=true; live+=t; hopSaid+=t; markText(); if(voice) voice.push(t); } }
+        if(!headDone && headBuf){ headDone=true; var t=takeFace(headBuf); if(t){ if(heardHops.length) dupBuf+=t; else sayOut(t); } }
+        if(dupBuf) sayOut(sayDup(true));
         if(voice && voice.flush && clean(hopSaid).trim()) voice.flush();
       }, back)
       .then(function(data){
         if(born!==showKill) return;
+        if(dupBuf) sayOut(sayDup(true));
         if(data.searched) outMark("web");
         if(data.error && useModel===LIGHT_MODEL && cfg.model!==LIGHT_MODEL && !triedStrong && !/credit|billing|authentication|api[- ]key/i.test(String(data.error.message||""))){
           triedStrong=true; dbg("brain", "light failed: "+String(data.error.message||"").slice(0,90)); climb("the light brain failed"); return;   // never leave him without an answer
@@ -5436,6 +5460,7 @@
         var reply=(data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim();
         reply=takeFace(reply).trim();
         if(quick) reply=quick;
+        else if(heardHops.length && !proving && reply){ var fresh=onlyNew(reply).trim(); if(fresh!==reply) reply=fresh || heardHops.join("").trim(); }
         if(proving){
           proving=false; proved=true;
           var more= /^\W*OK\W*$/i.test(reply) ? "" : reply;
@@ -6712,7 +6737,7 @@
     station("/promises", until ? { do:act, id:x.id, until:until } : { do:act, id:x.id }, 20000).then(function(d){
       if(!d || !d.ok){ fxToast("זה לא נשמר. המחשב בבית לא קיבל את הסימון."); return; }
       dbg("promises", "screen "+act+(until ? " day" : "")+" "+(x.src||"promise")); fx.dt=""; if(fx.row===x.id) fx.row=""; if(act!=="back" && fx.p){ fx.p.items=fx.p.items.filter(function(y){ return y.id!==x.id; }); fx.p.open--; if(x.late) fx.p.late--; fxPut(); }
-      deskDraw(); fxToast(T[act], act==="back" ? null : function(){ fxMark(x,"back"); }); fx.pBusy=false; fxPromLoad();
+      deskDraw(); fxToast(T[act]+(act==="done" && d.she_hears ? " הודעה תצא אל "+d.she_hears+" בעוד כמה דקות." : ""), act==="back" ? null : function(){ fxMark(x,"back"); }); fx.pBusy=false; fxPromLoad();
     }, function(){ fxToast("זה לא נשמר. המחשב בבית לא ענה."); });
   }
   function fxPut(){ var a=document.activeElement; if(a && a.blur && fxId("fxFocus").contains(a)) a.blur(); }      // a finished card may be redrawn even if he typed in it
@@ -7602,7 +7627,7 @@
   function fxAllDone(l, act){
     var ids=l.map(function(x){ return x.id; }); station("/promises", { do:act, ids:ids }, 30000).then(function(d){
       if(!d || !d.ok){ fxToast("זה לא נשמר. המחשב בבית לא קיבל את הסימון."); return; }
-      dbg("promises", "screen all "+act+" n="+d.did); fx.pBusy=false; fxPromLoad(); fxToast(act==="back" ? "הוחזרו לרשימה." : d.did===1 ? "אחד סומן בוצע." : d.did+" סומנו בוצע.", act==="back" ? null : function(){ fxAllDone(l,"back"); });
+      dbg("promises", "screen all "+act+" n="+d.did); fx.pBusy=false; fxPromLoad(); fxToast(act==="back" ? "הוחזרו לרשימה." : (d.did===1 ? "אחד סומן בוצע." : d.did+" סומנו בוצע.")+(d.she_hears ? " הודעה תצא אל "+d.she_hears+" בעוד כמה דקות." : ""), act==="back" ? null : function(){ fxAllDone(l,"back"); });
     }, function(){ fxToast("זה לא נשמר. המחשב בבית לא ענה."); });
   }
   function fxDayLong(d){ var p=String(d).split("-"); return "ביום "+["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][new Date(+p[0],p[1]-1,+p[2]).getDay()]+", "+(+p[2])+"."+(+p[1]); }
@@ -8659,6 +8684,7 @@
   function morningSync(){
     if(!hasMorning || !window.NovaNative.morningBrief) return;
     var o={ url:cfg.stationUrl||"", token:cfg.stationToken||"", key:cfg.apiKey||"", model:cfg.model||"", name:cfg.name||"" };
+    o.on=cfg.morningTalk!==false;      // false: the music alone, not a word over it
     var pl=mem.wakePlace; if(pl && pl.lat!==undefined){ o.place=pl.name; o.lat=String(pl.lat); o.lon=String(pl.lon); }
     try{ window.NovaNative.morningBrief(JSON.stringify(o)); }catch(e){}
   }
@@ -8671,9 +8697,11 @@
       return { place:mem.wakePlace.name };
     }, function(){ return { error:"The weather service did not answer." }; });
   }
+  // his choice for the morning: the music alone, or the music with a few words over it
+  function morningTalk(how){ cfg.morningTalk= how!=="music"; save(); morningSync(); dbg("morning", "talk "+(cfg.morningTalk ? "on" : "off")); }
   function morningHello(){
-    dbg("morning", "hello");
-    setTimeout(function(){
+    dbg("morning", cfg.morningTalk===false ? "hello left out" : "hello");
+    if(cfg.morningTalk!==false) setTimeout(function(){
       meetTalk("[From the app, not typed by him] He has just stopped the morning music you woke him with. Say good morning in your own voice, in two sentences at most: today's weather where he is, in half a sentence (look it up if you do not have it), and the one thing about today worth knowing first. No list, no questions, and no brief unless he asks for it.");
     }, 1200);
     // the app was let through the lock screen for this; two minutes later it is closed to the lock screen again
@@ -8686,7 +8714,7 @@
     row.appendChild(clBtn(L("Stop","עצור"), function(){
       d.remove(); try{ window.NovaNative.morningStop(); }catch(e){}
       dbg("morning", "stopped");
-      setTimeout(function(){
+      if(cfg.morningTalk!==false) setTimeout(function(){
         meetTalk("[From the app, not typed by him] He has just stopped the morning music you woke him with. Say good morning in your own voice, in two sentences at most: today's weather where he is, in half a sentence (look it up if you do not have it), and the one thing about today worth knowing first. No list, no questions, and no brief unless he asks for it.");
       }, 1200);
     }));
@@ -8720,7 +8748,11 @@
     }));
     row.appendChild(clBtn(L("Turn off","כבה"), function(){ runMorningTool("morning_wake", { action:"off" }); say(L("Off","כבוי")); }));
     d.appendChild(row);
-    d.appendChild(clEl("div", "cllab", L("Over the music I say good morning, the weather and what today holds. The town for the weather:","מעל המוזיקה אני אומר בוקר טוב, מזג אוויר ומה צפוי היום. העיר למזג האוויר:")));
+    var how=clEl("div", "cllab", ""), rowH=clEl("div", "msgmenu"), hb=[];
+    var howDraw=function(){ var m=cfg.morningTalk===false; how.textContent=m ? L("Music alone, I do not speak.","מוזיקה בלבד, אני לא מדבר.") : L("Over the music I say good morning, the weather and what today holds.","מעל המוזיקה אני אומר בוקר טוב, מזג אוויר ומה צפוי היום."); hb.forEach(function(b,i){ b.setAttribute("aria-pressed", (i===0)===m ? "true" : "false"); b.classList.toggle("on", (i===0)===m); }); };
+    [[L("Music alone","מוזיקה בלבד"),"music"],[L("Music and good morning","מוזיקה ובוקר טוב"),"words"]].forEach(function(q){ var b=clBtn(q[0], function(){ morningTalk(q[1]); howDraw(); }); hb.push(b); rowH.appendChild(b); });
+    howDraw(); d.appendChild(how); d.appendChild(rowH);
+    d.appendChild(clEl("div", "cllab", L("The town for the weather:","העיר למזג האוויר:")));
     var town=clEl("input", "clin"); town.type="text"; town.placeholder=L("Town","עיר"); town.value=(mem.wakePlace && mem.wakePlace.name) || ""; d.appendChild(town);
     var rowT=clEl("div", "msgmenu");
     rowT.appendChild(clBtn(L("Save the town","שמור עיר"), function(){
@@ -8761,13 +8793,15 @@
     return L("The piece could not be cut from this video.","לא הצלחתי לגזור מהסרטון הזה.");
   }
   var MORNING_TOOLS=[
-    { name:"morning_wake", description:"His own morning instead of an ordinary alarm clock: at the hour he chooses, every day, the phone plays a piece of music he picked, on the alarm volume, and a quarter of a minute into the music you say good morning over it by yourself: his name, the weather in his town and what today holds; then the music goes on until he stops it. That is done by the phone, you do not need to do anything in the morning. The weather needs a town: action place with city sets it (ask him once which town if none is set). When he says he wants an alarm clock or to be woken, or wants to choose or change the wake-up music, and did not give you every detail in his words, call action form: it opens a card on his screen where he sets the hour, pastes the address and marks the piece himself; then say only, in a few words, that the card is open. Never ask him to dictate an address. Other actions: set (time as HH:MM; it repeats daily until he turns it off), off, status, test (rings now so he can hear it), clip (cut the piece he wakes up to out of one YouTube video: url, from and to as minutes:seconds, five minutes at most; the cutting is done on his home computer and takes up to a minute or two, then the piece is copied to the phone). When this is on, do not also set alarm_set for the same morning unless he asks for a second, ordinary alarm. If no piece was ever cut, the phone's ordinary alarm sound plays. After set, tell him the hour in one short sentence; the first time, add that he may want to keep his usual alarm a few minutes later for the first mornings, until he has seen this one work.",
-      input_schema:{ type:"object", properties:{ action:{ type:"string", enum:["form","set","off","status","test","clip","place"] }, time:strProp("For set: HH:MM"), city:strProp("For set or place: the town whose weather he hears in the morning"), url:strProp("For clip: the address of the YouTube video"), from:strProp("For clip: where the piece starts, minutes:seconds"), to:strProp("For clip: where it ends, minutes:seconds") }, required:["action"] } }
+    { name:"morning_wake", description:"His own morning instead of an ordinary alarm clock: at the hour he chooses, every day, the phone plays a piece of music he picked, on the alarm volume, and a quarter of a minute into the music you say good morning over it by yourself: his name, the weather in his town and what today holds; then the music goes on until he stops it. That is done by the phone, you do not need to do anything in the morning. The weather needs a town: action place with city sets it (ask him once which town if none is set). When he says he wants an alarm clock or to be woken, or wants to choose or change the wake-up music, and did not give you every detail in his words, call action form: it opens a card on his screen where he sets the hour, pastes the address and marks the piece himself; then say only, in a few words, that the card is open. Never ask him to dictate an address. Other actions: set (time as HH:MM; it repeats daily until he turns it off), off, status, test (rings now so he can hear it), clip (cut the piece he wakes up to out of one YouTube video: url, from and to as minutes:seconds, five minutes at most; the cutting is done on his home computer and takes up to a minute or two, then the piece is copied to the phone). When this is on, do not also set alarm_set for the same morning unless he asks for a second, ordinary alarm. He chooses how he wakes: talk=music is the music alone, without a word, weather or day (בלי תדריך, בלי דיבור, רק מוזיקה); talk=words is the music with your good morning over it. Pass talk with set, or with action talk to change only that. Leave it out when he did not say, it stays as it was. Music by name: clip with what (for example relaxing spa music) and no address; a fitting video is found and its first five minutes are taken, so he touches nothing. If no piece was ever cut, the phone's ordinary alarm sound plays. After set, tell him the hour in one short sentence; the first time, add that he may want to keep his usual alarm a few minutes later for the first mornings, until he has seen this one work.",
+      input_schema:{ type:"object", properties:{ action:{ type:"string", enum:["form","set","off","status","test","clip","place","talk"] }, talk:{ type:"string", enum:["music","words"], description:"music: the music alone. words: with good morning, weather and the day" }, what:strProp("For clip without an address: the music in a few words, to be found by name"), time:strProp("For set: HH:MM"), city:strProp("For set or place: the town whose weather he hears in the morning"), url:strProp("For clip: the address of the YouTube video"), from:strProp("For clip: where the piece starts, minutes:seconds"), to:strProp("For clip: where it ends, minutes:seconds") }, required:["action"] } }
   ];
   function runMorningTool(name, inp){
     if(name!=="morning_wake") return null;
     if(!hasMorning) return { error:"His own morning needs the Android app, version 3.8 or newer." };
-    var a=inp.action, st=morningState();
+    if(inp.talk==="music" || inp.talk==="words") morningTalk(inp.talk);
+    var a=inp.action, st=morningState(); st.music_alone=cfg.morningTalk===false;
+    if(a==="talk") return inp.talk ? { ok:true, music_alone:cfg.morningTalk===false, on:!!st.on } : { error:"Say talk: music or words." };
     if(a==="status") return st;
     if(a==="place") return morningPlace(inp.city);
     if(a==="form"){ morningForm(); return { card_open:true, now:st, note:"The card is on his screen. Say only that, in a few words." }; }
@@ -8777,14 +8811,14 @@
       var m=String(inp.time||"").match(/^(\d{1,2}):(\d{2})$/);
       if(!m || +m[1]>23 || +m[2]>59) return { error:"Give the hour as HH:MM." };
       morningSync(); if(inp.city) morningPlace(inp.city);
-      try{ var out=JSON.parse(window.NovaNative.morningSet(+m[1], +m[2], true)); if(!mem.wakePlace && !inp.city) out.weather="No town is set, so the morning will have no weather. Ask him which town, then call place."; if(!out.clip) out.note="No piece of music was cut yet, so the phone's ordinary alarm sound will play. He can give you a YouTube address and from where to where."; return out; }catch(e){ return { error:"The phone did not answer." }; }
+      try{ var out=JSON.parse(window.NovaNative.morningSet(+m[1], +m[2], true)); out.music_alone=cfg.morningTalk===false; if(!mem.wakePlace && !inp.city && !out.music_alone) out.weather="No town is set, so the morning will have no weather. Ask him which town, then call place."; if(!out.clip) out.note="No piece of music was cut yet, so the phone's ordinary alarm sound will play. He can name the music he wants (clip with what), or give a YouTube address and from where to where."; return out; }catch(e){ return { error:"The phone did not answer." }; }
     }
     if(a==="clip"){
       if(!stationOn()) return { error:"The cutting is done on his home computer, and it is not paired on this device." };
       var ctl=new AbortController(), timer=setTimeout(function(){ ctl.abort(); }, 250000);
       return fetch(cfg.stationUrl.replace(/\/+$/,"")+"/clip", { method:"POST",
         headers:{ "content-type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" },
-        body:JSON.stringify({ url:inp.url, from:inp.from, to:inp.to }), signal:ctl.signal
+        body:JSON.stringify(inp.url ? { url:inp.url, from:inp.from, to:inp.to } : { what:String(inp.what||"").slice(0,120) }), signal:ctl.signal
       }).then(function(r){ return r.json(); }).then(function(d){
         clearTimeout(timer);
         if(!d || !d.ok) return d || { error:"The home computer did not answer." };
@@ -9011,9 +9045,11 @@
   // "" when his last words are a clear yes to sending. A bare yes, a question, a change or a long sentence is not.
   function nowYes(){
     var w=lockWords(hisNow), s=" "+w.join(" ")+" ";
-    if(!hisNow || w.length>7 || /[?؟]/.test(hisNow)) return "not a clear yes";
+    // a longer sentence counts when it opens with the yes itself: "כן תשלח, אין פה שום רדיו"
+    var opens=cfg.clearYes!==false && w.length<=30 && /^(?:(?:היי )?אטלס )?(?:כן|yes)(?: כן)?(?: אטלס)? (?:ת?שלח|תשלחי|שלחי|לשלוח|send) /.test(s.slice(1));
+    if(!hisNow || (w.length>7 && !opens) || /[?؟]/.test(hisNow)) return "not a clear yes";
     if(!/ (?:ת?שלח|תשלחי|שלחי|לשלוח|send) /.test(s) || SEND_NOT.test(s)) return "he did not say to send";
-    if(!(hisCalled && cfg.calledYes!==false) && typeof noisyTalk==="function" && noisyTalk()) return "a radio is playing, the yes may not be his";
+    if(!(hisCalled && cfg.calledYes!==false) && typeof noisyTalk==="function" && noisyTalk() && !sendClear()) return "something else is sounding, so only the full words כן, תשלח count";
     return "";
   }
   function nowLock(inp){
@@ -10130,15 +10166,17 @@ uniform float uN,uPx;uniform vec3 uDp[3];out vec4 vC;
 void main(){
  float id=float(gl_VertexID),W=floor(sqrt(uN*1.4)),H=floor(uN/W),ix=mod(id,W),iz=floor(id/W);
  float w=(iz+h11(id)*.8)/H,zn=min(.40,.90/(uHz+uRes.y/min(uRes.x,uRes.y)+.12)),z=zn+pow(w,2.1)*16.,x=((ix+h11(id+7.)*.8)/W-.5)*(2.1*z+1.6)*(max(1.,uRes.x/min(uRes.x,uRes.y)*.95)+abs(uC.x)*1.2);
- float T=uT,cz=5.2,d=length(vec2(x,z-cz));setW(d*.125);float amp=.010*uI+.016*uL+.075*uK+.05*uS,an=atan(x,z-cz);
- float h=amp*(sin(x*1.3+T*.8)+sin(z*1.7-T*1.1+x*.5)+.6*sin(x*3.1-z*2.3+T*1.7))+nd(vec3(x*.9,z*.9-T*.25,T*.2)).x*(.035+.03*uL+.24*uK+.12*uS);
+ float T=uT,cz=5.2,d=length(vec2(x,z-cz));setW(d*.125);float amp=.030*uI+.030*uL+.075*uK+.05*uS,an=atan(x,z-cz);
+ float h=amp*(sin(x*1.3+T*.8)+sin(z*1.7-T*1.1+x*.5)+.6*sin(x*3.1-z*2.3+T*1.7))+nd(vec3(x*.9,z*.9-T*.25,T*.2)).x*(.035+.06*uI+.05*uL+.24*uK+.12*uS);
+ float lz=log(z),bend=x/(z+.6),sw=sin(lz*5.2+T*.95+bend*1.1+1.3*sin(bend*1.7+T*.23)),s2=sin(lz*11.+T*1.6-bend*2.3);h+=(uI+.7*uL)*(.085*sw+.030*s2);      // a slow swell that comes in from the far side
  h+=uS*vh(d*3.2)*.95*exp(-d*.16);h+=uL*.17*pow(.5+.5*sin(d*3.4+T*5.),4.)*exp(-d*.14);h+=uK*(-.75*exp(-d*d*.35)+.20*sin(an*3.+d*2.6+T*4.5)*exp(-d*.2));h*=smoothstep(.4,3.2,z);h+=front*.30*smoothstep(.4,2.,z);
  float ring=0.;for(int i=0;i<3;i++){float g=uDp[i].y,dd=length(vec2(x-uDp[i].x,z-2.3)),k=(dd-g*1.5)*3.2;ring+=uDp[i].z*exp(-k*k)*exp(-g*1.5);}h+=ring*.16;
  vec2 asp=uRes/min(uRes.x,uRes.y);float hy=uHz;
  vec2 o=vec2(uC.x+x*1.5/z,hy+(h-.92)*1.05/z);
- float crest=smoothstep(-.1,.34,h),path=exp(-pow(abs(x)/(.45+z*.11),2.));
+ float crest=smoothstep(-.1,.34,h*(1.+.9*uI+.5*uL)+.05*uI),path=exp(-pow(abs(x)/(.45+z*.11),2.));
  float tw=pow(.5+.5*sin(T*(1.+3.*h11(id+3.))+id),8.);
  float al=(.035+.22*crest*crest+path*(.10+.22*uI*tw+1.2*crest*tw+.14*uV*uS+.25*uL))*(1.-.45*uS)+(front*.30+ring*.42)*smoothstep(16.5,8.,z)*smoothstep(.36,.9,z);
+ al+=(uI+.6*uL)*(.17*pow(.5+.5*sw,4.)+.05*pow(.5+.5*s2,3.))*smoothstep(16.,6.,z);      // the light that rides on each wave, near and far
  vec3 c=mix(pal(.36+x*.022+.02*z),pal(.60+h*.5+uT*.008),path*.8);
  float sz=(1.+min(4.6/z,9.5))*uPx;al*=mix(.35,1.,smoothstep(zn*.95,zn*1.5,z));gl_PointSize=max(sz,1.4);gl_Position=vec4(o/asp,0,1);vC=vec4(grade(c)*al*mix(2.4,1.5,uI),1);
 }`;
@@ -10147,8 +10185,9 @@ void main(){
       var SKY=COMMON+FR+`
 uniform float uMode;void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp,c=q-uC.xy;float r=length(c)/uC.z;setW(length(c)*.5);
  vec3 k=grade(pal(.45+uT*.008+c.y*.10))*.020*exp(-r*.9)*(1.+2.*uV*uS);
+ {float an=nd(vec3(c/uC.z*.9,uT*.16)).x,br=.86+.14*sin(uT*.8);float a=exp(-max(r-.62+an*.55,0.)*1.75)*smoothstep(3.4,1.2,r)*mix(.03,1.,smoothstep(.90,1.16,r));k+=grade(mix(pal(.46+an*.25+uT*.008),pal(.66),smoothstep(.8,2.,r)))*a*br*(.30*uI+.17*uL+.10*uK+uS*(.09+.12*uV));}      // the aura: light around the ball, breathing, no rays
  if(uMode>1.5){float hy=uHz;k+=grade(vec3(.014,.030,.050))*(1.-.35*uS+.5*uS*uV+.5*uK)*exp(-abs(q.y-hy)*6.)*2.;
-  if(q.y>hy){float n=nd(vec3(q.x*1.3+uFl*.6,uFl,q.y*.3)).x,n2=nd(vec3(q.x*5.+n*3.,uFl*2.4,1.)).x;float b=(q.y-hy)-.35-n*.6;k+=grade(mix(pal(.2),pal(.72),smoothstep(0.,1.2,b+.4)))*smoothstep(-.05,.1,b)*exp(-max(b,0.)*2.4)*(.5+n2)*(.045*uI+.03*uL+.22*uK+uS*(.05+.24*uLo));
+  if(q.y>hy){float n=nd(vec3(q.x*1.3+uFl*.6,uFl,q.y*.3)).x,n2=nd(vec3(q.x*5.+n*3.,uFl*2.4,1.)).x;float b=(q.y-hy)-.35-n*.6;k+=mix(.22,1.,smoothstep(.86,1.14,r))*grade(mix(pal(.2),pal(.72),smoothstep(0.,1.2,b+.4)))*smoothstep(-.05,.1,b)*exp(-max(b,0.)*2.4)*(.5+n2)*(.15*uI+.07*uL+.22*uK+uS*(.05+.24*uLo));
    k+=stars(normalize(vec3(q,1.6)))*.35*smoothstep(0.,.5,q.y-hy);}}
  else k+=stars(normalize(vec3(q+uLook*.12,2.)))*.16;
  o=vec4(k,1);}`;
@@ -10259,7 +10298,7 @@ void main(){vec3 c=sc(uv);vec2 f=uv*uRes;float uRad0=uRad;
         var kk=.34+.66*sm((held-2)/3); W3[2]={ idle:[1,0,0,0], listen:[0,1,0,0], think:[1-kk,0,kk,0], speak:[0,0,0,1] }[st];
         var a1=sm(tr[0]/.75), a2=sm(tr[1]/.75); for(i=0;i<4;i++){ var a=W3[0][i]+(W3[1][i]-W3[0][i])*a1; A[i]=a+(W3[2][i]-a)*a2; }
         var want= st==="speak" ? Math.max(s.talk,s.beat) : st==="listen" ? (s.hear>=0 ? s.hear*.8 : .10+.05*Math.sin(T*2.1)) : 0; V+=(want-V)*e(want>V ? 22 : 7); Lo+=((s.low>=0 ? s.low*.55+V*.45 : V)-Lo)*e(s.low>=0 ? 14 : 7);
-        sp+=dt*(.05+.04*A[1]+.75*A[2]+.12*A[3])*(1-.7*s.nap); fl+=dt*(.022+.02*A[1]+.15*A[2]+.07*A[3])*(1-.6*s.nap); vt+=dt; while(vt>.06){ vt-=.06; vh.copyWithin(1,0); vh[0]=V*A[3]; }
+        sp+=dt*(.05+.10*A[0]+.04*A[1]+.75*A[2]+.12*A[3])*(1-.7*s.nap); fl+=dt*(.022+.030*A[0]+.02*A[1]+.15*A[2]+.07*A[3])*(1-.6*s.nap); vt+=dt; while(vt>.06){ vt-=.06; vh.copyWithin(1,0); vh[0]=V*A[3]; }
         var r=s.rect, m=Math.min(window.innerWidth,window.innerHeight)/2, R0=r.width/2/m*.80, y0=(window.innerHeight/2-(r.top+r.height/2))/m, x0=(r.left+r.width/2-window.innerWidth/2)/m, hg=y0-R0*1.42, R=R0*{ idle:.80, listen:.86, think:.94, speak:1.12 }[seen]*(1-.05*s.nap), y={ idle:hg+R*.98, listen:y0-R0*.05, think:y0+R0*.14, speak:y0+R0*.05 }[seen];
         var far=!set || Math.abs(x0-cx.x)+Math.abs(hg-hz)>.9; set=true; if(far){ cx.x=x0; hz=hg; cx.z=R; cx.y=y; } else { cx.x+=(x0-cx.x)*e(6); hz+=(hg-hz)*e(5); cx.z+=(R-cx.z)*e(3); cx.y+=(y-cx.y)*e(3.2); }
         qt[0]+=((s.quiet || 0)-qt[0])*e(3); if(s.line>0) qt[1]+=(1-s.line/window.innerHeight-qt[1])*(qt[0]<.05 ? 1 : e(6)); var l0=.514, tc=[.46,.60,.70], mx=function(g, k){ for(var z=0;z<3;z++) tc[z]+=(g[z]*l0-tc[z])*k; }; mx([.16,.62,1.25],A[0]*.55); mx([2.3,1.25,.34],A[1]*.9); mx([1.25,.34,2.3],A[2]*.75); tint=tc;
@@ -10290,7 +10329,7 @@ void main(){vec3 c=sc(uv);vec2 f=uv*uRes;float uRad0=uRad;
     // where the words begin on the phone: from there down the water is calm
     function seaQuiet(){
       var b=document.body.classList, e=document.getElementById("ticker"); if(b.contains("desk") || b.contains("fxph") || cfg.seaGlass===false){ return 0; }
-      var r=e && e.getBoundingClientRect(), l=document.getElementById("log"); if(!r || !r.height) r=l && l.getBoundingClientRect(); if(!r || !r.width) return 0; sea.line=r.height && e && e.offsetHeight ? r.bottom : r.top; return b.contains("chat") ? 1 : .8;
+      var r=e && e.getBoundingClientRect(), l=document.getElementById("log"); if(!r || !r.height) r=l && l.getBoundingClientRect(); if(!r || !r.width) return 0; sea.line=r.height && e && e.offsetHeight ? r.bottom : r.top; return b.contains("chat") ? .45 : .22;
     }
     function seaDraw(dt, state, talk, MB, FE){
       var mini=document.body.classList.contains("fxmini"), board=sea.glass() && document.body.classList.contains("fxph") && !sea.stopped && !!(window.glassBoard && window.glassBoard());
@@ -10766,7 +10805,7 @@ void main(){vec3 c=sc(uv);vec2 f=uv*uRes;float uRad0=uRad;
     function loop(now){
       denseWatch(now-(dense.at||0)); dense.at=now;
       if(last && now-last<(sea.on() ? ((sea.nap||0)>.9 ? 44 : sea.calm() && finger.a<.02 ? 30 : 14) : dots.B && dots.B.nap>.9 ? 44 : 14) && dots.m===1 && dotsLite()){ requestAnimationFrame(loop); return; }
-      var rest=window.coreRest ? window.coreRest() : 0; if(rest===2 || (rest===1 && last && now-last<30)){ requestAnimationFrame(loop); return; }
+      var rest=window.coreRest ? window.coreRest() : 0; if(rest===2 && !(sea.on() && cfg.seaStill!==true) || rest===2 && last && now-last<48 || (rest===1 && last && now-last<30)){ requestAnimationFrame(loop); return; }
       var dt=last ? Math.min(.05,(now-last)/1000) : .016; last=now;
       if(!document.hidden) draw(dt);
       requestAnimationFrame(loop);
