@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v287" />
+<meta name="jervis-build" content="v293" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -140,7 +140,8 @@
   @media (prefers-reduced-motion:reduce){.jobcard .jb.w{animation:none}}
   .jobfull{position:fixed;inset:0;z-index:99998;background:#04101b;color:var(--txt,#e8f4fb);display:flex;flex-direction:column} .jobfull .jtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid rgba(120,200,240,.2);font-size:18px} .jobfull button{min-height:44px;padding:0 20px;border-radius:22px;border:1px solid rgba(120,200,240,.45);background:rgba(60,130,170,.22);color:inherit;font:inherit;font-size:15px} .jobfull .jbody{overflow:auto;padding:16px 18px 40px;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box} .jobfull .jfull{white-space:pre-wrap;font-size:16px;line-height:1.6;overflow-wrap:anywhere} .jobfull .jt{font-weight:600;margin:18px 0 4px} .jobfull .jl{display:block;color:#6fe3ff;font-size:15px;line-height:2.6;text-decoration:underline}
   .jobfull iframe{flex:1;width:100%;border:0;background:#fff}
-  .filmfull{position:fixed;inset:0;z-index:99999;background:#02060c} .filmfull iframe{width:100%;height:100%;border:0;display:block} .filmfull .filmx{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:22px;border:1px solid rgb(255 255 255/.25);background:rgb(10 20 34/.55);color:#e8f4fb;font:inherit;backdrop-filter:blur(8px)}
+  .filmfull{position:fixed;inset:0;z-index:99999;background:#02060c} .filmfull iframe{width:100%;height:100%;border:0;display:block} .filmfull.mapf .filmx{top:calc(14px + env(safe-area-inset-top));bottom:auto;left:14px;transform:none;padding:8px 16px}
+.filmfull .filmx{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:22px;border:1px solid rgb(255 255 255/.25);background:rgb(10 20 34/.55);color:#e8f4fb;font:inherit;backdrop-filter:blur(8px)}
   .waiting{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid var(--line);background:rgba(8,20,34,.78);font-size:14px;flex:none}
   .waiting.has{display:block}
   .meetbar{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid rgba(255,90,90,.6);background:rgba(34,8,10,.78);font-size:14px;flex:none;padding:9px 12px;align-items:center;gap:10px;color:var(--txt)}
@@ -1663,18 +1664,18 @@
       if(!p && !q) return;
       add("meeting", "m:"+e.id+"|"+e.begin, "בעוד "+soon+" דקות יש לך פגישה עם "+nm(p||q)+". "+(p ? "נשאר לך "+p.what+"." : "יש שם הודעה שעוד לא ענית עליה."));
     });
-    if(h>=18.5){      // the evening: what is still open from today, in one line
+    if(false){      // the evening is said by peRun now, quietly, outside the daily limit
       var E=P.filter(function(x){ return nm(x) && (x.today || x.late); });
       if(E.length) add("evening", "e:"+today(), (E.length===1 ? "נשארה לך הבטחה אחת פתוחה מהיום: " : "נשארו לך "+E.length+" הבטחות פתוחות מהיום: ")+E.slice(0,2).map(function(x){ return "ל"+nm(x)+" "+x.what; }).join(", ו")+(E.length>2 ? ", ועוד." : "."));
     }
-    if(h>=9 && h<12) LD.forEach(function(x){      // the morning: an open lead he has not been in touch with for a week
+    if(cfg.quietCard===false && h>=9 && h<12) LD.forEach(function(x){      // the morning: an open lead he has not been in touch with for a week (in the card now, readyQuiet)
       var c=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(x.contact||"")); if(!c || !nm(x) || /סגור|נסגר|בוטל|לא רלוונטי|הפסד/.test(String(x.status||""))) return;
       var days=Math.floor((now-new Date(+c[1], +c[2]-1, +c[3]).getTime())/864e5); if(days<7 || days>45) return;
       var nd=new Date(now), iso=nd.getFullYear()+"-"+("0"+(nd.getMonth()+1)).slice(-2)+"-"+("0"+nd.getDate()).slice(-2), dl=String(x.deadline||x.due||"").slice(0,10);
       if(/^\d{4}-\d\d-\d\d$/.test(dl) && dl>=iso) return;      // a next step is already set for today or later: it has not been forgotten
       add("quiet", "q:"+(x.id||x.phone||x.name), "הליד של "+nm(x)+" פתוח כבר "+(days>=14 ? Math.floor(days/7)+" שבועות" : days+" ימים")+", ועוד לא זז.");
     });
-    P.forEach(function(x){ if(nm(x) && (x.late || (x.today && h>=14 && h<18.5))) add("promise", "p:"+x.id, "הבטחת ל"+nm(x)+" "+x.what+(x.late ? ", וזה כבר באיחור." : ", להיום.")); });
+    if(m.pe!==today()) P.forEach(function(x){ if(nm(x) && (x.late || (x.today && h>=14 && h<18.5))) add("promise", "p:"+x.id, "הבטחת ל"+nm(x)+" "+x.what+(x.late ? ", וזה כבר באיחור." : ", להיום.")); });
     var g=d.goal; if(g && g.target>0){
       var st=Math.min(4, Math.floor(g.sum/g.target*4)), mk=String(g.month);
       if(!m.goal || m.goal.month!==mk || m.goal.step>st) m.goal={ month:mk, step:st };
@@ -1719,6 +1720,83 @@
     }).then(function(c){ pulseBusy=false; if(c && !ownBlock(Date.now())) ownTell(c, Date.now()); else memSave(); }).catch(function(){ pulseBusy=false; dbg("own", "failed"); });
   }
   setInterval(pulseRun, 5*60000);
+  // ---- twenty minutes before a meeting: who and what matters, in one line (his yes, 18 December)
+  var m30={ data:null, at:0, busy:false };
+  function m30Words(s){ return String(s||"").split(/[^\u05d0-\u05eaA-Za-z]+/).filter(Boolean); }
+  function m30Name(x){ var n=String(x && x.name||"").replace(/[^\u05d0-\u05eaA-Za-z'"\u05f3\u05f4\- ]/g," ").replace(/\s+/g," ").trim(); return /[\u05d0-\u05eaA-Za-z]{2}/.test(n) ? n : ""; }
+  function m30Fits(title){ var T=m30Words(title); return function(x){ var w=m30Words(m30Name(x)); return w.length>0 && w.every(function(q){ return T.indexOf(q)>=0 || T.indexOf("ל"+q)>=0 || T.indexOf("עם"+q)>=0; }); }; }
+  function m30Cut(s, n){ s=String(s||"").replace(/\s+/g," ").trim(); return s.length>n ? s.slice(0,n).replace(/\s+\S*$/,"")+"…" : s; }
+  function m30Line(e, d){
+    var fit=m30Fits(e.title), P=(d.promises||[]).filter(function(x){ return x && x.what && !x.unsure && /^ל/.test(x.what); }).filter(fit)[0],
+      Q=(d.waiting||[]).filter(fit)[0], LD=(d.leads||[]).filter(function(x){ return x && x.name; }).filter(fit), B=(d.book||[]).filter(function(x){ return x && x.name && !x.state; }).filter(fit), who=P||Q||LD[0]||B[0], bits=[];
+    if(!who || LD.length>1 || B.length>1) return "";      // nothing known, or two people fit: say nothing rather than guess
+    if(B[0]) bits.push("לקוח שלך"+(B[0].what ? ", סגרת: "+m30Cut(B[0].what,40) : ""));
+    else if(LD[0]){ var st=m30Cut(LD[0].status,30); bits.push("ליד פתוח"+(st ? ", "+st : "")); var nx=m30Cut(LD[0].task,60); if(nx) bits.push("הצעד שרשמת: "+nx); }
+    if(P) bits.push("הבטחת "+m30Cut(P.what,60));
+    if(Q) bits.push("יש ממנו הודעה שלא ענית עליה");
+    var mins=Math.max(1,Math.round((e.begin-Date.now())/60000)), mm=mins>=18 ? 20 : mins<=1 ? 1 : mins; return (mm===1 ? "עוד דקה" : "בעוד "+mm+" דקות")+" פגישה עם "+m30Name(who)+". "+bits.join(". ").replace(/…\./g,"…")+(/[.…]$/.test(bits[bits.length-1]||"") ? "" : ".");
+  }
+  function m30Fetch(){
+    var none=function(){ return null; };
+    return Promise.all([ownFetch().catch(none), station("/book", {}, 15000).catch(none)]).then(function(a){ if(!a[0] && !a[1]) return null; m30.at=Date.now(); return m30.data=Object.assign({}, a[0]||{}, { book:(a[1] && a[1].clients)||[] }); });
+  }
+  function m30Block(now){
+    var h=new Date(now).getHours();
+    if(cfg.meetLine===false || cfg.pulse===false) return "off"; if(!window.NovaNative || !isHe() || !stationOn() || !calAllowed()) return "not here";
+    if(h<6 || h>=23 || nightOn()) return "hour"; if(showOn()) return "guests"; if(onCall()) return "call";
+    if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking";
+    return "";
+  }
+  function m30Tell(e, line, now){
+    var m=ownMem(), loud=ownLoud() && !(meet && meet.on), seen=ownSeen(); m.m30=m.m30||{}; m.m30[e.id+"|"+e.begin]=now; m.told["m:"+e.id+"|"+e.begin]=now; Object.keys(m.m30).forEach(function(k){ if(now-m.m30[k]>3*864e5) delete m.m30[k]; });
+    if(!Array.isArray(mem.did)) mem.did=[]; mem.did.push({ t:now, s:"Before his meeting you said: \""+line+"\"" }); if(mem.did.length>25) mem.did=mem.did.slice(-25); memSave();
+    dbg("own", "meet20 told "+(loud ? "aloud" : seen ? "on the screen" : "as a note"));
+    if(loud){ sayAloud(line); return; }
+    if(seen){ var d=document.createElement("div"), p=document.createElement("div"); d.className="ownline"; d.dir="rtl"; d.setAttribute("role","status"); p.className="owntext"; p.dir="auto"; p.textContent=line; d.appendChild(p); ownClear(); var box=document.getElementById("ready"); if(box && box.parentNode) box.parentNode.insertBefore(d, box); setTimeout(function(){ if(d.parentNode) d.remove(); }, 10*60000); noteSaid(line); return; }
+    if(hasAlerts) try{ window.NovaNative.notifyNow("m20"+e.id, "אטלס · לפני הפגישה", line); }catch(x){}
+  }
+  function m30Run(){
+    var now=Date.now(); if(m30.busy || !calAllowed() || cfg.meetLine===false) return; var m=ownMem(), done=m.m30||{};
+    var evs=calRead(now-2*60000, now+28*60000).filter(function(e){ return !e.allDay && !done[e.id+"|"+e.begin]; });
+    var soon=evs.filter(function(e){ return e.begin-now<=20.5*60000 && e.begin-now>60000; })[0], near=evs.some(function(e){ return e.begin-now<27*60000 && e.begin-now>20.5*60000; });
+    if(near && (!m30.data || now-m30.at>4*60000)){ m30.busy=true; m30Fetch().then(function(){ m30.busy=false; }, function(){ m30.busy=false; }); return; }      // ready a few minutes ahead
+    if(!soon || m30Block(now)) return;
+    var go=function(d){ var line=d ? m30Line(soon, d) : ""; if(!line){ var mm=ownMem(); mm.m30=mm.m30||{}; mm.m30[soon.id+"|"+soon.begin]=Date.now(); memSave(); dbg("own", "meet20 nothing known"); return; } if(!m30Block(Date.now())) m30Tell(soon, line, Date.now()); };
+    if(m30.data && now-m30.at<10*60000) go(m30.data); else { m30.busy=true; m30Fetch().then(function(d){ m30.busy=false; go(d); }, function(){ m30.busy=false; }); }
+  }
+  setInterval(m30Run, 10000);
+  // ---- 14:00: promises still open, one quiet reminder (his yes and his hour, 18 December)
+  var pe={ busy:false };
+  function peOpen(items, now){
+    var d=new Date(now), a=new Date(now); a.setHours(0,0,0,0);
+    return (items||[]).filter(function(x){ return x && x.what && !x.unsure && /^ל/.test(x.what) && String(x.name||"").replace(/[^\u05d0-\u05eaA-Za-z]/g,"").length>=2 && (x.late || x.today || (+x.ts||0)*1000>=a.getTime()); });
+  }
+  function peLines(L){
+    var nm=function(x){ return String(x.name||"").replace(/[^\u05d0-\u05eaA-Za-z'"\u05f3\u05f4\- ]/g," ").replace(/\s+/g," ").trim(); }, w=function(s){ s=String(s).replace(/\s+/g," ").trim(); return s.length>60 ? s.slice(0,60).replace(/\s+\S*$/,"")+"…" : s; };
+    var head=L.length===1 ? "נשארה לך הבטחה אחת פתוחה:" : "נשארו לך "+L.length+" הבטחות פתוחות:";
+    return [head].concat(L.slice(0,3).map(function(x){ return "ל"+nm(x)+" "+w(x.what)+(x.late ? ", באיחור" : ""); })).concat(L.length>3 ? ["ועוד "+(L.length-3)+"."] : []);
+  }
+  function peBlock(now){
+    var d=new Date(now), h=d.getHours()+d.getMinutes()/60, m=ownMem();
+    if(cfg.promiseEve===false || cfg.pulse===false) return "off"; if(!window.NovaNative || !isHe() || !stationOn()) return "not here";
+    if(m.pe===today()) return "done today"; if(h<14 || h>=18.5) return "hour"; if(d.getDay()===6 || d.getDay()===5) return "weekend";
+    if(showOn()) return "guests"; if(onCall()) return "call"; if(meet && meet.on) return "meeting";
+    if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking";
+    return "";
+  }
+  function peRun(){
+    var now=Date.now(); if(pe.busy || peBlock(now)) return; pe.busy=true;
+    station("/promises", { limit:60 }, 20000).then(function(r){
+      pe.busy=false; if(!r || r.error || peBlock(Date.now())) return; var m=ownMem(), L=peOpen(r.items, Date.now()); m.pe=today(); memSave();
+      if(!L.length){ dbg("own", "promises evening none open"); return; }
+      var lines=peLines(L), line=lines.join("\n"), seen=ownSeen();
+      if(!Array.isArray(mem.did)) mem.did=[]; mem.did.push({ t:Date.now(), s:"At midday you reminded him quietly: \""+lines.join(" ")+"\"" }); if(mem.did.length>25) mem.did=mem.did.slice(-25); memSave();
+      dbg("own", "promises evening "+L.length+(seen ? " on the screen" : " as a note"));
+      if(seen){ var d=document.createElement("div"), p=document.createElement("div"); d.className="ownline"; d.dir="rtl"; d.setAttribute("role","status"); p.className="owntext"; p.dir="auto"; p.style.whiteSpace="pre-line"; p.textContent=line; d.appendChild(p); ownClear(); var box=document.getElementById("ready"); if(box && box.parentNode) box.parentNode.insertBefore(d, box); setTimeout(function(){ if(d.parentNode) d.remove(); }, 30*60000); noteSaid(lines.join(" ")); }
+      else if(hasAlerts) try{ window.NovaNative.notifyNow("pe"+today(), "אטלס · "+lines[0].replace(/:$/,""), lines.slice(1).join("\n")); }catch(x){}
+    }, function(){ pe.busy=false; });
+  }
+  setInterval(peRun, 60000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(pulseRun, 8000); }); setTimeout(pulseRun, 40000);
 
   function flushProblems(){
@@ -1837,7 +1915,7 @@
   ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points, sea is ים של אור (the ball over a sea of light, with its reflection; only there is a sky: sky 'hour' follows the real hour with sunrise, day, sunset and night, 'night' is always night; sky_weather true shows the real clouds and rain where he is, found by the phone's own location), fewer is the same ball with fewer points (easier on the phone) and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. drive_auto: whether driving mode goes on and off by itself when the phone connects to the car's screen (Android Auto); on from the start, false only when he asks to stop that. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","original"] }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","original"] }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, month_map_end:{ type:"boolean", description:"Whether the living map of the month comes up by itself once at the end of each month. False when he does not want it." }, forgotten_clients:{ type:"boolean", description:"In the morning card, open leads he has not been in touch with for a week. False when he does not want them." }, promise_evening:{ type:"boolean", description:"At 14:00, one quiet reminder of the promises from WhatsApp still open today. False when he does not want it." }, meet_line:{ type:"boolean", description:"Twenty minutes before a meeting, one line on who it is and what matters (open lead, a promise, a message waiting, a client he closed). False when he does not want it." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Wake him: a ring that sounds even when the phone is silent, with the wake-up screen. For every request to be woken or to set an alarm clock (תעיר אותי, שעון מעורר), however near: 'wake me in two minutes' is alarm_set with in_minutes 2, never a timer and never a reminder. It rings once. For every morning at the same hour there is morning_wake. For anything that is not waking use reminder_set. off=true cancels: with time that one, without time all of them.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), in_minutes:{ type:"number", description:"Instead of time, when he says how long from now" }, label:strProp("A short label for the alarm"), off:{ type:"boolean" } } } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -1924,6 +2002,10 @@
       armBrief();
     }
     if(inp.ready_card!==undefined){ cfg.readyCard=!!inp.ready_card; done.ready_card=cfg.readyCard; if(cfg.readyCard) readyAt=0; readyDraw(); }
+    if(inp.month_map_end!==undefined){ cfg.monthMap=inp.month_map_end===true; done.month_map_end=cfg.monthMap; }
+    if(inp.forgotten_clients!==undefined){ cfg.quietCard=inp.forgotten_clients===true; done.forgotten_clients=cfg.quietCard; }
+    if(inp.promise_evening!==undefined){ cfg.promiseEve=inp.promise_evening===true; done.promise_evening=cfg.promiseEve; }
+    if(inp.meet_line!==undefined){ cfg.meetLine=inp.meet_line===true; done.meet_line=cfg.meetLine; }
     if(inp.come_to_me!==undefined){ cfg.pulse=!!inp.come_to_me; done.come_to_me=cfg.pulse; }
     if(inp.drive_music!==undefined){
       var dm=String(inp.drive_music).trim();
@@ -4346,6 +4428,7 @@
     if(name==="meeting_form") return ["memory",L("MEETING FORM","טופס פגישה"),[String(inp.name||"").slice(0,40)]];
     if(name==="year_film") return ["memory",L("FILM OF THE YEAR","הסרט של השנה"),[]];
     if(name==="day_trailer") return ["memory",L("TRAILER OF THE DAY","הטריילר של היום"),[]];
+    if(name==="month_map") return ["memory",L("THE MONTH ON THE MAP","המפה של החודש"),[]];
     if(name==="message_later") return ["task","MESSAGE FOR LATER",[String(inp.to||""), String(inp.at||"").replace("T"," ")]];
     if(name==="vault_write") return ["memory","WRITING TO LONG MEMORY",[inp.path]];
     if(name==="calendar_list") return ["calendar","READING CALENDAR",[up(inp.from||"")+" → "+up(inp.to||"")]];
@@ -5295,7 +5378,7 @@
     if(hasTunes) tools=tools.concat(MUSIC_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
     if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
-    tools=tools.concat(FILM_TOOLS, TRAILER_TOOLS, REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
+    tools=tools.concat(FILM_TOOLS, TRAILER_TOOLS, MAP_TOOLS, REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
     if(hasHands) tools=tools.concat(PHONE_TOOLS);
     if(hasQuick) tools=tools.concat(QUICK_TOOLS);
     if(hasCalls) tools=tools.concat(CALL_TOOLS);
@@ -5434,6 +5517,8 @@
           else if(!turnUse.t2) turnUse.t2=Math.round(performance.now()-sentAt);          // first words or first action, after any thinking
           if(onTool && ev.content_block.type==="tool_use"){ try{ onTool(); }catch(e){} }
           if(ev.content_block.type==="text"){ var g0=gates[ev.index]=noteGateNew(onText); if(ev.content_block.text) ev.content_block.text=g0.push(ev.content_block.text); }
+        } else if(ev.type==="tool_hint"){
+          if(onTool && onTool.hint){ try{ onTool.hint(String(ev.name||"")); }catch(e){} }
         } else if(ev.type==="content_block_delta"){
           b=data.content[ev.index]; var dl=ev.delta; if(!b || !dl) return;
           if(dl.type==="text_delta"){ var g1=gates[ev.index]; if(!g1){ b.text=(b.text||"")+dl.text; onText(dl.text); } else b.text=(b.text||"")+g1.push(dl.text); }
@@ -5672,6 +5757,25 @@
       if(plainCache) body.system=sysNow.map(function(b){ return b.cache_control ? Object.assign({}, b, { cache_control:{ type:"ephemeral" } }) : b; });
       if(/-5-5$/.test(useModel)) body.output_config={ effort:"low" };
       if(tools && tools.length) body.tools=tools.slice();          // cached together with the first system block, which follows them
+      var toolNow=function(){
+        if(born!==showKill) return;
+        // an action begins: whatever he wrote before it is a finished line, so it is spoken while the action runs
+        if(!headDone && headBuf){ headDone=true; var t=takeFace(headBuf); if(t){ if(heardHops.length) dupBuf+=t; else sayOut(t); } }
+        if(dupBuf) sayOut(sayDup(true));
+        if(voice && voice.flush && clean(hopSaid).trim()) voice.flush();
+      };
+      // the home says which action began before a word was written: its short word now, not when it is all written out
+      toolNow.hint=function(name){
+        if(born!==showKill || hops!==0 || streamed || acked || hidden || !voice || !name || proving) return;
+        var ak=ackFor([{ name:name, input:{} }]);
+        if(ak){ acked=true; dbg("ack", "early "+name); markText(); voice.push(ak); voice.flush(); return; }
+        if(cfg.ack===false || !isHe() || showOn() || name==="introduce_yourself") return;
+        acked=true;
+        setTimeout(function(){
+          if(streamed || fast || over || showOn() || core.getAttribute("data-state")!=="thinking") return;
+          dbg("ack", "early late "+name); markText(); voice.push("רגע."); voice.flush();
+        }, Math.max(300, (name==="music" ? 5000 : 3000)-(performance.now()-turnT0)));
+      };
       claudeStream(body, function(t){
         if(born!==showKill) return;
         if(proving){ proofSaid+=t; return; }          // the check after a claim is silent until its result is known
@@ -5683,13 +5787,7 @@
         }
         if(heardHops.length){ dupBuf+=t; t=sayDup(false); }
         sayOut(t);
-      }, function(){
-        if(born!==showKill) return;
-        // an action begins: whatever he wrote before it is a finished line, so it is spoken while the action runs
-        if(!headDone && headBuf){ headDone=true; var t=takeFace(headBuf); if(t){ if(heardHops.length) dupBuf+=t; else sayOut(t); } }
-        if(dupBuf) sayOut(sayDup(true));
-        if(voice && voice.flush && clean(hopSaid).trim()) voice.flush();
-      }, back)
+      }, toolNow, back)
       .then(function(data){
         if(born!==showKill) return;
         if(dupBuf) sayOut(sayDup(true));
@@ -5739,7 +5837,7 @@
             offerMany=uses.filter(function(b){ return b.name==="offer_action"; }).length>1;
             hops++;
             var unsettled=false, dones=[];
-            if(!streamed && !hidden && voice && hops===1){
+            if(!acked && !streamed && !hidden && voice && hops===1){
               var ak=ackFor(uses);
               if(ak){ acked=true; dbg("ack", uses[0].name); markText(); voice.push(ak); voice.flush(); }
             }
@@ -6954,8 +7052,17 @@
       if(!d || !d.ok) throw new Error("no"); readyUndo=it; clearTimeout(readyUndoT); readyUndoT=setTimeout(function(){ readyUndo=null; readyDraw(); }, 10000); readyDrop(it, "done");
     }).catch(function(){ b.disabled=false; b.textContent=L("Not saved. Try again","לא נשמר. נסה שוב"); });
   }
+  function readyLead(it, b, status, note){
+    b.disabled=true; var o={ leadId:it.lead, name:it.who, phone:it.lphone, status:status, was:{ status:it.status } }; if(note) o.note=note;
+    station("/leads/update", o, 25000).then(function(d){
+      if(!d || d.error) throw new Error("no"); dbg("ready", "lead "+(note ? "not interested" : "closed")); it.undoSay=note ? "סומן: לא מעוניין." : "סומן: נסגר.";
+      readyUndo=it; clearTimeout(readyUndoT); readyUndoT=setTimeout(function(){ readyUndo=null; readyDraw(); }, 10000); readyDrop(it, "done");
+    }).catch(function(){ b.disabled=false; b.textContent="לא נשמר. נסה שוב"; });
+  }
   function readyBack(){
-    var it=readyUndo; if(!it) return; station("/promises", { do:"back", id:it.id }, 20000).then(function(d){ if(!d || !d.ok) return; clearTimeout(readyUndoT); readyUndo=null; delete readyMem().hide[it.key]; memSave(); ready.unshift(it); dbg("ready","back promise"); readyDraw(); }, function(){});
+    var it=readyUndo; if(!it) return;
+    if(it.kind==="quiet"){ station("/leads/update", { leadId:it.lead, name:it.who, phone:it.lphone, status:it.status||"בטיפול" }, 25000).then(function(d){ if(!d || d.error) return; clearTimeout(readyUndoT); readyUndo=null; delete readyMem().hide[it.key]; memSave(); ready.unshift(it); dbg("ready","back lead"); readyDraw(); }, function(){}); return; }
+    station("/promises", { do:"back", id:it.id }, 20000).then(function(d){ if(!d || !d.ok) return; clearTimeout(readyUndoT); readyUndo=null; delete readyMem().hide[it.key]; memSave(); ready.unshift(it); dbg("ready","back promise"); readyDraw(); }, function(){});
   }
   // ---- people's pictures (v202): from WhatsApp's own notification or his contacts, else the first letters of the name ----
   var faces={ got:{}, q:{}, t:0, sent:0, busy:false };
@@ -7027,7 +7134,7 @@
     box.classList.toggle("has", on); if(!on) return;
     var mk=function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined){ e.textContent=text; e.dir="auto"; } return e; };
     var head=mk("button","whead"); head.type="button"; head.dir=isHe() ? "rtl" : "ltr";
-    if(readyUndo){ var u=mk("div","rund"), ub=mk("button","",L("Undo","בטל")); u.dir=isHe() ? "rtl" : "ltr"; u.setAttribute("role","status"); ub.type="button"; ub.onclick=readyBack; u.appendChild(mk("span","",L("Marked done.","סומן בוצע."))); u.appendChild(ub); box.appendChild(u); if(!ready.length) return; }
+    if(readyUndo){ var u=mk("div","rund"), ub=mk("button","",L("Undo","בטל")); u.dir=isHe() ? "rtl" : "ltr"; u.setAttribute("role","status"); ub.type="button"; ub.onclick=readyBack; u.appendChild(mk("span","",readyUndo.undoSay||L("Marked done.","סומן בוצע."))); u.appendChild(ub); box.appendChild(u); if(!ready.length) return; }
     var n=ready.length; var dr=cfg.readyDrafts===true; head.appendChild(mk("b","",dr ? L("Prepared for you","הכנתי לך") : L("Not to forget","לא לשכוח")));
     head.appendChild(mk("span","", n===1 ? (dr ? L("one thing is ready","דבר אחד מוכן") : L("one thing","דבר אחד")) : dr ? L(n+" things are ready",n+" דברים מוכנים") : L(n+" things",n+" דברים")));
     head.appendChild(mk("em","",readyOpen ? "▴" : "▾"));
@@ -7042,13 +7149,31 @@
         var tell=function(act){ return function(ev){ var b=ev.currentTarget; b.disabled=true; station("/lessons", { do:act, id:it.id }, 15000).then(function(d){ if(!d || !d.ok) throw 0; readyDrop(it, act==="keep" ? "kept" : "refused"); if(act==="keep") vaultRefresh(); }).catch(function(){ b.disabled=false; b.textContent=L("Not saved. Try again","לא נשמר. נסה שוב"); }); }; };
         add(it.tidy ? L("Yes, update","כן, לעדכן") : L("Right, remember","נכון, תזכור"), "on", tell("keep")); add(it.tidy ? L("Leave it","להשאיר") : L("Not right","לא נכון"), "", tell("drop")); c.appendChild(row); body.appendChild(c); return;
       }
-      if(it.phone && (it.text || it.kind==="promise")) add(it.text ? L("Open in WhatsApp","פתח בוואטסאפ") : L("Open the chat","פתח את השיחה"), "on", function(){ readyGo(it); });
+      if(it.kind==="quiet" && it.lead){ add("נסגר", "", function(ev){ readyLead(it, ev.currentTarget, "נסגר בהצלחה", ""); }); add("לא מעוניין", "", function(ev){ readyLead(it, ev.currentTarget, "לא רלוונטי", "לא מעוניין"); }); }
+      if(it.phone && (it.text || it.kind==="promise" || it.kind==="quiet")) add(it.text ? L("Open in WhatsApp","פתח בוואטסאפ") : L("Open the chat","פתח את השיחה"), "on", function(){ readyGo(it); });
       if(it.kind==="wait") add(L("Handled","טופל"), "", function(ev){ var b=ev.currentTarget; b.disabled=true; waitDone(it).then(function(){ ready=ready.filter(function(x){ return x.key!==it.key; }); if(!ready.length) readyOpen=false; readyDraw(); }, function(){ b.disabled=false; b.textContent=L("Not saved, try again","לא נשמר, נסה שוב"); }); });
       if(it.kind==="promise") add(L("Done","בוצע"), "", function(ev){ readyDone(it, ev.currentTarget); });
       add(L("Not now","לא עכשיו"), "", function(){ readyDrop(it, "later"); });
       c.appendChild(row); body.appendChild(c);
     });
     box.appendChild(body);
+  }
+  // ---- a client he forgot: an open lead untouched for a week, in the morning card (his yes, 18 December)
+  function readyQuiet(LD, now){
+    var h=new Date(now).getHours(); if(cfg.quietCard===false || h<6 || h>=12) return [];
+    var nd=new Date(now), iso=nd.getFullYear()+"-"+("0"+(nd.getMonth()+1)).slice(-2)+"-"+("0"+nd.getDate()).slice(-2), out=[];
+    var nm=function(x){ var n=String(x.name||"").replace(/[^\u05d0-\u05eaA-Za-z'"\u05f3\u05f4\- ]/g," ").replace(/\s+/g," ").trim(); return /[\u05d0-\u05eaA-Za-z]{2}/.test(n) ? n : ""; };
+    (LD||[]).forEach(function(x){
+      var c=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(x && x.contact||"")); if(!c || !nm(x) || /סגור|נסגר|בוטל|לא רלוונטי|הפסד/.test(String(x.status||""))) return;
+      var days=Math.floor((now-new Date(+c[1], +c[2]-1, +c[3]).getTime())/864e5); if(days<7 || days>45) return;
+      var dl=String(x.deadline||x.due||"").slice(0,10); if(/^\d{4}-\d\d-\d\d$/.test(dl) && dl>=iso) return;
+      var k="q:"+(x.id||x.phone||x.name); if(readyOff(k)) return;
+      var st=String(x.status||"").replace(/\s+/g," ").trim().slice(0,30), nx=String(x.task||"").replace(/\s+/g," ").trim(); if(nx.length>60) nx=nx.slice(0,60).replace(/\s+\S*$/,"")+"…";
+      var ph=String(x.phone||"").replace(/\D/g,"");
+      out.push({ key:k, kind:"quiet", days:days, who:nm(x), lead:x.id||"", status:String(x.status||""), lphone:x.phone||"", phone:ph.length<9 ? "" : x.phone, text:"", miss:"",
+        line:"לא דיברתם "+(days>=14 ? Math.floor(days/7)+" שבועות" : days+" ימים")+(st ? ". בלידים: "+st : "")+(nx ? ". הצעד שרשמת: "+nx : ". אין צעד הבא")+(/[.…]$/.test(nx) && nx ? "" : ".") });
+    });
+    return out.sort(function(a, b){ return b.days-a.days; }).slice(0,2);
   }
   function readyDue(){
     var h=new Date().getHours();
@@ -7058,11 +7183,13 @@
     if(!readyDue()){ if(ready.length && (mem.ready||{}).day!==today()){ ready=[]; readyOpen=false; readyDraw(); } return; }
     readyBusy=true; readyAt=Date.now();
     var none=function(){ return null; };
-    Promise.all([station("/work/queue", { list:true }, 90000).catch(none), station("/promises", { limit:60 }, 20000).catch(none), station("/lessons", {}, 15000).catch(none)]).then(function(a){
+    var hq=new Date().getHours();
+    Promise.all([station("/work/queue", { list:true }, 90000).catch(none), station("/promises", { limit:60 }, 20000).catch(none), station("/lessons", {}, 15000).catch(none), cfg.quietCard!==false && hq>=6 && hq<12 ? station("/leads/read", {}, 25000).catch(none) : Promise.resolve(null)]).then(function(a){
       var Ls=a[2] && Array.isArray(a[2].waiting) ? a[2].waiting : [], P=a[1] && a[1].ok ? a[1] : null, d=a[0] && !a[0].error ? a[0] : P ? {} : null; readyBusy=false;
       if(!d){ readyAt=Date.now()-100*60000; dbg("ready", "no answer"); return; }     // again in twenty minutes
       if(readyOpen) return;                                                                     // never change it under his finger
-      ready=readyPick(d, false, P).concat(Ls.filter(function(x){ return !readyOff("l:"+x.id); }).slice(0,1).map(function(x){ return { key:"l:"+x.id, kind:"lesson", id:x.id, who:L("Learned from you","למדתי ממך"), line:L("You said: ","אמרת: ")+"«"+x.said+"»", text:x.text, phone:"", miss:"" }; })); var Td=Ls.length || !(a[2] && Array.isArray(a[2].tidy)) ? [] : a[2].tidy.filter(function(x){ return !readyOff("l:"+x.id); }).slice(0,1); ready=ready.concat(Td.map(function(x){ return { key:"l:"+x.id, kind:"lesson", tidy:true, id:x.id, who:L("Out of date?","התיישן בזיכרון?"), line:L("In the note ","בפתק ")+"«"+x.note+"». "+x.why, text:tidyLine(x), phone:"", miss:"" }; })); dbg("ready", "n="+ready.length+(ready.length ? " "+ready.map(function(x){ return x.kind; }).join(",") : "")); readyDraw();
+      ready=readyPick(d, false, P).concat(Ls.filter(function(x){ return !readyOff("l:"+x.id); }).slice(0,1).map(function(x){ return { key:"l:"+x.id, kind:"lesson", id:x.id, who:L("Learned from you","למדתי ממך"), line:L("You said: ","אמרת: ")+"«"+x.said+"»", text:x.text, phone:"", miss:"" }; })); var Td=Ls.length || !(a[2] && Array.isArray(a[2].tidy)) ? [] : a[2].tidy.filter(function(x){ return !readyOff("l:"+x.id); }).slice(0,1); var Qd=readyQuiet(a[3] && !a[3].error ? a[3].open_leads : [], Date.now()); if(Qd.length){ var nP=ready.filter(function(x){ return x.kind!=="lesson"; }).length; ready=ready.slice(0,Math.max(nP,0)).concat(Qd).concat(ready.slice(nP)); }
+      ready=ready.concat(Td.map(function(x){ return { key:"l:"+x.id, kind:"lesson", tidy:true, id:x.id, who:L("Out of date?","התיישן בזיכרון?"), line:L("In the note ","בפתק ")+"«"+x.note+"». "+x.why, text:tidyLine(x), phone:"", miss:"" }; })); dbg("ready", "n="+ready.length+(ready.length ? " "+ready.map(function(x){ return x.kind; }).join(",") : "")); readyDraw();
     }, function(){ readyBusy=false; readyAt=Date.now()-100*60000; dbg("ready", "no answer"); });
   }
   setTimeout(readyLook, 25000); setInterval(readyLook, 5*60000);
@@ -9148,6 +9275,82 @@
   // ---------- the trailer of the day (181) ----------
   var TRAILER_TOOLS=[{ name:"day_trailer", description:"Play the trailer of the day: thirty seconds on the sea, in your own voice, of today: the meetings by hour and town, the drive and when to leave, the weather, what comes later. Use it when he asks for it (הטריילר של היום, תראה לי את היום שלי). It also plays by itself once a morning when he says good morning. It starts on the screen once you have answered: say nothing more than two or three words.", input_schema:{ type:"object", properties:{} } }];
   var trBox=null, trData=null, trPre=null;
+  var MAP_TOOLS=[{ name:"month_map", description:"The living map of his month: a night map of Israel where each meeting of the month lights up its town and each drive between meetings runs as a line of light, with the count of meetings, towns and kilometres, in your own voice. When he asks for it (תכין לי מפה של איפה הייתי בפגישות החודש, המפה של החודש). which: this month (up to now) or last month. It takes a few seconds to prepare and starts on the screen by itself: say only a few words, like 'מכין את המפה'.", input_schema:{ type:"object", properties:{ which:{ type:"string", enum:["this","last"] } } } }];
+  var mpBox=null, mpData=null;
+  function mpClose(why){
+    if(!mpBox) return; mpBox.remove(); mpBox=null; mpData=null; dbg("map", "closed "+(why||""));
+    if(nativeWake && cfg.always && core.getAttribute("data-state")==="idle"){ try{ waking=!!window.NovaNative.wakeStart(); }catch(e){} }
+  }
+  function mpSend(){
+    if(!mpBox || !mpData || !mpBox._ready) return;
+    var tries=0, go=function(){
+      if(!mpBox) return; if(core.getAttribute("data-state")!=="idle" && tries++<50) return setTimeout(go, 300);
+      wakeOff(); try{ mpBox.querySelector("iframe").contentWindow.postMessage({ type:"map", map:mpData }, "*"); }catch(e){}
+      dbg("map", "playing meetings="+mpData.count+" towns="+mpData.towns);
+    }; go();
+  }
+  function mpKm(a, b){ var R=6371, r=Math.PI/180, dl=(b.la-a.la)*r, dn=(b.lo-a.lo)*r, h=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)*Math.sin(dn/2); return 2*R*Math.asin(Math.sqrt(h))*1.3; }
+  // the month: days with their meetings as towns and points; a place that is found nowhere is left out
+  function mpFacts(which){
+    var now=new Date(), a=new Date(now.getFullYear(), now.getMonth()+(which==="last" ? -1 : 0), 1), z=which==="last" ? new Date(now.getFullYear(), now.getMonth(), 1) : now;
+    var evs=calAllowed() ? calRead(a.getTime(), z.getTime()) : [];
+    evs=(evs||[]).filter(function(e){ return e && !e.allDay && String(e.location||e.loc||"").trim(); }).sort(function(x, y){ return x.begin-y.begin; });
+    var locs=[], towns={}, pts={};
+    evs.forEach(function(e){ var l=String(e.location||e.loc).trim(); if(locs.indexOf(l)<0) locs.push(l); });
+    var chain=Promise.resolve();
+    locs.slice(0,60).forEach(function(l){ chain=chain.then(function(){ return trTown(l).then(function(w){ towns[l]=w||""; }, function(){ towns[l]=""; }); }); });
+    return chain.then(function(){
+      var names=[]; Object.keys(towns).forEach(function(l){ var w=towns[l]; if(w && names.indexOf(w)<0) names.push(w); });
+      var c2=Promise.resolve(); names.forEach(function(w){ c2=c2.then(function(){ return geocode(w).then(function(g){ if(g && isFinite(g.lat) && g.lat>29 && g.lat<34 && g.lon>34 && g.lon<36) pts[w]={ la:+g.lat, lo:+g.lon }; }, function(){}); }); });
+      return c2;
+    }).then(function(){
+      var days={}, count=0, km=0, seenT={};
+      evs.forEach(function(e){ var w=towns[String(e.location||e.loc).trim()], p=w && pts[w]; if(!p) return; var d=new Date(e.begin), k=d.getDate();
+        var day=days[k]=days[k]||{ d:k, wd:d.getDay(), m:[] }; var last=day.m[day.m.length-1]; if(last && last.n!==w) km+=mpKm(last, p); day.m.push({ n:w, la:p.la, lo:p.lo }); count++; seenT[w]=1; });
+      var list=[], dn=new Date(a), endDay=(which==="last" ? new Date(z.getTime()-1) : z).getDate();
+      for(var i=1;i<=endDay;i++){ dn=new Date(a.getFullYear(), a.getMonth(), i); list.push(days[i] || { d:i, wd:dn.getDay(), m:[] }); }
+      return { days:list, count:count, towns:Object.keys(seenT).length, km:Math.round(km), month:a.getFullYear()+"-"+("0"+(a.getMonth()+1)).slice(-2)+"-01" };
+    });
+  }
+  function mapPlay(which){
+    if(!stationOn()) return Promise.resolve({ error:"The home station is not paired on this device; the map's voice is made there." });
+    if(!calAllowed()) return Promise.resolve({ error:"The calendar on the phone is not open to Atlas." });
+    if(mpBox) return Promise.resolve({ playing:true });
+    if(filmBox) filmClose("map"); if(trBox) trClose("map");
+    var f=document.createElement("div"); f.className="filmfull mapf"; f.setAttribute("role","dialog"); f.setAttribute("aria-label","המפה של החודש");
+    var w=document.createElement("iframe"); w.title="המפה של החודש"; w.src="map.html?embed=1"; w.setAttribute("allow","autoplay"); f.appendChild(w);
+    var x=document.createElement("button"); x.type="button"; x.className="filmx"; x.textContent="לסגור"; x.onclick=function(){ mpClose("touch"); }; f.appendChild(x);
+    document.body.appendChild(f); mpBox=f;
+    return mpFacts(which).then(function(F){
+      if(!F.count){ mpClose("no meetings"); return { error:"No meeting with a place in the calendar "+(which==="last" ? "last month" : "this month")+", so there is nothing to put on the map. Tell him so plainly." }; }
+      return station("/map/voice", { count:F.count, towns:F.towns, km:F.km, which:which, month:F.month }, 60000).catch(function(){ return null; }).then(function(v){
+        if(!mpBox) return { error:"He closed it." };
+        mpData={ days:F.days, count:F.count, towns:F.towns, t:v && v.ok ? v.t : { a:"זה החודש שלך על המפה." }, audio:v && v.ok ? v.audio : {}, month:v && v.month || "" };
+        mpSend(); return { playing:true, meetings:F.count, towns:F.towns, km:F.km, note:"It plays on the screen now, in your voice. Say nothing more than two or three words." };
+      });
+    }, function(){ mpClose("failed"); return { error:"The map could not be prepared." }; });
+  }
+  // at the end of each month it comes up by itself, once (his words 18.12: "שתעלה המפה גם כל סוף חודש"): from 17:00 on the
+  // month's last day, or after Shabbat, until noon on the 2nd; only when he opens Atlas and nothing else is going on
+  function mapMonthDue(now){
+    var d=new Date(now), h=d.getHours()+d.getMinutes()/60, last=new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(), which="";
+    if(d.getDate()===last && h>=17) which="this"; else if((d.getDate()===1 || (d.getDate()===2 && h<12))) which="last"; if(!which) return "";
+    var mk=which==="this" ? d.getFullYear()+"-"+(d.getMonth()+1) : new Date(d.getFullYear(), d.getMonth()-1, 1).getFullYear()+"-"+(new Date(d.getFullYear(), d.getMonth()-1, 1).getMonth()+1);
+    if(cfg.monthMap===false || mem.mapMonth===mk) return ""; if(d.getDay()===6 && h<19) return ""; if(d.getDay()===5 && h>=14) return ""; if(h<7 || h>=22) return "";
+    if(!stationOn() || !calAllowed() || document.hidden || mpBox || trBox || filmBox || showOn() || onCall() || driving() || (meet && meet.on) || convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "";
+    return which+"|"+mk;
+  }
+  function mapMonthLook(){
+    var w=mapMonthDue(Date.now()); if(!w) return; var p=w.split("|"); mem.mapMonth=p[1]; memSave(); dbg("map", "month end by itself "+p[0]);
+    mapPlay(p[0]).then(function(r){ if(r && r.error) dbg("map", "month end nothing: "+String(r.error).slice(0,60)); });
+  }
+  setInterval(function(){ if(!document.hidden) mapMonthLook(); }, 60000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(mapMonthLook, 6000); });
+  window.addEventListener("message", function(e){
+    var m=e.data; if(!m || !mpBox || e.source!==mpBox.querySelector("iframe").contentWindow) return;
+    if(m.type==="map-ready"){ mpBox._ready=true; mpSend(); }
+    if(m.type==="map-start") dbg("map", "started");
+  });
   function trClose(why){
     if(!trBox) return; trBox.remove(); trBox=null; trData=null; dbg("trailer", "closed "+(why||""));
     if(nativeWake && cfg.always && core.getAttribute("data-state")==="idle"){ try{ waking=!!window.NovaNative.wakeStart(); }catch(e){} }
@@ -9276,6 +9479,7 @@
   function runClientTool(name, inp){
     if(name==="year_film") return filmPlay();
     if(name==="day_trailer"){ mem.trailerDay=today(); memSave(); return trailerPlay(); }
+    if(name==="month_map") return mapPlay(inp && inp.which==="last" ? "last" : "this");
     if(name==="client_photo") return stationOn() ? clientPhoto(inp||{}) : { error:"The home station is not paired on this device." };
     if(name==="meeting_form"){
       if(!stationOn()) return { error:"The home station is not paired on this device." };
@@ -10867,7 +11071,8 @@ uniform vec2 uRes;uniform float uT,uV,uLo,uHi,uSp,uFl,uHz,uB,uFs,uDf,uLx;uniform
 float uI,uL,uK,uS,uE,front;
 void setW(float late){vec4 w=mix(mix(uW[0],uW[1],smoothstep(0.,.75,uTr.x-late)),uW[2],smoothstep(0.,.75,uTr.y-late));uI=w.x*(1.-.85*uDf);uL=w.y;uK=w.z;uS=w.w;uE=dot(w,vec4(0.,.5,.8,.7));float q=(uTr.y-late-.30)*4.5;front=uFs*exp(-q*q)*exp(-max(uTr.y,0.)*.9);}uniform vec2 uLook;uniform vec4 uFg;uniform vec3 uC,uTint;uniform float uDay,uBall,uPm,uGa;
 const vec3 P[6]=vec3[6](vec3(.96,.72,.28),vec3(.18,.84,.76),vec3(.22,.68,1.),vec3(1.,.38,.26),vec3(.88,.26,.66),vec3(.28,.42,1.));
-vec3 pal(float u){u=fract(u)*6.;int i=int(u);vec3 c=mix(P[i],P[(i+1)%6],smoothstep(0.,1.,fract(u)));return c*c;}
+const vec3 Q[6]=vec3[6](vec3(.96,.72,.28),vec3(.18,.84,.76),vec3(.22,.68,1.),vec3(1.,.56,.22),vec3(.52,.46,1.),vec3(.28,.42,1.));
+vec3 pal(float u){u=fract(u)*6.;int i=int(u);vec3 c=mix(P[i],P[(i+1)%6],smoothstep(0.,1.,fract(u)));vec3 d=mix(Q[i],Q[(i+1)%6],smoothstep(0.,1.,fract(u)));c=mix(c,d,uLx*.5);return c*c;}
 float vh(float x){x=clamp(x,0.,22.);int i=int(x);return mix(uVh[i],uVh[i+1],fract(x));}
 // each state has its own light: night blue at rest, gold when he hears, violet storm in thought, every colour in speech
 vec3 grade(vec3 c){float l=dot(c,vec3(.4,.4,.3));c=mix(c,l*uTint,uI*.72);c=mix(c,l*vec3(2.3,1.25,.34),uL*.84);c=mix(c,l*vec3(1.25,.34,2.3),uK*.66);c*=1.+.35*uS;
@@ -10933,7 +11138,7 @@ if(now<.5)rad=uB<0.?rad*(1.+uB*.42):r1>.70?mix(rad,1.06+.62*uB+.05*r2,smoothstep
  float px=max(tot,1.4);al*=min(1.,tot*tot/(px*px));
  gl_PointSize=px;gl_Position=vec4(o/asp,0,1);
  col=mix(col,vec3(1.,.93,.84)*dot(col,vec3(.5))*1.8,thread*.22*(1.-uLx));
- if(uLx>0.&&now<.5){float lu=dot(col,vec3(.3,.45,.25));col=mix(col,max(mix(vec3(lu),col,1.55),0.),uLx);}      // strong light keeps its colour
+ if(uLx>0.&&now<.5){float lu=dot(col,vec3(.3,.45,.25));col=mix(col,max(mix(vec3(lu),col,1.4),0.),uLx);}      // strong light keeps its colour
  vec3 gc=grade(col);gc=mix(gc,col*(1.+.6*uS),uDay*0.6);      // in the day the threads keep their colour
  vC=vec4((now>.5?col:mix(gc,pcl,pk))*al*(1.+0.8*uDay),1.);
 }`;

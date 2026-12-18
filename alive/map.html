@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>אטלס, המפה החיה</title>
+<meta name="description" content="The living map of his month inside Atlas: meetings as points of light, drives as trails. Towns only.">
+<style>html.embed #home,html.embed #snd{display:none!important}
+
+:root{--ac:#9fdcff;--gd:#ffd98a;--tx:#eaf5ff}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#02060f;color:var(--tx);font-family:system-ui,"Segoe UI",Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;left:0;right:0;pointer-events:none;text-align:center}
+#top{top:max(18px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;transition:opacity .8s}
+#top.on{opacity:1}
+#top small{font-size:13px;letter-spacing:.28em;opacity:.7}
+#top b{font-size:clamp(22px,6vw,30px);font-weight:600;font-variant-numeric:tabular-nums}
+#cnt{bottom:max(22px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:clamp(18px,6vw,44px);opacity:0;transition:opacity .8s}
+#cnt.on{opacity:1}
+#cnt div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:5.5em}
+#cnt b{font-size:clamp(24px,7vw,34px);font-weight:600;font-variant-numeric:tabular-nums;color:#f4fbff;transition:color .6s,text-shadow .6s}
+#cnt.glow b{color:var(--gd);text-shadow:0 0 18px rgb(255 210 130/.55)}
+#cnt span{font-size:14px;opacity:.75}
+#sub{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 86px);padding:0 22px;font-size:clamp(18px,5vw,22px);line-height:1.45;text-wrap:balance;text-shadow:0 2px 12px #000,0 0 3px #000;opacity:0;transition:opacity .4s}
+#sub.on{opacity:1}
+#home{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 55%,rgb(2 6 15/.35),rgb(2 6 15/.8));transition:opacity .7s}
+#home.off{opacity:0;pointer-events:none}
+#home h1{font-size:clamp(30px,8vw,42px);font-weight:600}
+#home p{max-width:24em;font-size:17px;line-height:1.55;opacity:.85}
+button{font:inherit;border:0;cursor:pointer;color:inherit}
+#go{margin-top:6px;padding:14px 34px;border-radius:999px;background:#a8dcff;color:#06203a;font-size:18px;font-weight:600;width:min(100%,340px)}
+#go:focus-visible,.tb:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.tb{position:fixed;top:max(14px,env(safe-area-inset-top));padding:8px 14px;border-radius:999px;background:rgb(255 255 255/.08);backdrop-filter:blur(8px);font-size:14px;color:#dcebf7}
+#snd{left:14px}
+#again{right:14px;opacity:0;pointer-events:none;transition:opacity .6s}
+#again.on{opacity:1;pointer-events:auto}
+#tip{position:fixed;padding:7px 12px;border-radius:12px;background:rgb(8 20 40/.85);box-shadow:inset 0 0 0 1px rgb(160 220 255/.25);font-size:15px;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap;translate:-50% -130%}
+#tip.on{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="ui" id="top"><small></small><b id="day">&nbsp;</b></div>
+<div class="ui" id="sub"></div>
+<div class="ui" id="cnt"><div><b id="n1">0</b><span>פגישות</span></div><div><b id="n2">0</b><span>ערים</span></div><div><b id="n3">0</b><span>ק״מ נסיעה</span></div></div>
+<button class="tb" id="snd" aria-pressed="true">עם קול</button>
+<button class="tb" id="again">שוב</button>
+<div id="tip"></div>
+<section id="home"><h1>המפה החיה</h1><p>חודש של פגישות ונסיעות, כנקודות וקווים של אור על מפה לילית. זה חודש לדוגמה, בלי שמות. עדיף עם קול.</p><button id="go">להדליק את המפה</button></section>
+<script>
+let VO={t:{},d:{},a:{}},EMBED=/[?&]embed=1/.test(location.search),GOT=null;
+
+const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
+let W,H,DPR;function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}size();addEventListener('resize',size);
+// a seeded random, so the sample month is the same every time
+let sd=20261218;const rnd=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gau=()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return(u-3)/3};
+// the coast from north to south (lat, lon)
+const COAST=[[33.7,35.15],[33.093,35.105],[33.01,35.09],[32.92,35.07],[32.84,35.06],[32.83,34.98],[32.81,34.955],[32.69,34.93],[32.61,34.91],[32.5,34.89],[32.44,34.875],[32.33,34.85],[32.17,34.8],[32.08,34.768],[32.05,34.75],[32.02,34.742],[31.93,34.69],[31.8,34.635],[31.67,34.55],[31.55,34.49],[31.35,34.32],[31.0,34.1]];
+const coastLon=la=>{for(let i=1;i<COAST.length;i++){const[a1,o1]=COAST[i-1],[a2,o2]=COAST[i];if(la<=a1&&la>=a2)return o1+(o2-o1)*(a1-la)/(a1-a2)}return 34.1};
+// cities: name, lat, lon, meeting weight, light weight
+const CT=[['תל אביב',32.08,34.785,7,9],['פתח תקווה',32.09,34.885,8,6],['רעננה',32.185,34.87,6,3],['כפר סבא',32.175,34.907,5,3],['הרצליה',32.165,34.845,4,3],['נתניה',32.33,34.86,5,5],['ראשון לציון',31.965,34.8,5,6],['חולון',32.012,34.78,3,4],['רחובות',31.895,34.81,3,3],['מודיעין',31.9,35.01,3,3],['רמת גן',32.07,34.82,4,4],['הוד השרון',32.15,34.89,4,2],['ראש העין',32.095,34.957,3,2],['אשדוד',31.8,34.655,2,5],['חדרה',32.44,34.92,2,3],['ירושלים',31.78,35.21,1,9],['חיפה',32.8,35.0,1,7],
+['באר שבע',31.25,34.79,0,5],['נהריה',33.0,35.1,0,2],['עכו',32.925,35.08,0,2],['נצרת',32.7,35.3,0,3],['עפולה',32.6,35.29,0,2],['טבריה',32.79,35.53,0,2],['אשקלון',31.67,34.575,0,3],['קריית גת',31.61,34.77,0,2],['בית שמש',31.75,34.99,0,2]];
+// city lights, like the earth from space at night
+const LT=[];const lw=CT.reduce((s,c)=>s+c[4],0);
+for(let i=0;i<5200;i++){let r=rnd()*lw,c=CT[0];for(const k of CT){r-=k[4];if(r<=0){c=k;break}}const s=.012+.03*rnd();const la=c[1]+gau()*s,lo=c[2]+gau()*s*1.1;if(lo>coastLon(la)+.004)LT.push([la,lo,.25+.75*rnd()*rnd(),rnd()])}
+for(let i=0;i<700;i++){const la=31.2+rnd()*2,lo=coastLon(la)+.01+rnd()*.55;LT.push([la,lo,.15+.3*rnd(),rnd()])}
+let DAYS=[];
+const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[2]-a[2])*r,h=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+
+// the timeline: each meeting and drive gets its own moment
+let EV=[],T=3.4,END=0;const DAY0=T;
+function plan(){EV=[];T=3.4;for(const x of DAYS){x.t=T;if(!x.n){T+=.28;continue}let t=T+.08;x.m.forEach((c,i)=>{if(i){const a=x.m[i-1];EV.push({k:'drive',a,b:c,t0:t,t1:t+.42,km:hav(a,c)*1.3});t+=.44}EV.push({k:'meet',c,t:t});t+=.08});T=Math.max(T+.72,t+.1)}END=T}
+// the camera eases from the whole north down to the center as the month fills
+const V0={la:32.2,lo:34.98,sp:2.05},V1={la:32.08,lo:34.89,sp:.78},CL=Math.cos(32*Math.PI/180);
+function fit(){const c=[];for(const x of DAYS)for(const k of x.m)c.push(k);if(!c.length)return;const la=c.map(k=>k[1]),lo=c.map(k=>k[2]),a1=Math.min(...la),a2=Math.max(...la),o1=Math.min(...lo),o2=Math.max(...lo);
+ V1.la=(a1+a2)/2;V1.lo=(o1+o2)/2;V1.sp=Math.min(2.05,Math.max(.55,(a2-a1)*1.6,(o2-o1)*CL*2.6))}
+let cam={...V0};const ease=k=>k<.5?2*k*k:1-(-2*k+2)**2/2;
+function setCam(k){if(!(END>DAY0))k=1;k=ease(Math.max(0,Math.min(1,k)));cam.la=V0.la+(V1.la-V0.la)*k;cam.lo=V0.lo+(V1.lo-V0.lo)*k;cam.sp=V0.sp*Math.pow(V1.sp/V0.sp,k)}
+const P=(la,lo)=>{const s=Math.min(H*.78/cam.sp,W*.92/(cam.sp*.62*CL));return[W/2+(lo-cam.lo)*CL*s,H*.47+(cam.la-la)*s,s]};
+// sound: the voice, and a soft bell for each meeting
+let AC=null,BUF={},on=true,MG;
+async function audio(){if(AC){AC.resume();if(GOT)await Promise.race([GOT,new Promise(r=>setTimeout(r,4000))]);return}AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume();MG=AC.createGain();MG.connect(AC.destination);MG.gain.value=on?1:0;GOT=Promise.all(Object.keys(VO.a).map(k=>{const s=atob(VO.a[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return AC.decodeAudioData(u.buffer).then(b=>{BUF[k]=b;VO.d[k]=b.duration},()=>{})}));await Promise.race([GOT,new Promise(r=>setTimeout(r,4000))])}
+function bell(f,v=.05){if(!AC||!on)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g).connect(MG);o.start(t);o.stop(t+1.5)}
+function pad(){if(!AC||!on)return;const t=AC.currentTime;[146.8,220,293.7,370].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;l.type='lowpass';l.frequency.value=600;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.018,t+3);g.gain.setValueAtTime(.018,t+END-1);g.gain.linearRampToValueAtTime(0,t+END+6);o.connect(l).connect(g).connect(MG);o.start(t);o.stop(t+END+6.2)})}
+let vsrc=null;function say(k){if(!VO.t[k])return;if(!VO.d[k])VO.d[k]=Math.max(1.6,VO.t[k].length*.075);$('sub').textContent=VO.t[k];$('sub').className='ui on';clearTimeout(say.h);say.h=setTimeout(()=>$('sub').className='ui',(VO.d[k]+.7)*1000);if(AC&&on&&BUF[k]){vsrc=AC.createBufferSource();vsrc.buffer=BUF[k];vsrc.connect(MG);vsrc.start()}}
+const SCALE=[0,2,4,7,9,12,14,16];
+// state of the run
+let t0=0,run=false,done=false,said={},CNT={},km=0,met=0,lastDay=-1;
+function reset(){said={};CNT={};km=0;met=0;lastDay=-1;done=false;$('again').className='tb';$('cnt').className='ui';$('top').className='ui';$('day').innerHTML='&nbsp;';$('n1').textContent=$('n2').textContent=$('n3').textContent='0';for(const e of EV)e.fired=false}
+async function start(){$('home').className='off';await audio();reset();run=true;t0=performance.now();pad();$('top').className='ui on';$('cnt').className='ui on'}
+$('go').onclick=start;
+addEventListener('message',e=>{const m=e.data;if(!m||m.type!=='map'||!m.map||e.source!==parent)return;const f=m.map;
+ VO={t:Object.assign({},f.t),d:{},a:Object.assign({},f.audio)};AC=null;
+ DAYS=(f.days||[]).map(x=>({d:+x.d,wd:+x.wd,n:(x.m||[]).length,m:(x.m||[]).map(k=>{let c=CT.find(q=>q[0]===k.n);if(!c){c=[String(k.n).slice(0,30),+k.la,+k.lo,0,0];CT.push(c)}return c})}));
+ $('top').querySelector('small').textContent=String(f.month||'');plan();fit();start();try{parent.postMessage({type:'map-start'},'*')}catch(e){}});
+if(EMBED){document.documentElement.classList.add('embed');try{parent.postMessage({type:'map-ready'},'*')}catch(e){}}$('again').onclick=()=>{if(vsrc)try{vsrc.stop()}catch{}start()};
+$('snd').onclick=()=>{on=!on;$('snd').textContent=on?'עם קול':'בלי קול';$('snd').setAttribute('aria-pressed',on);if(MG)MG.gain.value=on?1:0};
+// tap a city to see how many meetings were there
+const tip=$('tip');function hit(x,y){if(!done)return;let best=null,bd=28;for(const n in CNT){const c=CT.find(k=>k[0]===n),[px,py]=P(c[1],c[2]),d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=[c,px,py]}}if(best){tip.textContent=`${best[0][0]} · ${CNT[best[0][0]]} פגישות`;tip.style.left=best[1]+'px';tip.style.top=best[2]+'px';tip.className='on'}else tip.className=''}
+cv.addEventListener('pointerdown',e=>hit(e.clientX,e.clientY));cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')hit(e.clientX,e.clientY)});
+function curve(a,b){const[x1,y1]=P(a[1],a[2]),[x2,y2]=P(b[1],b[2]);const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;return[x1,y1,mx-dy*.16,my+dx*.16,x2,y2]}
+function strokeTo(c,p){cx.beginPath();cx.moveTo(c[0],c[1]);const n=28;for(let i=1;i<=n*p;i++){const u=i/n,v=1-u;cx.lineTo(v*v*c[0]+2*v*u*c[2]+u*u*c[4],v*v*c[1]+2*v*u*c[3]+u*u*c[5])}cx.stroke()}
+function frame(now){requestAnimationFrame(frame);const t=run?(now-t0)/1000:0;
+ if(run){setCam((t-DAY0)/(END-DAY0));if(t>.6&&!said.a){said.a=1;say('a')}if(t>DAY0+.3&&!said.b){said.b=1;say('b')}if(t>END+.4&&!said.c){said.c=1;say('c');$('cnt').className='ui on glow'}if(t>END+6&&!done){done=true;$('again').className='tb on';if(EMBED)try{parent.postMessage({type:'map-done'},'*')}catch(e){}}
+  for(const x of DAYS)if(t>=x.t&&x.d>lastDay){lastDay=x.d;$('day').textContent=`יום ${x.d}`}
+  for(const e of EV){if(e.fired)continue;if(e.k==='meet'&&t>=e.t){e.fired=true;met++;CNT[e.c[0]]=(CNT[e.c[0]]||0)+1;bell(440*2**(SCALE[CT.indexOf(e.c)%8]/12)*(1+(met%3===0)),.045);$('n1').textContent=met;$('n2').textContent=Object.keys(CNT).length}
+   if(e.k==='drive'&&t>=e.t1){e.fired=true;km+=e.km;$('n3').textContent=Math.round(km).toLocaleString('he-IL')}}}
+ else setCam(0);
+ cx.setTransform(DPR,0,0,DPR,0,0);cx.globalCompositeOperation='source-over';
+ const bg=cx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#030a18');bg.addColorStop(1,'#01040b');cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+ const fade=run?Math.min(1,t/1.6):.55;
+ // the sea, west of the coast
+ cx.beginPath();COAST.forEach(([la,lo],i)=>{const[x,y]=P(la,lo);i?cx.lineTo(x,y):cx.moveTo(x,y)});{const[x,y]=P(31,30);cx.lineTo(x,y);const[x2,y2]=P(33.7,30);cx.lineTo(x2,y2)}cx.closePath();
+ const sg=cx.createLinearGradient(0,0,W*.6,0);sg.addColorStop(0,`rgb(10 40 80/${.55*fade})`);sg.addColorStop(1,`rgb(16 60 110/${.5*fade})`);cx.fillStyle=sg;cx.fill();
+ cx.beginPath();COAST.forEach(([la,lo],i)=>{const[x,y]=P(la,lo);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.strokeStyle=`rgb(140 210 255/${.35*fade})`;cx.lineWidth=1.2;cx.stroke();
+ cx.globalCompositeOperation='lighter';
+ // city lights; they twinkle a little
+ const s0=P(32,35)[2],ls=Math.max(.6,Math.min(1.8,s0/260));
+ for(const[la,lo,b,ph]of LT){const[x,y]=P(la,lo);if(x<-4||x>W+4||y<-4||y>H+4)continue;const tw=.75+.25*Math.sin(now/900+ph*40);cx.fillStyle=`rgb(255 200 130/${.5*b*tw*fade})`;cx.fillRect(x-ls/2,y-ls/2,ls*1.4,ls*1.4)}
+ // the drives: old ones stay as soft lines, the new one runs as a comet
+ cx.lineCap='round';
+ for(const e of EV){if(e.k!=='drive'||!run||t<e.t0)continue;const c=curve(e.a,e.b),p=Math.min(1,(t-e.t0)/(e.t1-e.t0));
+  if(p<1){cx.strokeStyle='rgb(120 210 255/.25)';cx.lineWidth=7;strokeTo(c,p);cx.strokeStyle='rgb(230 248 255/.95)';cx.lineWidth=2.2;strokeTo(c,p)}
+  else{const g=done?.5+.15*Math.sin(now/700):.42;cx.strokeStyle=`rgb(110 200 255/${g*.35})`;cx.lineWidth=4;strokeTo(c,1);cx.strokeStyle=`rgb(170 225 255/${g})`;cx.lineWidth=1.3;strokeTo(c,1)}}
+ // the meetings: a ring on arrival, then a light that grows with each visit
+ const seen={};
+ for(const e of EV){if(e.k!=='meet'||!run||t<e.t)continue;const[x,y]=P(e.c[1],e.c[2]),a=t-e.t;
+  if(a<1.1){cx.strokeStyle=`rgb(255 220 150/${.8*(1-a/1.1)})`;cx.lineWidth=2;cx.beginPath();cx.arc(x,y,4+a*26,0,7);cx.stroke()}
+  seen[e.c[0]]=(seen[e.c[0]]||0)+1}
+ for(const n in seen){const c=CT.find(k=>k[0]===n),[x,y]=P(c[1],c[2]),k=seen[n],pl=done?1+.18*Math.sin(now/500+c[1]*9):1,r=(5+5*Math.sqrt(k))*pl;
+  const g=cx.createRadialGradient(x,y,0,x,y,r*2.4);g.addColorStop(0,'rgb(255 240 210/.95)');g.addColorStop(.18,'rgb(255 205 130/.55)');g.addColorStop(1,'rgb(255 170 90/0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*2.4,0,7);cx.fill()}
+ cx.globalCompositeOperation='source-over';
+ // names of the cities visited
+ cx.font='500 13px system-ui,"Segoe UI",Arial';cx.textAlign='center';cx.direction='rtl';
+ const box=[];for(const n of Object.keys(seen).sort((p,q)=>seen[q]-seen[p])){const c=CT.find(k=>k[0]===n),[x,y]=P(c[1],c[2]),w=cx.measureText(n).width+8,r=[x-w/2,y+9,x+w/2,y+26];if(box.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))continue;box.push(r);cx.fillStyle='rgb(0 0 0/.6)';cx.fillText(n,x+1,y+22);cx.fillStyle='rgb(225 240 255/.86)';cx.fillText(n,x,y+21)}
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
