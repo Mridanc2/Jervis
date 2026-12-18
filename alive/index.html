@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v283" />
+<meta name="jervis-build" content="v284" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4339,6 +4339,7 @@
     if(name==="client_photo") return ["memory",L("CLIENT FILE","תיק לקוח"),[String(inp.name||"").slice(0,40)]];
     if(name==="meeting_form") return ["memory",L("MEETING FORM","טופס פגישה"),[String(inp.name||"").slice(0,40)]];
     if(name==="year_film") return ["memory",L("FILM OF THE YEAR","הסרט של השנה"),[]];
+    if(name==="day_trailer") return ["memory",L("TRAILER OF THE DAY","הטריילר של היום"),[]];
     if(name==="message_later") return ["task","MESSAGE FOR LATER",[String(inp.to||""), String(inp.at||"").replace("T"," ")]];
     if(name==="vault_write") return ["memory","WRITING TO LONG MEMORY",[inp.path]];
     if(name==="calendar_list") return ["calendar","READING CALENDAR",[up(inp.from||"")+" → "+up(inp.to||"")]];
@@ -5286,7 +5287,7 @@
     if(hasTunes) tools=tools.concat(MUSIC_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
     if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
-    tools=tools.concat(FILM_TOOLS, REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
+    tools=tools.concat(FILM_TOOLS, TRAILER_TOOLS, REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
     if(hasHands) tools=tools.concat(PHONE_TOOLS);
     if(hasQuick) tools=tools.concat(QUICK_TOOLS);
     if(hasCalls) tools=tools.concat(CALL_TOOLS);
@@ -5536,6 +5537,13 @@
     if(att.length){ outMark("file"); clearTimeout(lookT); pending=[]; showAttach(); }
     if(att.length) picsKeep(att);
     if(!hidden) addMsg("user", (att.length ? "📎"+(att.length>1 ? "×"+att.length : "")+" " : "")+text);
+    if(!hidden && !att.length && trailerWants(text)){
+      mem.trailerDay=today(); memSave(); vaultLog("me", text);
+      history.push({ role:"user", content:text }); history.push({ role:"assistant", content:"בוקר טוב. הנה היום שלך." }); if(history.length>16) history=history.slice(-16);
+      addMsg("jervis", "בוקר טוב. הנה היום שלך."); vaultLog("nova", "בוקר טוב. הנה היום שלך. (הטריילר של היום)"); dbg("trailer", "good morning");
+      trailerPlay().then(function(o){ if(o && o.error){ dbg("trailer", "fell back"); history.splice(-2, 2); ask(text, true); } });
+      return;
+    }
     var forBrain= hidden ? text : saidLately()+laterNews()+text;
     if(!hidden) setTimeout(function(){ wokeAt=0; }, 45000);
     hisTurn(text, hidden);
@@ -9121,6 +9129,107 @@
     if(m.type==="film-start") dbg("film", "started");
     if(m.type==="film-done") filmClose("done");
   });
+  // ---------- the trailer of the day (181) ----------
+  var TRAILER_TOOLS=[{ name:"day_trailer", description:"Play the trailer of the day: thirty seconds on the sea, in your own voice, of today: the meetings by hour and town, the drive and when to leave, the weather, what comes later. Use it when he asks for it (הטריילר של היום, תראה לי את היום שלי). It also plays by itself once a morning when he says good morning. It starts on the screen once you have answered: say nothing more than two or three words.", input_schema:{ type:"object", properties:{} } }];
+  var trBox=null, trData=null, trPre=null;
+  function trClose(why){
+    if(!trBox) return; trBox.remove(); trBox=null; trData=null; dbg("trailer", "closed "+(why||""));
+    if(nativeWake && cfg.always && core.getAttribute("data-state")==="idle"){ try{ waking=!!window.NovaNative.wakeStart(); }catch(e){} }
+  }
+  function trSend(){
+    if(!trBox || !trData) return;
+    var tries=0, go=function(){
+      if(!trBox) return;
+      if(core.getAttribute("data-state")!=="idle" && tries++<50) return setTimeout(go, 300);
+      wakeOff(); try{ trBox.querySelector("iframe").contentWindow.postMessage({ type:"trailer", trailer:trData }, "*"); }catch(e){}
+      dbg("trailer", "playing sounds="+Object.keys(trData.audio||{}).length);
+    };
+    go();
+  }
+  window.addEventListener("message", function(e){
+    var m=e.data; if(!m || !trBox || e.source!==trBox.querySelector("iframe").contentWindow) return;
+    if(m.type==="trailer-ready"){ trBox._ready=true; trSend(); }
+    if(m.type==="trailer-start") dbg("trailer", "started");
+    if(m.type==="trailer-done") trClose("done");
+  });
+  var trHm=function(d){ return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); };
+  function trTown(loc){
+    loc=String(loc||"").trim(); if(!loc) return Promise.resolve("");
+    var w=wazeTown(loc); if(w) return Promise.resolve(w.split(" ").slice(0,3).join(" "));
+    if(/^[א-ת"'׳״\- ]{2,24}$/.test(loc) && !/\d/.test(loc)) return Promise.resolve(loc);     // the town alone
+    return geocode(loc).then(function(g){ return wazeTown(g.full||"").split(" ").slice(0,3).join(" "); }, function(){ return ""; });
+  }
+  function trWeather(pl){
+    var code=function(c){ c=+c||0; return c===0 ? ["sun","שמש"] : c<=2 ? ["sun","שמש וקצת עננים"] : c===3 ? ["cloud","מעונן"] : c===45||c===48 ? ["fog","ערפל"] : c>=51&&c<=57 ? ["rain","טפטוף"] : c>=71&&c<=77||c===85||c===86 ? ["snow","שלג"] : c>=95 ? ["storm","סופות רעמים"] : ["rain","גשם"]; };
+    if(!pl) return Promise.resolve(null);
+    return fetch("https://api.open-meteo.com/v1/forecast?latitude="+(+pl.lat).toFixed(1)+"&longitude="+(+pl.lon).toFixed(1)+"&daily=temperature_2m_max,weather_code&timezone=auto&forecast_days=1")
+      .then(function(r){ return r.json(); }).then(function(j){ var d=j && j.daily; if(!d || !d.temperature_2m_max) return null; var k=code(d.weather_code[0]); return { max:Math.round(d.temperature_2m_max[0]), kind:k[0], word:k[1] }; }, function(){ return null; });
+  }
+  function trRoad(from, to, arrive){
+    return fetch("https://router.project-osrm.org/route/v1/driving/"+from.lon+","+from.lat+";"+to.lon+","+to.lat+"?overview=false").then(function(r){ return r.json(); }).then(function(d){
+      if(!d || d.code!=="Ok" || !d.routes || !d.routes.length) return null;
+      var free=d.routes[0].duration/60, mins=free*trafficFactor(arrive), leave=new Date(arrive.getTime()-mins*60000);
+      mins=free*trafficFactor(new Date(leave.getTime()+mins*30000)); var margin=mins>40 ? 10 : 5;
+      mins=Math.max(5, Math.round(mins/5)*5); leave=new Date(arrive.getTime()-(mins+margin)*60000); leave.setMinutes(Math.floor(leave.getMinutes()/5)*5, 0, 0);
+      return leave.getTime()<Date.now() ? null : { minutes:mins, leave:trHm(leave) };
+    }, function(){ return null; });
+  }
+  // what today holds, cut to hours, towns and titles (titles go home only, for the brain to know what kind of thing it is)
+  function trFacts(){
+    var now=Date.now(), a=new Date(); a.setHours(0,0,0,0); var b=a.getTime()+864e5;
+    var evs=window.NovaNative ? (calAllowed() ? calRead(a.getTime(), b) : []) : ((desk.d && desk.d.phone && desk.d.phone.day===today() && desk.d.phone.events) || []);
+    evs=(evs||[]).filter(function(e){ return e && !e.allDay && (e.end||e.begin)>now && e.begin<b; }).sort(function(x,y){ return x.begin-y.begin; }).slice(0,7);
+    var meet=evs.filter(function(e){ return String(e.loc||"").trim(); }).slice(0,4), later=evs.filter(function(e){ return !String(e.loc||"").trim(); }).slice(0,3);
+    return Promise.all([Promise.all(meet.map(function(e){ return trTown(e.loc); })), skyPlace().catch(function(){ return null; })]).then(function(r){
+      var towns=r[0], here=r[1];
+      var m=meet.map(function(e, i){ return { at:trHm(new Date(e.begin)), town:towns[i]||"", title:String(e.title||"").slice(0,80), loc:e.loc, begin:e.begin, end:e.end }; });
+      var target=m.filter(function(x){ return x.begin>now+15*60000; })[0], road=Promise.resolve(null);
+      if(target){
+        var prev=m.filter(function(x){ return x.end<=target.begin && x.begin<target.begin && x!==target; }).pop();
+        var from=prev ? geocode(prev.loc).catch(function(){ return null; }) : Promise.resolve(here);
+        road=Promise.all([from, geocode(target.loc).catch(function(){ return null; })]).then(function(g){ return g[0] && g[1] ? trRoad(g[0], g[1], new Date(target.begin)).then(function(o){ if(o){ o.to=target.town; o.from=prev ? prev.town : ""; } return o; }) : null; });
+      }
+      return Promise.all([road, trWeather(here)]).then(function(x){
+        var d=new Date();
+        return { day:today(), name:cfg.name||"עידן", hour:d.getHours(),
+          meetings:m.map(function(y){ return { at:y.at, town:y.town, title:y.title }; }), road:x[0], weather:x[1],
+          later:later.map(function(e){ var h=new Date(e.begin).getHours(); return { at:h>=18 ? "ערב" : trHm(new Date(e.begin)), title:String(e.title||"").slice(0,80) }; }) };
+      });
+    });
+  }
+  var trKey=function(f){ return JSON.stringify(f).replace(/"hour":\d+,/,""); };
+  function trGet(f){
+    var k=trKey(f);
+    if(trPre && trPre.k===k) return trPre.p;
+    var p=station("/trailer/get", f, 180000).then(function(d){ if(!d || !d.ok){ if(trPre && trPre.k===k) trPre=null; } return d; }, function(e){ if(trPre && trPre.k===k) trPre=null; throw e; });
+    trPre={ k:k, p:p }; return p;
+  }
+  function trailerPlay(){
+    if(!stationOn()) return Promise.resolve({ error:"The home station is not paired on this device; the trailer is made there." });
+    if(trBox) return Promise.resolve({ playing:true });
+    if(filmBox) filmClose("trailer");
+    var f=document.createElement("div"); f.className="filmfull"; f.setAttribute("role","dialog"); f.setAttribute("aria-label","הטריילר של היום");
+    var w=document.createElement("iframe"); w.title="הטריילר של היום"; w.src="trailer.html?embed=1"; w.setAttribute("allow","autoplay"); f.appendChild(w);
+    var x=document.createElement("button"); x.type="button"; x.className="filmx"; x.textContent="לסגור"; x.onclick=function(){ trClose("touch"); }; f.appendChild(x);
+    document.body.appendChild(f); trBox=f;
+    return trFacts().then(trGet).then(function(d){
+      if(!d || !d.ok){ trClose("no trailer"); return { error:(d && d.error) || "Home did not make the trailer." }; }
+      trData=d; if(trBox && trBox._ready) trSend();
+      return { playing:true, note:"It starts on the screen in a moment. Say nothing more than two or three words." };
+    }, function(){ trClose("home silent"); return { error:"Home did not answer; the trailer is made there." }; });
+  }
+  // his "בוקר טוב" in the morning, once a day, not while driving, on a call, in a meeting or with guests
+  function trailerWants(text){
+    var h=new Date().getHours();
+    if(!/^\s*(?:אטלס[\s,]*)?בוקר\s+טוב(?:[\s,]*(?:אטלס|לך|גם לך|אחי))?[\s.!]*$/.test(String(text||""))) return false;
+    return h>=4 && h<12 && mem.trailerDay!==today() && stationOn() && !driving() && !onCall() && !(meet && meet.on) && !showOn() && !document.hidden;
+  }
+  // made ahead, quietly, on mornings the page is open, so it starts at once; nothing is said or shown
+  setInterval(function(){
+    var h=new Date().getHours();
+    if(h<5 || h>=11 || document.hidden || !stationOn() || mem.trailerDay===today() || trBox) return;
+    trFacts().then(function(f){ if(!trPre || trPre.k!==trKey(f)){ dbg("trailer", "made ahead"); trGet(f).catch(function(){}); } }, function(){});
+  }, 30*60000);
   function filmPlay(){
     if(!stationOn()) return Promise.resolve({ error:"The home station is not paired on this device; the film is made there." });
     if(filmBox) return Promise.resolve({ playing:true });
@@ -9150,6 +9259,7 @@
   }, 60000);
   function runClientTool(name, inp){
     if(name==="year_film") return filmPlay();
+    if(name==="day_trailer"){ mem.trailerDay=today(); memSave(); return trailerPlay(); }
     if(name==="client_photo") return stationOn() ? clientPhoto(inp||{}) : { error:"The home station is not paired on this device." };
     if(name==="meeting_form"){
       if(!stationOn()) return { error:"The home station is not paired on this device." };
