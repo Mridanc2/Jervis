@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v279" />
+<meta name="jervis-build" content="v281" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -418,7 +418,7 @@
   .fform .fchk{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer} .fform .fchk>span{color:inherit;font-size:1em} #fxFocus .fchk input{width:22px;height:22px;min-height:0;flex:none;accent-color:rgb(var(--h))} body:is(.desk,.fxph) .fnew{margin-top:14px}
   .ftwo{display:grid;grid-template-columns:1.25fr 1fr;gap:34px} .frow{display:flex;gap:10px;align-items:center;padding:8px 0} .frow>span{flex:1;min-width:0;overflow-wrap:anywhere} .frow i{font-style:normal;color:var(--lit);font-weight:500;font-variant-numeric:tabular-nums;min-width:46px}
   body.desk #fxToast:not([hidden]){display:flex;position:fixed;z-index:9;bottom:104px;left:50%;translate:-50% 0;direction:rtl;gap:16px;align-items:center;padding:10px 24px;border-radius:22px;background:#13202c;box-shadow:0 8px 40px rgb(0 0 0/.6);color:#eef6fb;font:400 17px/1.3 var(--fx)}
-  body.desk #fxToast:has(button){padding-block:8px;padding-inline-end:10px} #fxFocus input:placeholder-shown{direction:rtl} .frow .fp{white-space:nowrap;flex:none} .fdeal{max-width:820px} .fsum{color:var(--lit);font-weight:500;margin-top:8px!important}
+  body.desk #fxToast:has(button){padding-block:8px;padding-inline-end:10px} #fxFocus input:placeholder-shown{direction:rtl} .frow .fp{white-space:nowrap;flex:none} .frow.fcon{flex-wrap:wrap} .frow.fcon>span{flex:1 1 calc(100% - 60px)} .frow.fcon>.fp{margin-inline-start:46px} .frow.fcon>.fp~.fp{margin-inline-start:0} .fdeal{max-width:820px} .fsum{color:var(--lit);font-weight:500;margin-top:8px!important}
   body.desk.fxf .panel,body.desk.fxf .fxdock{opacity:0!important;visibility:hidden;pointer-events:none} body.desk.fxf .center{margin:0 67vw 0 1vw} body.desk.fxf .stage{--core:clamp(150px,min(27vh,15vw),300px)} body.desk.fxf .bar{width:min(var(--bw),30vw)}
   @media(max-height:880px){body.desk .fxside{font-size:15px;--gp:10px} .fb{padding-block:4px 8px} .fb h2{min-height:34px} body.desk .fb>.fx-x{top:0} .fit{padding:3px 0} .fbig{font-size:2em} .ftrk{margin:8px 0} body.desk .panel{bottom:104px}}
   @media(max-width:1250px){#deskClock small,#deskTools label span{display:none} body.desk header{padding-inline:20px} .fb{padding-inline:14px}}
@@ -2319,6 +2319,8 @@
   var REMINDER_TOOLS=[
     { name:"reminder_set", description:"Set a reminder for an exact moment. It reaches him as a notification on his phone at that time, even when you are closed. Use it whenever he says 'remind me at...' or 'in an hour...', and for anything of his that has a clock time, except waking him (תעיר אותי): that is alarm_set. Work the moment out yourself from the current date and time you were given.",
       input_schema:{ type:"object", properties:{ text:strProp("What to remind him of, in his language, as he will read it"), at:strProp("The local date and time, as YYYY-MM-DDTHH:MM"), sure:{ type:"boolean", description:"Only after this tool asked about the day, and he really named that later day" } }, required:["text","at"] } },
+    { name:"reminder_place", description:"A reminder tied to a place, not a time: when he arrives at a place or leaves it (כשאני מגיע ל..., כשאני יוצא מ..., כשאני בבית, כשאני עוזב את המשרד). It shows once on his phone and watch when he crosses about 200 metres around the place, then it is gone. do: set (place is 'here' for where he stands now, or an address in words; for his home or office give the address from your notes), list (the waiting ones), cancel (by id from list). Say in a few words what was set. Not for a time ('at five', 'tomorrow'): that is reminder_set.",
+      input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["set","list","cancel"] }, text:strProp("What to remind him of, as he will read it"), when:{ type:"string", enum:["arrive","leave"] }, place:strProp("'here', or the address in words"), place_name:strProp("A short name of the place as he said it: הבית, המשרד, הסופר"), id:strProp("cancel: the id from list") }, required:["do"] } },
     { name:"reminder_list", description:"The reminders that are still waiting, with their numbers and times.",
       input_schema:{ type:"object", properties:{} } },
     { name:"reminder_cancel", description:"Cancel a waiting reminder by its number.",
@@ -2329,7 +2331,8 @@
     inp=inp||{};
     var list=reminders(), waiting=function(){ return list.filter(function(r){ return !r.fired; }); };
     var brief=function(r){ return { id:r.id, text:r.text, at:whenText(r.at) }; };
-    if(name==="reminder_list") return { waiting:waiting().map(brief) };
+    if(name==="reminder_place") return placeRemind(inp);
+    if(name==="reminder_list") return { waiting:waiting().map(brief), at_places:placeRems().map(function(x){ return { id:x.id, text:x.text, when:x.enter ? "arrive" : "leave", place:x.place }; }) };
     if(name==="reminder_set"){
       var text=String(inp.text||"").trim(), at=new Date(String(inp.at||"")).getTime();
       if(!text) return { error:"Say what the reminder is about." };
@@ -3368,6 +3371,33 @@
       setTimeout(function(){ end({ error:"no-answer" }); }, waitMs+6000);
     });
   }
+  // ---- reminders tied to a place (162, 18 December 2026); the phone keeps them, the page only sets, lists and cancels ----
+  function placeRems(){ try{ return window.NovaNative && window.NovaNative.placeRemindList ? JSON.parse(window.NovaNative.placeRemindList()) : []; }catch(e){ return []; } }
+  var placeBgAsked=false;
+  function placeRemind(inp){
+    var N=window.NovaNative, d=inp["do"]||"set";
+    if(!N || !N.placeRemind) return { error:"This needs the newer Atlas app (3.47) on his phone. Tell him in one sentence; nothing was set." };
+    if(d==="list") return { waiting:placeRems().map(function(x){ return { id:x.id, text:x.text, when:x.enter ? "arrive" : "leave", place:x.place }; }) };
+    if(d==="cancel"){ var ok=N.placeRemindCancel(String(inp.id||"")); dbg("place", "remind cancel ok="+ok); return ok ? { cancelled:true } : { error:"No waiting place reminder with that id; call list." }; }
+    var text=String(inp.text||"").trim().slice(0,200), q=String(inp.place||"").trim(), nm=String(inp.place_name||"").trim().slice(0,40), enter=inp.when!=="leave";
+    if(!text) return { error:"What should it remind him of? Ask in a few words." };
+    if(!q) return { error:"Which place? Ask him in a few words." };
+    if(!N.placeAllowed()){ try{ N.requestPlace(); }catch(e){} return { error:"The phone has not allowed Atlas to know where it is. It is asking him now; when he allows it, set it again." }; }
+    var here=/^(?:here|כאן|פה|המקום הזה)$/i.test(q);
+    var pt= here ? placeGet(9000, 30).then(function(p){ if(!p || p.error) throw new Error(placeWhy(p && p.error)); return { lat:p.lat, lon:p.lon, rough:p.acc<0 || p.acc>80, name:nm || String(p.address||"").split(",")[0] || "כאן" }; })
+                 : geocode(q).then(function(g){ return { lat:g.lat, lon:g.lon, rough:!!g.street || /not on the map/.test(g.name||""), name:nm || q.split(",")[0] }; });
+    return pt.then(function(p){
+      var id="pl"+Date.now().toString(36), r=JSON.parse(N.placeRemind(id, p.lat, p.lon, p.rough ? 350 : 200, enter, text, p.name));
+      if(r.error){ dbg("place", "remind failed "+r.error); return { error: r.error==="no-permission" ? "The phone has not allowed location. Nothing was set." : "The phone's location service did not take it ("+r.error+"). Nothing was set." }; }
+      dbg("place", "remind set "+(enter ? "arrive" : "leave")+" rough="+p.rough+" bg="+r.background);
+      var out={ set:true, id:id, when:enter ? "arrive" : "leave", place:p.name, rough:p.rough ? "The place was found only roughly, so the circle is wider (about 350 m)." : undefined };
+      if(!r.background){
+        if(!placeBgAsked){ placeBgAsked=true; try{ N.requestPlaceBg(); }catch(e){} }
+        out.needs="Tell him in one short sentence: so that it works while the phone is in his pocket, the phone is asking about location now, and he picks 'Allow all the time' (אפשר כל הזמן). Without it, it works only while Atlas is open.";
+      }
+      return out;
+    }, function(e){ return { error:String(e && e.message || e).replace(/^not found: .*/, "The place was not found on the map. Ask him for the street and the town.") }; });
+  }
   function placeWhy(code){
     return code==="location-off" ? "Location is switched off on the phone. He turns it on from the top pull-down panel, then says it again."
          : code==="no-fix" ? "The phone could not find where it is right now (indoors or under ground, most likely). Nothing was kept."
@@ -3933,13 +3963,14 @@
     if(SEND_YES.test(lockWords(t).join(" ")) && lockWords(t).length<3) return 0;
     return ASK_WORD.test(t) || (ASK_STATE.test(t) && (mark || tag)) ? 1 : 0;
   }
-  var ASK_HOLD=/^(?:task_(?:add|done|remove|edit)|meeting_form|leads_(?:task_add|lead_add|update|delete)|reminder_(?:set|cancel)|calendar_(?:add|remove)|goal_(?:add|remove)|list_edit|alarm_set|contact_save|message_later|note_write)$/;
+  var ASK_HOLD=/^(?:task_(?:add|done|remove|edit)|meeting_form|reminder_place|leads_(?:task_add|lead_add|update|delete)|reminder_(?:set|cancel)|calendar_(?:add|remove)|goal_(?:add|remove)|list_edit|alarm_set|contact_save|message_later|note_write)$/;
   var askedAt=0, askTouch=0;
   function askHold(name, inp){
     var kind=0;
     if(askTouch && Date.now()-askTouch<3000){ askTouch=0; return null; }      // his own touch on the card
     if(!ASK_HOLD.test(name) || !hisNow || Date.now()-hisAt>10*60000 || !(kind=onlyAsking(hisNow))) return null;
     if(name==="message_later" && String((inp||{}).action||"")!=="set") return null;
+    if(name==="reminder_place" && String((inp||{})["do"]||"set")!=="set") return null;
     if(/[?؟]/.test(heardNow) && (lockWords(hisNow).length<4 || ASK_ORDER.test(" "+hisPrev))) return null;      // a few words that answer Atlas, or still inside something he ordered
     if(kind===2 && askedAt===hisAt && turnTrace.some(function(x){ return LOOKS.test(x.n) || /_(?:list|read)$/.test(x.n); })) return null;      // he did order it too, and by now it was looked up
     askedAt=hisAt; dbg("ask-only", "held "+name);
@@ -4274,6 +4305,7 @@
     if(name==="camera_close") return ["web","CLOSING CAMERA",[]];
     if(name==="reminder_set") return ["task","SETTING REMINDER",[inp.text, String(inp.at||"").replace("T"," ")]];
     if(name==="reminder_list") return ["task","READING REMINDERS",[]];
+    if(name==="reminder_place") return ["task",L("PLACE REMINDER","תזכורת לפי מקום"),[String(inp.text||"").slice(0,60), String(inp.place_name||inp.place||"").slice(0,40)]];
     if(name==="reminder_cancel") return ["task","CANCELLING REMINDER",["#"+inp.id]];
     if(name==="browse_open") return ["web","OPENING SITE",[String(inp.url||"").replace(/^https?:\/\//,"").slice(0,60)]];
     if(name==="browse_read") return ["web","READING PAGE",[]];
@@ -7261,7 +7293,7 @@
   function fxContacts(body){
     var C=desk.d && desk.d.contacts || []; if(!C.length) return; body.appendChild(deskEl("h3","sec","אנשי קשר"));
     C.forEach(function(c){
-      var r=deskEl("div","frow"), s=deskEl("span","",c.name+", "+c.phone+": "+({ wait:"מחכה שאטלס ייפתח בטלפון", done:"שמור בטלפון", failed:"הטלפון לא הצליח לשמור", differs:"כבר שמור בטלפון בשם "+c.there }[c.state]||"")); if(c.state==="differs" || c.state==="failed") s.className="fwarn"; r.appendChild(faceEl(c.phone,c.name)); r.appendChild(s);
+      var r=deskEl("div","frow fcon"), s=deskEl("span","",c.name+", "+c.phone+": "+({ wait:"מחכה שאטלס ייפתח בטלפון", done:"שמור בטלפון", failed:"הטלפון לא הצליח לשמור", differs:"כבר שמור בטלפון בשם "+c.there }[c.state]||"")); if(c.state==="differs" || c.state==="failed") s.className="fwarn"; r.appendChild(faceEl(c.phone,c.name)); r.appendChild(s);
       var act=function(b, text){ station("/phone/jobs", b, 15000).then(function(d){ if(!d || !d.ok){ fxToast("זה כבר השתנה בינתיים."); deskSoon(); return; } desk.d.contacts=desk.d.contacts.filter(function(y){ return y.id!==c.id; }); fxToast(text); fxFocus(true); fxBoards(); deskSoon(); }, function(){ fxToast(FXNO); }); };
       if(c.state==="differs"){ r.appendChild(fxBtn("להחליף לשם החדש","fp go",function(){ act({ replace:c.id },"השם יוחלף כשאטלס פתוח בטלפון."); })); r.appendChild(fxBtn("להשאיר","fp",function(){ act({ drop:c.id },"נשאר כמו שהוא בטלפון."); })); }
       if(c.state==="wait") r.appendChild(fxBtn("בטל","fp",function(){ act({ undo:c.id },"לא יישמר בטלפון. אטלס עדיין מכיר את השם."); },"לבטל שמירה בטלפון: "+c.name)); body.appendChild(r);
