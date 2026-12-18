@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v281" />
+<meta name="jervis-build" content="v282" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -136,6 +136,7 @@
   @media (prefers-reduced-motion:reduce){.jobcard .jb.w{animation:none}}
   .jobfull{position:fixed;inset:0;z-index:99998;background:#04101b;color:var(--txt,#e8f4fb);display:flex;flex-direction:column} .jobfull .jtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid rgba(120,200,240,.2);font-size:18px} .jobfull button{min-height:44px;padding:0 20px;border-radius:22px;border:1px solid rgba(120,200,240,.45);background:rgba(60,130,170,.22);color:inherit;font:inherit;font-size:15px} .jobfull .jbody{overflow:auto;padding:16px 18px 40px;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box} .jobfull .jfull{white-space:pre-wrap;font-size:16px;line-height:1.6;overflow-wrap:anywhere} .jobfull .jt{font-weight:600;margin:18px 0 4px} .jobfull .jl{display:block;color:#6fe3ff;font-size:15px;line-height:2.6;text-decoration:underline}
   .jobfull iframe{flex:1;width:100%;border:0;background:#fff}
+  .filmfull{position:fixed;inset:0;z-index:99999;background:#02060c} .filmfull iframe{width:100%;height:100%;border:0;display:block} .filmfull .filmx{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:22px;border:1px solid rgb(255 255 255/.25);background:rgb(10 20 34/.55);color:#e8f4fb;font:inherit;backdrop-filter:blur(8px)}
   .waiting{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid var(--line);background:rgba(8,20,34,.78);font-size:14px;flex:none}
   .waiting.has{display:block}
   .meetbar{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid rgba(255,90,90,.6);background:rgba(34,8,10,.78);font-size:14px;flex:none;padding:9px 12px;align-items:center;gap:10px;color:var(--txt)}
@@ -4332,6 +4333,7 @@
     if(name==="idea") return ["memory",L("IDEAS","רעיונות"),[String(inp.title||"").slice(0,40)]];
     if(name==="client_photo") return ["memory",L("CLIENT FILE","תיק לקוח"),[String(inp.name||"").slice(0,40)]];
     if(name==="meeting_form") return ["memory",L("MEETING FORM","טופס פגישה"),[String(inp.name||"").slice(0,40)]];
+    if(name==="year_film") return ["memory",L("FILM OF THE YEAR","הסרט של השנה"),[]];
     if(name==="message_later") return ["task","MESSAGE FOR LATER",[String(inp.to||""), String(inp.at||"").replace("T"," ")]];
     if(name==="vault_write") return ["memory","WRITING TO LONG MEMORY",[inp.path]];
     if(name==="calendar_list") return ["calendar","READING CALENDAR",[up(inp.from||"")+" → "+up(inp.to||"")]];
@@ -5279,7 +5281,7 @@
     if(hasTunes) tools=tools.concat(MUSIC_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
     if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
-    tools=tools.concat(REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
+    tools=tools.concat(FILM_TOOLS, REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
     if(hasHands) tools=tools.concat(PHONE_TOOLS);
     if(hasQuick) tools=tools.concat(QUICK_TOOLS);
     if(hasCalls) tools=tools.concat(CALL_TOOLS);
@@ -9090,7 +9092,59 @@
     }, function(){ return { error: filed.length ? "Only "+filed.length+" of "+pics.length+" pictures were filed; then home stopped answering." : "The home computer did not answer, nothing was filed. The picture stays at hand for half an hour." }; });
   }
   function idCheck(d){ if(!/^\d{5,9}$/.test(d)) return false; d=d.padStart(9,"0"); var s=0; for(var i=0;i<9;i++){ var x=+d[i]*((i%2)+1); s+=x>9 ? x-9 : x; } return s%10===0; }
+  // ---------- the film of the year (180) ----------
+  var FILM_TOOLS=[{ name:"year_film", description:"Play the film of the year: about a minute and a half on the sea, in your own voice, of how you two began, your milestones, your numbers and three of your own lines. Home makes it from what happened up to today. Use it when he asks for the film of the year (הסרט של השנה, תראה לי את הסרט). It starts on the screen once you have finished speaking, so answer in two or three words at most, or nothing.", input_schema:{ type:"object", properties:{} } }];
+  var filmBox=null, filmData=null;
+  function filmVer(){ return parseInt(String(BUILD).replace(/\D/g,""),10)||0; }
+  function filmClose(why){
+    if(!filmBox) return; filmBox.remove(); filmBox=null; filmData=null; dbg("film", "closed "+(why||""));
+    if(nativeWake && cfg.always && core.getAttribute("data-state")==="idle"){ try{ waking=!!window.NovaNative.wakeStart(); }catch(e){} }
+  }
+  function filmSend(){
+    if(!filmBox || !filmData) return;
+    var tries=0, go=function(){
+      if(!filmBox) return;
+      if(core.getAttribute("data-state")!=="idle" && tries++<50) return setTimeout(go, 300);      // after his answer, not over it
+      wakeOff(); try{ filmBox.querySelector("iframe").contentWindow.postMessage({ type:"film", film:filmData }, "*"); }catch(e){}
+      dbg("film", "playing sounds="+Object.keys(filmData.audio||{}).length);
+    };
+    go();
+  }
+  window.addEventListener("message", function(e){
+    var m=e.data; if(!m || !filmBox || e.source!==filmBox.querySelector("iframe").contentWindow) return;
+    if(m.type==="film-ready"){ filmBox._ready=true; filmSend(); }
+    if(m.type==="film-start") dbg("film", "started");
+    if(m.type==="film-done") filmClose("done");
+  });
+  function filmPlay(){
+    if(!stationOn()) return Promise.resolve({ error:"The home station is not paired on this device; the film is made there." });
+    if(filmBox) return Promise.resolve({ playing:true });
+    var made=station("/film/get", { v:filmVer() }, 150000);
+    var f=document.createElement("div"); f.className="filmfull"; f.setAttribute("role","dialog"); f.setAttribute("aria-label","הסרט של השנה");
+    var w=document.createElement("iframe"); w.title="הסרט של השנה"; w.src="film.html?embed=1"; w.setAttribute("allow","autoplay"); f.appendChild(w);
+    var x=document.createElement("button"); x.type="button"; x.className="filmx"; x.textContent="לסגור"; x.onclick=function(){ filmClose("touch"); }; f.appendChild(x);
+    document.body.appendChild(f); filmBox=f;
+    return made.then(function(d){
+      if(!d || !d.ok){ filmClose("no film"); return { error:(d && d.error) || "Home did not make the film." }; }
+      filmData=d; if(filmBox && filmBox._ready) filmSend();
+      return { playing:true, note:"It starts on the screen in a moment. Say nothing more than two or three words." };
+    }, function(){ filmClose("home silent"); return { error:"Home did not answer; the film is made there." }; });
+  }
+  // home learns the day each hundredth version arrives; on 31 December he is offered the film once, quietly
+  setTimeout(function(){
+    var tick=function(){
+      if(!stationOn()) return;
+      if(mem.filmSeen!==today()){ mem.filmSeen=today(); memSave(); station("/film/seen", { v:filmVer() }, 15000).then(function(){}, function(){}); }
+      var d=new Date();
+      if(d.getMonth()===11 && d.getDate()===31 && d.getHours()>=17 && mem.filmOffered!==d.getFullYear() && core.getAttribute("data-state")==="idle" && !showOn()){
+        mem.filmOffered=d.getFullYear(); memSave(); dbg("film", "offered");
+        meetNote("הסרט של השנה מוכן. דקה וחצי עליך ועליי.", "להציג", function(){ filmPlay(); });
+      }
+    };
+    tick(); setInterval(tick, 10*60000);
+  }, 60000);
   function runClientTool(name, inp){
+    if(name==="year_film") return filmPlay();
     if(name==="client_photo") return stationOn() ? clientPhoto(inp||{}) : { error:"The home station is not paired on this device." };
     if(name==="meeting_form"){
       if(!stationOn()) return { error:"The home station is not paired on this device." };
