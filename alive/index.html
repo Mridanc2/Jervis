@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v302" />
+<meta name="jervis-build" content="v303" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2277,7 +2277,9 @@
     var sig=function(r){ var c=(r||{}).screen; return c ? JSON.stringify([c.app,c.text,c.elements]) : ""; };
     var keep=function(r){
       lastScreen=sig(r);
-      var sc=(r||{}).screen; if(sc){ phoneEls=sc.elements||[]; phoneTop=phoneEls.slice(0,5).map(function(e){ return e.label||""; }).join(" ").slice(0,200)+" "+String(sc.text||"").slice(0,80); }
+      var sc=(r||{}).screen;
+      if(sc && sc.app==="com.spotify.music" && cfg.spotLog!==false){ try{ dbg("spot", "screen "+JSON.stringify((sc.elements||[]).slice(0,60).map(function(e){ return [e.id, String(e.kind||"").slice(0,10), String(e.label||"").slice(0,40)].concat(e.selected ? ["sel"] : []).concat(e.disabled ? ["off"] : []); })).slice(0,2200)+" | "+String(sc.text||"").replace(/\s+/g," ").slice(0,400)); }catch(e){} }
+      if(sc){ phoneEls=sc.elements||[]; phoneTop=phoneEls.slice(0,5).map(function(e){ return e.label||""; }).join(" ").slice(0,200)+" "+String(sc.text||"").slice(0,80); }
       return r;
     };
     var read=function(ms){ return pause(ms).then(function(){ return keep(J(N.handsRead())); }); };
@@ -2351,6 +2353,7 @@
     if(name==="phone_scroll") a={ action:"scroll", direction:inp.direction, id:inp.id||0 };
     if(name==="phone_back") a={ action:"back" };
     if(!a) return { error:"Unknown phone action." };
+    if(cfg.spotLog!==false && lastScreen.indexOf("\"com.spotify.music\"")===1 && (name==="phone_tap" || name==="phone_type")){ var pe=(phoneEls||[]).filter(function(e){ return e.id===inp.id; })[0]; dbg("spot", name+" "+(inp.id||"")+" "+String(pe ? pe.label : "").slice(0,40)+(name==="phone_type" ? " text="+String(inp.text||"").slice(0,40) : "")); }
     var r=J(N.handsAct(JSON.stringify(a)));
     if(r.error){ dbg("phone", name+" refused"); return r; }
     if(r.empty){ dbg("phone", "type left the field empty"); return settle(1300).then(function(s){ s.warning="The field is still empty after typing. The text was NOT entered; do not say that it was."; return s; }); }
