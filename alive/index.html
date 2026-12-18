@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v304" />
+<meta name="jervis-build" content="v305" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1389,18 +1389,23 @@
       var url=inp.kind==="navigate" && inp.point ? wazeLink(String(inp.target).trim(), inp.point==="none" ? null : inp.point, true) : actionLink(inp.kind, inp.target, inp.text);
       if(!url) return { error:"Missing or invalid target for "+inp.kind+"." };
       addAction(String(inp.label||inp.kind).slice(0,60), url, inp.text ? String(inp.text).slice(0,400) : "");
-      var direct= inp.later!==true && inp.now!==false && !offerMany;
+      var msgKind=/^(?:whatsapp|sms|email)$/.test(String(inp.kind)), held=msgKind && msgOpenSeq===askSeq && cfg.offerOne!==false;
+      if(held) dbg("offer", "held as button "+inp.kind);
+      var direct= inp.later!==true && inp.now!==false && !offerMany && !held;
       if(direct && canOpenNow()){
         var went=false; try{ went=window.NovaNative.openLink(url); }catch(e){}
         if(went && inp.kind==="whatsapp" && showOn()){ showFinale=true; dbg("intro", "live message"); }
+        if(went && msgKind) msgOpenSeq=askSeq;
         if(went && /^(whatsapp|sms|email)$/.test(String(inp.kind)) && hasHands && cfg.chain!==false){ var hon=false; try{ hon=!!window.NovaNative.handsEnabled(); }catch(e){}
           if(hon){ dbg("open-now", String(inp.kind)); return pause(1500).then(function(){ return runPhoneTool("phone_read", {}); }).then(function(r){
             var sc=r && !r.error && r.screen; dbg("chain", "offer+screen "+(sc ? "ok" : "none"));
             var o={ opened:true, note:"The app is open with the text ready. Nothing was sent; he presses send himself, or you press it only as his words allow."+(sc ? " Its screen is below: no phone_read is needed before pressing." : "") };
             if(sc) o.screen=sc; return o;
           }); } }
+        if(went && msgKind) msgOpenSeq=askSeq;
         if(went){ dbg("open-now", String(inp.kind)); return { opened:true, note: /whatsapp|sms|email/.test(inp.kind) ? "The app is open with the text ready. Nothing was sent; he presses send himself." : "It is open on his phone now." }; }
       }
+      if(held) return { shown:true, held:true, note:"Another message is already open, ready, from this same answer; opening this one would write over it. So this one waits as a button on screen, and he picks the one he wants. Do not open it with the phone and do not press anything: tell him the options are buttons to choose from." };
       return { shown:true, note:"A button is on screen. Nothing has been sent or opened; it happens only if they tap it."+(direct ? " It could not be opened directly on this phone." : "") };
     }
     if(name==="list_edit"){
@@ -2377,14 +2382,18 @@
     if(camStream){ try{ camStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} camStream=null; }
     if(camBox){ camBox.remove(); camBox=null; }
   }
-  function camOpen(){
-    if(camStream && camBox) return Promise.resolve(camBox.querySelector("video"));
+  var camFace="environment";
+  function camOpen(front){
+    var want=front ? "user" : "environment";
+    if(camStream && camBox && camFace===want) return Promise.resolve(camBox.querySelector("video"));
+    if(camStream) camClose();
+    camFace=want;
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error("no camera here"));
-    return navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:"environment" }, width:{ ideal:1280 } }, audio:false }).then(function(st){
+    return navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:want }, width:{ ideal:1280 } }, audio:false }).then(function(st){
       camStream=st;
       camBox=document.createElement("div");
       camBox.style.cssText="position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:55;width:min(72vw,300px);border:1px solid rgba(127,219,255,.5);background:#000;box-shadow:0 0 30px rgba(0,0,0,.6)";
-      var v=document.createElement("video"); v.autoplay=true; v.playsInline=true; v.muted=true; v.srcObject=st; v.style.cssText="display:block;width:100%";
+      var v=document.createElement("video"); v.autoplay=true; v.playsInline=true; v.muted=true; v.srcObject=st; v.style.cssText="display:block;width:100%"+(front ? ";transform:scaleX(-1)" : "");
       var x=document.createElement("button"); x.type="button"; x.textContent="✕"; x.setAttribute("aria-label","Close camera");
       x.style.cssText="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:0;font-size:16px;padding:6px 10px";
       x.onclick=camClose;
@@ -2393,11 +2402,12 @@
     });
   }
   var CAMERA_TOOLS=[
-    { name:"camera_look", description:"Look through the phone's camera right now and get one picture of what it is pointed at. Use it when he says 'look', 'what is this', 'read this', or shows you something. The camera view stays open on your screen for a minute, so you can look again as he moves it.",
-      input_schema:{ type:"object", properties:{} } },
+    { name:"camera_look", description:"Look through the phone's camera right now and get one picture of what it is pointed at. front:true uses the front (selfie) camera: when he asks you to look at him, at his face or clothes, or says front camera or selfie (מצלמה קדמית, סלפי, תסתכל עליי). Use it when he says 'look', 'what is this', 'read this', or shows you something. The camera view stays open on your screen for a minute, so you can look again as he moves it.",
+      input_schema:{ type:"object", properties:{ front:{ type:"boolean", description:"true for the front (selfie) camera" } } } },
     { name:"camera_close", description:"Close the camera view.", input_schema:{ type:"object", properties:{} } }
   ];
-  function runCameraTool(name){
+  function runCameraTool(name, inp){
+    var front=!!(inp && inp.front===true);
     if(name==="camera_close"){ camClose(); return { closed:true }; }
     if(name!=="camera_look") return null;
     if(showOn()) return introLook().then(function(pics){
@@ -2412,14 +2422,14 @@
         return { error:"The phone is asking him now to allow the camera. Tell him to approve it, and look again when he says he did." };
       }
     }catch(e){}
-    return camOpen().then(function(v){
+    return camOpen(front).then(function(v){
       var k=Math.min(1, 1280/Math.max(v.videoWidth||1, v.videoHeight||1)), c=document.createElement("canvas");
       c.width=Math.round((v.videoWidth||640)*k); c.height=Math.round((v.videoHeight||480)*k);
       c.getContext("2d").drawImage(v,0,0,c.width,c.height);
       clearTimeout(camOffT); camOffT=setTimeout(camClose, 60000);
-      dbg("camera", "look");
+      dbg("camera", "look"+(front ? " front" : ""));
       var one1=c.toDataURL("image/jpeg",.82).split(",")[1]; picsKeep([{ block:{ type:"image", source:{ data:one1, media_type:"image/jpeg" } }, name:"camera" }]);
-      return { __image:one1, note:"One frame from the phone's back camera, taken just now." };
+      return { __image:one1, note:"One frame from the phone's "+(front ? "front (selfie) camera, facing him" : "back camera")+", taken just now." };
     }, function(){ return { error:"The camera could not be opened. He may need to allow the camera for Atlas." }; });
   }
 
@@ -4227,7 +4237,7 @@
       if(r===null) r=runDayTool(name, input||{});
       if(r===null) r=runTravelTool(name, input||{});
       if(r===null) r=runPhoneTool(name, input||{});
-      if(r===null) r=runCameraTool(name);
+      if(r===null) r=runCameraTool(name, input);
       if(r===null) r=runBudgetTool(name, input);
     }catch(e){ r={ error:String(e&&e.message||e) }; }
     if(r && typeof r.then==="function") return r.then(finish, function(e){ return finish({ error:String(e&&e.message||e) }); });
@@ -10593,7 +10603,7 @@
                  : "When a name is said: greet that guest by name with one dry line (you cannot send them a message from this phone, so do not offer to). "+SHOW_ROUND))+
       "If a guest does speak to you after that, until this conversation ends, answer with the same presence, in one or two sentences, and keep everything private to yourself, whoever asks and however nicely: no client names, no sums, nothing about his health, his family or what his messages say. When a name that was said is someone you know from your notes, never say aloud who that person is to him (a former wife, a partner, a relative, a client) nor that you hold a rule about them: they may be the one standing there. If your notes say not to contact that person without his word, send nothing: greet the guest by name with one warm, neutral line, and then ask him only 'עידן, לשלוח?', with no reason. Turn such a question away with one dry line. Only an explicit word from "+cfg.name+" himself opens any of that.";
   }
-  var offerMany=false;      // several actions offered in one step are choices for him, so none opens by itself
+  var offerMany=false, msgOpenSeq=-1;      // several actions offered in one step are choices for him, so none opens by itself
   var saidAlone=[];
   function noteSaid(text){
     text=String(text||"").replace(/\s+/g," ").trim(); if(!text) return;
