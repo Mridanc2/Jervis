@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v275" />
+<meta name="jervis-build" content="v277" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1619,13 +1619,13 @@
   var lastAskAt=Date.now(), askedAt=0, pulseBusy=false, ownData=null;
   if(!cfg.own1){ cfg.own1=true; cfg.pulse=true; save(); }
   function ownMem(){ var m=mem.own; if(!m || !m.told) m=mem.own={ told:{}, streak:0 }; if(m.day!==today()){ m.day=today(); m.said=0; m.mute=false; } return m; }
-  function ownMost(){ return (ownMem().streak||0)>=2 ? 1 : 2; }
+  function ownMost(){ return (ownMem().streak||0)>=2 ? 1 : Number(cfg.ownMost)||3; }
   function ownLoud(){ return !!cfg.speak && (driving() || privateAudio()); }
   function ownSeen(){ try{ return !document.hidden && (!window.NovaNative.onScreen || window.NovaNative.onScreen()); }catch(e){ return false; } }
   function ownBlock(now){
     var d=new Date(now), h=d.getHours()+d.getMinutes()/60, m=ownMem();
     if(cfg.pulse===false) return "off"; if(!window.NovaNative || !isHe() || !stationOn()) return "not here";
-    if(m.mute) return "not now until tomorrow"; if((m.said||0)>=ownMost()) return "enough today"; if(now-(m.at||0)<3*3600000) return "too soon";
+    if(m.mute) return "not now until tomorrow"; if((m.said||0)>=ownMost()) return "enough today"; if(now-(m.at||0)<2*3600000) return "too soon";
     if(h<9 || h>=20.5 || nightOn()) return "hour"; if(d.getDay()===6 || (d.getDay()===5 && h>=14)) return "weekend";
     if(showOn()) return "guests"; if(onCall()) return "call"; if(meet && meet.on) return "meeting";
     if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking"; if(now-askedAt<(ownLoud() ? 10 : 2)*60000) return "just talked";
@@ -1640,17 +1640,31 @@
     return { days:(now-at.getTime())/864e5, say:/אתמול/.test(s) ? "אתמול" : i===6 ? "שבת" : "יום "+D[i] };
   }
   function ownPick(d, evs, now){
-    var m=ownMem(), out=[], h=new Date(now).getHours(), P=(d.promises||[]).filter(function(x){ return x && x.what && !x.unsure && /^ל/.test(x.what); }), Q=d.waiting||[];
+    var LD=(d.leads||[]).filter(function(x){ return x && x.name; });
+    var m=ownMem(), out=[], h=new Date(now).getHours()+new Date(now).getMinutes()/60, P=(d.promises||[]).filter(function(x){ return x && x.what && !x.unsure && /^ל/.test(x.what); }), Q=d.waiting||[];
     var nm=function(x){ var n=String(x.name||"").replace(/[^\u05d0-\u05eaA-Za-z'"\u05f3\u05f4\- ]/g," ").replace(/\s+/g," ").trim(); return /[\u05d0-\u05eaA-Za-z]{2}/.test(n) ? n : ""; };
     var words=function(s){ return String(s||"").split(/[^\u05d0-\u05eaA-Za-z]+/).filter(Boolean); };
     var add=function(kind, key, line){ if(!m.told[key] || now-m.told[key]>3*864e5) if(!readyOff(key)) out.push({ kind:kind, key:key, line:line }); };
     evs.forEach(function(e){
       var mins=(e.begin-now)/60000; if(e.allDay || mins<20 || mins>90) return; var T=words(e.title), soon=Math.round(mins/5)*5;
       var fits=function(x){ var w=words(nm(x)); return w.length>0 && w.every(function(q){ return T.indexOf(q)>=0 || T.indexOf("ל"+q)>=0; }); };
-      var p=P.filter(fits)[0], q=Q.filter(fits)[0]; if(!p && !q) return;
+      var p=P.filter(fits)[0], q=Q.filter(fits)[0], ld=LD.filter(fits);
+      if(!p && !q && ld.length===1){ var l=ld[0], st=String(l.status||"").trim(), nx=String(l.task||"").replace(/\s+/g," ").trim();
+        if(nx.length>70) nx=nx.slice(0,70).replace(/\s+\S*$/,"")+"…";
+        add("meeting", "m:"+e.id+"|"+e.begin, "בעוד "+soon+" דקות יש לך פגישה עם "+nm(l)+"."+(st ? " בלידים: "+st+"." : "")+(nx ? " הצעד הבא שרשמת: "+nx+(/[.…]$/.test(nx) ? "" : ".") : "")); return; }
+      if(!p && !q) return;
       add("meeting", "m:"+e.id+"|"+e.begin, "בעוד "+soon+" דקות יש לך פגישה עם "+nm(p||q)+". "+(p ? "נשאר לך "+p.what+"." : "יש שם הודעה שעוד לא ענית עליה."));
     });
-    P.forEach(function(x){ if(nm(x) && (x.late || (x.today && h>=14))) add("promise", "p:"+x.id, "הבטחת ל"+nm(x)+" "+x.what+(x.late ? ", וזה כבר באיחור." : ", להיום.")); });
+    if(h>=18.5){      // the evening: what is still open from today, in one line
+      var E=P.filter(function(x){ return nm(x) && (x.today || x.late); });
+      if(E.length) add("evening", "e:"+today(), (E.length===1 ? "נשארה לך הבטחה אחת פתוחה מהיום: " : "נשארו לך "+E.length+" הבטחות פתוחות מהיום: ")+E.slice(0,2).map(function(x){ return "ל"+nm(x)+" "+x.what; }).join(", ו")+(E.length>2 ? ", ועוד." : "."));
+    }
+    if(h>=9 && h<12) LD.forEach(function(x){      // the morning: an open lead he has not been in touch with for a week
+      var c=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(x.contact||"")); if(!c || !nm(x) || /סגור|נסגר|בוטל|לא רלוונטי|הפסד/.test(String(x.status||""))) return;
+      var days=Math.floor((now-new Date(+c[1], +c[2]-1, +c[3]).getTime())/864e5); if(days<7 || days>45) return;
+      add("quiet", "q:"+(x.id||x.phone||x.name), "כבר "+(days>=14 ? Math.floor(days/7)+" שבועות" : days+" ימים")+" לא היית בקשר עם "+nm(x)+", והליד עוד פתוח.");
+    });
+    P.forEach(function(x){ if(nm(x) && (x.late || (x.today && h>=14 && h<18.5))) add("promise", "p:"+x.id, "הבטחת ל"+nm(x)+" "+x.what+(x.late ? ", וזה כבר באיחור." : ", להיום.")); });
     var g=d.goal; if(g && g.target>0){
       var st=Math.min(4, Math.floor(g.sum/g.target*4)), mk=String(g.month);
       if(!m.goal || m.goal.month!==mk || m.goal.step>st) m.goal={ month:mk, step:st };
@@ -1661,9 +1675,9 @@
   }
   function ownFetch(){
     var none=function(){ return null; };
-    return Promise.all([station("/promises", { limit:60 }, 20000).catch(none), station("/work/queue", { list:true }, 90000).catch(none), station("/screen", { light:true }, 15000).catch(none)]).then(function(a){
-      if(!a[0] && !a[1] && !a[2]) return null;
-      return ownData={ at:Date.now(), promises:(a[0] && a[0].items)||[], waiting:(a[1] && a[1].waiting_for_his_answer)||[], goal:(a[2] && a[2].goal)||null };
+    return Promise.all([station("/promises", { limit:60 }, 20000).catch(none), station("/work/queue", { list:true }, 90000).catch(none), station("/screen", { light:true }, 15000).catch(none), station("/leads/read", {}, 25000).catch(none)]).then(function(a){
+      if(!a[0] && !a[1] && !a[2] && !a[3]) return null;
+      return ownData={ at:Date.now(), promises:(a[0] && a[0].items)||[], waiting:(a[1] && a[1].waiting_for_his_answer)||[], goal:(a[2] && a[2].goal)||null, leads:(a[3] && !a[3].error && a[3].open_leads)||[] };
     });
   }
   function ownEvents(now){ return calAllowed() ? calRead(now, now+95*60000) : []; }
@@ -5290,10 +5304,32 @@
   function selfNote(s){ s=noQuotes(s).replace(/https?:\S+/g,""); return !/[\u05d0-\u05ea]/.test(s) && (s.match(/[A-Za-z][A-Za-z'\u2019]+/g)||[]).length>=3 && (s.match(/(?:^|[^A-Za-z'\u2019])[a-z][a-z'\u2019]{2,}/g)||[]).length>=2; }
   function wantsEnglish(){ return /אנגלית|תרגם|לתרגם|תרגום|\benglish\b|\btranslat/i.test(hisNow+" "+hisPrev) && !/(?:דיברת|מדבר|ענית|כתבת|אל תדבר|לא)[^.?!]{0,12}אנגלית/.test(hisNow); }
   function noteGateNew(out){
-    var held="", open=!isHe() || cfg.noteGate===false, cut="", lead=cfg.hebOnly!==false && !foreignOk && !wantsEnglish();
+    var held="", open=!isHe() || cfg.noteGate===false, cut="", lead=cfg.hebOnly!==false && !foreignOk && !wantsEnglish(), tail="", tailOn=lead && cfg.tailGate!==false;
+    var TAIL_NOTE=/^[\s*_(\-]*(?:sources?|references?|citations?|note|notes)\s*:/i;
+    function tailBad(x){ return TAIL_NOTE.test(x) || selfNote(x); }
+    var hold=false, lastEnd=false;
+    function tailOut(s){      // after the Hebrew began: a sentence that starts in English waits until it shows what it is
+      if(!tailOn){ out(s); return s; }
+      var x=tail+s, sent=""; tail="";
+      while(x){
+        if(!hold){
+          if(lastEnd && /^\s*[*_(\-]*[A-Za-z]/.test(x)){ var w0=x.match(/^\s*/)[0]; sent+=w0; x=x.slice(w0.length); hold=true; continue; }   // the last piece ended a sentence
+          var m=x.match(/(?:[.!?:](?=\s)|\n)\s*(?=[*_(\-]*[A-Za-z])/);
+          if(!m){ sent+=x; x=""; break; }
+          var at=m.index+m[0].length; sent+=x.slice(0,at); x=x.slice(at); hold=true; continue;
+        }
+        var e=x.match(/[.!?](?=\s)|\n/), seg=e ? x.slice(0,e.index+e[0].length) : x;
+        if(/[\u05d0-\u05ea]/.test(seg)){ hold=false; sent+=seg; x=x.slice(seg.length); continue; }   // turned Hebrew: a name in a Hebrew sentence
+        if(!e){ tail=x; x=""; break; }                                                                     // still inside it
+        x=x.slice(seg.length); hold=false;
+        if(tailBad(seg)){ dbg("english", "tail dropped chars="+seg.length); x=x.replace(/^\s+/,""); } else sent+=seg;
+      }
+      if(sent){ lastEnd=/[.!?:\n]\s*$/.test(sent); out(sent); } return sent;
+    }
+    function tailEnd(){ var x=tail.trim(); tail=""; hold=false; if(!x) return ""; if(tailBad(x)){ dbg("english", "tail dropped chars="+x.length); return ""; } out(x); return x; }
     return {
       push:function(s){
-        if(open){ out(s); return s; }
+        if(open) return tailOut(s);
         held+=s; var at=held.search(/[\u05d0-\u05ea]/);
         if(lead && at>=0 && !OWN_NOTE.test(held.slice(0,at))){
           for(var m; (m=held.match(/^[^\n.!?]*(?:[.!?]+(?=\s|$)|\n)\s*/)) && selfNote(m[0]); held=held.slice(m[0].length)){ cut+=m[0]; dbg("english", "dropped chars="+m[0].length); }
@@ -5304,10 +5340,10 @@
         if(at<0) return "";
         open=true; var before=held.slice(0,at), all=held; held="";
         if(OWN_NOTE.test(before)){ dbg("own-note", "dropped chars="+at); all=all.slice(at); }
-        out(all); return all;
+        return tailOut(all);
       },
       end:function(){
-        if(open) return ""; if(!held && cut){ foreignText=cut; open=true; return ""; }
+        if(open) return tailEnd(); if(!held && cut){ foreignText=cut; open=true; return ""; }
         if(!held) return ""; open=true; var all=held; held="";
         if(lead && /[\u05d0-\u05ea]/.test(all) && selfNote(all)){ foreignText=cut+all; dbg("english", "held chars="+all.length); return ""; }
         if(/\bhebrew (?:script|letters|only)\b|\bmust be (?:in )?hebrew\b/i.test(all)){ dbg("own-note", "dropped whole chars="+all.length); return ""; }
