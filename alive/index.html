@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v305" />
+<meta name="jervis-build" content="v306" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4913,14 +4913,20 @@
   function sayFix(t){
     t=String(t||""); if(!t || cfg.sayFixOff===true) return t;
     var mine=cfg.sayFix && typeof cfg.sayFix==="object" ? cfg.sayFix : {};
-    Object.keys(mine).sort(function(a, b){ return b.length-a.length; }).forEach(function(w){
-      var to=String(mine[w]||""); if(!w || !to) return;
+    var snd=cfg.saySound && typeof cfg.saySound==="object" && cfg.saySoundOff!==true ? cfg.saySound : {};
+    Object.keys(mine).concat(Object.keys(snd).filter(function(k){ return !mine[k]; })).sort(function(a, b){ return b.length-a.length; }).forEach(function(w){
+      var to=String(mine[w]||w); if(!w || !to) return;
+      if(snd[w]) to="{{"+String(snd[w]).replace(/[{}|]/g,"")+"|"+to+"}}";
       var e=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-      try{ t=t.replace(new RegExp(HE_EDGE+"([ובהלמשכ]{0,2})"+e+"(?=$|[^\u05d0-\u05ea])","g"), function(m, a, p){ return a+(p && /[A-Za-z]/.test(to) ? p+"-" : p)+to; }); }catch(x){}
+      try{ t=t.replace(new RegExp(HE_EDGE+"([ובהלמשכ]{0,2})"+e+"(?=$|[^\u05d0-\u05ea])","g"), function(m, a, p){ return a+(p && /[A-Za-z{]/.test(to) ? p+"-" : p)+to; }); }catch(x){}
     });
     if(cfg.sayBrands===true){ SAY_BRANDS.forEach(function(b){ t=t.replace(b[0], b[1]); }); } t=t.replace(/([א-ת])(?=(?:Claude|ChatGPT|GPT|Gemini|ElevenLabs|Anthropic|GitHub|Netlify|Etsy|Pinterest|Codex|StarNet)\b)/g,"$1-");
     return t;
   }
+  // the sound itself goes only to the home voice; every other voice is given the letters
+  var SND=/\{\{([^|{}]*)\|([^{}]*)\}\}/g;
+  function sndHome(t){ return String(t||"").replace(SND, "{{$1}}"); }
+  function sndOff(t){ return String(t||"").replace(SND, "$2"); }
   function noSrc(t){ return String(t||"").replace(/(^|\s)Sources?\s*:\s*[^\n]*$/i,"$1").replace(/(^|\s)מקורות\s*:\s*(none|אין)\s*\.?\s*$/i,"$1"); }
   function clean(t){ return noSrc(t).replace(/[*_`#>]/g,"").replace(/\[(.*?)\]\(.*?\)/g,"$1").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu,"").trim(); }
   // resolves when nothing has been said for 600 ms, or after max ms at the most
@@ -4941,7 +4947,7 @@
     if(sayPhone(text, function(){ afterSpeak(); })){ setState("speaking","SPEAKING"); return; }
     if(!synth) { afterSpeak(); return; }
     try{
-      var u=new SpeechSynthesisUtterance(text);
+      var u=new SpeechSynthesisUtterance(sndOff(text));
       u.lang=cfg.lang; u.rate=1.04; u.pitch=.95;
       var vs=synth.getVoices().filter(function(v){return v.lang && v.lang.slice(0,2)===cfg.lang.slice(0,2);});
       if(vs.length) u.voice=vs[0];
@@ -5077,6 +5083,7 @@
   // the Google voice is used while there is a key, the month's free characters are not nearly gone, and it has not just failed
   function gUse(){ return !!(cfg.speak && cfg.gKey) && gMonth().chars<G_STOP && Date.now()>gDown; }
   function gSynth(key, voice, text){
+    text=sndOff(text);
     var lang=isHe() ? "he-IL" : (cfg.lang||"en-US");
     return fetch("https://texttospeech.googleapis.com/v1/text:synthesize",{
       method:"POST",
@@ -5117,7 +5124,7 @@
     return fetch(cfg.stationUrl.replace(/\/+$/,"")+"/voice", {
       method:"POST", signal:ctl.signal,
       headers:{ "Content-Type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" },
-      body:JSON.stringify((function(){ var b={ text:String(text||""), lang:isHe() ? "he" : "en" }, p=typeof paceOf==="function" ? paceOf(text) : 0; if(p){ b.speed=p; dbg("pace", p); } return b; })())
+      body:JSON.stringify((function(){ var b={ text:sndHome(text), lang:isHe() ? "he" : "en" }, p=typeof paceOf==="function" ? paceOf(text) : 0; if(p){ b.speed=p; dbg("pace", p); } return b; })())
     }).then(function(r){
       if(!r.ok || String(r.headers.get("content-type")||"").indexOf("audio/")!==0) throw new Error("home voice "+r.status);
       return r.blob();
@@ -5186,6 +5193,7 @@
   function elWordsPlan(){ return elQ.left==null ? null : Math.round(elQ.left/5.5); }      // the whole month, for what he is told when he asks
   setTimeout(function(){ try{ elQuota(true); }catch(e){} }, 4000);
   function elOnly(text){
+    text=sndOff(text);
     var list= elModels || (isHe() ? ["eleven_v4_turbo","eleven_v4","eleven_v3_conversational","eleven_v3"] : ["eleven_flash_v2_5","eleven_multilingual_v2"]);
     var attempt=function(k){
       return fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(cfg.elVoice),{
@@ -5258,6 +5266,7 @@
   function ttsDone(id){ var f=ttsWait[id]; if(f){ delete ttsWait[id]; f(); } }
   // the phone's own voice; false when it could not start, so the caller can try something else
   function sayPhone(text, cb){
+    text=sndOff(text);
     if(!phoneVoice()) return false;
     var id="t"+(++ttsN), ok=false, fired=false, once=function(){ if(fired) return; fired=true; delete ttsWait[id]; cb(); };
     try{ if(window.NovaBridge) window.NovaBridge.onTtsDone=ttsDone; ok=!!window.NovaNative.ttsSpeak(id, String(text||""), cfg.lang); }catch(e){}
@@ -5270,7 +5279,7 @@
     if(sayPhone(text, cb)) return;
     if(!synth){ cb(); return; }
     try{
-      var u=new SpeechSynthesisUtterance(text);
+      var u=new SpeechSynthesisUtterance(sndOff(text));
       u.lang=cfg.lang; u.rate=1.04; u.pitch=.95;
       var vs=synth.getVoices().filter(function(v){return v.lang && v.lang.slice(0,2)===cfg.lang.slice(0,2);});
       if(vs.length) u.voice=vs[0];
@@ -10312,15 +10321,22 @@
   }
 
   var SAY_TOOLS=[
-    { name:"say_fix", description:"Fix how you say a word, for good. Use it the moment he says a word or name came out wrong and how it should sound (זה נהגה..., אומרים..., לא ככה אומרים, תגיד את זה כמו...). Save at once with no question first, then confirm in a few words and say the word the new way once. The voice reads letters, NOT vowel marks (nikud is ignored and comes out as noise): give say_as as plain Hebrew letters spelled so they sound right (add ו or י for the vowels, אַ is written א, stress cannot be marked), or in English letters for a foreign name or brand. remove:true takes a word off the list.",
-      input_schema:{ type:"object", properties:{ word:strProp("The word exactly as it is written in your answers"), say_as:strProp("How to write it so the voice says it right, letters only"), remove:{ type:"boolean", description:"True to take the word off the list" } }, required:["word"] } }
+    { name:"say_fix", description:"Fix how you say a word, for good. Use it the moment he says a word or name came out wrong and how it should sound (זה נהגה..., אומרים..., לא ככה אומרים, תגיד את זה כמו...). Save at once with no question first, then confirm in a few words and say the word the new way once. The voice reads letters, NOT vowel marks (nikud is ignored and comes out as noise), and it guesses the vowels of a Hebrew word from the words around it, so a respelling often fails. So for a Hebrew word ALWAYS give sound: how it is said, in IPA as the home voice writes Hebrew (stress mark ˈ before the stressed syllable, ʁ for ר, χ for ח and כ, ʔ for א and ע at a syllable start; e.g. מראה the object = maʁʔˈa, מראה how one looks = maʁʔˈe, נוקה = nukˈa, ספר = sˈefeʁ). The home voice then says exactly that sound. say_as stays the letters for the other voices. When he is not sure how it should sound, give him two or three options to hear, one at a time, by saving each and saying the word; keep the one he picks. remove:true takes a word off the list.",
+      input_schema:{ type:"object", properties:{ word:strProp("The word exactly as it is written in your answers"), say_as:strProp("How to write it so the voice says it right, letters only"), sound:strProp("How it is said, in IPA (e.g. maʁʔˈa); for Hebrew words always"), remove:{ type:"boolean", description:"True to take the word off the list" } }, required:["word"] } }
   ];
   function runSayTool(name, inp){
     if(name!=="say_fix") return null;
     var w=String(inp.word||"").replace(/[\u0591-\u05c7]/g,"").trim(), to=String(inp.say_as||"").replace(/[\u0591-\u05c7]/g,"").trim();
     if(!w || w.length>40) return { error:"Give the one word or name as it is written." };
     if(!cfg.sayFix || typeof cfg.sayFix!=="object") cfg.sayFix={};
-    if(inp.remove===true){ delete cfg.sayFix[w]; save(); dbg("say-fix","removed"); return { removed:true, word:w }; }
+    if(inp.remove===true){ delete cfg.sayFix[w]; if(cfg.saySound) delete cfg.saySound[w]; save(); dbg("say-fix","removed"); return { removed:true, word:w }; }
+    var sd=String(inp.sound||"").replace(/[{}|<>\[\]\/]/g,"").trim();
+    if(sd && sd.length<=40 && /[a-zʁχʔʃʒˈ]/i.test(sd) && !/[\u0590-\u05ff]/.test(sd)){
+      if(!cfg.saySound || typeof cfg.saySound!=="object") cfg.saySound={};
+      cfg.saySound[w]=sd; if(!to || to===w) to=cfg.sayFix[w]||w;
+      if(to!==w) cfg.sayFix[w]=to; save(); dbg("say-fix","sound saved n="+Object.keys(cfg.saySound).length);
+      return { saved:true, word:w, sound:sd, note:"From now on the home voice says it as "+sd+". Say it once now, in a short confirmation, and ask him if that is right." };
+    }
     if(!to || to.length>60) return { error:"Give say_as: the word spelled so it sounds right, letters only." };
     if(to===w) return { error:"say_as is the same as the word, so nothing would change. Spell it differently: add ו or י for the vowels, or use English letters." };
     var n=Object.keys(cfg.sayFix).length; if(!cfg.sayFix[w] && n>=200) return { error:"The list is full (200 words). Ask him which word to take off." };
