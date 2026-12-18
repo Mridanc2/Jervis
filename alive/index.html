@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v303" />
+<meta name="jervis-build" content="v304" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2363,6 +2363,8 @@
     });
     var before=lastScreen;
     return settle(1300).then(function(s){
+      var spList= s && s.screen && s.screen.app==="com.spotify.music" && (s.screen.elements||[]).some(function(e){ return /חיפוש פלייליסט|search playlist|find playlist/i.test(e.label||""); });
+      if(cfg.truth!==false && name==="phone_tap" && s && !s.error && before && lastScreen===before && spList && cfg.spotList!==false){ dbg("truth", "spotify list"); s.note="In Spotify's list of playlists a press only marks the playlist, with a sign this reading cannot see, so the screen looks the same. Press סיום (Done) to save it. To check, open הוספה לפלייליסט for the same song again: that playlist now shows one song more than before. Only then say it was added."; return s; }
       if(cfg.truth!==false && name==="phone_tap" && s && !s.error && before && lastScreen===before){ dbg("truth", "press changed nothing"); s.same=true; s.warning="The screen is exactly the same after this press. Nothing shows that it worked, so do not say that it did; look again or try another way."; }
       return s;
     });
