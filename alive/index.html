@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v284" />
+<meta name="jervis-build" content="v285" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -65,7 +65,11 @@
 
   header{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 22px 6px}
   .brand{font-family:var(--mono);font-weight:700;letter-spacing:.5em;font-size:13px;color:var(--cyan);text-shadow:0 0 16px rgba(88,214,255,.5)}
-  .brand b{color:var(--gold);font-weight:700}
+  .brand b{color:var(--gold);font-weight:700} .brand i{font-style:normal}
+  body.sea.dayfix .brand{font-family:var(--body);font-weight:600;letter-spacing:.42em;color:#f4fbff;text-shadow:0 1px 8px rgb(0 30 70/.55)} body.sea.dayfix .brand i{display:none}
+  body.sea.dayfix .brand b{background:linear-gradient(160deg,#ffd1e6,#ff8fc8 55%,#c59bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 6px rgb(255 140 200/.55))}
+  body.sea.dayfix .ticker{font-family:var(--body)} body.sea.dayfix .ticker .tile b{font-variant-numeric:tabular-nums;letter-spacing:0} body.sea.dayfix .ticker .tile.hot b{color:var(--hi)} body.sea.dayfix .ticker .tile i{letter-spacing:.02em}
+  body.sea.dayfix .ticker .tile.board,body.glass.sea.dayfix:not(.desk) .ticker .tile.board{flex-direction:row;gap:4px;border-radius:999px;padding:7px 14px;font-size:14px;color:#eaf6ff;background:rgb(10 26 50/.55)!important;box-shadow:inset 0 0 0 1px rgb(160 220 255/.4);clip-path:none;align-self:center}  body.sea.dayfix .ticker .tile.board svg{width:15px;height:15px}
   .telemetry{display:flex;gap:14px;align-items:center;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--txt-dim)}
   .telemetry .stat b{color:var(--cyan)}
   .iconbtn{background:transparent;border:1px solid var(--line);color:var(--txt-dim);width:36px;height:36px;border-radius:50%;font-size:15px;cursor:pointer;display:grid;place-items:center;transition:.2s}
@@ -590,7 +594,7 @@
   <canvas id="dkSky" aria-hidden="true"></canvas>
   <canvas id="dkFx" aria-hidden="true"></canvas>
   <header>
-    <div class="brand">A&middot;T&middot;<b>L</b>&middot;A&middot;S<span id="brandVer" style="display:block;margin-top:4px;font-size:8px;font-weight:400;letter-spacing:.2em;color:var(--txt-dim);text-shadow:none"></span></div>
+    <div class="brand">A<i>&middot;</i>T<i>&middot;</i><b>L</b><i>&middot;</i>A<i>&middot;</i>S<span id="brandVer" style="display:block;margin-top:4px;font-size:8px;font-weight:400;letter-spacing:.2em;color:var(--txt-dim);text-shadow:none"></span></div>
     <div id="deskTools"><button type="button" id="deskAll"></button><button type="button" id="deskTidy" hidden title="להחזיר את החלונות לשני הצדדים">סדר חלונות</button><label><span>שקיפות</span><input type="range" id="deskAlpha" min="0" max="100" aria-label="שקיפות החלונות"></label></div>
     <div id="deskClock"><span id="deskTime"></span></div>
     <div class="telemetry">
@@ -1833,7 +1837,7 @@
   ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points, sea is ים של אור (the ball over a sea of light, with its reflection; only there is a sky: sky 'hour' follows the real hour with sunrise, day, sunset and night, 'night' is always night; sky_weather true shows the real clouds and rain where he is, found by the phone's own location), fewer is the same ball with fewer points (easier on the phone) and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. drive_auto: whether driving mode goes on and off by itself when the phone connects to the car's screen (Android Auto); on from the start, false only when he asks to stop that. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","original"] }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_weather:{ type:"boolean" }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","original"] }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_weather:{ type:"boolean" }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Wake him: a ring that sounds even when the phone is silent, with the wake-up screen. For every request to be woken or to set an alarm clock (תעיר אותי, שעון מעורר), however near: 'wake me in two minutes' is alarm_set with in_minutes 2, never a timer and never a reminder. It rings once. For every morning at the same hour there is morning_wake. For anything that is not waking use reminder_set. off=true cancels: with time that one, without time all of them.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), in_minutes:{ type:"number", description:"Instead of time, when he says how long from now" }, label:strProp("A short label for the alarm"), off:{ type:"boolean" } } } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -1890,6 +1894,7 @@
     if(inp.core!==undefined){ if(!/^(dots|fewer|original|sea)$/.test(inp.core)) return { error:"core is 'dots', 'fewer', 'sea' or 'original'." }; cfg.coreDots= inp.core!=="original"; cfg.coreSea= inp.core==="sea"; if(cfg.coreDots) cfg.coreDense= inp.core!=="fewer"; done.core=inp.core; }
     if(inp.sea!==undefined){ if(!/^(water|dots)$/.test(inp.sea)) return { error:"sea is 'water' or 'dots'." }; cfg.seaDots= inp.sea==="dots"; done.sea=inp.sea; if(!cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.sky!==undefined){ if(!/^(hour|night)$/.test(inp.sky)) return { error:"sky is 'hour' or 'night'." }; cfg.skyHour= inp.sky==="hour"; done.sky=inp.sky; if(!cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
+    if(inp.day_look!==undefined){ cfg.dayLook=inp.day_look===true; done.day_look=cfg.dayLook; save(); window.__dayfix=!window.__dayfix; }
     if(inp.sky_weather!==undefined){ cfg.skyWx=inp.sky_weather===true; done.sky_weather=cfg.skyWx; skyW.at=skyW.tried=0; if(cfg.skyWx && !mem.wakePlace && window.NovaNative && !skyMay()) done.weather_note="The phone does not let you see his location and no town is set, so the sky stays clear. Ask him which town, then call morning_wake with action place."; if(cfg.skyWx && !cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.next_card!==undefined){ cfg.nextCard=inp.next_card!==false; done.next_card=cfg.nextCard; nextLook(); }
     if(inp.voice!==undefined){
@@ -4552,15 +4557,17 @@
         tk.innerHTML="";
         try{ document.getElementById("brandVer").textContent=BUILD.toUpperCase()+(window.NovaNative ? " · "+shellVer : "")+" · "+String((turnUse && turnUse.m) || (modelNow().match(/haiku|sonnet|opus/)||["?"])[0].charAt(0)).toUpperCase(); }catch(e){}   // which version this screen is running, first so it is never cut off
         var oneList= isHe() && stationOn() && typeof fx!=="undefined" && fx && fx.p, spNow=spendToday(), items=[["TASKS", oneList ? fxSure().length : open.length],["INBOX", sideNew]]; if(isHe() && stationOn() && !deskOn()) items.push(["BOARD","פתח"]);
-        if(cfg.elKey){ elQuota(false); items.push(["WORDS", elWordsTxt()]); }             // he asked for words left with his voice, in place of what it costs
-        var tileName={ TASKS:L("TASKS","משימות"), INBOX:L("INBOX","הודעות"), BOARD:"הלוח", WORDS:L("WORDS TODAY","מילים להיום") };
+        var dayRow=document.body.classList.contains("dayfix") && document.body.classList.contains("sea");
+        if(cfg.elKey && !dayRow){ elQuota(false); items.push(["WORDS", elWordsTxt()]); }             // he asked for words left with his voice, in place of what it costs
+        var tileName={ TASKS:L("TASKS","משימות"), INBOX:L("INBOX", dayRow ? "הודעות חדשות" : "הודעות"), BOARD:"הלוח", WORDS:L("WORDS TODAY","מילים להיום") };
         items.forEach(function(p){
           var kind= p[0]==="TASKS" ? "tasks" : (p[0]==="MEM" ? "facts" : "");
           var w=document.createElement("span"); w.className="tile";
           var v=document.createElement("b"); v.textContent=p[1]; w.appendChild(v);
           var n=document.createElement("i"); n.textContent=tileName[p[0]]||p[0]; w.appendChild(n);
           if(p[0]==="WORDS" && elWords()<100) w.className+=" hot";
-          if(p[0]==="BOARD"){ w.className+=" tap"; w.setAttribute("role","button"); w.onclick=function(){ fxPhOn("all"); }; }
+          if(p[0]==="BOARD"){ w.className+=" tap"; w.setAttribute("role","button"); w.onclick=function(){ fxPhOn("all"); };
+            if(dayRow){ w.className+=" board"; w.textContent="הלוח"; w.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>'); } }
           if(p[0]==="INBOX"){ w.className+=" tap"+(sideNew ? " hot" : ""); w.setAttribute("role","button"); w.onclick=function(){ showSide(!logBox().classList.contains("drawer")); }; }
           if(kind){ w.className+=" tap"; w.setAttribute("role","button"); w.onclick=function(){ if(kind==="tasks" && isHe() && stationOn() && fxPhOn("prom")){ dbg("tasks", "tile to one list"); return; } openDetail(kind); }; }
           tk.appendChild(w);
@@ -10514,12 +10521,19 @@
   tick(); setInterval(tick,15000);
 
   // ---------- greeting ----------
+  function greetPart(h){ return h<5||h>=21 ? L("Good night","לילה טוב") : h<12 ? L("Good morning","בוקר טוב") : h<17 ? L("Good afternoon","צהריים טובים") : L("Good evening","ערב טוב"); }
+  var greetEl=null;
+  setInterval(function(){      // the greeting is still on the screen and the hour moved on: it says the hour it is now
+    if(!greetEl || !greetEl.isConnected) return; var b=greetEl.lastChild, s=b && b.textContent || "", now=greetPart(new Date().getHours());
+    var was=/^(בוקר טוב|צהריים טובים|ערב טוב|לילה טוב|ער עד מאוחר|Good morning|Good afternoon|Good evening|Good night|You're up late)/.exec(s);
+    if(was && was[1]!==now) b.textContent=now+s.slice(was[1].length);
+  }, 60000);
   function greet(){
     var h=new Date().getHours();
-    var part=h<5?L("You're up late","ער עד מאוחר"):h<12?L("Good morning","בוקר טוב"):h<18?L("Good afternoon","צהריים טובים"):L("Good evening","ערב טוב");
+    var part=greetPart(h);
     var hello= isHe() ? part+", "+heName()+((cfg.apiKey || brainHome()) ? ". אני כאן." : ". המסך הזה עוד לא מחובר למחשב בבית. פתח את ההגדרות והכנס קוד חיבור.")
                       : part+", "+cfg.name+". Atlas online and at your service. Tap the core or type to begin.";
-    addMsg("jervis", hello);
+    greetEl=addMsg("jervis", hello);
   }
 
   // The look is the particle orb below. He tried a filmed core (core.mp4) on 10 December and sent it back:
@@ -10840,14 +10854,15 @@
     var sea=(function(){
       var COMMON=`#version 300 es
 precision highp float;precision highp int;
-uniform vec2 uRes;uniform float uT,uV,uLo,uHi,uSp,uFl,uHz,uB,uFs;uniform float uVh[24];uniform vec4 uW[3];uniform vec2 uTr;
+uniform vec2 uRes;uniform float uT,uV,uLo,uHi,uSp,uFl,uHz,uB,uFs,uDf;uniform float uVh[24];uniform vec4 uW[3];uniform vec2 uTr;
 float uI,uL,uK,uS,uE,front;
-void setW(float late){vec4 w=mix(mix(uW[0],uW[1],smoothstep(0.,.75,uTr.x-late)),uW[2],smoothstep(0.,.75,uTr.y-late));uI=w.x;uL=w.y;uK=w.z;uS=w.w;uE=dot(w,vec4(0.,.5,.8,.7));float q=(uTr.y-late-.30)*4.5;front=uFs*exp(-q*q)*exp(-max(uTr.y,0.)*.9);}uniform vec2 uLook;uniform vec4 uFg;uniform vec3 uC,uTint;uniform float uDay,uBall,uPm,uGa;
+void setW(float late){vec4 w=mix(mix(uW[0],uW[1],smoothstep(0.,.75,uTr.x-late)),uW[2],smoothstep(0.,.75,uTr.y-late));uI=w.x*(1.-.85*uDf);uL=w.y;uK=w.z;uS=w.w;uE=dot(w,vec4(0.,.5,.8,.7));float q=(uTr.y-late-.30)*4.5;front=uFs*exp(-q*q)*exp(-max(uTr.y,0.)*.9);}uniform vec2 uLook;uniform vec4 uFg;uniform vec3 uC,uTint;uniform float uDay,uBall,uPm,uGa;
 const vec3 P[6]=vec3[6](vec3(.96,.72,.28),vec3(.18,.84,.76),vec3(.22,.68,1.),vec3(1.,.38,.26),vec3(.88,.26,.66),vec3(.28,.42,1.));
 vec3 pal(float u){u=fract(u)*6.;int i=int(u);vec3 c=mix(P[i],P[(i+1)%6],smoothstep(0.,1.,fract(u)));return c*c;}
 float vh(float x){x=clamp(x,0.,22.);int i=int(x);return mix(uVh[i],uVh[i+1],fract(x));}
 // each state has its own light: night blue at rest, gold when he hears, violet storm in thought, every colour in speech
-vec3 grade(vec3 c){float l=dot(c,vec3(.4,.4,.3));c=mix(c,l*uTint,uI*.72);c=mix(c,l*vec3(2.3,1.25,.34),uL*.84);c=mix(c,l*vec3(1.25,.34,2.3),uK*.66);return c*(1.+.35*uS);}
+vec3 grade(vec3 c){float l=dot(c,vec3(.4,.4,.3));c=mix(c,l*uTint,uI*.72);c=mix(c,l*vec3(2.3,1.25,.34),uL*.84);c=mix(c,l*vec3(1.25,.34,2.3),uK*.66);c*=1.+.35*uS;
+ if(uDf>0.){float g=dot(c,vec3(.3,.55,.15));c=mix(vec3(g),c,1.+.9*uDf);c=max(c,0.)*(1.+.28*uDf);}return c;}
 float h11(float n){return fract(sin(n*127.1)*43758.5453);}
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 vec3 hh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx)*2.-1.;}
@@ -11134,7 +11149,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       }
       function bind(x, n){ gl.activeTexture(gl.TEXTURE0+n); gl.bindTexture(gl.TEXTURE_2D,x.t); }
       function into(x){ gl.bindFramebuffer(gl.FRAMEBUFFER,x ? x.f : null); gl.viewport(0,0,x ? x.w : W,x ? x.h : H); }
-      function common(g){ var u=g.u, E=.5*A[1]+.8*A[2]+.7*A[3]; gl.useProgram(g.p); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uT,T); gl.uniform1f(u.uV,V); gl.uniform1f(u.uLo,Lo); gl.uniform4fv(u.uW,[].concat(W3[0],W3[1],W3[2])); gl.uniform2fv(u.uTr,tr); gl.uniform1f(u.uB,bv()); gl.uniform1f(u.uFs,fsn); gl.uniform1f(u.uSp,sp); gl.uniform1f(u.uFl,fl); gl.uniform1f(u.uHz,hz); gl.uniform1fv(u.uVh,vh); gl.uniform2f(u.uLook,seaLook[0],seaLook[1]); gl.uniform3f(u.uC,cx.x,cx.y,cx.z*(1-.28*ga)); gl.uniform1f(u.uGa,ga); gl.uniform4fv(u.uFg,fg); gl.uniform3fv(u.uTint,SK ? SK.tint : NT); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform1f(u.uBall,ball); gl.uniform1f(u.uPm,pcs.m); return u; }
+      function common(g){ var u=g.u, E=.5*A[1]+.8*A[2]+.7*A[3]; gl.useProgram(g.p); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uT,T); gl.uniform1f(u.uV,V); gl.uniform1f(u.uLo,Lo); gl.uniform4fv(u.uW,[].concat(W3[0],W3[1],W3[2])); gl.uniform2fv(u.uTr,tr); gl.uniform1f(u.uB,bv()); gl.uniform1f(u.uFs,fsn); gl.uniform1f(u.uSp,sp); gl.uniform1f(u.uFl,fl); gl.uniform1f(u.uHz,hz); gl.uniform1fv(u.uVh,vh); gl.uniform2f(u.uLook,seaLook[0],seaLook[1]); gl.uniform3f(u.uC,cx.x,cx.y,cx.z*(1-.28*ga)); gl.uniform1f(u.uGa,ga); gl.uniform4fv(u.uFg,fg); gl.uniform3fv(u.uTint,SK ? SK.tint : NT); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform1f(u.uDf,SK && cfg.dayLook!==false ? SK.day : 0); gl.uniform1f(u.uBall,ball); gl.uniform1f(u.uPm,pcs.m); return u; }
       var NT=[.16,.62,1.25], SK=null, air=null, skyOff=false, hs=-1, cov=.24, rain=0, gray=0, sun=null;
       var KT=[[-15,[.0015,.003,.011],[.003,.009,.024],[.009,.027,.056],[0,0,0],[.016,.026,.044],[.004,.007,.014],[.001,.004,.010]],
 [-8,[.003,.007,.034],[.010,.016,.070],[.075,.040,.115],[.45,.12,.20],[.055,.034,.095],[.010,.012,.032],[.0015,.005,.016]],
@@ -11156,11 +11171,11 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
         var al=D.alt(hs), i=0; while(i<KT.length-2 && al>KT[i+1][0]) i++; var k=cl((al-KT[i][0])/(KT[i+1][0]-KT[i][0])), c=[1,2,3,4,5,6,7].map(function(j){ return mx3(KT[i][j],KT[i+1][j],k); });
         var low=Math.exp(-Math.pow((al-.5)/6,2)), tw=hs>D.noon ? [1,.62,1.10] : [.95,1.32,.86]; [1,2,4].forEach(function(j){ c[j]=c[j].map(function(v, q){ return v*mix1(1,tw[q],low); }); });
         [0,1,2,4,5].forEach(function(j){ var l=c[j][0]*.3+c[j][1]*.5+c[j][2]*.2, g=[.80,.96,1.14].map(function(v){ return v*l*(j===2||j===4 ? .50 : .72); }); c[j]=mx3(c[j],g,gray*.86); });
-        SK={ c:c, al:al, day:cl((al+7)/17), night:1-cl((al+12)/9), low:low*(1-gray*.8), tint:mx3(mx3(NT,[1.05,.62,1.35],low*.75),[.62,1.02,1.35],cl((al-8)/16)), D:D }; document.body.classList.toggle("skyday",SK.day>.12);
+        SK={ c:c, al:al, day:cl((al+7)/17), night:1-cl((al+12)/9), low:low*(1-gray*.8), tint:mx3(mx3(NT,[1.05,.62,1.35],low*.75),[.62,1.02,1.35],cl((al-8)/16)), D:D }; document.body.classList.toggle("skyday",SK.day>.12); if(document.body.classList.toggle("dayfix",SK.day>.12 && cfg.dayLook!==false)!==!!window.__dayfix){ window.__dayfix=!window.__dayfix; try{ renderHud(); }catch(e){} }
       }
       function skyPut(u){
         ["uZen","uMid","uHor","uSunC","uClL","uClD","uDeep"].forEach(function(k, i){ if(u[k]) gl.uniform3fv(u[k],SK.c[i]); }); var D=SK.D, t=(hs-D.rise)/(D.set-D.rise), top=window.innerHeight/Math.min(window.innerWidth,window.innerHeight)-hz;
-        gl.uniform4f(u.uSun,mix1(.66,-.66,cl(t)),hz+SK.al/Math.max(34,D.alt(D.noon)+2)*Math.min(1.45,top*.80),cl((SK.al+2.5)/3)*Math.max(0,1-gray*1.3),.085+.05*SK.low); gl.uniform4f(u.uMoon,-.60,hz+Math.min(1.12,top*.66),D.moon,.15+.85*(1-Math.cos(D.moon*6.2832))/2);
+        gl.uniform4f(u.uSun,cfg.dayLook!==false ? (cl(t)<.5 ? mix1(.66,.55,cl(t)*2) : mix1(-.55,-.66,cl(t)*2-1)) : mix1(.66,-.66,cl(t)),hz+SK.al/Math.max(34,D.alt(D.noon)+2)*Math.min(1.45,top*.80),cl((SK.al+2.5)/3)*Math.max(0,1-gray*1.3),.085+.05*SK.low); gl.uniform4f(u.uMoon,-.60,hz+Math.min(1.12,top*.66),D.moon,.15+.85*(1-Math.cos(D.moon*6.2832))/2);
         gl.uniform1f(u.uCov,cov); gl.uniform1f(u.uRain,rain); gl.uniform1f(u.uNight,SK.night); gl.uniform1f(u.uLow,SK.low);
       }
       function skyMake(){ if(G.air) return true; try{ var a=prog(QUAD,AIR), b=prog(QUAD,WATER), c=prog(QUAD,RAIN); G.air=a; G.water=b; G.rain=c; dbg("core-sea","sky on hour="+(cfg.skyHour===true ? 1 : 0)+" weather="+(cfg.skyWx===true ? 1 : 0)); return true; }catch(e){ skyOff=true; SK=null; document.body.classList.remove("skyday"); try{ dbg("core-sea","no sky "+String(e && e.message||e).slice(0,160)); }catch(x){} return false; } }
