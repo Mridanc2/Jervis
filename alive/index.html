@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v308" />
+<meta name="jervis-build" content="v309" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4815,7 +4815,11 @@
       // cut himself off and wrote down what he had just said. So that voice is not listened over; a touch on the core stops it.
       // The voice made at home did the same (4 December: "atlas" heard in his own speech, five times in one minute), so it is not listened over either.
       var cutOk=elUse() && !hUse();
-      if(nativeWake && cfg.always && !cutOk){ if(!wakeCut) dbg("cut-skip", hUse() ? "home voice" : "phone voice"); wakeOff(); wakeCut=true; }   // wakeCut: so the ear is opened again when he falls silent
+      var talkOk=nativeWake && cfg.always && convo && cfg.talkCut!==false && window.NovaNative && window.NovaNative.wakeStartTalk && !onCall();
+      if(talkOk){
+        try{ if(window.NovaNative.wakeStartTalk(cfg.cutEcho!==false)){ waking=true; wakeCut=true; dbg("talk-cut","open"); } }catch(e){}
+      }
+      else if(nativeWake && cfg.always && !cutOk){ if(!wakeCut) dbg("cut-skip", hUse() ? "home voice" : "phone voice"); wakeOff(); wakeCut=true; }   // wakeCut: so the ear is opened again when he falls silent
       if(nativeWake && cfg.always && cutOk){
         try{
           if(window.NovaNative.wakeStartCut){ if(window.NovaNative.wakeStartCut(cfg.cutEcho!==false)){ waking=true; wakeCut=true; } }
@@ -6349,6 +6353,7 @@
     if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
       var heardWhat=""; try{ if(wasCut) heardWhat=String(window.NovaNative.wakeHeard()||"").slice(0,160); }catch(e){}
       dbg("barge-in", heardWhat);
+      if(/^talk /.test(heardWhat)) dbg("talk-cut", "stopped Atlas: "+heardWhat);
       stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK");
       convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true;
       setTimeout(function(){ startListening(false); }, 150);
