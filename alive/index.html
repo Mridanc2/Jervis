@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v295" />
+<meta name="jervis-build" content="v296" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -5621,8 +5621,13 @@
     });
   }
   var showKill=0, showDrop=null;          // a request that was under way when he stopped the show is dropped whole: no more words, no more actions
-  function ask(text, hidden){
+  var askSeq=0;
+  function ask(text, hidden, waited){
     if(!text) return;
+    // the app's own quiet request never cuts into one that is running: it waits for Atlas to be idle (up to a minute)
+    if(hidden && cfg.askOne!==false && core.getAttribute("data-state")!=="idle" && (waited||0)<40){ if(!waited) dbg("ask", "quiet waits"); setTimeout(function(){ ask(text, true, (waited||0)+1); }, 1500); return; }
+    var mySeq=++askSeq;
+    if(core.getAttribute("data-state")==="thinking") dbg("ask", (hidden ? "quiet" : "his")+" over a running one");
     var born=showKill;
     closeMic();     // the microphone is shut the moment something is sent, so he never hears himself
     if(!hidden){ lat={ t0:performance.now() }; if(askWord && lat.t0-askWord<30000) lat.w=askWord; askWord=0; lastAskAt=Date.now(); ownHeard(text); }
@@ -5751,6 +5756,7 @@
     function sayOut(t){ if(!t) return; streamed=true; live+=t; hopSaid+=t; markText(); if(voice) voice.push(t); if(thinking.lastChild) thinking.lastChild.textContent=clean(live) || "…"; logEl.scrollTop=logEl.scrollHeight; }
     function send(){
       if(born!==showKill) return;
+      if(mySeq!==askSeq && cfg.askOne!==false){ dbg("ask", "old one left at step "+hops); return; }      // a newer request took over
       if(clean(hopSaid).trim() && streamed) heardHops=heardHops.concat(saidLines(clean(hopSaid))); dupBuf="";
       showDrop=function(){ over=true; try{ thinking.remove(); }catch(e){} var l=history[history.length-1]; if(l && l.role==="user") history.pop(); };
       foreignText=""; foreignOk=translated; headDone=false; headBuf=""; hopSaid=""; if(!plainCache) warmAt=Date.now();
@@ -5812,6 +5818,7 @@
           var bm=String(data.error.message||""), bw= /credit|billing|usage limit|spend/i.test(bm) ? "credit" : /authentication|api[- ]key|permission/i.test(bm) ? "key" : "other";
           turnEnd("backup-error: "+bw, 0); backupFail(bw); return;
         }
+        if(data.error && mySeq!==askSeq && cfg.askOne!==false){ try{ thinking.remove(); }catch(e){} dbg("ask", "old one ended quietly: "+String(data.error.message||"").slice(0,60)); return; }
         if(data.error){
           thinking.remove(); stopSpeaking();
           setState("idle","ERROR");
