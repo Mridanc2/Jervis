@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v296" />
+<meta name="jervis-build" content="v297" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1892,6 +1892,12 @@
     var n=wrote(), w=n ? wantCount(hisNow, said) : 0; return w>n ? w : 0;
   }
   // Were words of "done" spoken with nothing behind them in this request?
+  // pressed in another app and said it worked, without a look at the screen after the last press
+  function tapClaim(said){
+    if(cfg.tapCheck===false || !claimOf(said) || /(?:^|[^א-ת])(?:לא|נכשל|לבדוק|תבדוק)(?![א-ת])|\bnot\b|n't/i.test(String(said||""))) return false;
+    var last=-1; turnTrace.forEach(function(x, i){ if(/^phone_(?:tap|type|scroll)$/.test(x.n) && x.k!=="no") last=i; });
+    return last>=0 && !turnTrace.slice(last+1).some(function(y){ return /^phone_(?:read|look)$/.test(y.n); });
+  }
   function emptyClaim(said){
     if(cfg.truth===false) return claimsDone(said) && !turnTrace.length;
     var k=turnTrace.map(function(x){ return x.k; }), onlyRead=k.length>0 && k.every(function(x){ return x==="look"; });
@@ -4887,7 +4893,8 @@
     if(cfg.sayBrands===true){ SAY_BRANDS.forEach(function(b){ t=t.replace(b[0], b[1]); }); } t=t.replace(/([א-ת])(?=(?:Claude|ChatGPT|GPT|Gemini|ElevenLabs|Anthropic|GitHub|Netlify|Etsy|Pinterest|Codex|StarNet)\b)/g,"$1-");
     return t;
   }
-  function clean(t){ return t.replace(/[*_`#>]/g,"").replace(/\[(.*?)\]\(.*?\)/g,"$1").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu,"").trim(); }
+  function noSrc(t){ return String(t||"").replace(/(^|\s)Sources?\s*:\s*[^\n]*$/i,"$1").replace(/(^|\s)מקורות\s*:\s*(none|אין)\s*\.?\s*$/i,"$1"); }
+  function clean(t){ return noSrc(t).replace(/[*_`#>]/g,"").replace(/\[(.*?)\]\(.*?\)/g,"$1").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu,"").trim(); }
   // resolves when nothing has been said for 600 ms, or after max ms at the most
   function voiceQuiet(max){
     return new Promise(function(res){ var t0=Date.now(), still=0, iv=setInterval(function(){
@@ -5915,6 +5922,12 @@
         if(!proving && !proved && !fast && !hidden && cfg.proveDone!==false && data.stop_reason==="end_turn"){
           var said0=takeFace((data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim()).trim();
           var lk0=lacking(said0);
+          if(!lk0 && !emptyClaim(said0) && !halfDone(said0) && tapClaim(said0)){
+            proving=true; firstReply=said0; dbg("claim-check", "tap");
+            turn.push({role:"assistant", content:said0});
+            turn.push({role:"user", content:"[A check by the app, not his words. He does not hear this exchange unless you speak.] You pressed in another app and said it worked, but you did not look at the screen after the last press. Look now with phone_read. If it is as you said, answer with the single word OK. If not, tell him in one short honest sentence what really happened."});
+            send(); return;
+          }
           if(emptyClaim(said0) || halfDone(said0) || lk0){
             var fell=turnTrace.filter(function(x){ return x.k==="no"; }).map(function(x){ return x.n+(x.e ? " ("+x.e+")" : ""); }).join("; ");
             proving=true; firstReply=said0; dbg("claim-check", "tools="+(turnTrace.map(function(x){ return x.n+":"+x.k; }).join(",")||"none"));
@@ -5928,7 +5941,7 @@
         function finish(){
         over=true; thinking.remove(); showDrop=null;
         var reply=(data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim();
-        reply=takeFace(reply).trim();
+        reply=noSrc(takeFace(reply)).trim();
         if(quick) reply=quick;
         else if(heardHops.length && !proving && reply){ var fresh=onlyNew(reply).trim(); if(fresh!==reply) reply=fresh || heardHops.join("").trim(); }
         if(proving){
