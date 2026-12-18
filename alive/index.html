@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v277" />
+<meta name="jervis-build" content="v279" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1662,7 +1662,7 @@
     if(h>=9 && h<12) LD.forEach(function(x){      // the morning: an open lead he has not been in touch with for a week
       var c=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(x.contact||"")); if(!c || !nm(x) || /סגור|נסגר|בוטל|לא רלוונטי|הפסד/.test(String(x.status||""))) return;
       var days=Math.floor((now-new Date(+c[1], +c[2]-1, +c[3]).getTime())/864e5); if(days<7 || days>45) return;
-      add("quiet", "q:"+(x.id||x.phone||x.name), "כבר "+(days>=14 ? Math.floor(days/7)+" שבועות" : days+" ימים")+" לא היית בקשר עם "+nm(x)+", והליד עוד פתוח.");
+      add("quiet", "q:"+(x.id||x.phone||x.name), "הליד של "+nm(x)+" פתוח כבר "+(days>=14 ? Math.floor(days/7)+" שבועות" : days+" ימים")+", ועוד לא זז.");
     });
     P.forEach(function(x){ if(nm(x) && (x.late || (x.today && h>=14 && h<18.5))) add("promise", "p:"+x.id, "הבטחת ל"+nm(x)+" "+x.what+(x.late ? ", וזה כבר באיחור." : ", להיום.")); });
     var g=d.goal; if(g && g.target>0){
@@ -3933,7 +3933,7 @@
     if(SEND_YES.test(lockWords(t).join(" ")) && lockWords(t).length<3) return 0;
     return ASK_WORD.test(t) || (ASK_STATE.test(t) && (mark || tag)) ? 1 : 0;
   }
-  var ASK_HOLD=/^(?:task_(?:add|done|remove|edit)|leads_(?:task_add|lead_add|update|delete)|reminder_(?:set|cancel)|calendar_(?:add|remove)|goal_(?:add|remove)|list_edit|alarm_set|contact_save|message_later|note_write)$/;
+  var ASK_HOLD=/^(?:task_(?:add|done|remove|edit)|meeting_form|leads_(?:task_add|lead_add|update|delete)|reminder_(?:set|cancel)|calendar_(?:add|remove)|goal_(?:add|remove)|list_edit|alarm_set|contact_save|message_later|note_write)$/;
   var askedAt=0, askTouch=0;
   function askHold(name, inp){
     var kind=0;
@@ -4299,6 +4299,7 @@
     if(name==="recall") return ["memory",L("LOOKING BACK","מסתכל אחורה"),[]];
     if(name==="idea") return ["memory",L("IDEAS","רעיונות"),[String(inp.title||"").slice(0,40)]];
     if(name==="client_photo") return ["memory",L("CLIENT FILE","תיק לקוח"),[String(inp.name||"").slice(0,40)]];
+    if(name==="meeting_form") return ["memory",L("MEETING FORM","טופס פגישה"),[String(inp.name||"").slice(0,40)]];
     if(name==="message_later") return ["task","MESSAGE FOR LATER",[String(inp.to||""), String(inp.at||"").replace("T"," ")]];
     if(name==="vault_write") return ["memory","WRITING TO LONG MEMORY",[inp.path]];
     if(name==="calendar_list") return ["calendar","READING CALENDAR",[up(inp.from||"")+" → "+up(inp.to||"")]];
@@ -5119,7 +5120,7 @@
     if(/^(phone_read|phone_look|pc_look|pc_screen|camera_look)$/.test(n)) return "see";
     if(/^(wa_(read|chats|search|brief)|leads_read|compare_docs|calendar_list|mail_(search|read)|contact_find|contacts_search|drive_search|vault_(search|read)|travel_time|meeting_prep|self_check|work_queue|task_list|reminder_list|pc_find|client_file)$/.test(n)) return "look";
     if(/^(leads_(task_add|update|lead_add)|task_edit|list_edit|note_write|vault_write|calendar_add|call_summary)$/.test(n)) return "write";
-    if(/^(compare_make|message_later|client_photo)$/.test(n)) return "make";
+    if(/^(compare_make|message_later|client_photo|meeting_form)$/.test(n)) return "make";
     return "";                         // for the rest silence is right: it asks him something, or it is over in a moment
   }
   function ackFor(uses){
@@ -9010,6 +9011,8 @@
   function clientSync(){ if(hasPapers && stationOn()){ try{ window.NovaNative.clientSync(cfg.stationUrl, cfg.stationToken); }catch(e){} } }
   clientSync(); setInterval(clientSync, 30*60000);
   var CLIENT_TOOLS=[
+    { name:"meeting_form", description:"He sent a picture of a meeting form (טופס פגישה, תיאום פגישה) from the AIG call center: these always come from the call center. Read from the picture yourself the client's name, phone, ID number (ת.ז.) and birth date when they are there, the meeting's day and hour, the address and the kind of insurance, and call this once: it opens the lead in his leads (source מוקד AIG, status פגישה נקבעה, the meeting as the next step), or updates the open one with the same phone, and files the picture in the client's file. If the name or the phone cannot be read clearly, ask him for it in one short sentence first; never guess a digit. Then say in one short sentence what was done, and offer the meeting for the calendar if it is not there yet. Do not use it for other papers.",
+      input_schema:{ type:"object", properties:{ name:strProp("The client's full name as written on the form"), phone:strProp("The client's phone as written, digits"), date:strProp("The meeting day, YYYY-MM-DD"), time:strProp("The meeting hour, HH:MM"), address:strProp("The meeting's address as written, short"), id_number:strProp("The client's ID number (ת.ז.) if it is on the form, digits"), born:strProp("Birth date if it is on the form, DD.MM.YYYY"), type:{ type:"string", enum:["משכנתא","בריאות","מחלות קשות","ריסק","פנסיה","אחר"] } }, required:["name","phone"] } },
     { name:"client_photo", description:"File the picture, the pictures or the PDF he just gave you (attached, shared, or taken with camera_look) in one client's file at home, and on that client's card in his leads app when he is an open lead. Use it when he says תשים את זה בתיק של, תצרף לליד, תשמור את התמונה אצל, or when he answers yes after you asked. Give the client's name as he said it, and a short Hebrew title of what is in the picture that you can see yourself (תעודת זהות, רישיון רכב, פוליסה של הראל). If he did not say whose it is, ask; never guess from a name written on the paper, offer it as a question. If the answer says there is no such client, ask whether to open a new file.",
       input_schema:{ type:"object", properties:{ name:strProp("The client's name as he said it"), title:strProp("What it is, two to four Hebrew words"), phone:strProp("Only when two leads share the name"), new_file:{ type:"boolean", description:"true only after he said yes to opening a new client file" } }, required:["name","title"] } },
     { name:"client_file", description:"The client files on his home computer: one per client, holding the papers the client sent (the policies he has at other companies, called counter-policies, and the Insurance Mountain report), which of the five products he offered that client, and a list of what the file still lacks. A file opens by itself when he records a meeting, and a card on his screen shows it; you do not need to open one after a recording. Actions: list (every file and what each lacks; use it for 'what is open in my files'), status (one client: products, papers, what is missing; also puts the card on his screen), open (a new file, only when he asks for one without a recording), products (set what he offered, as the full list in offered, and in none the products where the client has no policy anywhere), read_paper (the text of one paper in the file, by its file name from status; 40,000 characters a call, continue with from). When he asks what is missing for a client, call status and say it in one or two short sentences. details (the client's ID number, its issue date and birth date, for when he asks for one of them), set_details (write them into the file when he gives them: id, issued and born as 01.02.1980; open the file first if there is none). He can also type them into the card on his screen. Entering the insurance site is done by him.",
@@ -9054,8 +9057,23 @@
       return { filed:true, client:to, pictures:filed.length, not_filed: all ? undefined : pics.length-filed.length, on_lead_card: cards.length ? "yes, it appears on the card the next time he opens the leads app" : lead ? "no, the card did not take it" : "he is not an open lead, so only in the client file", say:"One short sentence: what was filed and with whom." };
     }, function(){ return { error: filed.length ? "Only "+filed.length+" of "+pics.length+" pictures were filed; then home stopped answering." : "The home computer did not answer, nothing was filed. The picture stays at hand for half an hour." }; });
   }
+  function idCheck(d){ if(!/^\d{5,9}$/.test(d)) return false; d=d.padStart(9,"0"); var s=0; for(var i=0;i<9;i++){ var x=+d[i]*((i%2)+1); s+=x>9 ? x-9 : x; } return s%10===0; }
   function runClientTool(name, inp){
     if(name==="client_photo") return stationOn() ? clientPhoto(inp||{}) : { error:"The home station is not paired on this device." };
+    if(name==="meeting_form"){
+      if(!stationOn()) return { error:"The home station is not paired on this device." };
+      inp=inp||{}; return station("/leads/form", { name:inp.name, phone:inp.phone, date:inp.date, time:inp.time, address:inp.address, type:inp.type }, 45000).then(function(d){
+        if(!d || !d.ok) return d || { error:"The home computer did not answer." };
+        dbg("client", "meeting form lead="+d.lead);
+        var hasPic=lastPics.length && Date.now()-lastPicsAt<30*60000;
+        var idn=String(inp.id_number||"").replace(/D/g,""), idOk=idCheck(idn);
+        return (hasPic ? clientPhoto({ name:d.name, title:"טופס פגישה", new_file:true }) : Promise.resolve({ filed:false, why:"no picture at hand" })).then(function(p){ d.picture=p; }, function(){ d.picture={ filed:false }; }).then(function(){
+          if(!idn && !inp.born) return d;
+          if(idn && !idOk){ d.id_number="not saved: "+idn+" does not check out as an Israeli ID number; read it again from the picture or ask him for it"; if(!inp.born) return d; }
+          return station("/client/vault/set", { name:d.name, id:idOk ? idn : "", born:inp.born||"" }).then(function(v){ if(idOk) d.id_number=v && v.ok ? "saved in the file's details" : "not saved: "+((v && v.error)||"home did not answer"); if(inp.born) d.born=v && v.ok ? "saved" : "not saved"; dbg("client", "meeting form details id="+(idOk ? (v && v.ok ? "saved" : "failed") : idn ? "bad" : "none")); return d; }, function(){ d.id_number="not saved: home did not answer"; return d; });
+        });
+      }, function(){ return { error:"The home computer did not answer; nothing was opened." }; });
+    }
     if(name!=="client_file") return null;
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     var a=inp.action, call= a==="list" ? station("/client/list", {})
