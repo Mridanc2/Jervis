@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v306" />
+<meta name="jervis-build" content="v307" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -5030,6 +5030,7 @@
   }
   function speak(t){
     var text=cfg.speak ? (typeof sayFix==="function" ? sayFix(clean(t)) : clean(t)) : "";
+    if(text) text=voiceNew(text);
     if(!text){ if(convo) afterSpeak(); return; }
     stopSpeaking();
     // ElevenLabs voice when a key is present. The reply is voiced sentence by sentence: a short opener is
@@ -5357,6 +5358,22 @@
     var was=elModelName; sayMaking=true;
     hFetch(want).then(function(b){ sayMaking=false; sayKept[want]=b; elModelName=was; }, function(){ sayMaking=false; elModelName=was; });
   }, 4000);
+  // what was spoken in this request, by a sign of its words, so the same piece is never heard twice in one answer
+  var voiceSaid={ seq:-1, at:0, keys:[] };
+  function voiceKey(t){ return String(t||"").replace(/[\u0591-\u05c7]/g,"").replace(/[^0-9a-z\u05d0-\u05ea]+/gi," ").trim().toLowerCase(); }
+  function voiceSign(k){ var h=0; for(var j=0;j<k.length;j++) h=(h*31+k.charCodeAt(j))|0; return (h>>>0).toString(36).slice(0,5); }
+  function voiceOnce(t){
+    var k=voiceKey(t), n=k ? k.split(" ").length : 0;
+    if(voiceSaid.seq!==askSeq || Date.now()-voiceSaid.at>90000) voiceSaid={ seq:askSeq, at:Date.now(), keys:[] };
+    voiceSaid.at=Date.now();
+    var sg=voiceSign(k), again=n>=3 && !/[?؟]/.test(t) && voiceSaid.keys.indexOf(k)>=0;
+    dbg("voice-piece", "words="+n+" sign="+sg+(again ? " again" : ""));
+    if(again && cfg.voiceOnce!==false){ dbg("twice", "voice left out words="+n); return false; }
+    if(n) voiceSaid.keys.push(k);
+    return true;
+  }
+  // a piece may hold several sentences: each one is looked at by itself
+  function voiceNew(t){ var parts=String(t||"").match(/[^.!?…؟\n]+[.!?…؟\n]*\s*|[.!?…؟\n]+\s*/g)||[]; return parts.filter(function(x){ return voiceOnce(x); }).join("").trim(); }
   function Speaker(){
     stopSpeaking();
     var base=0;
@@ -5380,7 +5397,7 @@
         useEL=false; busy=false; pump();
       });
     }
-    function add(t){ t=typeof sayFix==="function" ? sayFix(clean(t)) : clean(t); if(!t) return; chunks.push(t); if(chunks.length<=i+2) job(chunks.length-1); pump(); }
+    function add(t){ t=typeof sayFix==="function" ? sayFix(clean(t)) : clean(t); if(!t) return; t=voiceNew(t); if(!t) return; chunks.push(t); if(chunks.length<=i+2) job(chunks.length-1); pump(); }
     function cut(all){
       for(;;){
         // a short opener so sound starts quickly, then fuller pieces so the voice stays natural
