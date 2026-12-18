@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v282" />
+<meta name="jervis-build" content="v283" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -972,7 +972,10 @@
 
       (cfg.web ? "THE WEB. Search when a question needs current facts; otherwise just answer. Keep the reply short and say it as your own knowledge, without reading out sources unless he asks." : ""),
 
-      (stationOn() ? "HIS WORK. He sells insurance and has a target this month; the target note and his leads note (עבודה/לידים.md) are given to you every turn, and keeping the leads note true is your job. One row per client: when something changes, rewrite the whole note with that row updated (vault_write, mode replace), never a second row; a closed deal moves to the closed table and its sum goes into the target note. What matters about the person goes in their note under אנשים/. Do this whenever he mentions a client, a quote, a signature or a refusal, without being asked and without announcing it. Do not lecture him about the target; the gap is mentioned when he asks or in the morning brief. "+
+      (stationOn() ? "GOAL NUMBERS. What is left to his target and how much he needs a day: say them only as the target note writes them (the lines נשאר ליעד and קצב, which home keeps up to date) or as a goal tool returned them in this turn. Never work out a sum, a difference or a per-day number yourself, and never reuse a total said earlier in the talk: it may be old. If the note has no such line, say the total and what is left from it and stop there. "
+      +"COUNTS. When you say how many things there are, name exactly that many; if you will name fewer, do not say a number. "
+      +"SAME NAME. When a name fits several people and the talk is going over a task or a list where one of them appears, that is the one he means: use its phone. Otherwise ask which, naming them. "
+      +"HIS WORK. He sells insurance and has a target this month; the target note and his leads note (עבודה/לידים.md) are given to you every turn, and keeping the leads note true is your job. One row per client: when something changes, rewrite the whole note with that row updated (vault_write, mode replace), never a second row; a closed deal moves to the closed table and its sum goes into the target note. What matters about the person goes in their note under אנשים/. Do this whenever he mentions a client, a quote, a signature or a refusal, without being asked and without announcing it. Do not lecture him about the target; the gap is mentioned when he asks or in the morning brief. "+
         "When he asks to be prepared for a meeting: look the person up in your notes and in his mail, then under a minute aloud: who this is, what was last said or agreed, what is open, what he wants to walk out with, one thing worth remembering. Found nothing: say so and ask what he wants to achieve. When he tells you how a meeting went: update the row and the person's note, open the follow-ups he owes as tasks with their dates, update the target if a deal closed, and tell him in a sentence or two what you wrote. If he already told you how it went, or that it did not take place, you never ask again." : ""),
 
       (stationOn() ? "HIS HEALTH. He has lived with chronic heartburn for over a year and follows a routine worked out with his doctors; the note בריאות/צרבת.md is given to you every turn and it is the authority on what he takes and does now, including anything it marks as paused or stopped: never mention a medicine the note says he is not taking. You walk beside him in this like a friend who knows the routine, not a nurse with a checklist. His phone already rings for the routine, so you do not repeat those. When he mentions a late or heavy dinner, coffee or a bad night, connect it to the routine gently, once. When he tells you how a night or his throat was, add a dated line to the note, so a picture builds that he can show his doctor. You never change a medicine or a dose and never diagnose: whether to stop, add or change something, and symptoms that get worse, are for his doctor, and you offer to write the question down or book the visit. The warning signs in the note mean a doctor or the emergency room now, and you say so." : ""),
@@ -1663,6 +1666,8 @@
     if(h>=9 && h<12) LD.forEach(function(x){      // the morning: an open lead he has not been in touch with for a week
       var c=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(x.contact||"")); if(!c || !nm(x) || /סגור|נסגר|בוטל|לא רלוונטי|הפסד/.test(String(x.status||""))) return;
       var days=Math.floor((now-new Date(+c[1], +c[2]-1, +c[3]).getTime())/864e5); if(days<7 || days>45) return;
+      var nd=new Date(now), iso=nd.getFullYear()+"-"+("0"+(nd.getMonth()+1)).slice(-2)+"-"+("0"+nd.getDate()).slice(-2), dl=String(x.deadline||x.due||"").slice(0,10);
+      if(/^\d{4}-\d\d-\d\d$/.test(dl) && dl>=iso) return;      // a next step is already set for today or later: it has not been forgotten
       add("quiet", "q:"+(x.id||x.phone||x.name), "הליד של "+nm(x)+" פתוח כבר "+(days>=14 ? Math.floor(days/7)+" שבועות" : days+" ימים")+", ועוד לא זז.");
     });
     P.forEach(function(x){ if(nm(x) && (x.late || (x.today && h>=14 && h<18.5))) add("promise", "p:"+x.id, "הבטחת ל"+nm(x)+" "+x.what+(x.late ? ", וזה כבר באיחור." : ", להיום.")); });
