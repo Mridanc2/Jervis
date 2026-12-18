@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v309" />
+<meta name="jervis-build" content="v310" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4817,7 +4817,7 @@
       var cutOk=elUse() && !hUse();
       var talkOk=nativeWake && cfg.always && convo && cfg.talkCut!==false && window.NovaNative && window.NovaNative.wakeStartTalk && !onCall();
       if(talkOk){
-        try{ if(window.NovaNative.wakeStartTalk(cfg.cutEcho!==false)){ waking=true; wakeCut=true; dbg("talk-cut","open"); } }catch(e){}
+        try{ if(window.NovaNative.wakeStartTalk(cfg.cutEcho!==false)){ waking=true; wakeCut=true; talkOn=true; dbg("talk-cut","open"); } }catch(e){}
       }
       else if(nativeWake && cfg.always && !cutOk){ if(!wakeCut) dbg("cut-skip", hUse() ? "home voice" : "phone voice"); wakeOff(); wakeCut=true; }   // wakeCut: so the ear is opened again when he falls silent
       if(nativeWake && cfg.always && cutOk){
@@ -4827,6 +4827,7 @@
         }catch(e){}
       }
     } else {
+      talkOn=false;
       if(wakeCut){                              // he finished speaking and was not cut off: note what the listener heard, and go back to ordinary listening
         wakeCut=false;
         try{ dbg("cut-none", String(window.NovaNative.wakeHeard()||"").slice(0,160)); }catch(e){}
@@ -5018,6 +5019,31 @@
     }
     return Date.now()-voiceSeen<900 ? 0 : null;
   };
+  // a piece of Atlas's voice played by the app (3.57), with the few things playPiece and the rest ask of an Audio
+  var nvSeq=0, nvMap={}, talkOn=false;
+  function NativeVoice(url, blob){ this.id="nv"+(++nvSeq); this.paused=true; this.currentTime=0; this.volume=1; this.src=url; this._blob=blob; this.onended=null; this.onerror=null; this.onplaying=null; nvMap[this.id]=this; }
+  NativeVoice.prototype.play=function(){
+    var me=this; if(me._started) return Promise.resolve(); me._started=true;
+    return new Promise(function(res, rej){
+      var r=new FileReader(); r.onerror=function(){ rej(new Error("read")); };
+      r.onload=function(){ var b=String(r.result||"").split(",")[1]||""; var ok=false; try{ ok=!!window.NovaNative.voicePlay(me.id, b); }catch(e){}
+        if(!ok){ dbg("voice-native","refused"); rej(new Error("native")); return; }
+        me._t=setInterval(function(){ var p=-1; try{ p=window.NovaNative.voicePos(me.id); }catch(e){} if(p>=0) me.currentTime=p/1000; }, 150); res(); };
+      r.readAsDataURL(me._blob);
+    });
+  };
+  NativeVoice.prototype.pause=function(){ this.paused=true; clearInterval(this._t); try{ window.NovaNative.voiceStop(this.id); }catch(e){} delete nvMap[this.id]; };
+  function nvEv(id, ev){
+    var me=nvMap[id]; if(!me) return;
+    if(ev==="playing"){ me.paused=false; if(me.onplaying) try{ me.onplaying(); }catch(e){} return; }
+    me.paused=true; clearInterval(me._t); delete nvMap[id]; if(ev==="error") dbg("voice-native","error");
+    var f=ev==="ended" ? me.onended : me.onerror; if(f) try{ f(); }catch(e){}
+  }
+  function voiceAudio(url, blob){
+    var N=window.NovaNative;
+    if(talkOn && cfg.nativeVoice!==false && N && N.voicePlay && N.voiceNativeOk && N.voiceNativeOk() && window.NovaBridge){ window.NovaBridge.voiceEv=nvEv; if(!voiceAudio.said){ voiceAudio.said=1; dbg("voice-native","on"); } return new NativeVoice(url, blob); }
+    return new Audio(url);
+  }
   function playPiece(a, next){
     var over=false, last=0, still=0, iv=null;
     var fin=function(){ if(over) return; over=true; clearInterval(iv); next(); };
@@ -5055,7 +5081,7 @@
           if(run!==speakRun) return;
           var url=URL.createObjectURL(blob);
           var next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; if(chunks.list && i+1<chunks.length) setTimeout(function(){ play(i+1); }, 380); else play(i+1); };
-          elAudio=new Audio(url); voiceLearn(elAudio, blob); playPiece(elAudio, next);
+          elAudio=voiceAudio(url, blob); voiceLearn(elAudio, blob); playPiece(elAudio, next);
         }).catch(function(err){
           if(run!==speakRun) return;
           if(!elWarned && !/home voice|no voice|abort/i.test(String((err && err.message) || err))){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
@@ -5395,7 +5421,7 @@
       job(i).then(function(blob){
         if(run!==speakRun) return;
         var url=URL.createObjectURL(blob), next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; done(); };
-        elAudio=new Audio(url); elAudio.onplaying=function(){ markAudio(); try{ introCue(cueText); }catch(e){} }; voiceLearn(elAudio, blob); playPiece(elAudio, next);
+        elAudio=voiceAudio(url, blob); elAudio.onplaying=function(){ markAudio(); try{ introCue(cueText); }catch(e){} }; voiceLearn(elAudio, blob); playPiece(elAudio, next);
       }).catch(function(err){
         if(run!==speakRun) return;
         if(!elWarned && !/home voice|no voice|abort/i.test(String((err && err.message) || err))){ elWarned=true; addMsg("error", L("My voice failed, using the basic voice. Reason: ","הקול שלי נכשל, עברתי לקול הבסיסי. הסיבה: ")+((err && err.message) || "network")+" [voice "+cfg.elVoice+" · "+BUILD+"]"); }
