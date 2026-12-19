@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v319" />
+<meta name="jervis-build" content="v320" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -6594,12 +6594,42 @@
   function numDigits(s){ return (String(s||"").match(/\d/g)||[]).length+String(s||"").split(/\s+/).filter(function(x){ return DIGIT_WORD.test(x.replace(/[.,]/g,"")); }).length; }
   // The pause is over and the sentence ends in a long number: the phone is asked for its finished text before anything is sent.
   // While he is still talking (the text of digits comes late), the pause goes on, up to three seconds more.
+  var NUM_VAL={ "אפס":0,"אחת":1,"אחד":1,"שתיים":2,"שתים":2,"שניים":2,"שלוש":3,"ארבע":4,"חמש":5,"שש":6,"שבע":7,"שמונה":8,"תשע":9 };
+  // the longest run of digits in a sentence, however it is written: 052-333, "0, 5, 2, 3" or in words
+  function numRun(s){
+    var re=/(?:\+?\d+|[א-ת]+)/g, m, runs=[], cur=null, last=0; s=String(s||"");
+    while((m=re.exec(s))){
+      var w=m[0], d=/\d/.test(w) ? w.replace(/\D/g,"") : (NUM_VAL.hasOwnProperty(w) ? String(NUM_VAL[w]) : "");
+      if(!d){ cur=null; continue; }
+      if(cur && /^[\s,.\-–־]*$/.test(s.slice(last,m.index))){ cur.d+=d; cur.b=m.index+w.length; } else { cur={ d:d, a:m.index, b:m.index+w.length }; runs.push(cur); }
+      last=m.index+w.length;
+    }
+    return runs.sort(function(x,y){ return y.d.length-x.d.length; })[0]||{ d:"", a:0, b:0 };
+  }
+  function numFull(d){ return /^05|^07/.test(d) ? d.length===10 : /^9725/.test(d) ? d.length===12 : d.length===9; }
+  // The phone's sentence with the digits home heard, when they are plainly the same number and home has more of it.
+  function numFromHome(phone, home){
+    var p=numRun(phone), h=numRun(home), i=0, j=0;
+    if(p.d.length<2 || h.d.length<=p.d.length || h.d.length>14 || numFull(p.d)) return phone;
+    for(;j<h.d.length && i<p.d.length;j++) if(h.d.charAt(j)===p.d.charAt(i)) i++;
+    if(i<p.d.length && !(numFull(h.d) && h.d.slice(0,2)===p.d.slice(0,2))) return phone;
+    return phone.slice(0,p.a)+h.d+phone.slice(p.b);
+  }
+  function numHomeOk(){ try{ return cfg.numHome!==false && stationOn() && !!window.NovaNative.earsText && window.NovaNative.earsHave(); }catch(e){ return false; } }
+  function numSaid(s){ s=String(s).replace(/\s+/g," ").trim(); return numRun(s).d.length>=5 || (numberOpen(s) && numRun(s).d.length>=2); }
+  // a number is about to be said: Atlas has just asked for it, or said that digits are missing
+  function numNext(){
+    try{ if(!window.NovaNative.numberNext) return;
+      var on=cfg.numHome!==false && stationOn() && !passive && convo && Date.now()-lastAskAt<90000 && /(?:מספר|טלפון|נייד|ספר(?:ה|ות)|זהות|ת"ז|פוליסה|מההתחלה|מה הלאה)/.test(lastSpoken);
+      window.NovaNative.numberNext(!!on); if(on) dbg("number","next turn kept"); }catch(e){}
+  }
   function numLoud(){ try{ return Number(window.NovaNative.micLevel())>=0.35; }catch(e){ return false; } }
   function numFinish(){
     if(cfg.numFinish===false || passive || !rec || !rec.stop) return false;
     var s=String(heard).replace(/\s+/g," ").trim(), open=numberOpen(s), tail=/(?:\d[\d\- ]*)$/.exec(s.replace(/[.,!?]+$/,""));
     if(!open && !(tail && tail[0].replace(/\D/g,"").length>=5)) return false;
     if(open && numExt<4 && numLoud()){ numExt++; quietT=setTimeout(function(){ if(listening && heard.trim() && !numFinish()) sendHeard(); }, 750); return true; }
+    if(numHomeOk()) return false;                          // home has the sound of it: nothing to wait for
     numWait={ was:s, at:Date.now() };
     quietT=setTimeout(function(){ if(!numWait) return; dbg("number", "part="+numDigits(numWait.was)+" done=none"); numWait=null; if(listening && heard.trim()) sendHeard(); }, 1800);
     try{ rec.stop(); }catch(e){}
@@ -6761,6 +6791,21 @@
     // the quiet comparison: the same sound goes to the hearing model on his own computer, with what the phone understood
     var gate=nameGate && !named && cfg.nameCheck!==false && stationOn() && window.NovaNative && window.NovaNative.earsCheck;
     nameGate=false;
+    if(numSaid(f) && numHomeOk()){
+      var ntag="n"+Date.now(), nEnd=false, nt=Date.now();
+      var nGot=function(text){
+        if(nEnd) return; nEnd=true; delete earsWait[ntag];
+        var said=text==null ? "" : String(text).trim();
+        if(gate && said && !HOME_NAME.test(said) && !nameSure && !numRun(said).d){ dbg("not-for-me","number ms="+(Date.now()-nt)); wokeAt=0; convo=false; chain=0; setState("idle","TAP THE CORE TO SPEAK"); rearm(600); return; }
+        var g=numFromHome(f, said); dbg("number","phone="+numRun(f).d.length+" home="+(text==null ? "none" : numRun(said).d.length)+" used="+(g===f ? "phone" : "home")+" ms="+(Date.now()-nt));
+        f=g; heSaid=g; if(!hadBeep) blip(); ask(g);
+      };
+      nGot.drop=function(){ if(nEnd) return; nEnd=true; delete earsWait[ntag]; dbg("not-for-me","late number"); wokeAt=0; convo=false; chain=0; setState("idle","TAP THE CORE TO SPEAK"); rearm(600); };
+      var nOk=false; earsWait[ntag]=nGot; try{ nOk=!!window.NovaNative.earsText(cfg.stationUrl, cfg.stationToken, f, ntag); }catch(e){}
+      if(!nOk){ nGot(null); return; }
+      closeMic(); setState("thinking","…"); setTimeout(function(){ nGot(null); }, 4000);
+      return;
+    }
     if(gate){
       var tag="e"+Date.now(), settled=false, t0=Date.now();
       var settle=function(text){
@@ -6849,6 +6894,7 @@
     dbg("ask-open", asPassive ? "passive" : "active");
     if(!asPassive){ homeWarm(); phoneSoon(); }
     passive=!!asPassive;
+    numNext();
     try{ if(!passive) stopSpeaking(); rec.lang=cfg.lang; rec.start(); }catch(e){ starting=false; }
   }
   // go back to background listening whenever nothing else is happening
