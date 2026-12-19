@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v333" />
+<meta name="jervis-build" content="v334" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -794,7 +794,7 @@
         <label class="switch"><input type="checkbox" id="cfgReadGroups" /><span class="slider"></span></label>
       </div>
       <div class="toggle" id="rowEarSign" hidden>
-        <span>כדור קטן שמראה שאני מקשיב, גם באפליקציות אחרות</span>
+        <span>עיגול קטן במסך הבית ובאפליקציות אחרות: אם אני מקשיב, עובד, סיימתי או מחכה לך</span>
         <label class="switch"><input type="checkbox" id="cfgEarSign" checked /><span class="slider"></span></label>
       </div>
       <div class="toggle" id="rowDriveAuto" hidden>
@@ -2769,7 +2769,7 @@
       method: body ? "POST" : "GET",
       headers:{ "content-type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" },
       body: body ? out : undefined, signal:ctl.signal
-    }); }).then(function(r){ return r.json(); }).then(function(d){ clearTimeout(timer); return d; }, function(e){ clearTimeout(timer); throw e; });
+    }); }).then(function(r){ return r.json(); }).then(function(d){ clearTimeout(timer); homeOk=Date.now(); homeNo=0; return d; }, function(e){ clearTimeout(timer); homeNo++; throw e; });
   }
   // The trial: when the home computer says so, his words go to the brain there (Claude Code on his own
   // subscription) and nothing at all is sent to the paid key. The computer's last word on it is kept, so a
@@ -4274,7 +4274,7 @@
     if(say && !leak) try{ offerKeep(name, inp, say); }catch(e){}
     if(say) try{
       var d=document.createElement("div"), p=document.createElement("div"), row=document.createElement("div"), over=false, born=Date.now(); guardCard=d;
-      d.className="msg act lockcard"; d.dir="rtl"; p.className="actprev"; p.dir="auto"; row.className="msgmenu"; p.textContent="לא ביקשת את זה, אז אני שואל קודם.\n"+say;
+      d.className="msg act lockcard"; d._kept=!leak && cfg.offers!==false && /^(?:calendar_add|leads_lead_add|leads_task_add)$/.test(name); d.dir="rtl"; p.className="actprev"; p.dir="auto"; row.className="msgmenu"; p.textContent="לא ביקשת את זה, אז אני שואל קודם.\n"+say;
       var end=function(line){ over=true; row.remove(); p.textContent=line+"\n"+say; if(guardCard===d) guardCard=null; };
       [["לבצע",true],["לא",false]].forEach(function(x){ var b=document.createElement("button"); b.type="button"; b.textContent=x[0]; if(x[1]) b.style.cssText=lookCss("background:var(--cyan);color:#04222c"); b.onclick=function(){
         if(over) return; over=true; dbg("guard", (x[1] ? "his tap " : "he said no ")+name); if(!x[1]){ end("לא בוצע."); try{ (mem.offers||[]).slice().forEach(function(o){ if(offerSame(o, name, inp)) offerDrop(o.id, "he said no"); }); }catch(e){} return; }
@@ -4305,7 +4305,7 @@
     if(o.tool!==name) return false; if(name==="calendar_add") return new Date(o.inp.start).getTime()===new Date(inp.start).getTime();
     return String(o.inp.name||"").trim()===String(inp.name||"").trim() && String(o.inp.task||"")===String(inp.task||"");
   }
-  function offerMoved(){ try{ dayChanged(); }catch(e){} try{ if(desk.show) fxBoards(); if(fx.open==="prom") fxFocus(true); }catch(e){} }
+  function offerMoved(){ signOff=null; try{ dayChanged(); }catch(e){} try{ if(desk.show) fxBoards(); if(fx.open==="prom") fxFocus(true); }catch(e){} }
   function offerKeep(name, inp, say){
     if(!/^(?:calendar_add|leads_lead_add|leads_task_add)$/.test(name) || cfg.offers===false) return; var l=offers(), old=l.filter(function(o){ return offerSame(o, name, inp); })[0];
     l=l.filter(function(o){ return o!==old; }); l.push({ id:old ? old.id : "offer-"+Date.now().toString(36), tool:name, inp:inp, text:String(say).replace(/\n+/g,", ").replace(/[,\s]+$/,"").slice(0,200), at:old ? old.at : Date.now(), last:Date.now() });
@@ -4956,6 +4956,35 @@
   setInterval(function(){ try{ if(!cfg.always && !convo && !listening && !starting && !(meet && meet.on) && core.getAttribute("data-state")==="idle" && window.NovaNative && window.NovaNative.stopBackground) window.NovaNative.stopBackground(); }catch(e){} }, 20000);
   function earBeat(){ try{ if(window.NovaNative && window.NovaNative.beat) window.NovaNative.beat(String(core.getAttribute("data-state")||"idle"), !!(nativeWake && cfg.always && !(meet && meet.on))); }catch(e){} }
   setInterval(earBeat, 2000);
+  // ---- the one circle outside his screen (222) ----
+  // It gets numbers and signs only. "Waits" is what truly stands still without his answer; "done" is a result he has not seen yet.
+  var signDone=[], signSent="", signSentAt=0, homeOk=0, homeNo=0, signPing=0, signOff=null, signOffAt=0, signPic=0;
+  function signEnd(id, el){ if(!el) return; signDone=signDone.filter(function(x){ return x.id!==id; }).concat({ id:id, el:el, at:Date.now(), seen:0 }).slice(-20); signTell(); }
+  function signSeen(id){ var n=signDone.length; signDone=signDone.filter(function(x){ return x.id!==id; }); if(signDone.length!==n) signTell(); }
+  function signCards(){
+    var now=Date.now(), l=[]; askOpen.forEach(function(x){ if(askCards[x.id]) l.push(askCards[x.id]); });
+    [].forEach.call(logEl.querySelectorAll(".lockcard:not(.nowcard) .msgmenu"), function(r){ var c=r.parentNode; if(!c._at) c._at=now; if(!c._kept && now-c._at<30*60000) l.push(c); });      // after half an hour such a card does nothing any more
+    Object.keys(priceCards).forEach(function(k){ var c=priceCards[k]; if(c._ask && c.isConnected && now-c._ask<6*3600000) l.push(c); }); return l;
+  }
+  function signOffers(){ if(signOff===null || Date.now()-signOffAt>60000){ signOffAt=Date.now(); signOff=offers().length; } return signOff; }
+  function signHome(){ return !stationOn() || !(navigator.onLine===false || (homeNo>1 && Date.now()-homeOk>60000)); }
+  function signShown(e){ var r=e.getBoundingClientRect(), b=logEl.getBoundingClientRect(), y=Math.min(r.bottom, b.bottom)-12; if(!r.height || y<Math.max(r.top, b.top, 0)) return false; var p=document.elementFromPoint(r.left+r.width/2, y); return !!p && e.contains(p); }
+  function signTell(){
+    var N=window.NovaNative; if(!N || !N.sign) return; var now=Date.now(), front=false; try{ front=!document.hidden && N.onScreen(); }catch(e){}
+    signDone=signDone.filter(function(x){ if(!x.el.isConnected || now-x.at>864e5) return false; if(!front || !signShown(x.el)){ x.seen=0; return true; } if(!x.seen) x.seen=now; return now-x.seen<1800; });
+    var home=signHome(); if(!home && now-signPing>60000 && navigator.onLine!==false){ signPing=now; station("/ping", {}, 8000).catch(function(){}); }
+    var busy=function(m){ return Object.keys(m).some(function(k){ return m[k].isConnected && !m[k]._done; }); }, job=busy(jobCards) || busy(kidCards) || Object.keys(priceCards).some(function(k){ return priceCards[k]._busy; }) || now<signPic;
+    var c=lookRgb(84,224,255,lookId()) || [84,224,255], w=signCards().length+signOffers(), a=[w, signDone.length, job, home, c[0]*65536+c[1]*256+c[2]], s=a.join();
+    if(s===signSent && now-signSentAt<20000) return; if(s!==signSent) dbg("sign", "waits="+w+" done="+signDone.length+(job ? " job" : "")+(home ? "" : " home?")); signSent=s; signSentAt=now; N.sign.apply(N, a);
+  }
+  // his touch on the circle brings up the very thing that waits, or the result
+  function signTap(){
+    var N=window.NovaNative, k=""; try{ k=N && N.takeSign ? N.takeSign() : ""; }catch(e){} if(!k) return; var l=k==="done" ? signDone.map(function(x){ return x.el; }) : signCards(), c=l[l.length-1];
+    dbg("sign", "touched "+k+(c ? " card" : "")); if(showOn()) return; if(k==="waiting" && !c){ if(signOffers()) fxPhOn("prom"); return; } if(!c) return;
+    if(fx.ph) fxPhOff(); setTimeout(function(){ logEl.appendChild(c); logEl.scrollTop=logEl.scrollHeight; c.style.outline="2px solid currentColor"; c.style.outlineOffset="4px"; setTimeout(function(){ c.style.outline=""; }, 1800); }, 250);
+  }
+  setTimeout(signTap, 3000); document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(signTap, 400); });
+  setInterval(function(){ try{ signTell(); }catch(e){} }, 2000);
   function runSettingsDrive(on){ cfg.driveAuto=on; if(!on && cfg.driveBy==="car"){ cfg.driveBy=""; cfg.driveUntil=0; } }
   function assistRow(){
     var N=window.NovaNative, r=$("#rowAssist"); r.hidden=!(N && N.assistSettings); if(r.hidden) return;
@@ -6359,6 +6388,7 @@
       onAlert:function(){ tappedAlert(); },
       onReminder:function(){ dbg("reminder", "the phone called"); remTick(); },
       onAssist:function(){ assistOpen(); },
+      onSign:function(){ signTap(); },
       onCar:function(n){ carTick(Number(n), true); }
     };
     window.SpeechRecognition=NativeSR;
@@ -7327,7 +7357,7 @@
       return station("/boss/voice", { take:true }, 15000).then(function(){
         var x=d.items[d.items.length-1], a=String(x.answer||"").replace(/\s+/g," ").trim();
         var line=(/^(?:חנות 1|בניית אטלס)$/.test(x.who) ? "הצ'אט של " : "הבוס של ")+(x.who||"החנות")+" סיים. "+a+(d.items.length>1 ? " ויש עוד "+(d.items.length-1)+" בוואטסאפ." : "");
-        noteLine("📋", line);
+        noteLine("📋", line); signEnd("boss"+Date.now(), logEl.lastElementChild);
         (function say(n){
           if(n<200 && (convo || listening || starting || core.getAttribute("data-state")!=="idle" || onCall())){ setTimeout(function(){ say(n+1); }, 3000); return; }
           dbg("boss-voice","said n="+d.items.length+" chars="+line.length+(n ? " waited="+n*3+"s" : "")); reading={ text:line, at:Date.now() }; sayAloud(line);
@@ -10551,13 +10581,14 @@
   function pictureCard(id, data){
     var c=document.createElement("div"), im=document.createElement("img"), r=document.createElement("div"), b=document.createElement("button"); c.className="msg act gptpic";
     im.alt=L("The picture you asked for","התמונה שביקשת"); im.style.cssText="display:block;max-width:100%;max-height:min(21vh,420px);border-radius:12px;margin:4px 0 10px;cursor:pointer"; im.onclick=function(){ var f=document.createElement("div"), g=im.cloneNode(); f.className="picfull"; f.setAttribute("role","button"); f.setAttribute("aria-label",L("Close the picture","סגירת התמונה")); f.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,4,10,.94);display:flex;align-items:center;justify-content:center;cursor:pointer"; g.style.cssText="max-width:100vw;max-height:100vh;object-fit:contain"; f.appendChild(g); f.onclick=function(){ f.remove(); }; document.body.appendChild(f); }; im.onload=function(){ logEl.scrollTop=logEl.scrollHeight; }; im.src="data:image/png;base64,"+data; c.appendChild(im);
-    r.className="msgmenu"; r.dir="rtl"; b.type="button"; b.textContent=L("Send to my WhatsApp","לשלוח לי לוואטסאפ"); r.appendChild(b); c.appendChild(r); logEl.appendChild(c); logEl.scrollTop=logEl.scrollHeight;
+    r.className="msgmenu"; r.dir="rtl"; b.type="button"; b.textContent=L("Send to my WhatsApp","לשלוח לי לוואטסאפ"); r.appendChild(b); c.appendChild(r); logEl.appendChild(c); logEl.scrollTop=logEl.scrollHeight; signEnd("pic"+id, c);
     b.onclick=function(){ b.disabled=true; b.textContent=L("Sending…","שולח…"); station("/gpt/picture-home", { id:id }, 40000).then(function(d){ dbg("picture", "home "+(d && d.ok ? "ok" : "no")); b.textContent=d && d.ok ? L("It is in your WhatsApp","נמצאת אצלך בוואטסאפ") : L("It was not sent. Try again","לא נשלחה. לנסות שוב"); b.disabled=!!(d && d.ok); }, function(){ b.disabled=false; b.textContent=L("It was not sent. Try again","לא נשלחה. לנסות שוב"); }); };
   }
   function pictureWait(id, t0){
+    if(Date.now()-t0<300000) signPic=t0+300000;
     setTimeout(function(){
       station("/gpt/picture", { "do":"look", id:id }, 30000).then(function(d){
-        if(d && d.ready){ dbg("picture", "ready s="+Math.round((Date.now()-t0)/1000)); pictureCard(id, d.data); return; }
+        signPic=0; if(d && d.ready){ dbg("picture", "ready s="+Math.round((Date.now()-t0)/1000)); pictureCard(id, d.data); return; }
         if(d && d.ok===false){ dbg("picture", "failed"); meetNote(L("The picture was not made.","התמונה לא נוצרה.")+(/allowance/.test(d.error||"") ? " "+L("GPT's allowance is used up for now.","המכסה של GPT נגמרה כרגע.") : /signed out/.test(d.error||"") ? " "+L("Sign in to GPT again on the PC.","צריך להיכנס שוב ל-GPT מהמחשב.") : ""), "", null); return; }
         if(Date.now()-t0<300000) pictureWait(id, t0); else meetNote(L("The picture did not arrive.","התמונה לא הגיעה."), "", null);
       }, function(){ if(Date.now()-t0<300000) pictureWait(id, t0); else meetNote(L("The picture did not arrive.","התמונה לא הגיעה."), "", null); });
@@ -10600,7 +10631,7 @@
       h.appendChild(jobEl("","b",j.title)); h.appendChild(x); f.appendChild(h); b.appendChild(w); if((j.links||[]).length){ b.appendChild(jobEl("jt","div","מקורות")); j.links.forEach(function(l){ if(!/^https?:\/\//.test(l.url)) return; var a=jobEl("jl","a",l.name); a.href=l.url; a.target="_blank"; a.rel="noopener noreferrer"; b.appendChild(a); }); }
       f.appendChild(b); f.onkeydown=function(e){ if(e.key==="Escape") x.onclick(); }; document.body.appendChild(f); x.focus();
     };
-    m.appendChild(o); d.appendChild(m); logEl.scrollTop=logEl.scrollHeight; if(quiet) return;
+    m.appendChild(o); d.appendChild(m); logEl.scrollTop=logEl.scrollHeight; if(quiet) return; signEnd("job"+j.id, d);
     var h=new Date().getHours(), rest=nightOn() || h>=22 || h<7;
     if(hasAlerts && !rest){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow("job"+j.id, "אטלס · סיימתי: "+j.title, j.short); }catch(e){} }
     if(cfg.jobSay!==false && !rest) jobSay(j, Date.now());
@@ -10631,7 +10662,7 @@
   var priceCards={}, priceT=0;
   function priceAsk(b, ms){ if(priceAsk.id && !b.table && b["do"]!=="read") b.table=priceAsk.id; return station("/prices", b, ms||20000); }
   function priceDraw(d, id){
-    var s=d.screen; if(!s) return; var c=priceCards[id], sig=JSON.stringify([s,d.reading,d.sent,d.trouble,d.failed]); if(c && c._s===sig) return; if(!c){ c=priceCards[id]=jobEl("msg act jobcard pricecard","div"); c.dir="rtl"; } c._s=sig; c.textContent=""; logEl.appendChild(c);
+    var s=d.screen; if(!s) return; var c=priceCards[id], sig=JSON.stringify([s,d.reading,d.sent,d.trouble,d.failed,d.gaps_open,d.ask_him]); if(c && c._s===sig) return; if(!c){ c=priceCards[id]=jobEl("msg act jobcard pricecard","div"); c.dir="rtl"; } c._s=sig; c._busy=(d.reading||[]).length>0; c._ask=d.ask_him ? (c._ask||Date.now()) : 0; c.textContent=""; logEl.appendChild(c);
     var wait=(d.reading||[]).length; c.appendChild(jobEl("jt","div","התפתחות מחיר"+(d.title ? ": "+d.title : "")));
     if(s.rows.length){
       var w=jobEl("pwrap","div"), b=jobEl("","table"), h=jobEl("","tr"), marks=0, holds=0; w.tabIndex=0; w.setAttribute("role","region"); w.setAttribute("aria-label","טבלת המחירים");
@@ -10655,6 +10686,7 @@
     clearTimeout(priceT); priceT=setTimeout(function(){
       station("/prices",{ "do":"look", table:id },20000).then(function(d){ if(!d || !d.ok) return; priceDraw(d, id); var left=(d.reading||[]).length, s=d.screen||{};
         if(left || (s.names && s.names.length>1 && !s.apart && !d.sent && !d.trouble && !d.ask_him && Date.now()-t0<60000)){ if(Date.now()-t0<420000) priceWait(id, t0); else meetNote(L("The table was not read.","הטבלה לא נקראה. אפשר לצלם שוב."), "", null); return; }
+        if(priceCards[id]){ priceCards[id]._busy=false; if(!d.ask_him && (s.rows||[]).length) signEnd("price"+id, priceCards[id]); }
         dbg("prices", "columns="+(s.names||[]).length+" rows="+(s.rows||[]).length+" s="+Math.round((Date.now()-t0)/1000)+(d.failed ? " failed="+d.failed.length : "")+(d.sent ? " sent" : "")); },
         function(){ if(Date.now()-t0<420000) priceWait(id, t0); });
     }, cfg.priceEvery||4000);
@@ -10693,6 +10725,7 @@
     var m=jobEl("msgmenu","div"), s=jobEl("","button","לעצור"); s.type="button"; s.onclick=function(){ s.disabled=true; s.textContent="עוצר…"; station("/kidapp",{ "do":"stop" },15000).then(kidLook, kidLook); }; m.appendChild(s); d.appendChild(m); if(end) logEl.scrollTop=logEl.scrollHeight;
   }
   function kidOpen(j, back){
+    signSeen("kid"+j.id);
     back.disabled=true; return station("/kidapp",{ "do":"page", id:j.id },30000).then(function(p){
       back.disabled=false; if(!p || !p.html){ back.textContent="הקובץ לא נמצא"; return; }
       var f=jobEl("jobfull","div"), h=jobEl("jtop","div"), x=jobEl("","button","לסגור"), w=document.createElement("iframe"); f.dir="rtl"; f.setAttribute("role","dialog"); f.setAttribute("aria-label",p.title); w.title=p.title; w.setAttribute("sandbox","allow-scripts"); w._root=String(j.root||j.id).replace(/[^\w-]/g,""); var kept=null; try{ kept=localStorage.getItem("atlas-app-"+w._root); }catch(e){}
@@ -10709,7 +10742,7 @@
       if(j.kind==="app"){ if(j.without) d.appendChild(jobEl("jh","div",(j.show ? "חשוב לדעת: " : "מה אין בה: ")+j.without)); if(!j.show) d.appendChild(jobEl("jh","div","כדאי לפתוח אותה מכאן, ככה מה שתכתוב בה נשמר במכשיר הזה.")); d.appendChild(jobEl("jh","div", (j.left||[]).length ? "עברה "+j.passed+" מתוך "+j.tests+" בדיקות. "+(j.show ? "משהו קטן עוד לא יושב." : "משהו קטן עוד לא יושב, כדאי לנסות אותה לפני שסומכים עליה.") : "נבדקה: עברה את כל "+j.tests+" הבדיקות.")); }
       var m=jobEl("msgmenu","div"), o=jobEl("","button","לפתוח"), s=jobEl("","button",j.sent ? "לשלוח שוב" : "לשלוח לוואטסאפ שלי"); o.type=s.type="button"; o.onclick=function(){ kidOpen(j, o); }; s.onclick=function(){ kidSend(j.id, s); }; m.appendChild(o); m.appendChild(s); d.appendChild(m); logEl.scrollTop=logEl.scrollHeight;
     }
-    if(quiet) return; var h=new Date().getHours(), rest=nightOn() || h>=22 || h<7, ok=j.state==="done", line=ok ? (j.show ? "מוכן: " : "האפליקציה מוכנה: ")+j.title : j.show ? "זה לא נבנה" : j.kind==="app" ? "לא בניתי את האפליקציה" : "לא הצלחתי להכין את התרגול"; if(rest) return;
+    if(quiet) return; if(j.state==="done") signEnd("kid"+j.id, d); var h=new Date().getHours(), rest=nightOn() || h>=22 || h<7, ok=j.state==="done", line=ok ? (j.show ? "מוכן: " : "האפליקציה מוכנה: ")+j.title : j.show ? "זה לא נבנה" : j.kind==="app" ? "לא בניתי את האפליקציה" : "לא הצלחתי להכין את התרגול"; if(rest) return;
     if(hasAlerts){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow("kid"+j.id, "אטלס · "+line, ok ? (j.sent ? "הקובץ בוואטסאפ שלך." : "אפשר לפתוח אותה אצלי.") : (j.why||"")); }catch(e){} }
     if(ok && j.show && Date.now()-(j.ended||0)<600000) showUp(j, o, Date.now());
     if(cfg.jobSay!==false) kidSay(j, line, Date.now());
