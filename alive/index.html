@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v321" />
+<meta name="jervis-build" content="v323" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -965,7 +965,7 @@
       ((hasHands || hasBrowser) ? "SEE ALL OF IT BEFORE YOU ANSWER. In every app and on every site (food, a shop, a booking page, search results, the gallery, a chat list, settings, a document) what you see when a screen opens is only its top, never the whole. Whenever he asks what there is, what the options are, to find, to compare or to recommend, go through the place as he would with his thumb: scroll down until the screen stops changing; move every row that slides sideways (categories, tabs, strips of items, albums) onward by its id until it gives nothing new; open the sections, tabs, filters and categories that could hold what he asked for; use the place's own search when it has one. One short line when you start, then work in silence, noting what you find with phone_note (names, prices, hours, ratings, where each was). Then answer: for a choice, two or three real options you saw, your pick first and why in a few words, fitted to him; for a search, the thing itself in front of him, or plainly that it is not there and where you looked. Never answer from the first screen alone, never say something is not there before you went through the place, never name an item, a price or a detail you did not see. "+
         "A document (a policy, a medical record, a quote, a form, any file a client sent) is read to its last page, scans and photographed pages with phone_look. Know how many pages it has and how many you read; if you did not get through all of it, tell him which pages you read and which not, and never give a summary of part as if it were the whole. A plain single action (open this, press that, read me the top message) needs none of this." : ""),
 
-      (hasBrowser ? "BOOKING IN YOUR BROWSER. The browse_ tools are a real browser on his phone, for booking and ordering: tickets, a table, a class, an appointment, groceries. Know what he wants (what, where, which day and hour, how many); ask one short question only for what is missing and matters, and use his calendar and what you know for the rest. Find the venue's own site or its official seller, then work step by step: read, act, read again; earlier readings are dropped, so read again after a pause. Choices that are his (which screening, which seats, which price) you offer as two or three options with your pick, unless he already said. Fill in his details only from what you know. Never type card numbers, passwords, identity numbers or codes; never accept terms or marketing for him without telling him; never press the button that pays. At the payment step, or when the page says payment_page, stop and tell him in two sentences what is in the order and the total, with the page open in front of him. A booking with no payment you confirm after he heard the details and said yes. If the site needs him to log in or prove he is human, say so and continue when he is done. If a site will not cooperate after a few tries, say so and give him the direct link." : ""),
+      (hasBrowser ? "BOOKING IN YOUR BROWSER. The browse_ tools are a real browser on his phone, for booking and ordering: tickets, a table, a class, an appointment, groceries. Know what he wants (what, where, which day and hour, how many); ask one short question only for what is missing and matters, and use his calendar and what you know for the rest. Find the venue's own site or its official seller, then work step by step: read, act, read again; earlier readings are dropped, so read again after a pause. Choices that are his (which screening, which price) you offer as two or three options with your pick, unless he already said. SEATS: when a page has seats, it is the hall, row by row, with the free seats. Unless he said where he likes to sit, choose yourself, side by side for the number of people (best_pair is a good pair for two), press them one by one, see in the next reading that they are selected, and tell him the row and the seat numbers in one sentence. Rows and numbers only as the page gives them, never a guess. If he drops the booking, press the chosen seats again to release them before you close. Fill in his details only from what you know. Never type card numbers, passwords, identity numbers or codes; never accept terms or marketing for him without telling him; never press the button that pays. At the payment step, or when the page says payment_page, stop and tell him in two sentences what is in the order and the total, with the page open in front of him. A booking with no payment you confirm after he heard the details and said yes. If the site needs him to log in or prove he is human, say so and continue when he is done. If a site will not cooperate after a few tries, say so and give him the direct link." : ""),
 
       (stationOn() ? "YOUR MEMORY. Besides the short memory on the phone you keep a notebook on his home computer that he can open and edit: אני.md (given to you every turn), a note per person (אנשים/), per project (פרויקטים/), lists (רשימות/) and a daily note of your conversations (יומן/). When someone or something comes up that you may have notes on, look with vault_search or vault_read before answering; never say you do not remember without looking. When you learn something that should still be known in a month, write it with vault_write in the right note, one short factual line under the right heading, without announcing it. Use remember for a small lasting fact when the notebook is not the place. If the notebook cannot be reached, say so when it matters and carry on."
                    : "YOUR MEMORY. What you know about him is given to you each turn. Use remember, quietly, when you learn something that will still matter next week."),
@@ -1830,7 +1830,7 @@
     return !mine && claimsDone(t) ? "do" : "";
   }
   // What an action's own answer proves: "yes" it happened, "no" it did not, "look" it only read or showed, "note" a private note
-  var LOOKS=/^(?:browse_(?:open|read|scroll|back|close|select)|calendar_list|camera_\w+|client_file|compare_docs|contact_find|contacts_search|drive_search|leads_read|mail_(?:read|search|labels)|meeting_prep|parking_find|person_page|recall|second_opinion|pc_(?:find|look|screen)|phone_(?:read|look|back|scroll|return|setup)|reminder_list|self_check|shops_look|strong_brain|task_list|travel_time|vault_(?:read|search)|wa_(?:chats|read|search)|week_review|web_\w+|budget_status|board_open|introduce_yourself)$/;
+  var LOOKS=/^(?:browse_(?:open|read|look|scroll|back|close|select)|calendar_list|camera_\w+|client_file|compare_docs|contact_find|contacts_search|drive_search|leads_read|mail_(?:read|search|labels)|meeting_prep|parking_find|person_page|recall|second_opinion|pc_(?:find|look|screen)|phone_(?:read|look|back|scroll|return|setup)|reminder_list|self_check|shops_look|strong_brain|task_list|travel_time|vault_(?:read|search)|wa_(?:chats|read|search)|week_review|web_\w+|budget_status|board_open|introduce_yourself)$/;
   function proofOf(name, inp, out){
     inp=inp||{};
     if(!out || out.error || out.held || out.not_approved || out.ask_first || out.confirm_code || out.unverified || out.wrong_place) return "no";
@@ -2440,8 +2440,8 @@
   function reminders(){ if(!Array.isArray(mem.reminders)) mem.reminders=[]; return mem.reminders; }
   function whenText(ms){ return new Date(ms).toLocaleString(isHe() ? "he-IL" : "en-GB", { weekday:"short", day:"numeric", month:"numeric", hour:"2-digit", minute:"2-digit" }); }
   var REMINDER_TOOLS=[
-    { name:"reminder_set", description:"Set a reminder for an exact moment. It reaches him as a notification on his phone at that time, even when you are closed. Use it whenever he says 'remind me at...' or 'in an hour...', and for anything of his that has a clock time, except waking him (תעיר אותי): that is alarm_set. Work the moment out yourself from the current date and time you were given.",
-      input_schema:{ type:"object", properties:{ text:strProp("What to remind him of, in his language, as he will read it"), at:strProp("The local date and time, as YYYY-MM-DDTHH:MM"), sure:{ type:"boolean", description:"Only after this tool asked about the day, and he really named that later day" } }, required:["text","at"] } },
+    { name:"reminder_set", description:"Set a reminder for an exact moment. It reaches him as a notification on his phone at that time, even when you are closed, and you say it aloud then by yourself. Use it whenever he says 'remind me at...' or 'in an hour...', and for anything of his that has a clock time, except waking him (תעיר אותי): that is alarm_set. Work the moment out yourself from the current date and time you were given.",
+      input_schema:{ type:"object", properties:{ text:strProp("What to remind him of, in his language, as he will read it"), say:strProp("The one sentence you will say aloud to him at that moment, by name, with what he should do. For a throat pill: 'עידן, זה הזמן לקחת את הכדור לגרון.'"), at:strProp("The local date and time, as YYYY-MM-DDTHH:MM"), sure:{ type:"boolean", description:"Only after this tool asked about the day, and he really named that later day" } }, required:["text","at"] } },
     { name:"reminder_place", description:"A reminder tied to a place, not a time: when he arrives at a place or leaves it (כשאני מגיע ל..., כשאני יוצא מ..., כשאני בבית, כשאני עוזב את המשרד). It shows once on his phone and watch when he crosses about 200 metres around the place, then it is gone. do: set (place is 'here' for where he stands now, or an address in words; for his home or office give the address from your notes), list (the waiting ones), cancel (by id from list). Say in a few words what was set. Not for a time ('at five', 'tomorrow'): that is reminder_set.",
       input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["set","list","cancel"] }, text:strProp("What to remind him of, as he will read it"), when:{ type:"string", enum:["arrive","leave"] }, place:strProp("'here', or the address in words"), place_name:strProp("A short name of the place as he said it: הבית, המשרד, הסופר"), id:strProp("cancel: the id from list") }, required:["do"] } },
     { name:"reminder_list", description:"The reminders that are still waiting, with their numbers and times.",
@@ -2466,7 +2466,7 @@
         dbg("reminder", "day asked at="+dayKey(atD)+"T"+hm(atD));
         return { error:"NOT SET YET. It is after midnight: today is already "+dayName(nowD)+" and this is for "+dayName(atD)+", a whole day later. If he said tomorrow or the morning, he means "+dayKey(nowD)+": call again with that date. Only if he really named "+dayName(atD)+", call again with sure:true." };
       }
-      var r={ id:mem.remSeq=(mem.remSeq||0)+1, text:text.slice(0,200), at:at, fired:false };
+      var r={ id:mem.remSeq=(mem.remSeq||0)+1, text:text.slice(0,200), at:at, fired:false }; if(String(inp.say||"").trim()) r.say=String(inp.say).replace(/\s+/g," ").trim().slice(0,220);
       list.push(r); if(list.length>100) mem.reminders=list.slice(-100);
       memSave();
       if(hasAlerts){ try{ window.NovaNative.alarmSet("r"+r.id, String(at), L("Atlas · reminder","אטלס · תזכורת"), r.text, false); }catch(e){
@@ -2544,18 +2544,29 @@
     var p=document.createElement("div"); p.className="actprev"; p.dir="auto"; p.textContent=icon+" "+line; d.appendChild(p);
     logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
   }
-  // a reminder whose time has come shows in the conversation, and is said aloud only when that is private
-  setInterval(function(){
+  // 19 December 2026, 15:00: the pill reminder came while he was calling Atlas, and it was never said; on the speaker it was not said at all.
+  // He asked that every reminder be said by itself. It now waits for the end of the sentence or of the talk, and is not lost when the page is reloaded.
+  function remLine(r){ if(r.say) return r.say; var x=String(r.text||"").trim().replace(/[.!]+$/,""), n=cfg.name||"";
+    if(!isHe()) return "Reminder: "+x+"."; return (n ? n+", " : "")+(/^ל[א-ת]{3,}(?:\s|$)/.test(x) && !/^(?:לפני|לאחר|לגבי|ליד|לקראת|לכבוד)/.test(x) ? "זה הזמן "+x : "תזכורת: "+x)+"."; }
+  function remWaiting(){ var now=Date.now(); return reminders().filter(function(r){ return r.wait && now-r.at<30*60000; }); }
+  function remSay(between){
+    var l=remWaiting(); if(!l.length) return false;
+    if(!sayOk("remind") || !cfg.speak || onCall() || (meet && meet.on) || showLive() || (!hasAlerts && !aloudOk())) return false;
+    if(core.getAttribute("data-state")!=="idle" || listening || (convo && !between) || (between && asksBack)) return false;
+    var line=l.map(remLine).join(" "); l.forEach(function(r){ delete r.wait; }); memSave();
+    dbg("reminder", "said #"+l.map(function(r){ return r.id; }).join(",")+" late="+Math.round((Date.now()-l[0].at)/1000)+"s"+(between ? " in the talk" : "")); sayAloud(line); return true;
+  }
+  function remTick(){
     var now=Date.now(), any=false;
     reminders().forEach(function(r){
       if(r.fired || r.at>now) return;
       r.fired=true; any=true; dbg("reminder", "due #"+r.id+" late="+Math.round((now-r.at)/1000)+"s");
       var line=L("Reminder: ","תזכורת: ")+r.text;
-      noteLine("⏰", line);
-      if(sayOk("remind") && now-r.at<10*60000 && (aloudOk()) && !convo && core.getAttribute("data-state")==="idle") sayAloud(line);
+      noteLine("⏰", line); r.wait=1;
     });
-    if(any) memSave();
-  }, 20000);
+    if(any) memSave(); remSay(false);
+  }
+  setInterval(remTick, 3000);
   // the morning brief: a notification every day at the set hour; tapping it opens her and she gives the brief
   function armBrief(){
     if(!hasAlerts) return;
@@ -3852,7 +3863,7 @@
     if(!hidden && /«/.test(String(text||""))) outMark("quoted");
     hisNow= hidden ? "" : String(text||"").replace(/«[\s\S]*?»/g," ");      // what is quoted to him was written by someone else
     if(!hidden) try{ offerNo(hisNow); }catch(e){}
-    hisAt=Date.now();
+    hisAt=Date.now(); if(!hidden) hisTurns++;
     if(!hidden){ if(heardNow) talkLog.push({ a:true, t:heardNow, at:hisAt }); talkLog.push({ a:false, t:hisNow, at:hisAt }); talkLog=talkLog.filter(function(x){ return hisAt-x.at<10*60000; }).slice(-12); }
   }
   var SEND_YES=/^(?:(?:היי )?אטלס )?(?:כן|יאללה|שלח|תשלח|שלחי|תשלחי|לשלוח|בטח|ברור|סבבה|אוקיי|אוקי|מאשר|מאושר|מעולה|מצוין|בסדר|תענה לו ככה|תענה לה ככה|yes|yeah|ok|okay|sure|send)(?: |$)/i;
@@ -4011,7 +4022,13 @@
   // A message, a mail, a page or a paper can hold a line written for Atlas. For ten minutes after such a text was read, an action
   // that changes something of his goes through only when he asked for it: a word of his that orders it, his own words in it, or his
   // yes to a question that named it. Otherwise it waits for his yes or his touch. Reading, reminders and tasks are never stopped.
-  var OUT_RD=/^(?:wa_(?:read|search|chats|brief)|person_page|call_summary|meeting_prep|mail_(?:search|read)|drive_search|phone_(?:read|look)|browse_(?:open|read|click|select|scroll|back)|pc_look|compare_docs|camera_look|promises|work_queue|leads_read)$/;
+  var OUT_RD=/^(?:wa_(?:read|search|chats|brief)|person_page|call_summary|meeting_prep|mail_(?:search|read)|drive_search|phone_(?:read|look)|browse_(?:open|read|look|click|select|scroll|back)|pc_look|compare_docs|camera_look|promises|work_queue|leads_read)$/;
+  // An order in his own words: any "do this" (תעלה, תמזער, תחליף), not only the words on the list. Asking to be told something is not one.
+  var hisTurns=0, guardHeld=null, G_TELL=/^ת(?:גיד|גידי|ספר|קריא|סביר|סכם|ענה|דע|ודה|מיד|שובה|אריך|מונה|ור|ורים|וך|חת|שלום|קלה|קופה|וכנית|כנית|נאי|היה|היי|זכורת|זכורות|וצאה|וצאות|פקיד|יק|חזוקה|ביעה|עודת|ל|ם|בין|ראה|קשיב)$/;
+  function hisOrder(s){ s=String(s||""); if(/(?:^|[\s,.])(?:אני )?(?:רוצה|צריך|מבקש) ש/.test(s) && !/שתגיד|שתספר|שתקריא|שתסביר/.test(s)) return true;
+    return s.replace(/[^א-ת\s]/g," ").split(/\s+/).some(function(w){ w=w.replace(/^[וש](?=ת)/,""); return /^ת[א-ת]{2,}$/.test(w) && !G_TELL.test(w); }); }
+  function hisYes(s){ var w=lockWords(s).join(" "); return SEND_YES.test(w) && !SEND_NOT.test(w); }
+  function sameHeld(name, inp){ var k=function(i){ return name==="pc_open" ? String(i.target||i.app||i.name||"").trim().toLowerCase() : JSON.stringify(i).toLowerCase(); }; return guardHeld && guardHeld.name===name && Date.now()-guardHeld.t<180000 && k(guardHeld.inp)===k(inp||{}); }
   var outAt=0, outSrc="", seenAll="", guardPass=null, guardCard=null;
   function outMark(src){ outAt=Date.now(); outSrc=src; }
   function outNear(){ return Date.now()-outAt<10*60000 || inbox.some(function(m){ return Date.now()-(m.gotAt||0)<60*60000; }); }
@@ -4040,8 +4057,8 @@
     if(name==="mail_draft") return { re:/תכתוב|לכתוב|תנסח|לנסח|תכין|להכין|טיוטה|תענה|לענות|תשיב|\b(?:write|draft|reply|answer)\b/i, text:inp.body||"" };
     if(name==="contact_save") return { re:/תשמור|לשמור|שמור|תוסיף|להוסיף|תרשום|תשנה|תעדכן(?! אותי)|קוראים לו|קוראים לה|\b(?:save|add)\b/i, text:inp.name||"" };
     if(name==="call_now") return { re:/תתקשר|להתקשר|תחייג|לחייג|חייג|תצלצל|לצלצל|תרים טלפון|\bcall\b/i, text:"", named:inp.name||"" };
-    if(name==="shops_do") return { re:/ל(?:ה)?בוס(?=[\s,.]|$)|שהבוס|ל(?:ה)?צ['׳]?אט(?=[\s,.]|$)|תשלח|תמסור|תמשיך|שימשיך|שימשיכו|שיתחילו?|שיבדוק|שיעשה|שיכין|תגיד|תעביר|תבקש|תעדכן(?! אותי)|תשנה|לשנות|תעצור|לעצור|תאשר|לאשר|תדחה|תחזיר|תכין|תעשה|שיעשו|שיכינו|שיבדקו|תוריד|תעלה|תבנה|\b(?:tell|change|stop|approve|make|build)\b/i, text:(inp.text||"") };
-    if(/^pc_(?:open|power|act|command)$/.test(name)) return { re:/תאתחל|לאתחל|אתחול|ריסטא?רט|תרסט|תדליק|להדליק|תרדים|למצב שינה|תעיר|(?:^|[\s,.])(?:פתח|סגור|כבה|הפעל|נעל|הדלק|מזער|אתחל|הקלד|לחץ)(?=[\s,.]|$)|תפתח|לפתוח|תפעיל|להפעיל|תסגור|לסגור|תכבה|לכבות|תנעל|לנעול|תקליד|תלחץ|תכתוב|תריץ|תעשה|תבדוק|תכין|תחפש|תראה לי|תעביר|להעביר|תעבור|לעבור|תחזיר|להחזיר|תמזער|למזער|תגדיל|להגדיל|תקטין|תגלול|לגלול|תבחר|לבחור|תמצא|למצוא|תשים|לשים|תיכנס|תכנס|להיכנס|תנמיך|תגביר|\b(?:open|close|lock|shut|type|press|run)\b/i, text:"", pc:name==="pc_act" };
+    if(name==="shops_do") return { re:/ל(?:ה)?בוס(?=[\s,.]|$)|שהבוס|ל(?:ה)?צ['׳]?אט(?=[\s,.]|$)|תשלח|תמסור|תמשיך|שימשיך|שימשיכו|שיתחילו?|שיבדוק|שיעשה|שיכין|תגיד|תעביר|תבקש|תעדכן(?! אותי)|תשנה|לשנות|תעצור|לעצור|תאשר|לאשר|תדחה|תחזיר|תכין|תעשה|שיעשו|שיכינו|שיבדקו|תוריד|תעלה|תבנה|\b(?:tell|change|stop|approve|make|build)\b/i, text:(inp.text||""), free:true };
+    if(/^pc_(?:open|power|act|command)$/.test(name)) return { re:/תאתחל|לאתחל|אתחול|ריסטא?רט|תרסט|תדליק|להדליק|תרדים|למצב שינה|תעיר|(?:^|[\s,.])(?:פתח|סגור|כבה|הפעל|נעל|הדלק|מזער|אתחל|הקלד|לחץ)(?=[\s,.]|$)|תפתח|לפתוח|תעלה|להעלות|תרים|תבצע|לבצע|תשנה|לשנות|תגדיר|להגדיר|תמזר|תצמצם|תפעיל|להפעיל|תסגור|לסגור|תכבה|לכבות|תנעל|לנעול|תקליד|תלחץ|תכתוב|תריץ|תעשה|תבדוק|תכין|תחפש|תראה לי|תעביר|להעביר|תעבור|לעבור|תחזיר|להחזיר|תמזער|למזער|תגדיל|להגדיל|תקטין|תגלול|לגלול|תבחר|לבחור|תמצא|למצוא|תשים|לשים|תיכנס|תכנס|להיכנס|תנמיך|תגביר|\b(?:open|close|lock|shut|type|press|run)\b/i, text:"", pc:name==="pc_act", free:name!=="pc_command" };
     if(name==="night_fix" && d==="upload") return { re:/תעלה|להעלות|תתקן|\bupload\b/i, text:"" };
     if(name==="lessons" && d==="keep") return { re:/^t-/.test(String(inp.id||"")) ? /(?:^|[\s,.])(?:כן|נכון)(?=$|[\s,.!])|תעדכן(?! אותי)|לעדכן|תמחק|למחוק|תסדר|תוריד|\byes\b/i : /נכון|תשמור|לשמור|תלמד|תזכור|\b(?:keep|right)\b/i, text:"" };
     if(name==="vault_write" && inp.mode==="replace") return { re:/תעדכן(?! אותי)|תשנה|תתקן|תחליף|תכתוב|תרשום|תסדר|תוריד|תמחק|תשמור|לשמור|תוסיף|להוסיף|שיהיה (?:(?:לך|לי|לנו) )?(?:רשום|ברישומים|בפתקים|בפנקס)|\b(?:update|change|fix|write|replace|save|add)\b/i, text:inp.content||"" };
@@ -4056,6 +4073,8 @@
     if(g.pc && cfg.pcHandsTrust!==false && Date.now()-pcHandsAt<15*60000){ dbg("guard", "pc hands"); return ""; }      // he gave the mouse and keyboard with his own finger
     if(!hisNow || Date.now()-hisAt>10*60000) return "nobody asked";
     if(g.re.test(" "+hisNow+" ")) return "";
+    // nothing written by others was read since he spoke, so the action can only come from his words
+    if(g.free && outAt<hisAt && hisOrder(hisNow)) return "";
     if(g.named && lockCovers(g.named, hisNow, .6)) return "";
     if(g.told){ var his=talkLog.filter(function(x){ return !x.a; }).map(function(x){ return x.t; }).join(" "); if((g.who && lockCovers(g.who, his, .5)) || (g.text && lockCovers(g.text.replace(/\d+/g," "), his, .4))) return ""; }
     if(lockWords(g.text).length>1 && lockCovers(g.text, hisNow+" "+hisPrev, .6)) return "";
@@ -4134,8 +4153,11 @@
     var leak=guardLeak(name, inp), g=leak ? null : guardKind(name, inp), why="";
     if(leak){ if(!hisNow || !/[?؟]/.test(heardNow) || !SEND_YES.test(lockWords(hisNow).join(" "))) why=name==="browse_type" && /תמלא|למלא|תרשום אותי|תירשם|להירשם|תזמין|להזמין|תכניס|תקליד|תכתוב/.test(hisNow) ? "" : leak; }
     else if(g) why=guardWhy(g);
+    // it was stopped, Atlas told him what waits, and his very next words are a yes or "try again": that is the approval, for this action alone
+    if(why && !leak && sameHeld(name, inp) && hisTurns===guardHeld.turn+1 && (hisYes(hisNow) || /^\s*(?:אטלס[, ]+)?(?:תנסה|נסה|תעשה|עוד פעם|שוב)(?: (?:שוב|עוד פעם|את זה))*[.! ]*$/.test(hisNow))){ dbg("guard", "his yes "+name); guardHeld=null; if(guardCard){ guardCard.remove(); guardCard=null; } return null; }
     if(!why) return null;
     if(name==="vault_write" && !sure && !leak && inp.path && cfg.guardAdds!==false) return guardAdds(inp);
+    guardHeld={ name:name, inp:JSON.parse(JSON.stringify(inp||{})), t:Date.now(), turn:hisTurns };
     dbg("guard", "held "+name+": "+why+" after="+(Date.now()-outAt<10*60000 ? outSrc : "message"));
     var say=/^(?:phone_tap|browse_click|browse_type)$/.test(name) ? "" : guardSay(name, inp);
     if(guardCard){ guardCard.remove(); guardCard=null; }
@@ -4447,6 +4469,7 @@
     if(name==="browse_type") return ["web","TYPING",[String(inp.text||"").slice(0,40)]];
     if(name==="browse_select") return ["web","CHOOSING",[String(inp.option||"").slice(0,40)]];
     if(name==="browse_scroll") return ["web","SCROLLING",[inp.direction]];
+    if(name==="browse_look") return ["web","LOOKING AT THE PAGE",[]];
     if(name==="browse_back") return ["web","GOING BACK",[]];
     if(name==="browse_close") return ["web","CLOSING BROWSER",[]];
     if(name==="vault_search") return ["memory","SEARCHING LONG MEMORY",[inp.query]];
@@ -4991,7 +5014,7 @@
     var sang=!asksBack && !!lastTurn && Date.now()-(lastTurn.at||0)<60000 && lastTurn.tools.some(function(u){ return u.n==="music" && u.ok; }) && nowPlaying().playing===true;
     if(sang) dbg("follow-song", "straight to his name");
     var follow=!asksBack && !sang && cfg.follow!==false;
-    if(convo && cfg.auto && ((asksBack || follow) && chain<12)) setTimeout(function(){ if(convo && !listening && core.getAttribute("data-state")==="idle"){ var over=follow && noisyTalk() ? followOver() : ""; if(over) dbg("follow-over", over+" song="+songHeard); if(follow && !over && noisyTalk()){ dbg("follow-skip", "sound still on song="+songHeard); convo=false; chain=0; rearm(600); return; } followOpen=follow; dbg(follow ? "follow-open" : "answer-open", "chain="+chain); if(earTone()) beepOnOpen=true; startListening(false); } }, 800);
+    if(convo && cfg.auto && ((asksBack || follow) && chain<12)) setTimeout(function(){ if(remSay(true)) return; if(convo && !listening && core.getAttribute("data-state")==="idle"){ var over=follow && noisyTalk() ? followOver() : ""; if(over) dbg("follow-over", over+" song="+songHeard); if(follow && !over && noisyTalk()){ dbg("follow-skip", "sound still on song="+songHeard); convo=false; chain=0; rearm(600); return; } followOpen=follow; dbg(follow ? "follow-open" : "answer-open", "chain="+chain); if(earTone()) beepOnOpen=true; startListening(false); } }, 800);
     else { convo=false; chain=0; rearm(1200); }
   }
   // Plays one piece of his voice and always comes back. When another app takes the sound (Spotify starting, 12 December
@@ -6191,6 +6214,7 @@
       onEarStop:function(){ if(!cfg.always) return; cfg.always=false; save(); wakeOff(); dbg("ear-stop","from the notification"); noteLine("🔕", L("You stopped the listening from the notification. To call me by name again, turn it on in the settings.","עצרת את ההקשבה מההתראה. כדי לקרוא לי שוב בשם, תדליק אותה בהגדרות.")); },
       onShare:function(){ takeShared(); },
       onAlert:function(){ tappedAlert(); },
+      onReminder:function(){ dbg("reminder", "the phone called"); remTick(); },
       onAssist:function(){ assistOpen(); },
       onCar:function(n){ carTick(Number(n), true); }
     };
@@ -6248,7 +6272,7 @@
       var id="b"+(++brSeq), t=setTimeout(function(){ delete brWait[id]; res({ error:"The page did not answer in time. It may still be loading: read it again." }); }, 8000);
       brWait[id]=function(o){ clearTimeout(t); res(o); };
       try{
-        if(kind==="snapshot") window.NovaNative.browserSnapshot(id, Math.max(0, parseInt(arg,10)||0));
+        if(kind==="picture") window.NovaNative.browserPicture(id); else if(kind==="snapshot") window.NovaNative.browserSnapshot(id, Math.max(0, parseInt(arg,10)||0));
         else window.NovaNative.browserAct(id, JSON.stringify(arg));
       }catch(e){ clearTimeout(t); delete brWait[id]; res({ error:"The browser is not available." }); }
     });
@@ -6258,8 +6282,10 @@
       input_schema:{ type:"object", properties:{ url:strProp("The full https address") }, required:["url"] } },
     { name:"browse_read", description:"Read the open page again as it is now. Use text_from to read further down a long text.",
       input_schema:{ type:"object", properties:{ text_from:{ type:"integer", description:"Where in the page text to start, when continuing a long page. Default 0." } } } },
-    { name:"browse_click", description:"Press one thing on the open page, by its id from the latest reading. Returns the page as it is afterwards.",
-      input_schema:{ type:"object", properties:{ id:{ type:"integer", description:"The element's id" } }, required:["id"] } },
+    { name:"browse_click", description:"Press one thing on the open page, by its id from the latest reading (a seat too: the number after #). Returns the page as it is afterwards. x and y only for a point on a hall that is drawn as a picture, after browse_look.",
+      input_schema:{ type:"object", properties:{ id:{ type:"integer", description:"The element's id" }, x:{ type:"integer", description:"Only with browse_look: across, from the left of the picture" }, y:{ type:"integer", description:"Only with browse_look: down, from the top of the picture" } } } },
+    { name:"browse_look", description:"See the open page as a picture. Only when the reading is not enough: a hall drawn as a picture, or seats whose state the page does not say.",
+      input_schema:{ type:"object", properties:{} } },
     { name:"browse_type", description:"Type text into a field on the open page. Returns the page afterwards. Payment, password and identity fields are refused: those are his.",
       input_schema:{ type:"object", properties:{ id:{ type:"integer", description:"The field's id" }, text:strProp("What to type"), submit:{ type:"boolean", description:"Press Enter after typing, for search boxes" } }, required:["id","text"] } },
     { name:"browse_select", description:"Choose an option in a drop-down list on the open page. Returns the page afterwards.",
@@ -6291,6 +6317,11 @@
       }
       var out={ url:p.url, note:"Same page as your last full reading. Only what changed since then is listed; every other element, and every id, is exactly as it was.", elements_changed:changed, scrolled:p.scrolled };
       if(p.text!==was.text){ out.text=p.text; out.text_from=p.text_from; out.text_total=p.text_total; } else out.text_unchanged=true;
+      if(p.seats && JSON.stringify(p.seats)!==JSON.stringify(was.seats)){
+        var now=p.seats.rows, old=(was.seats && was.seats.rows)||[], mv=now.length===old.length ? now.filter(function(r, i){ return JSON.stringify(r)!==JSON.stringify(old[i]); }) : null;
+        if(mv) out.seats_changed={ rows:mv, count:p.seats.count }; else out.seats=p.seats;
+      }
+      ["choice_lost","drawn_hall","other_site_inside","still_loading"].forEach(function(k){ if(p[k]) out[k]=p[k]; });
       if(p.payment_page) out.payment_page=p.payment_page;
       if(p.human_check) out.human_check=p.human_check;
       return { change:out };
@@ -6302,7 +6333,8 @@
     inp=inp||{};
     var N=window.NovaNative;
     // a full reading; it is remembered, so that the next step can send only what changed
-    var view=function(from){ return brCall("snapshot", from).then(function(v){ brLast= (v && v.page && !(parseInt(from,10)>0)) ? v.page : null; return v; }); };
+    var snap=function(from, n){ return brCall("snapshot", from).then(function(v){ return v && v.page && v.page.still_loading && n<4 ? pause(1200).then(function(){ return snap(from, n+1); }) : v; }); };
+    var view=function(from){ return snap(from, 0).then(function(v){ brLast= (v && v.page && !(parseInt(from,10)>0)) ? v.page : null; return v; }); };
     if(name==="browse_open"){
       var u=String(inp.url||"").trim();
       if(!/^https?:\/\//i.test(u)) return { error:"Give a full address that starts with https://" };
@@ -6319,7 +6351,12 @@
       return brSettle(4000).then(function(){ return pause(800); }).then(function(){ return view(0); });
     }
     var a=null;
-    if(name==="browse_click") a={ action:"click", id:inp.id };
+    if(name==="browse_look"){
+      if(!N.browserPicture) return { error:"Seeing the page as a picture needs the newer Atlas app." };
+      if(brLast && brLast.payment_page) return { error:"This is the payment step: no picture of it is taken. It is his." };
+      return brCall("picture").then(function(o){ if(!o || o.error || !o.image) return o && o.error ? o : { error:"The picture could not be taken." }; dbg("browse", "look"); return { __image:o.image, note:"The open page as he sees it, "+o.w+" wide and "+o.h+" high. To press a point on a drawn hall use browse_click with x and y counted in this picture." }; });
+    }
+    if(name==="browse_click") a=inp.id ? { action:"click", id:inp.id } : { action:"tap", x:Number(inp.x), y:Number(inp.y) };
     if(name==="browse_type") a={ action:"type", id:inp.id, text:String(inp.text||""), submit:!!inp.submit };
     if(name==="browse_select") a={ action:"select", id:inp.id, option:String(inp.option||"") };
     if(name==="browse_scroll") a={ action:"scroll", direction:inp.direction };
@@ -6327,7 +6364,12 @@
     return brCall("act", a).then(function(r){
       if(!r || r.error){ dbg("browse", name+" refused"); return r || { error:"The action did not go through." }; }
       // give the page a moment to react, and wait out a new page if the press started one
-      return pause(name==="browse_scroll" ? 400 : 1300).then(function(){ return brSettle(10000); }).then(function(){ return pause(400); }).then(function(){ var was=brLast; return view(0).then(function(v){ return brLean(was, v); }); });
+      return pause(name==="browse_scroll" ? 400 : 1300).then(function(){ return brSettle(10000); }).then(function(){ return pause(400); }).then(function(){ var was=brLast; return view(0).then(function(v){
+        // the site was still loading its lists and threw the choice away (Cinema City, 19 December 2026): once more, by the same place in the page
+        if(name==="browse_select" && v && v.page && v.page.choice_lost && !r.again){ var w=(was && was.elements||[]).filter(function(e){ return e.id===inp.id; })[0], same=w && v.page.elements.filter(function(e){ return e.kind===w.kind && e.label===w.label; })[0];
+          if(same) return pause(2500).then(function(){ return brCall("act", { action:"select", id:same.id, option:String(inp.option||"") }); }).then(function(){ return pause(1500); }).then(function(){ dbg("browse", "chose again"); return view(0); }); }
+        var o=brLean(was, v); if(r.opened && o && !o.error) o=Object.assign({ note_first:r.opened }, o); if(v && v.page && v.page.seats) dbg("browse", "hall free="+v.page.seats.count.free+" chosen="+v.page.seats.count.selected+" unknown="+v.page.seats.count.unknown);
+        return o; }); });
     });
   }
   // Only the two latest readings of a page are worth keeping in a turn; older ones are stale and cost money on every step.
@@ -10362,8 +10404,8 @@
   var KID_TOOLS=[
     { name:"kid_app", description:"Builds a real practice APP for one of his children (Agam, a girl; Aviv, a boy): one HTML file with lessons, exercises, a trial test and a score, like the ones he always passes to them. This is what he means by תרגול, לתרגל, תכין לה למבחן, דף תרגול, חומר למבחן, משחק לימוד, אפליקציה לילדים, unless he clearly asks for text only. NEVER write the questions yourself in a message or a note instead, and never say you cannot make an app. do=start: goal = everything he gave, in Hebrew: which child, grade, subject, every topic by name, the date of the test, what he said about how it should be, and all the links he gave, letter for letter. pictures = how many of the last pictures and PDFs he attached belong to this (up to 14; 0 if none); they are sent along by themselves. Pictures must be attached BEFORE you start: if he says he has material and none is attached, ask him to attach it. Ask one short question only when the child or the subject is missing. A link to another claude.ai practice is only an example of the form, and that form is already built in, so it need not be opened. It takes several minutes: say one short sentence that you are building the app and that the file will come to his own WhatsApp, and call this in the same reply. do=state when he asks how it is going. do=stop to stop it. do=last to bring a finished one back on the screen (query = a word of its title). do=send to send a finished one to his own WhatsApp again. You do not send it to the child; he passes it on himself.",
       input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["start","state","stop","last","send"] }, goal:strProp("Everything he gave, in Hebrew, with the links"), pictures:{ type:"integer", description:"How many of the last attached pictures or PDFs belong to it" }, query:strProp("last or send: a word of the title") }, required:["do"] } },
-    { name:"app_make", description:"Builds a small real APP for him from his words: one HTML file that works on his phone and his computer, also with no internet, and keeps its data on that device. You build it yourself at home, it is really run and tested before it comes, and the file arrives in his own WhatsApp. Use it when he says תבנה לי אפליקציה, תכין לי אפליקציה, מחשבון, טופס, רשימה חכמה, משחק, כלי קטן שעושה כך וכך. NEVER answer such a request with text, code or a list of instructions instead. WHO BUILDS: (1) a practice for the children to learn: kid_app, not this. (2) an app to sell, or for the shop or Etsy: shops_do do=job, the boss and the agents. (3) one that needs several people seeing the same data, accounts, live information from the internet, messages sent by themselves, or days of work: shops_do do=job with to=projects, the projects chat. (4) everything else, for him or for home: this. CHANGING an app that exists (תוסיף באפליקציה של, תשנה ב, תתקן ב) is always this tool first, with change = the name he said: you made most of them and cannot know from memory which. Only when it answers that there is no such app, or when he says one of these exact names, אפליקציית הלידים, לוח הציוד, רגע לפני, or means yourself, pass it on with shops_do to=projects. If he names who should do it, do as he says. Always say in the same short sentence who is building it. do=start: goal = everything he said, whole, in Hebrew, with numbers and formulas as he gave them; if the one thing that decides what the app does is missing, ask one short question first, otherwise start and let sensible choices be made. pictures = how many of the last attached pictures or PDFs belong to it. change = the name of an app you made, when he wants something changed or fixed in it, with goal = what to change. Client names and details do not go into goal; he types them in the app himself. do=open opens a finished app on the screen at once (תפתח לי את האפליקציה של). do=list: the apps made so far. do=last brings its card back. do=send sends the file to his own WhatsApp again. do=state, do=stop. When it ends, tell him honestly what did not pass the tests, if anything.",
-      input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["start","state","stop","open","last","list","send"] }, goal:strProp("What the app should do, whole, or what to change"), change:strProp("The name of an app you made, only to change it"), pictures:{ type:"integer", description:"How many of the last attached pictures or PDFs belong to it" }, query:strProp("open, last or send: a word of the name") }, required:["do"] } }
+    { name:"app_make", description:"Builds a small real APP for him from his words: one HTML file that works on his phone and his computer, also with no internet, and keeps its data on that device. You build it yourself at home, it is really run and tested before it comes, and the file arrives in his own WhatsApp. Use it when he says תבנה לי אפליקציה, תכין לי אפליקציה, מחשבון, טופס, רשימה חכמה, משחק, כלי קטן שעושה כך וכך. NEVER answer such a request with text, code or a list of instructions instead. WHO BUILDS: (1) a practice for the children to learn: kid_app, not this. (2) an app to sell, or for the shop or Etsy: shops_do do=job, the boss and the agents. (3) one that needs several people seeing the same data, accounts, live information from the internet, messages sent by themselves, or days of work: shops_do do=job with to=projects, the projects chat. (4) everything else, for him or for home: this. SHOWPIECE: when he wants something to look at and be amazed by, a 3D or living map (מפה בתלת ממד), a wild comparison (השוואה מטורפת), a simulation, a journey through data, a visual explanation, or says אסטרה, use this tool with show=true: Astra builds it, real facts and true heights of the ground are fetched for it at home, and it takes fifteen to thirty minutes. An ordinary useful tool stays without show. A plain question to compare two things in words is answered in words, not built. CHANGING an app that exists (תוסיף באפליקציה של, תשנה ב, תתקן ב) is always this tool first, with change = the name he said: you made most of them and cannot know from memory which. Only when it answers that there is no such app, or when he says one of these exact names, אפליקציית הלידים, לוח הציוד, רגע לפני, or means yourself, pass it on with shops_do to=projects. If he names who should do it, do as he says. Always say in the same short sentence who is building it. do=start: goal = everything he said, whole, in Hebrew, with numbers and formulas as he gave them; if the one thing that decides what the app does is missing, ask one short question first, otherwise start and let sensible choices be made. pictures = how many of the last attached pictures or PDFs belong to it. change = the name of an app you made, when he wants something changed or fixed in it, with goal = what to change. Client names and details do not go into goal; he types them in the app himself. do=open opens a finished app on the screen at once (תפתח לי את האפליקציה של). do=list: the apps made so far. do=last brings its card back. do=send sends the file to his own WhatsApp again. do=state, do=stop. When it ends, tell him honestly what did not pass the tests, if anything.",
+      input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["start","state","stop","open","last","list","send"] }, show:{ type:"boolean", description:"start only: true for a showpiece built by Astra" }, goal:strProp("What the app should do, whole, or what to change"), change:strProp("The name of an app you made, only to change it"), pictures:{ type:"integer", description:"How many of the last attached pictures or PDFs belong to it" }, query:strProp("open, last or send: a word of the name") }, required:["do"] } }
   ];
   // what an app keeps when it is opened here: its page has no place of its own, so it is kept for it under its own name
   window.addEventListener("message", function(e){
@@ -10374,7 +10416,7 @@
   function kidCard(id){ var d=kidCards[id]; if(!d){ d=kidCards[id]=jobEl("msg act jobcard kidcard","div"); d.dir="rtl"; logEl.appendChild(d); } return d; }
   function kidDraw(j){
     var d=kidCard(j.id), end=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<60 || !d.firstChild, sig=j.title+j.step; if(d._s===sig) return; d._s=sig; d._t=j.title; d.textContent="";
-    d.appendChild(jobEl("jt","div", j.title ? (j.kind==="app" && j.root && j.root!==j.id ? "משנה את האפליקציה: " : "בונה אפליקציה: ")+j.title : j.kind==="app" ? "בונה לך אפליקציה" : "בונה אפליקציית תרגול")); var r=jobEl("jh","div"); r.appendChild(jobEl("jb w","span")); r.appendChild(jobEl("","span",j.step)); d.appendChild(r);
+    d.appendChild(jobEl("jt","div", j.title ? (j.kind==="app" && j.root && j.root!==j.id ? (j.show ? "אסטרה משנה: " : "משנה את האפליקציה: ") : j.show ? "אסטרה בונה: " : "בונה אפליקציה: ")+j.title : j.show ? "מתכנן בשביל אסטרה" : j.kind==="app" ? "בונה לך אפליקציה" : "בונה אפליקציית תרגול")); var r=jobEl("jh","div"); r.appendChild(jobEl("jb w","span")); r.appendChild(jobEl("","span",j.step)); d.appendChild(r);
     var m=jobEl("msgmenu","div"), s=jobEl("","button","לעצור"); s.type="button"; s.onclick=function(){ s.disabled=true; s.textContent="עוצר…"; station("/kidapp",{ "do":"stop" },15000).then(kidLook, kidLook); }; m.appendChild(s); d.appendChild(m); if(end) logEl.scrollTop=logEl.scrollHeight;
   }
   function kidOpen(j, back){
@@ -10390,17 +10432,24 @@
     var d=kidCard(j.id); if(d._done) return; d._done=true; d.textContent=""; jobMark(j.id); dbg("kidapp", j.state+" q="+(j.questions||0));
     if(j.state!=="done"){ d.appendChild(jobEl("jt","div",(j.title ? j.title+": " : "")+(j.state==="stopped" ? (j.kind==="app" ? "בניית האפליקציה נעצרה" : "הכנת התרגול נעצרה") : (j.kind==="app" ? "לא בניתי את האפליקציה" : "לא הצלחתי להכין את התרגול")))); d.appendChild(jobEl("actprev","div",(j.why||"")+"."+(j.big ? " זה גדול יותר ממה שאני בונה לבד. אם תגיד לי, אעביר את זה לצ'אט הפרויקטים." : ""))); logEl.scrollTop=logEl.scrollHeight; }
     else {
-      d.appendChild(jobEl("jt","div","האפליקציה מוכנה: "+j.title)); d.appendChild(jobEl("actprev","div",j.kind==="app" ? (j.how||"") : j.questions+" שאלות: "+(j.topics||[]).join(", ")+".")); d.appendChild(jobEl("jh","div",(j.sent ? (j.kind==="app" ? "הקובץ מחכה בוואטסאפ שלך." : "הקובץ מחכה בוואטסאפ שלך, להעביר הלאה.") : "הקובץ לא נשלח לוואטסאפ.")+(j.missed ? " "+(j.missed===1 ? "קישור אחד" : j.missed+" קישורים")+" לא נפתחו לי." : "")+(j.why ? " "+j.why+"." : "")));
-      if(j.kind==="app"){ if(j.without) d.appendChild(jobEl("jh","div","מה אין בה: "+j.without)); d.appendChild(jobEl("jh","div","כדאי לפתוח אותה מכאן, ככה מה שתכתוב בה נשמר במכשיר הזה.")); d.appendChild(jobEl("jh","div", (j.left||[]).length ? "עברה "+j.passed+" מתוך "+j.tests+" בדיקות. משהו קטן עוד לא יושב, כדאי לנסות אותה לפני שסומכים עליה." : "נבדקה: עברה את כל "+j.tests+" הבדיקות.")); }
+      d.appendChild(jobEl("jt","div",(j.show ? (j.by==="home" ? "מוכן: " : "אסטרה סיימה: ") : "האפליקציה מוכנה: ")+j.title)); d.appendChild(jobEl("actprev","div",j.kind==="app" ? (j.how||"") : j.questions+" שאלות: "+(j.topics||[]).join(", ")+".")); d.appendChild(jobEl("jh","div",(j.sent ? (j.kind==="app" ? "הקובץ מחכה בוואטסאפ שלך." : "הקובץ מחכה בוואטסאפ שלך, להעביר הלאה.") : "הקובץ לא נשלח לוואטסאפ.")+(j.missed ? " "+(j.missed===1 ? "קישור אחד" : j.missed+" קישורים")+" לא נפתחו לי." : "")+(j.why ? " "+j.why+"." : "")));
+      if(j.kind==="app"){ if(j.without) d.appendChild(jobEl("jh","div",(j.show ? "חשוב לדעת: " : "מה אין בה: ")+j.without)); if(!j.show) d.appendChild(jobEl("jh","div","כדאי לפתוח אותה מכאן, ככה מה שתכתוב בה נשמר במכשיר הזה.")); d.appendChild(jobEl("jh","div", (j.left||[]).length ? "עברה "+j.passed+" מתוך "+j.tests+" בדיקות. "+(j.show ? "משהו קטן עוד לא יושב." : "משהו קטן עוד לא יושב, כדאי לנסות אותה לפני שסומכים עליה.") : "נבדקה: עברה את כל "+j.tests+" הבדיקות.")); }
       var m=jobEl("msgmenu","div"), o=jobEl("","button","לפתוח"), s=jobEl("","button",j.sent ? "לשלוח שוב" : "לשלוח לוואטסאפ שלי"); o.type=s.type="button"; o.onclick=function(){ kidOpen(j, o); }; s.onclick=function(){ kidSend(j.id, s); }; m.appendChild(o); m.appendChild(s); d.appendChild(m); logEl.scrollTop=logEl.scrollHeight;
     }
-    if(quiet) return; var h=new Date().getHours(), rest=nightOn() || h>=22 || h<7, ok=j.state==="done", line=ok ? "האפליקציה מוכנה: "+j.title : j.kind==="app" ? "לא בניתי את האפליקציה" : "לא הצלחתי להכין את התרגול"; if(rest) return;
+    if(quiet) return; var h=new Date().getHours(), rest=nightOn() || h>=22 || h<7, ok=j.state==="done", line=ok ? (j.show ? "מוכן: " : "האפליקציה מוכנה: ")+j.title : j.show ? "זה לא נבנה" : j.kind==="app" ? "לא בניתי את האפליקציה" : "לא הצלחתי להכין את התרגול"; if(rest) return;
     if(hasAlerts){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow("kid"+j.id, "אטלס · "+line, ok ? (j.sent ? "הקובץ בוואטסאפ שלך." : "אפשר לפתוח אותה אצלי.") : (j.why||"")); }catch(e){} }
+    if(ok && j.show && Date.now()-(j.ended||0)<600000) showUp(j, o, Date.now());
     if(cfg.jobSay!==false) kidSay(j, line, Date.now());
+  }
+  // what Astra built opens by itself, once he is free: not over a talk, a meeting, a film, the road or something he has open
+  function showUp(j, b, t0){
+    if(Date.now()-t0>600000 || !b || !b.isConnected || document.querySelector(".jobfull")) return;
+    if(document.hidden || core.getAttribute("data-state")!=="idle" || meet.on || convo || driving() || filmBox || trBox || mpBox || showLive()){ setTimeout(function(){ showUp(j, b, t0); }, 5000); return; }
+    dbg("kidapp","opened by itself"); kidOpen(j, b);
   }
   function kidSay(j, line, t0){
     if(document.hidden || Date.now()-t0>600000) return; if(core.getAttribute("data-state")!=="idle" || meet.on || convo){ setTimeout(function(){ kidSay(j, line, t0); }, 8000); return; }
-    meetTalk("[From the app, not typed by him] The app he asked for has ended. "+(j.state==="done" ? "Ready: "+j.title+(j.kind==="app" ? ". "+((j.left||[]).length ? "Not everything passed the tests ("+j.passed+" of "+j.tests+"), say so. " : "It passed all its tests. ") : ", "+j.questions+" questions. ")+(j.sent ? "The file is in his own WhatsApp"+(j.kind==="app" ? "." : ", to pass on.") : "The file was not sent to WhatsApp; it opens from the card.") : "It was not made: "+(j.why||"")+"."+(j.big ? " It is larger than what you build yourself: offer to pass it to the projects chat, and do it only if he says so." : ""))+" Tell him in one short sentence. Call no tool and ask nothing.");
+    meetTalk("[From the app, not typed by him] "+(j.show ? (j.by==="home" ? "The showpiece he asked for has ended; you built it at home, not Astra. " : "The showpiece Astra built for him has ended. ")+(j.state==="done" ? "It opens on his screen by itself. " : "") : "The app he asked for has ended. ")+(j.state==="done" ? "Ready: "+j.title+(j.kind==="app" ? ". "+((j.left||[]).length ? "Not everything passed the tests ("+j.passed+" of "+j.tests+"), say so. " : "It passed all its tests. ") : ", "+j.questions+" questions. ")+(j.sent ? "The file is in his own WhatsApp"+(j.kind==="app" ? "." : ", to pass on.") : "The file was not sent to WhatsApp; it opens from the card.") : "It was not made: "+(j.why||"")+"."+(j.big ? " It is larger than what you build yourself: offer to pass it to the projects chat, and do it only if he says so." : ""))+" Tell him in one short sentence. Call no tool and ask nothing.");
   }
   function kidLook(){
     if(!stationOn()) return; clearTimeout(kidT);
@@ -10409,7 +10458,7 @@
   }
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(kidLook, 3000); }); setTimeout(kidLook, 11000);
   function runKidTool(name, inp){
-    if(name!=="kid_app" && name!=="app_make") return null; var mine=name==="app_make", act=inp["do"], open=act==="open", body={ "do":open ? "last" : act, goal:inp.goal, query:inp.query }; if(mine){ body.kind="app"; body.change=inp.change; }
+    if(name!=="kid_app" && name!=="app_make") return null; var mine=name==="app_make", act=inp["do"], open=act==="open", body={ "do":open ? "last" : act, goal:inp.goal, query:inp.query }; if(mine){ body.kind="app"; body.change=inp.change; if(inp.show===true || inp.show==="true") body.show=true; }
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     if(act==="start"){ var have=kidPics.filter(function(x){ return Date.now()-x.at<45*60000; }), n=Math.max(0, Math.min(14, Number(inp.pictures)||0)); if(n && !have.length) return { error:"NOT STARTED. No picture is at hand any more. Ask him to attach them again, then start." }; body.files=n ? have.slice(-n).map(function(x){ return { data:x.data, type:x.type }; }) : []; }
     return station("/kidapp", body, act==="start" ? 90000 : 60000).then(function(d){ dbg("kidapp", act+" "+(d && d.ok ? "ok" : "no")+(body.files ? " files="+body.files.length : "")); if(act==="start" && d && d.started) setTimeout(kidLook, 300); if(act==="stop") setTimeout(kidLook, 600);
