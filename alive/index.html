@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v316" />
+<meta name="jervis-build" content="v317" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4819,7 +4819,7 @@
       // cut himself off and wrote down what he had just said. So that voice is not listened over; a touch on the core stops it.
       // The voice made at home did the same (4 December: "atlas" heard in his own speech, five times in one minute), so it is not listened over either.
       var cutOk=elUse() && !hUse();
-      var talkOk=nativeWake && cfg.always && convo && cfg.talkCut!==false && window.NovaNative && window.NovaNative.wakeStartTalk && !onCall();
+      var talkOk=nativeWake && cfg.always && (convo || readingOn()) && cfg.talkCut!==false && window.NovaNative && window.NovaNative.wakeStartTalk && !onCall();
       if(talkOk){
         try{ if(window.NovaNative.wakeStartTalk(cfg.cutEcho!==false)){ waking=true; wakeCut=true; talkOn=true; dbg("talk-cut","open"); } }catch(e){}
       }
@@ -4982,7 +4982,7 @@
     return hit/his.length>=0.8;
   }
   function afterSpeak(){
-    spokeEndAt=Date.now();
+    spokeEndAt=Date.now(); reading=null;
     setState("idle","TAP THE CORE TO SPEAK");
     spokeAt=Date.now();
     // He asked for this on 11 December 2026: saying the name before every sentence is tiresome. After any spoken reply in a
@@ -5065,14 +5065,19 @@
     return new Audio(url);
   }
   var voicingNow="", cutPoint=null;
+  var reading=null;                         // a boss's answer being read aloud: { text, at }
+  function readingOn(){ return !!reading && cfg.bossCut!==false && Date.now()-reading.at<10*60000; }
   // the rest of Atlas's last answer, from the sentence he was saying when the talk cut him off
   function cutRest(){
     if(cutPoint && cutPoint.seq!==askSeq) cutPoint=null;
     var c=cutPoint; cutPoint=null;
     if(!c || cfg.cutResume===false || Date.now()-c.at>40000 || !c.piece) return "";
     var last=""; for(var k=history.length-1;k>=0;k--){ if(history[k].role==="assistant" && typeof history[k].content==="string"){ last=history[k].content; break; } }
+    if(c.read) last=c.read;
     var key=String(c.piece).replace(/\s+/g," ").trim().slice(0,40); if(!key) return "";
     var flat=last.replace(/\s+/g," "), at=flat.indexOf(key);
+    if(at<0 && c.read && typeof sayFix==="function"){ flat=sayFix(clean(last)).replace(/\s+/g," "); at=flat.indexOf(key); }
+    if(at>=0 && c.read) reading={ text:c.read, at:Date.now() };      // the rest of a reading can be cut in on too
     return at<0 ? "" : flat.slice(at).trim();
   }
   function playPiece(a, next){
@@ -6411,7 +6416,8 @@
     if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
       var heardWhat=""; try{ if(wasCut) heardWhat=String(window.NovaNative.wakeHeard()||"").slice(0,160); }catch(e){}
       dbg("barge-in", heardWhat);
-      if(/^talk /.test(heardWhat)){ dbg("talk-cut", "stopped Atlas: "+heardWhat); cutPoint={ piece:voicingNow, at:Date.now(), seq:askSeq }; } else cutPoint=null;
+      if(/^talk /.test(heardWhat)){ dbg("talk-cut", "stopped Atlas: "+heardWhat); cutPoint={ piece:voicingNow, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "" }; } else cutPoint=null;
+      reading=null;
       stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK");
       convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true;
       setTimeout(function(){ startListening(false); }, 150);
@@ -7061,7 +7067,7 @@
       return station("/boss/voice", { take:true }, 15000).then(function(){
         var x=d.items[d.items.length-1], a=String(x.answer||"").replace(/\s+/g," ").trim();
         var line="הבוס של "+(x.who||"החנות")+" סיים. "+a+(d.items.length>1 ? " ויש עוד "+(d.items.length-1)+" בוואטסאפ." : "");
-        dbg("boss-voice","said n="+d.items.length+" chars="+line.length); noteLine("📋", line); sayAloud(line);
+        dbg("boss-voice","said n="+d.items.length+" chars="+line.length); noteLine("📋", line); reading={ text:line, at:Date.now() }; sayAloud(line);
       });
     }).then(free, free);
   }
