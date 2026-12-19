@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v315" />
+<meta name="jervis-build" content="v316" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -9002,11 +9002,17 @@
   // The app reads and writes the phone's own calendar, the one that already syncs with Google.
   var hasCal=inApp && !!window.NovaNative.calendarEvents;
   function calAllowed(){ try{ return hasCal && window.NovaNative.calendarAllowed(); }catch(e){ return false; } }
-  function calRead(from, to){ try{ return JSON.parse(window.NovaNative.calendarEvents(String(Math.round(from)), String(Math.round(to)))).filter(function(e){ return !notHisHoliday(e); }); }catch(e){ return []; } }
+  // Jewish days that the phone's holiday calendars write in English
+  var HEB_DAYS=[[/asara[h]? b.?tevet|tenth of tevet/i,"עשרה בטבת"],[/tu bi?shvat/i,"ט״ו בשבט"],[/ta.?anit esther|fast of esther/i,"תענית אסתר"],[/shushan purim/i,"שושן פורים"],[/erev purim/i,"ערב פורים"],[/^purim/i,"פורים"],[/erev pesach|erev passover/i,"ערב פסח"],[/pesach|passover/i,"פסח"],[/yom hashoah|holocaust/i,"יום השואה"],[/yom hazikaron|memorial day/i,"יום הזיכרון"],[/yom ha.?atzma.?ut|independence day/i,"יום העצמאות"],[/lag b.?omer/i,"ל״ג בעומר"],[/yom yerushalayim|jerusalem day/i,"יום ירושלים"],[/erev shavuot/i,"ערב שבועות"],[/shavuot/i,"שבועות"],[/tzom tammuz|17(th)? of tamuz|tammuz/i,"צום י״ז בתמוז"],[/erev tish.?a b.?av/i,"ערב תשעה באב"],[/tish.?a b.?av/i,"תשעה באב"],[/tu b.?av/i,"ט״ו באב"],[/erev rosh hashana/i,"ערב ראש השנה"],[/rosh hashana/i,"ראש השנה"],[/tzom gedaliah|fast of gedaliah/i,"צום גדליה"],[/erev yom kippur/i,"ערב יום כיפור"],[/yom kippur/i,"יום כיפור"],[/erev sukkot/i,"ערב סוכות"],[/simchat torah|shmini atzeret/i,"שמחת תורה"],[/sukkot/i,"סוכות"],[/chanukah|hanukkah/i,"חנוכה"],[/rosh chodesh/i,"ראש חודש"]];
+  function hebDay(e){ if(!e || !e.allDay) return e; var tt=String(e.title||""); if(/[\u0590-\u05FF]/.test(tt)) return e; for(var i=0;i<HEB_DAYS.length;i++) if(HEB_DAYS[i][0].test(tt)){ var m=/(\d+)(st|nd|rd|th)? (candle|night|day)/i.exec(tt); e.title=HEB_DAYS[i][1]+(m && /chanukah|hanukkah/i.test(tt) ? " "+m[1] : ""); break; } return e; }
+  function calRead(from, to){ try{ var seen={}; return JSON.parse(window.NovaNative.calendarEvents(String(Math.round(from)), String(Math.round(to)))).filter(function(e){ return !notHisHoliday(e); }).map(hebDay).filter(function(e){
+      if(!e.allDay) return true; var k=String(e.title||"").trim().toLowerCase()+"|"+new Date(e.begin).toDateString(); if(seen[k]) return false; seen[k]=1; return true; }); }catch(e){ return []; } }
   // a holiday of another faith or of the world's calendar: he is a Jewish Israeli, Israel's own and the Jewish holidays stay
   function notHisHoliday(e){
     if(!e || !e.allDay) return false;
     var t=String(e.title||""), c=String(e.calendar||"");
+    // the title first: a calendar named for Israel's holidays also lists Christmas (19.12)
+    if(/christmas|boxing day|catholic|protestant|orthodox christian|easter|new year'?s (eve|day)|ramadan|eid\b|diwali/i.test(t)) return true;
     if(/jewish|israel|יהוד|ישראל|חנוכה|פורים|פסח(?!א)|שבועות|סוכות|ראש השנה(?! האזרחי)|יום כיפור|ט"ו|ל"ג|תשעה באב|hanukkah|chanukah|purim|passover|pesach|shavuot|sukkot|rosh hashana|yom kippur|tu b|lag b|tisha|simchat|independence|memorial|holocaust/i.test(t+" "+c)) return false;
     if(/christian|catholic|protestant|orthodox|islam|muslim|hindu|buddh|chinese|christmas|holidays in (?!israel)/i.test(c)) return true;
     return /christmas|boxing day|new year'?s|easter|good friday|holy (thursday|saturday)|palm sunday|lent\b|ash wednesday|epiphany|pentecost|whit|ascension|assumption|all saints|all souls|corpus christi|thanksgiving|halloween|valentine|st\.? ?patrick|carnival|mardi gras|kwanzaa|ramadan|eid\b|mawlid|isra|diwali|holi\b|vesak|lunar new year|chinese new year|orthodox|catholic|protestant|חג המולד|סילבסטר|ראש השנה האזרחי|פסחא|רמדאן|עיד אל/i.test(t);
