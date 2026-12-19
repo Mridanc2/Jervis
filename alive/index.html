@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v311" />
+<meta name="jervis-build" content="v312" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4966,7 +4966,19 @@
   var stuck=0, woke=false, beepOnOpen=false, convo=false, heard="", silent=0, chain=0, asksBack=false, lastSpoken="", spokeAt=0, followOpen=false;
   // on the road and over a song he does not look at the screen: a short sound when the microphone opens, a lower one when it closes unused
   function earTone(){ if(cfg.earTone===false) return false; try{ return driving() || overSound || (!!window.NovaNative && window.NovaNative.musicPlaying && window.NovaNative.musicPlaying()===true); }catch(e){ return driving(); } }
+  var spokeEndAt=0;
+  // what was heard is Atlas's own last words coming back to the microphone
+  function selfEcho(f){
+    if(cfg.selfEcho===false || !spokeEndAt || Date.now()-spokeEndAt>6000) return false;
+    var norm=function(s){ return String(s||"").replace(/[^\u0590-\u05FFa-zA-Z0-9 ]+/g," ").replace(/\s+/g," ").trim().toLowerCase(); };
+    var his=norm(f).split(" ").filter(Boolean); if(his.length<3) return false;
+    var last=""; for(var k=history.length-1;k>=0;k--){ if(history[k].role==="assistant" && typeof history[k].content==="string"){ last=history[k].content; break; } }
+    var tail=norm(last).split(" ").slice(-25); if(!tail.length) return false;
+    var hit=his.filter(function(w){ return tail.indexOf(w)>=0; }).length;
+    return hit/his.length>=0.8;
+  }
   function afterSpeak(){
+    spokeEndAt=Date.now();
     setState("idle","TAP THE CORE TO SPEAK");
     spokeAt=Date.now();
     // He asked for this on 11 December 2026: saying the name before every sentence is tiresome. After any spoken reply in a
@@ -6703,6 +6715,7 @@
       setTimeout(function(){ if(!listening && !starting && core.getAttribute("data-state")==="idle") startListening(false); }, 150);
       return;
     }
+    if(selfEcho(f)){ dbg("self-echo", "words="+f.split(/\s+/).length+" dropped"); heard=""; inputEl.value=""; endListening(); return; }
     silent=0; quickFails=0; inputEl.value=""; heSaid=f; cutPoint=null; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false)+" breath="+Math.round(breath));
     // the quiet comparison: the same sound goes to the hearing model on his own computer, with what the phone understood
     var gate=nameGate && !named && cfg.nameCheck!==false && stationOn() && window.NovaNative && window.NovaNative.earsCheck;
