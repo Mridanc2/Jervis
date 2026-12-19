@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v313" />
+<meta name="jervis-build" content="v314" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -5020,7 +5020,9 @@
     blob.arrayBuffer().then(function(buf){
       var oc=new AC(1, 2, 16000);
       return new Promise(function(res, rej){ var p=oc.decodeAudioData(buf, res, rej); if(p && p.then) p.then(res, rej); });
-    }).then(function(ab){ var e=voiceMeasure(ab.getChannelData(0), ab.sampleRate), w=e && cfg.coreBands!==false ? voiceBands(ab.getChannelData(0), ab.sampleRate) : null; if(e && elAudio===a) { voiceEnv={ a:a, env:e, two:w }; if(w && Date.now()-(voiceBands.at||0)>20000){ voiceBands.at=Date.now(); var pc=function(l){ return Math.round(100*l.filter(function(x){ return x>.35; }).length/l.length); }; dbg("core-feel","low="+pc(w.lo)+" high="+pc(w.hi)); } } }).catch(function(){});
+    }).then(function(ab){ var e=voiceMeasure(ab.getChannelData(0), ab.sampleRate);
+      if(e && a && a.id && /^nv/.test(a.id) && window.NovaNative && window.NovaNative.voiceEnv) try{ window.NovaNative.voiceEnv(a.id, e.map(function(x){ return Math.round(x*100); }).join(","), Math.round(VSTEP*1000)); }catch(_){}
+      var w=e && cfg.coreBands!==false ? voiceBands(ab.getChannelData(0), ab.sampleRate) : null; if(e && elAudio===a) { voiceEnv={ a:a, env:e, two:w }; if(w && Date.now()-(voiceBands.at||0)>20000){ voiceBands.at=Date.now(); var pc=function(l){ return Math.round(100*l.filter(function(x){ return x>.35; }).length/l.length); }; dbg("core-feel","low="+pc(w.lo)+" high="+pc(w.hi)); } } }).catch(function(){});
     }catch(e){}
   }
   // low and high of the sound that is playing this moment, or null
