@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v318" />
+<meta name="jervis-build" content="v319" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -6557,6 +6557,11 @@
       var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
       if(!heard.trim()) breath=0;
       if(t.trim()!==heard.trim()){ var nowW=performance.now(); if(heard.trim() && wordAt) breath=Math.max(breath, nowW-wordAt); wordAt=nowW; }
+      var lastPart=e.results[e.results.length-1].isFinal;
+      if(numWait){                                        // the phone was asked to finish: only its finished text ends the wait
+        if(!lastPart){ if(numDigits(t)>=numDigits(heard)) heard=t; return; }
+        dbg("number", "part="+numDigits(numWait.was)+" done="+numDigits(t)+" ms="+(Date.now()-numWait.at)); if(numDigits(t)<numDigits(heard)) t=heard; numWait=null; clearTimeout(quietT);
+      }
       heard=t; clearTimeout(waitT);
       // "Atlas, wake up" is acted on the moment it is heard, not after the pause that ends a sentence: with the screen
       // off that pause could not be timed, and his screen never came up.
@@ -6574,7 +6579,7 @@
       if(e.results[e.results.length-1].isFinal){ sendHeard(); return; }
       if(passive && t.length>220 && !WAKE.test(t)){ closeMic(); return; }   // long background chatter without his name: drop it
       // With music or noise around, the phone never decides you have finished. So: no new words for a moment = send.
-      quietT=setTimeout(function(){ if(listening && heard.trim()) sendHeard(); }, endPause(t, inFlow()));
+      numExt=0; quietT=setTimeout(function(){ if(listening && heard.trim() && !numFinish()) sendHeard(); }, endPause(t, inFlow()));
     };
   }
   // How long without a new word means he has finished. One pause for everything was wrong both ways: "תכבה את המוזיקה" is
@@ -6585,6 +6590,21 @@
   // an identity number or the like has begun and is still short of its length. Hours, sums and dates are left alone.
   var DIGIT_WORD=/^(?:אפס|אחת|אחד|שתיים|שתים|שניים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע)$/;
   var NUMBER_OF=/(?:^|[\s"])[והלב]{0,2}(?:מספר|טלפון|פלאפון|נייד|זהות|ת"ז|תז|פוליסה)(?=\s|$)/;
+  var numWait=null, numExt=0;
+  function numDigits(s){ return (String(s||"").match(/\d/g)||[]).length+String(s||"").split(/\s+/).filter(function(x){ return DIGIT_WORD.test(x.replace(/[.,]/g,"")); }).length; }
+  // The pause is over and the sentence ends in a long number: the phone is asked for its finished text before anything is sent.
+  // While he is still talking (the text of digits comes late), the pause goes on, up to three seconds more.
+  function numLoud(){ try{ return Number(window.NovaNative.micLevel())>=0.35; }catch(e){ return false; } }
+  function numFinish(){
+    if(cfg.numFinish===false || passive || !rec || !rec.stop) return false;
+    var s=String(heard).replace(/\s+/g," ").trim(), open=numberOpen(s), tail=/(?:\d[\d\- ]*)$/.exec(s.replace(/[.,!?]+$/,""));
+    if(!open && !(tail && tail[0].replace(/\D/g,"").length>=5)) return false;
+    if(open && numExt<4 && numLoud()){ numExt++; quietT=setTimeout(function(){ if(listening && heard.trim() && !numFinish()) sendHeard(); }, 750); return true; }
+    numWait={ was:s, at:Date.now() };
+    quietT=setTimeout(function(){ if(!numWait) return; dbg("number", "part="+numDigits(numWait.was)+" done=none"); numWait=null; if(listening && heard.trim()) sendHeard(); }, 1800);
+    try{ rec.stop(); }catch(e){}
+    return true;
+  }
   function numberOpen(s){
     var w=s.replace(/[.,!?]+$/,"").split(" "), i=w.length, digits="", words=0;
     while(i>0){
@@ -6638,7 +6658,7 @@
   }
   function closeMic(){
     flowUntil=0;
-    clearTimeout(quietT); heard="";
+    clearTimeout(quietT); heard=""; numWait=null;
     if(rec && (listening || starting)){ dbg("close-mic"); starting=false; clearTimeout(startT); try{ rec.abort(); }catch(e){} }
   }
   // Her own voice, coming back through the microphone: most of the words just heard are words she just said.
@@ -6696,7 +6716,7 @@
   var nameSure=false;          // the hearing at home confirmed his name before this conversation opened
   function heardTooLittle(said, phone){ var a=said.split(/\s+/).length, b=String(phone).trim().split(/\s+/).length; return nameSure && b>=3 && a*2<=b; }
   function sendHeard(){
-    var f=heard.trim(); heard=""; clearTimeout(quietT);
+    var f=heard.trim(); heard=""; numWait=null; clearTimeout(quietT);
     if(!f) return;
     if(isEcho(f)){ dbg("dropped-as-echo"); return; }   // she heard herself: nothing is sent
     askWord=wordAt; wordAt=0;
