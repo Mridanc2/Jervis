@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v314" />
+<meta name="jervis-build" content="v315" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -5053,6 +5053,7 @@
   NativeVoice.prototype.pause=function(){ this.paused=true; clearInterval(this._t); try{ window.NovaNative.voiceStop(this.id); }catch(e){} delete nvMap[this.id]; };
   function nvEv(id, ev){
     if(/^mode/.test(ev)){ dbg("voice-native", "media after "+ev); return; }
+    if(/^swap/.test(ev)){ dbg("voice-native", "to call sound: "+ev); return; }
     var me=nvMap[id]; if(!me) return;
     if(ev==="playing"){ me.paused=false; if(me.onplaying) try{ me.onplaying(); }catch(e){} return; }
     me.paused=true; clearInterval(me._t); delete nvMap[id]; if(ev==="error") dbg("voice-native","error");
