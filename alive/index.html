@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v312" />
+<meta name="jervis-build" content="v313" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -736,6 +736,10 @@
       <div class="toggle">
         <span>לענות בקול</span>
         <label class="switch"><input type="checkbox" id="cfgSpeak" checked /><span class="slider"></span></label>
+      </div>
+      <div class="toggle">
+        <span>קול נקי בזמן שיחה (ניסיון). כבוי: הקול של שיחת טלפון, שעובד בטוח לקטיעה</span>
+        <label class="switch"><input type="checkbox" id="cfgCleanVoice" checked /><span class="slider"></span></label>
       </div>
       <div class="toggle">
         <span>להשתמש בקול בתשלום (ElevenLabs)</span>
@@ -5038,7 +5042,7 @@
     var me=this; if(me._started) return Promise.resolve(); me._started=true;
     return new Promise(function(res, rej){
       var r=new FileReader(); r.onerror=function(){ rej(new Error("read")); };
-      r.onload=function(){ var b=String(r.result||"").split(",")[1]||""; var ok=false; try{ ok=!!window.NovaNative.voicePlay(me.id, b); }catch(e){}
+      r.onload=function(){ var b=String(r.result||"").split(",")[1]||""; var ok=false; try{ if(window.NovaNative.voiceMedia) window.NovaNative.voiceMedia(cfg.cleanVoice!==false); ok=!!window.NovaNative.voicePlay(me.id, b); }catch(e){}
         if(!ok){ dbg("voice-native","refused"); rej(new Error("native")); return; }
         me._t=setInterval(function(){ var p=-1; try{ p=window.NovaNative.voicePos(me.id); }catch(e){} if(p>=0) me.currentTime=p/1000; }, 150); res(); };
       r.readAsDataURL(me._blob);
@@ -5046,6 +5050,7 @@
   };
   NativeVoice.prototype.pause=function(){ this.paused=true; clearInterval(this._t); try{ window.NovaNative.voiceStop(this.id); }catch(e){} delete nvMap[this.id]; };
   function nvEv(id, ev){
+    if(/^mode/.test(ev)){ dbg("voice-native", "media after "+ev); return; }
     var me=nvMap[id]; if(!me) return;
     if(ev==="playing"){ me.paused=false; if(me.onplaying) try{ me.onplaying(); }catch(e){} return; }
     me.paused=true; clearInterval(me._t); delete nvMap[id]; if(ev==="error") dbg("voice-native","error");
@@ -10828,6 +10833,7 @@
     try{ $("#cfgAdv").open=!stationOn(); }catch(e){}      // the keys stay folded away while everything is connected
     $("#cfgKey").value=cfg.apiKey; $("#cfgModel").value=cfg.model; $("#cfgLang").value=cfg.lang;
     $("#cfgName").value=cfg.name; $("#cfgSpeak").checked=cfg.speak; $("#cfgAuto").checked=cfg.auto; $("#cfgAlways").checked=cfg.always; $("#cfgEarSign").checked=cfg.earSign!==false; $("#rowEarSign").hidden=!(window.NovaNative && window.NovaNative.earSign); $("#cfgDriveAuto").checked=cfg.driveAuto!==false; $("#rowDriveAuto").hidden=!(window.NovaNative && window.NovaNative.carState); assistRow(); $("#cfgReadMsgs").checked=cfg.readMsgs; $("#cfgReadGroups").checked=cfg.readGroups; $("#cfgSpeakerRead").checked=cfg.speakerRead; $("#cfgAutoTasks").checked=cfg.autoTasks;
+    try{ $("#cfgCleanVoice").checked=cfg.cleanVoice!==false; }catch(e){}
     $("#cfgBrainKey").value=cfg.brainToken; $("#brainInfo").textContent= cloudOn() ? L("Connected.","מחובר.") : L("Not connected.","לא מחובר."); $("#cfgPair").value=""; $("#pairInfo").textContent= stationOn() ? (vaultUp ? L("Paired and reachable.","מחובר, והמחשב בבית עונה.") : L("Paired, but the computer is not answering right now.","מחובר, אבל המחשב בבית לא עונה כרגע."))+L(" Paste a new code to change it, or type OFF to unpair."," קוד חדש יחליף את החיבור, והמילה OFF תנתק.") : L("Not paired.","לא מחובר."); $("#cfgElKey").value=cfg.elKey; $("#cfgElVoice").value=cfg.elVoice; $("#cfgElOn").checked=cfg.elOn;
     try{ var bs=backupSpend(); $("#cfgBackup").value=cfg.backupKey||""; $("#backupInfo").textContent= !cfg.backupKey ? "לא מוגדר." : "היום "+bs.nis.toFixed(1)+" ₪ מתוך "+backupCap()+", החודש "+bs.mnis.toFixed(1)+" ₪ מתוך "+backupMonth()+" (הערכה)."; }catch(e){}
     $("#cfgGKey").value=cfg.gKey||""; $("#cfgGVoice").value=cfg.gVoice||"Charon";
@@ -10889,7 +10895,7 @@
     cfg.brainToken=$("#cfgBrainKey").value.trim(); var pc=$("#cfgPair").value.trim(); if(/^off$/i.test(pc)){ cfg.stationUrl=""; cfg.stationToken=""; } else if(pc) pairStation(pc).then(function(ok){
       if(!ok){ addMsg("error",L("That pairing code is wrong, used or expired.","קוד הצימוד שגוי, כבר נוצל או שפג תוקפו.")); return; }
       vaultRefresh().then(function(){ addMsg("jervis", vaultUp ? L("Paired. My long memory is connected.","צומדתי. הזיכרון הארוך שלי מחובר.") : L("Paired, but the home computer is not answering right now.","צומדתי, אבל המחשב בבית לא עונה כרגע.")); });
-    }); else vaultRefresh(); cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked;
+    }); else vaultRefresh(); cfg.elKey=$("#cfgElKey").value.trim(); cfg.elVoice=$("#cfgElVoice").value.trim(); cfg.elOn=$("#cfgElOn").checked; try{ cfg.cleanVoice=$("#cfgCleanVoice").checked; }catch(e){}
     cfg.backupKey=$("#cfgBackup").value.trim();
     cfg.gKey=$("#cfgGKey").value.trim(); cfg.gVoice=$("#cfgGVoice").value||"Charon"; gDown=0;
     try{ cfg.pVoice=$("#cfgPVoice").value||""; pVoiceSet(cfg.pVoice); }catch(e){}
