@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v310" />
+<meta name="jervis-build" content="v311" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -5044,6 +5044,17 @@
     if(talkOn && cfg.nativeVoice!==false && N && N.voicePlay && N.voiceNativeOk && N.voiceNativeOk() && window.NovaBridge){ window.NovaBridge.voiceEv=nvEv; if(!voiceAudio.said){ voiceAudio.said=1; dbg("voice-native","on"); } return new NativeVoice(url, blob); }
     return new Audio(url);
   }
+  var voicingNow="", cutPoint=null;
+  // the rest of Atlas's last answer, from the sentence he was saying when the talk cut him off
+  function cutRest(){
+    if(cutPoint && cutPoint.seq!==askSeq) cutPoint=null;
+    var c=cutPoint; cutPoint=null;
+    if(!c || cfg.cutResume===false || Date.now()-c.at>40000 || !c.piece) return "";
+    var last=""; for(var k=history.length-1;k>=0;k--){ if(history[k].role==="assistant" && typeof history[k].content==="string"){ last=history[k].content; break; } }
+    var key=String(c.piece).replace(/\s+/g," ").trim().slice(0,40); if(!key) return "";
+    var flat=last.replace(/\s+/g," "), at=flat.indexOf(key);
+    return at<0 ? "" : flat.slice(at).trim();
+  }
   function playPiece(a, next){
     var over=false, last=0, still=0, iv=null;
     var fin=function(){ if(over) return; over=true; clearInterval(iv); next(); };
@@ -5076,6 +5087,7 @@
       var play=function(i){
         if(run!==speakRun) return;
         if(i>=chunks.length){ afterSpeak(); return; }
+        voicingNow=chunks[i];
         job(i+1);
         job(i).then(function(blob){
           if(run!==speakRun) return;
@@ -5416,7 +5428,7 @@
       if(i>=chunks.length){ if(ended) afterSpeak(); return; }
       busy=true; setState("speaking","SPEAKING");
       if(!useEL){ markAudio(); try{ introCue(chunks[i]); }catch(e){} sayBrowser(chunks[i], function(){ if(run===speakRun) done(); }); return; }
-      var cueText=chunks[i];
+      var cueText=chunks[i]; voicingNow=cueText;
       job(i+1);
       job(i).then(function(blob){
         if(run!==speakRun) return;
@@ -6379,7 +6391,7 @@
     if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
       var heardWhat=""; try{ if(wasCut) heardWhat=String(window.NovaNative.wakeHeard()||"").slice(0,160); }catch(e){}
       dbg("barge-in", heardWhat);
-      if(/^talk /.test(heardWhat)) dbg("talk-cut", "stopped Atlas: "+heardWhat);
+      if(/^talk /.test(heardWhat)){ dbg("talk-cut", "stopped Atlas: "+heardWhat); cutPoint={ piece:voicingNow, at:Date.now(), seq:askSeq }; } else cutPoint=null;
       stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK");
       convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true;
       setTimeout(function(){ startListening(false); }, 150);
@@ -6457,7 +6469,10 @@
       waitT=setTimeout(function(){
         if(!listening || passive || heard.trim() || core.getAttribute("data-state")!=="listening") return;
         if(showOn() && !showFinale){ dbg("intro", "no name came"); endListening(); showGoOn("Nobody said a name"); return; }
-        dbg("nothing-said"); falseWake("silence"); endListening();
+        dbg("nothing-said");
+        var rest=cutRest();
+        if(rest){ dbg("talk-cut", "nothing said, goes on words="+rest.split(" ").length); endListening(); voiceSaid={ seq:-1, at:0, keys:[] }; speak(rest); return; }
+        falseWake("silence"); endListening();
       }, showOn() && !showFinale ? 15000 : (wokeAt && Date.now()-wokeAt<4000) ? 8000 : (followOpen ? Math.max(3, Math.min(20, cfg.followSec||8))*1000 : 5000));
       followOpen=false;      // after his name he gets time to start; after a question of Atlas's own, less, so the room is not listened to for long
     };
@@ -6688,7 +6703,7 @@
       setTimeout(function(){ if(!listening && !starting && core.getAttribute("data-state")==="idle") startListening(false); }, 150);
       return;
     }
-    silent=0; quickFails=0; inputEl.value=""; heSaid=f; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false)+" breath="+Math.round(breath));
+    silent=0; quickFails=0; inputEl.value=""; heSaid=f; cutPoint=null; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false)+" breath="+Math.round(breath));
     // the quiet comparison: the same sound goes to the hearing model on his own computer, with what the phone understood
     var gate=nameGate && !named && cfg.nameCheck!==false && stationOn() && window.NovaNative && window.NovaNative.earsCheck;
     nameGate=false;
