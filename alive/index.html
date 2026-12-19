@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v320" />
+<meta name="jervis-build" content="v321" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -6620,7 +6620,7 @@
   // a number is about to be said: Atlas has just asked for it, or said that digits are missing
   function numNext(){
     try{ if(!window.NovaNative.numberNext) return;
-      var on=cfg.numHome!==false && stationOn() && !passive && convo && Date.now()-lastAskAt<90000 && /(?:מספר|טלפון|נייד|ספר(?:ה|ות)|זהות|ת"ז|פוליסה|מההתחלה|מה הלאה)/.test(lastSpoken);
+      var on=cfg.numHome!==false && stationOn() && !passive && convo && Date.now()-lastAskAt<90000 && /(?:מספר|טלפון|נייד|ספר(?:ה|ות)|זהות|ת"ז|פוליסה|מההתחלה|מה הלאה|מקשיב|תכתיב)/.test(lastSpoken+" "+(/(?:תחזור אחרי|תרשום|תכתוב|תקשיב)/.test(heSaid||"") ? "מספר" : ""));
       window.NovaNative.numberNext(!!on); if(on) dbg("number","next turn kept"); }catch(e){}
   }
   function numLoud(){ try{ return Number(window.NovaNative.micLevel())>=0.35; }catch(e){ return false; } }
@@ -6803,7 +6803,7 @@
       nGot.drop=function(){ if(nEnd) return; nEnd=true; delete earsWait[ntag]; dbg("not-for-me","late number"); wokeAt=0; convo=false; chain=0; setState("idle","TAP THE CORE TO SPEAK"); rearm(600); };
       var nOk=false; earsWait[ntag]=nGot; try{ nOk=!!window.NovaNative.earsText(cfg.stationUrl, cfg.stationToken, f, ntag); }catch(e){}
       if(!nOk){ nGot(null); return; }
-      closeMic(); setState("thinking","…"); setTimeout(function(){ nGot(null); }, 4000);
+      closeMic(); setState("thinking","…"); setTimeout(function(){ nGot(null); }, 6000);
       return;
     }
     if(gate){
