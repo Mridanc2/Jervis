@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v332" />
+<meta name="jervis-build" content="v333" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -130,6 +130,13 @@
   .inmsg .actprev{cursor:pointer}
   .stopcard .jt{font-weight:600;font-size:15px;margin-bottom:6px} .stopcard .sl{font-size:14.5px;line-height:1.7} .stopcard .bad{color:#ffb070}
   .jobcard .jt{font-weight:600;font-size:15px;margin-bottom:8px}
+  .pricecard .pwrap{max-height:15vh;overflow:auto;border-radius:10px;border:1px solid rgba(150,190,220,.25);margin:2px 0 8px}
+  .pricecard table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+  .pricecard th,.pricecard td{padding:7px 10px;text-align:center;border-bottom:1px solid rgba(150,190,220,.16);white-space:nowrap}
+  .pricecard thead th{position:sticky;top:0;background:#14303f;color:#eaf6ff;font-weight:600;z-index:1} .pricecard thead th.pm{background:#1d4f74}
+  .pricecard tbody th{font-weight:500;opacity:.85} .pricecard td.pm{background:rgba(90,170,230,.12)} .pricecard td.ph{opacity:.6} .pricecard td.pc{color:#ffc27a;font-weight:700}
+  .pricecard{width:100%} .jobfull .pwrap{max-height:none;overflow:visible} .jobfull.pricecard{border:0}
+  .pricecard .pn{font-size:13px;line-height:1.5;opacity:.9;margin:4px 0} .pricecard .pn.bad{color:#ffb070;opacity:1}
   .jobcard .jr{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 8px}
   .jobcard .jh{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.3;opacity:.92}
   .jobcard .jb{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 50%,#6fe3ff 1.1px,transparent 1.6px) 0 0/6px 6px,radial-gradient(circle at 35% 30%,rgba(120,220,255,.35),rgba(30,70,120,.25) 60%,rgba(0,0,0,.2));box-shadow:0 0 10px rgba(90,210,255,.35)}
@@ -4356,6 +4363,7 @@
       if(r===null) r=runRecallTool(name, input||{});
       if(r===null) r=runGptTool(name, input||{});
       if(r===null) r=runJobTool(name, input||{});
+      if(r===null) r=runPriceTool(name, input||{});
       if(r===null) r=runKidTool(name, input||{});
       if(r===null) r=runAskTool(name, input||{});
       if(r===null) r=runCloudTool(name, input||{});
@@ -4585,6 +4593,7 @@
     if(name==="message_now") return ["task",L("MESSAGE","הודעה"),[String(inp.to||"")]];
     if(name==="app_make") return ["memory",L("APP","אפליקציה"),[]];
     if(name==="family_asks") return ["task",L("FROM HOME","בקשות מהבית"),[]];
+    if(name==="price_table") return ["memory",L("PRICE TABLE","טבלת מחירים"),[]];
     if(name==="kid_app") return ["memory",L("PRACTICE APP","אפליקציית תרגול"),[]];
     if(name==="long_job") return ["memory",L("A LONG JOB","עבודה ארוכה"),[String(inp.title||"").slice(0,40)]];
     if(name==="second_opinion") return ["memory",L("ASKING GPT","מתייעץ עם GPT"),[]];
@@ -5657,7 +5666,7 @@
     if(hasMorning) tools=tools.concat(MORNING_TOOLS);
     tools=tools.concat(INTRO_TOOLS, SAY_TOOLS);
     if(hasLater) tools=tools.concat(LATER_TOOLS, NOW_TOOLS);
-    if(stationOn()) tools=tools.concat(IDEA_TOOLS).concat(RECALL_TOOLS).concat(GPT_TOOLS).concat(JOB_TOOLS).concat(KID_TOOLS).concat(ASK_TOOLS);
+    if(stationOn()) tools=tools.concat(IDEA_TOOLS).concat(RECALL_TOOLS).concat(GPT_TOOLS).concat(JOB_TOOLS).concat(PRICE_TOOLS).concat(KID_TOOLS).concat(ASK_TOOLS);
     if(hasPlace) tools=tools.concat(PARK_TOOLS);
     if(hasTunes) tools=tools.concat(MUSIC_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
@@ -10614,6 +10623,56 @@
   }
 
   // ---- a practice app for the children (16 December 2026): he asked for one and got a list of questions to copy. It is built at home, as one file.
+  // ---------- price tables from photos: the years, the other company, and AIG beside it ----------
+  var PRICE_TOOLS=[
+    { name:"price_table", description:"Turns photos of price tables (how a premium develops over the years, התפתחות מחיר, התפתחות פרמיה) into one clean table: the years, a column with the other company's name, and beside it a column headed AIG from the photo of his own offer. Use it when he photographs or attaches such a table and wants the prices copied out, put in a table or an Excel, or set beside his own. It works from pictures he gives you HERE (attached, shared, or taken with camera_look); for two documents he sent himself in WhatsApp, or when he wants discounts worked in, use compare_make. do=read: copies the picture he gave last; company = the company's name as he said it or as printed on the paper (leave empty if you do not see one, home reads it too); mine=true when it is his own AIG offer. Several pictures of one company's pages go in one read. If he gave both companies' pictures in one message, call read twice, each with which = the numbers of its pictures in the order he gave them. fresh=true when he begins a new comparison for someone else; title = whom it is for, only if he said it. NEVER read the prices out of the picture yourself and never type the table in your answer: home reads each picture twice and shows it on his screen in about a minute. After the first picture say in a few words that you took it and ask for the picture of his own; after the second, that the table is coming up and the Excel goes to his own WhatsApp by itself. do=look: what is in the table now, which prices to check, and what is still missing; if ask_him is there, ask him that one thing. do=fix: he corrects one price (company, year as shown in the table, price per month). do=rename (company, name). do=unit: the paper's prices are per month or per year. do=start_year: the calendar year in which the first row of that company begins, when the papers count differently. do=gaps: when the paper prints only some of the years (a change every five years), same=true if the price stays until the next change, false if not. do=remove a column, do=new to close this table, do=send: the Excel again, to his own WhatsApp; after a correction offer it. You do not judge which offer is better unless he asks; then only from the numbers in look.",
+      input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["read","look","fix","rename","unit","start_year","gaps","remove","new","send"] }, company:strProp("The company of the picture, or of the column"), mine:{ type:"boolean", description:"read: true for his own AIG offer" }, which:{ type:"array", items:{ type:"integer" }, description:"read: which of the last given pictures, 1 is the first; leave out for all of them" }, fresh:{ type:"boolean", description:"read: true to begin a new table" }, title:strProp("read: whom it is for, only if he said"), same:{ type:"boolean", description:"gaps: the price stays the same until the next printed year" }, year:{ type:"integer" }, price:{ type:"number" }, name:strProp("rename: the new name"), unit:{ type:"string", enum:["month","year"] } }, required:["do"] } }
+  ];
+  var priceCards={}, priceT=0;
+  function priceAsk(b, ms){ if(priceAsk.id && !b.table && b["do"]!=="read") b.table=priceAsk.id; return station("/prices", b, ms||20000); }
+  function priceDraw(d, id){
+    var s=d.screen; if(!s) return; var c=priceCards[id], sig=JSON.stringify([s,d.reading,d.sent,d.trouble,d.failed]); if(c && c._s===sig) return; if(!c){ c=priceCards[id]=jobEl("msg act jobcard pricecard","div"); c.dir="rtl"; } c._s=sig; c.textContent=""; logEl.appendChild(c);
+    var wait=(d.reading||[]).length; c.appendChild(jobEl("jt","div","התפתחות מחיר"+(d.title ? ": "+d.title : "")));
+    if(s.rows.length){
+      var w=jobEl("pwrap","div"), b=jobEl("","table"), h=jobEl("","tr"), marks=0, holds=0; w.tabIndex=0; w.setAttribute("role","region"); w.setAttribute("aria-label","טבלת המחירים");
+      [s.head].concat(s.names).forEach(function(n, i){ var x=jobEl(i && s.mine[i-1] ? "pm" : "","th",n); x.scope="col"; h.appendChild(x); }); var th=jobEl("","thead"), tb=jobEl("","tbody"); th.appendChild(h); b.appendChild(th);
+      s.rows.forEach(function(r){ var q=jobEl("","tr"); r.forEach(function(v, i){ if(!i){ var y=jobEl("","th",String(v)); y.scope="row"; q.appendChild(y); return; } var x=jobEl((v[1] ? "pc " : v[2] ? "ph " : "")+(s.mine[i-1] ? "pm" : ""),"td", v[0]===null ? "?" : "₪"+v[0].toLocaleString("he-IL",{ maximumFractionDigits:2 })); if(v[0]===null && !v[1]) x.textContent=""; if(v[1]){ marks++; x.title="לבדוק מול הנייר"; } if(v[2] && v[0]!==null) holds++; q.appendChild(x); }); tb.appendChild(q); });
+      b.appendChild(tb); w.appendChild(b); c.appendChild(w); c.appendChild(jobEl("pn","div", "פרמיה לחודש. "+(marks ? "בכתום: לא נקרא בוודאות, לבדוק מול הנייר." : "לבדוק מול הנייר לפני שמציגים ללקוח.")+(holds ? " בבהיר: שנה שלא מודפסת, המחיר נשאר עד השינוי הבא." : "")));
+    }
+    if(s.apart) c.appendChild(jobEl("pn","div","השנים בשני הניירות נספרות אחרת. צריך להגיד לי באיזו שנה מתחילה כל טבלה."));
+    if(d.gaps_open) c.appendChild(jobEl("pn","div","בנייר מודפסות רק חלק מהשנים. המחיר נשאר אותו דבר עד השנה המודפסת הבאה?"));
+    if(wait) c.appendChild(jobEl("pn","div", wait>1 ? "קורא את שני הצילומים…" : "קורא את הצילום"+(d.reading[0]!=="?" ? " של "+d.reading[0] : "")+"…"));
+    (d.failed||[]).forEach(function(){ c.appendChild(jobEl("pn bad","div","צילום אחד לא נקרא. צריך צילום ישר וקרוב של כל הטבלה.")); });
+    if(!wait && s.names.length===1) c.appendChild(jobEl("pn","div", s.mine[0] ? "חסר הצילום של החברה השנייה." : "חסר הצילום של AIG."));
+    if(!wait && s.rows.length){
+      if(d.sent) c.appendChild(jobEl("pn","div","האקסל נשלח אליך לוואטסאפ.")); else if(d.trouble) c.appendChild(jobEl("pn bad","div","האקסל מוכן אבל לא נשלח."));
+      var m=jobEl("msgmenu","div"), k=jobEl("","button", d.sent ? "לשלוח שוב" : "אקסל לוואטסאפ שלי"); k.type="button"; k.onclick=function(){ k.disabled=true; k.textContent="שולח…"; station("/prices",{ "do":"send", table:id },45000).then(function(r){ k.textContent=r && r.ok ? "נשלח אליך" : "לא נשלח. לנסות שוב"; k.disabled=!!(r && r.ok); }, function(){ k.textContent="לא נשלח. לנסות שוב"; k.disabled=false; }); }; m.appendChild(k);
+      var g=jobEl("","button","לראות גדול"); g.type="button"; g.onclick=function(){ var f=jobEl("jobfull pricecard","div"), h=jobEl("jtop","div"), x=jobEl("","button","לסגור"), y=jobEl("jbody","div"); f.dir="rtl"; f.setAttribute("role","dialog"); f.setAttribute("aria-label","התפתחות מחיר"); x.type="button"; x.onclick=function(){ f.remove(); g.focus(); }; h.appendChild(jobEl("","b","התפתחות מחיר"+(d.title ? ": "+d.title : ""))); h.appendChild(x); f.appendChild(h); [].slice.call(c.querySelectorAll(".pwrap,.pn")).forEach(function(e){ y.appendChild(e.cloneNode(true)); }); f.appendChild(y); f.onkeydown=function(e){ if(e.key==="Escape") x.onclick(); }; document.body.appendChild(f); x.focus(); }; m.appendChild(g); c.appendChild(m);
+    }
+    logEl.scrollTop=logEl.scrollHeight;
+  }
+  function priceWait(id, t0){
+    clearTimeout(priceT); priceT=setTimeout(function(){
+      station("/prices",{ "do":"look", table:id },20000).then(function(d){ if(!d || !d.ok) return; priceDraw(d, id); var left=(d.reading||[]).length, s=d.screen||{};
+        if(left || (s.names && s.names.length>1 && !s.apart && !d.sent && !d.trouble && !d.ask_him && Date.now()-t0<60000)){ if(Date.now()-t0<420000) priceWait(id, t0); else meetNote(L("The table was not read.","הטבלה לא נקראה. אפשר לצלם שוב."), "", null); return; }
+        dbg("prices", "columns="+(s.names||[]).length+" rows="+(s.rows||[]).length+" s="+Math.round((Date.now()-t0)/1000)+(d.failed ? " failed="+d.failed.length : "")+(d.sent ? " sent" : "")); },
+        function(){ if(Date.now()-t0<420000) priceWait(id, t0); });
+    }, cfg.priceEvery||4000);
+  }
+  function runPriceTool(name, inp){
+    if(name!=="price_table") return null; if(!stationOn()) return { error:"The home station is not paired on this device." };
+    var act=String(inp["do"]||"look"), b={ "do":act, company:inp.company||"" };
+    if(act==="read"){
+      if(!lastPics.length || Date.now()-lastPicsAt>30*60000) return { error:"There is no picture at hand. Ask him to photograph the table, with the camera button." };
+      var pick=Array.isArray(inp.which) && inp.which.length ? inp.which.map(function(n){ return lastPics[n-1]; }).filter(Boolean) : lastPics.slice(); if(!pick.length) return { error:"There is no such picture among the last ones he gave. He gave "+lastPics.length+"." };
+      b.files=pick.map(function(p){ return { type:p.type, data:p.data }; }); b.mine=inp.mine===true; b.fresh=inp.fresh===true; b.title=inp.title||"";
+    } else ["year","price","name","unit","same"].forEach(function(k){ if(inp[k]!==undefined) b[k]=inp[k]; });
+    return priceAsk(b, act==="read" ? 90000 : act==="send" ? 45000 : 20000).then(function(d){
+      dbg("prices", act+(d && d.ok ? " ok" : " refused")); if(d && d.started){ priceAsk.id=d.table; priceWait(d.table, Date.now()); } if(act==="new") priceAsk.id="";
+      if(d && d.ok && d.screen){ priceDraw(d, d.table); var o=Object.assign({}, d), s=d.screen; delete o.screen; if(act==="look") o.prices={ columns:[s.head].concat(s.names), per_month:s.rows.map(function(r){ return r.map(function(v, i){ return i ? v[0] : v; }); }) }; else o.note="The table on his screen is already changed. The Excel he has is the earlier one: offer to send it again."; return o; } return d;
+    }, function(){ return { error: act==="read" ? "The home computer did not answer, the picture was NOT read. Tell him." : "The home computer did not answer." }; });
+  }
+
   var KID_TOOLS=[
     { name:"kid_app", description:"Builds a real practice APP for one of his children (Agam, a girl; Aviv, a boy): one HTML file with lessons, exercises, a trial test and a score, like the ones he always passes to them. This is what he means by תרגול, לתרגל, תכין לה למבחן, דף תרגול, חומר למבחן, משחק לימוד, אפליקציה לילדים, unless he clearly asks for text only. NEVER write the questions yourself in a message or a note instead, and never say you cannot make an app. do=start: goal = everything he gave, in Hebrew: which child, grade, subject, every topic by name, the date of the test, what he said about how it should be, and all the links he gave, letter for letter. pictures = how many of the last pictures and PDFs he attached belong to this (up to 14; 0 if none); they are sent along by themselves. Pictures must be attached BEFORE you start: if he says he has material and none is attached, ask him to attach it. Ask one short question only when the child or the subject is missing. A link to another claude.ai practice is only an example of the form, and that form is already built in, so it need not be opened. It takes several minutes: say one short sentence that you are building the app and that the file will come to his own WhatsApp, and call this in the same reply. do=state when he asks how it is going. do=stop to stop it. do=last to bring a finished one back on the screen (query = a word of its title). do=send to send a finished one to his own WhatsApp again. You do not send it to the child; he passes it on himself.",
       input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["start","state","stop","last","send"] }, goal:strProp("Everything he gave, in Hebrew, with the links"), pictures:{ type:"integer", description:"How many of the last attached pictures or PDFs belong to it" }, query:strProp("last or send: a word of the title") }, required:["do"] } },
