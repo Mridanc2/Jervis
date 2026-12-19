@@ -490,7 +490,8 @@ h1 {
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { transition-duration: .12s !important; scroll-behavior: auto !important; }
 }
-html.embed #sound{top:calc(max(14px,env(safe-area-inset-top)) + 50px)}
+html.embed{--top:14px;--bottom:12px}
+html.embed #card{background:linear-gradient(150deg,rgba(150,210,245,.20),rgba(10,30,54,.50) 30%,rgba(5,18,38,.56));-webkit-backdrop-filter:blur(20px) saturate(1.45);backdrop-filter:blur(20px) saturate(1.45);box-shadow:0 14px 50px #0007,inset 0 1px 0 rgba(225,246,255,.42),inset 0 0 0 1px rgba(190,232,255,.14);text-shadow:0 1px 4px rgba(1,8,18,.75)}
 </style>
 <script>// Atlas's own core, the same shader code as in the app (version 323)
 const ATLAS_CORE={common:`#version 300 es
@@ -684,6 +685,7 @@ function boot(ISL,PPL,DAY,INTRO,CORE) {
   function showMessage(text) {
     $("message").textContent=text;
     $("message").hidden=false;
+    if(typeof CORE!=="undefined"&&CORE&&CORE.shown) CORE.shown();
   }
 
   if (typeof ISL==="undefined" || typeof PPL==="undefined" ||
@@ -710,7 +712,7 @@ function boot(ISL,PPL,DAY,INTRO,CORE) {
   }
   const days = DAY.map((d,i)=>({
     id:"d"+d[0], day:d[0], weekday:d[1], n:d[2], moments:d[3], v:d[4],
-    kind:"day", index:16+i,b:d[0],date:d[5],month:d[6],year:d[7], pos:pathPoint(DAY.length>1?i/(DAY.length-1):.5),
+    kind:"day", index:16+i,b:d[0],date:d[5],month:d[6],year:d[7],s:d[8], pos:pathPoint(DAY.length>1?i/(DAY.length-1):.5),
     c:d[1]==="שבת"?[1,.72,.26]:hueOf([.32,.81,1]),
     links:[...new Set(d[3].flatMap(m=>m[2]))]
   }));
@@ -799,6 +801,7 @@ function boot(ISL,PPL,DAY,INTRO,CORE) {
   }
   function stopVoice() {
     voiceToken++;
+    teller.run++;
     if(currentVoice) {
       try { currentVoice.stop(); } catch(e) {}
       currentVoice=null;
@@ -835,6 +838,64 @@ function boot(ISL,PPL,DAY,INTRO,CORE) {
       voiceEnvelope={start:clockNow(),end:clockNow()+buffer.duration};
     });
   }
+  const teller={o:null,i:-1,run:0,until:0,done:false};
+  const told=o=>Array.isArray(o.s)&&o.s.length>0;
+  const clips=new Map();
+  function clipBytes(list) {
+    const want=[...new Set(list.map(x=>x.f))].filter(f=>f&&!clips.has(f));
+    if(!want.length||!CORE||!CORE.fetchSound) return;
+    const got=CORE.fetchSound(want).catch(()=>({}));
+    for(const f of want) clips.set(f,got.then(a=>{if(!a[f]) clips.delete(f);return a[f]||null;}));
+  }
+  const clipBuffer=x=>(clips.get(x.f)||Promise.resolve(null)).then(b64=>{
+    if(!b64||!audio) return null;
+    const raw=atob(b64),bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
+    return audio.decodeAudioData(bytes.buffer);
+  }).catch(()=>null);
+  function tellStop() {teller.run++;teller.o=null;teller.i=-1;teller.done=false;}
+  function tell(o,from=0) {
+    stopVoice();
+    const run=++teller.run,silent=x=>new Promise(r=>setTimeout(r,x));
+    teller.o=o;teller.i=from-1;teller.done=false;
+    let missed=0;
+    const step=i=>{
+      if(run!==teller.run) return;
+      if(i>=o.s.length) {teller.done=true;return;}
+      const x=o.s[i];
+      clipBytes(o.s.slice(i,i+3));
+      const start=b=>{
+        if(run!==teller.run) return;
+        teller.i=i;
+        const rest=i===o.s.length-1?.5:.28;
+        if(!b||!sound||!audio) {
+          // muted: the day still moves. A sound that did not come is passed over
+          if(sound&&audio) {missed++;if(CORE&&CORE.said&&missed===1) CORE.said("sound missing");}
+          const len=sound&&audio?.6:Math.max(1.5,x.d||0);
+          voiceEnvelope={start:clockNow(),end:clockNow()};
+          return silent((len+rest)*1000).then(()=>step(i+1));
+        }
+        const source=audio.createBufferSource();
+        source.buffer=b;source.connect(voiceBus);currentVoice=source;
+        voiceEnvelope={start:clockNow(),end:clockNow()+b.duration};
+        source.onended=()=>{
+          if(currentVoice===source) currentVoice=null;
+          if(run===teller.run) silent(rest*1000).then(()=>step(i+1));
+        };
+        source.start();
+      };
+      if(!sound||!audio) return start(null);
+      Promise.race([clipBuffer(x),silent(12000).then(()=>null)]).then(start);
+    };
+    step(from);
+  }
+  function tellHour(o) {
+    if(teller.o!==o) return null;
+    if(teller.done) return 23.45;
+    let h=5;
+    for(let i=0;i<=teller.i;i++) {const m=o.moments[o.s[i].m];if(m) h=Math.max(h,m[0]+.02);}
+    return h;
+  }
   function measureVoice(dt,now) {
     let v=0;
     if(analyser&&currentVoice&&sound) {
@@ -858,7 +919,7 @@ function boot(ISL,PPL,DAY,INTRO,CORE) {
     $("sound").setAttribute("aria-pressed",String(sound));
     $("sound").setAttribute("aria-label",sound?"כיבוי הצליל":"הפעלת הצליל");
     if(sound) {
-      if(selected) speak(selected.id,selected.v);
+      if(selected) told(selected)?tell(selected,teller.o===selected?Math.min(Math.max(0,teller.i),selected.s.length-1):0):speak(selected.id,selected.v);
       else if(view==="intro"&&subtitleIndex>=0) speak(...INTRO[subtitleIndex]);
       else note(2,.4);
     }
@@ -1411,7 +1472,7 @@ function boot(ISL,PPL,DAY,INTRO,CORE) {
     hideHint();
     beginFlight(o.kind==="day"?1.65:1.9);
     openCard(o);
-    speak(o.id,o.v);
+    if(told(o)) tell(o); else speak(o.id,o.v);
     note(o.kind==="day"?o.day-5:o.index%14,.42);
   }
   function closeSelection() {
@@ -1435,8 +1496,16 @@ function boot(ISL,PPL,DAY,INTRO,CORE) {
   $("next").onclick=()=>{if(selected&&selected!==days[days.length-1]) go(selected.day+1);};
   function updateDay(now,force=false) {
     if(!selected||view!=="day") return;
-    const t=reduced?1:clamp((now-viewTime)/12);
-    hour=mix(5,23.45,t);
+    const led=told(selected)&&selected.s.some(x=>x.m>=0)?tellHour(selected)??5:null;
+    let t=reduced?1:clamp((now-viewTime)/12);
+    if(led===null) hour=mix(5,23.45,t);
+    else {
+      // the light of the day goes to the hour that is being told now, and to the end of the day when the story is over
+      const dt=clamp(now-(updateDay.at||now),0,.2);updateDay.at=now;
+      if(force) hour=5;
+      hour=reduced?led:led>hour?Math.min(led,hour+Math.max(.4,(led-hour)*1.6)*dt):hour;
+      t=teller.done&&hour>=23.44?1:Math.min(.999,(hour-5)/18.45);
+    }
     $("clock").textContent=timeText(hour);
     $("clockFill").style.width=(t*100)+"%";
     let index=-1;
@@ -2687,6 +2756,12 @@ void main(){
       lastLabelUpdate=now;
     }
     samplePerformance(elapsed,now);
+    if(CORE&&CORE.shown&&(frame.n=(frame.n||0)+1)===3) CORE.shown();
+    if(CORE&&CORE.turned&&now-(frame.said||0)>.08) {
+      // the light on the glass rim goes round as he goes round the world
+      const a=Math.round(Math.atan2(camera.look[0],-camera.look[2])*114.6);
+      if(Math.abs(a-(frame.deg??1e9))>1) {frame.deg=a;frame.said=now;CORE.turned(a);}
+    }
     if(CORE&&CORE.pace&&now-(frame.told||0)>20) {if(frame.told) CORE.pace(Math.round(fps)+" scale="+scale.toFixed(2)+" view="+view);frame.told=now;}
     frameRequest=requestAnimationFrame(frame);
   }
@@ -2753,6 +2828,8 @@ void main(){
     skip:()=>finishIntro(true),
     start,
     guest:()=>({on:guest.ready,kind:guest.kind,hue:guest.hue.slice(),half:guest.half}),
+    end:()=>{tellStop();stopVoice();if(audio) audio.suspend().catch(()=>{});},
+    tale:()=>({i:teller.i,done:teller.done,n:selected&&selected.s?selected.s.length:0,hour,playing:!!currentVoice}),
     state:()=>({view,selected:selected?.id||null,fps:Math.round(fps),scale:Number(scale.toFixed(3)),hour,moving:!!flight,core:coreLife.at,
       labels:objects.filter(o=>o.wasVisible).length})
   };
@@ -2772,17 +2849,21 @@ void main(){
 }
 (()=>{
   const opening=document.getElementById("opening"),say=m=>{if(EMBED) window.parent.postMessage({type:m},"*");};
-  opening.hidden=true;let on=false;
+  opening.hidden=true;let on=false,asked=0;const waiting=new Map();
   const wait=document.getElementById("message");wait.textContent=EMBED?"אוסף את הזיכרונות…":"עולם הזיכרון נפתח מתוך אטלס.";wait.hidden=false;
   window.addEventListener("message",e=>{
-    const m=e.data;if(!EMBED||on||e.source!==window.parent||!m||m.type!=="world"||!m.world) return;
+    const m=e.data;
+    if(on&&e.source===window.parent&&m&&m.type==="world-sound") {const r=waiting.get(m.id);if(waiting.delete(m.id)) r(m.audio||{});return;}
+    if(on&&e.source===window.parent&&m&&m.type==="world-end") {if(window.__w&&window.__w.end) window.__w.end();return;}
+    if(!EMBED||on||e.source!==window.parent||!m||m.type!=="world"||!m.world) return;
     on=true;wait.hidden=true;opening.hidden=false;
     const w=m.world;window.VOICE={a:w.audio||{},d:w.dur||{}};
     const host=/^(?:dots|orig)$/.test(m.core)&&window.parent.worldCore?()=>window.parent.worldCore():null;
     boot(w.isl.map(o=>({...o,sign:o.icon,b:Math.min(18,o.b)})),w.ppl.map(o=>({...o,b:Math.min(18,o.b)})),
-      w.day.map(d=>[d.k,d.wd,d.n,d.m.map(x=>[Math.min(23.4,Math.max(5.1,x[0])),x[1],x[2],x[0]]),d.v,d.d,d.mo,d.y]),w.intro,
-      {kind:m.core,canvas:host,turn:window.parent.lookTurn?window.parent.lookTurn():0,hue:c=>window.parent.lookWorld?window.parent.lookWorld(c):c,said:x=>window.parent.postMessage({type:"world-core",said:x},"*"),pace:x=>window.parent.postMessage({type:"world-pace",said:x},"*"),started:()=>say("world-start"),touched:()=>say("world-touch")});
+      w.day.map(d=>[d.k,d.wd,d.n,d.m.map(x=>[Math.min(23.4,Math.max(5.1,x[0])),x[1],x[2],x[0]]),d.v,d.d,d.mo,d.y,d.s]),w.intro,
+      {fetchSound:files=>new Promise(r=>{const id=++asked;waiting.set(id,r);window.parent.postMessage({type:"world-sound",id,files},"*");setTimeout(()=>{if(waiting.delete(id)) r({});},20000);}),kind:m.core,canvas:host,shown:()=>say("world-shown"),turned:d=>window.parent.postMessage({type:"world-turn",deg:d},"*"),turn:window.parent.lookTurn?window.parent.lookTurn():0,hue:c=>window.parent.lookWorld?window.parent.lookWorld(c):c,said:x=>window.parent.postMessage({type:"world-core",said:x},"*"),pace:x=>window.parent.postMessage({type:"world-pace",said:x},"*"),started:()=>say("world-start"),touched:()=>say("world-touch")});
   });
+  window.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&(!window.__w||!window.__w.tale().n)) say("world-close");});
   say("world-ready");
 })();
 </script>

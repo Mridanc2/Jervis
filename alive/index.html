@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v327" />
+<meta name="jervis-build" content="v329" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -140,8 +140,17 @@
   @media (prefers-reduced-motion:reduce){.jobcard .jb.w{animation:none}}
   .jobfull{position:fixed;inset:0;z-index:99998;background:#04101b;color:var(--txt,#e8f4fb);display:flex;flex-direction:column} .jobfull .jtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid rgba(120,200,240,.2);font-size:18px} .jobfull button{min-height:44px;padding:0 20px;border-radius:22px;border:1px solid rgba(120,200,240,.45);background:rgba(60,130,170,.22);color:inherit;font:inherit;font-size:15px} .jobfull .jbody{overflow:auto;padding:16px 18px 40px;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box} .jobfull .jfull{white-space:pre-wrap;font-size:16px;line-height:1.6;overflow-wrap:anywhere} .jobfull .jt{font-weight:600;margin:18px 0 4px} .jobfull .jl{display:block;color:#6fe3ff;font-size:15px;line-height:2.6;text-decoration:underline}
   .jobfull iframe{flex:1;width:100%;border:0;background:#fff}
-  .filmfull{position:fixed;inset:0;z-index:99999;background:#02060c} .filmfull iframe{width:100%;height:100%;border:0;display:block} .filmfull.mapf .filmx{top:calc(14px + env(safe-area-inset-top));bottom:auto;left:14px;transform:none;padding:8px 16px}
-.filmfull .filmx{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:22px;border:1px solid rgb(255 255 255/.25);background:rgb(10 20 34/.55);color:#e8f4fb;font:inherit;backdrop-filter:blur(8px)}
+  .wglass{position:fixed;inset:0;z-index:99999;direction:rtl;font-family:var(--fx,inherit)} .wglass .wveil{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgb(1 7 15/.30),rgb(1 7 15/.62));opacity:0;transition:opacity .5s} .wglass.in .wveil{opacity:1}
+  .wglass .wpane{position:absolute;inset:calc(46px + env(safe-area-inset-top)) 15px calc(52px + env(safe-area-inset-bottom));border-radius:34px;display:flex;flex-direction:column;padding:0 8px 8px;box-sizing:border-box;overflow:hidden;background:linear-gradient(155deg,rgb(205 240 255/.22),rgb(120 190 230/.07) 34%,rgb(90 160 210/.05) 66%,rgb(200 238 255/.16));backdrop-filter:blur(13px) saturate(1.5) brightness(1.18);box-shadow:inset 0 0 22px rgb(190 232 255/.16)}
+  .wglass .wtop{flex:none;height:54px;display:flex;align-items:center;justify-content:space-between;position:relative;padding:0 10px 0 4px;touch-action:none;color:#f2fbff;text-shadow:0 1px 4px rgb(1 8 14/.8)} .wglass .wtop b{font-size:18px;font-weight:600} .wglass .wtop i{position:absolute;top:7px;left:calc(50% - 22px);width:44px;height:4px;border-radius:2px;background:rgb(225 245 255/.5)}
+  .wglass .filmx{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:rgb(225 245 255/.16);color:#fff;font:inherit;font-size:16px;cursor:pointer;text-shadow:inherit} .wglass .filmx:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+  .wglass .wsea{position:relative;flex:1;min-height:0;border-radius:26px;overflow:hidden;box-shadow:0 0 0 1px rgb(1 8 16/.5);background:radial-gradient(circle at 50% 42%,rgb(130 205 245/.20),rgb(2 10 22/.42) 70%)} .wglass iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;opacity:0;transition:opacity .9s} .wglass.lit iframe{opacity:1}
+  .wglass .wwait{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#e2f3fd;font-size:17px;animation:wwait 2.2s ease-in-out infinite;transition:opacity .4s} .wglass.lit .wwait{opacity:0;animation:none} @keyframes wwait{50%{opacity:.45}}
+  .wglass .wdeep{position:absolute;inset:0;border-radius:26px;pointer-events:none;box-shadow:inset 0 2px 5px rgb(0 5 12/.65),inset 0 0 26px rgb(0 8 18/.45),inset 0 -1px 0 rgb(220 244 255/.30)}
+  .wglass .wrim{position:absolute;border-radius:34px;pointer-events:none;padding:1.6px;background:conic-gradient(from var(--wl,0deg),rgb(255 255 255/.95),rgb(170 225 255/.25) 12%,rgb(170 225 255/.12) 38%,rgb(235 250 255/.75) 50%,rgb(170 225 255/.14) 62%,rgb(170 225 255/.25) 88%,rgb(255 255 255/.95));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:drop-shadow(0 0 7px rgb(150 215 255/.45))}
+  @media (min-width:900px) and (min-height:600px){.wglass .wpane{inset:7vh max(6vw,calc(50vw - 720px)) 9vh;padding:0 11px 11px} .wglass .wtop{height:58px} .wglass .wtop b{font-size:20px}} @media (max-height:520px){.wglass .wpane{inset:8px 10px;} .wglass .wtop{height:46px}} @media (prefers-reduced-motion:reduce){.wglass .wwait{animation:none}}
+  .filmfull:not(.wglass){position:fixed;inset:0;z-index:99999;background:#02060c} .filmfull:not(.wglass) iframe{width:100%;height:100%;border:0;display:block} .filmfull.mapf .filmx{top:calc(14px + env(safe-area-inset-top));bottom:auto;left:14px;transform:none;padding:8px 16px}
+.filmfull:not(.wglass) .filmx{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:22px;border:1px solid rgb(255 255 255/.25);background:rgb(10 20 34/.55);color:#e8f4fb;font:inherit;backdrop-filter:blur(8px)}
   .waiting{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid var(--line);background:rgba(8,20,34,.78);font-size:14px;flex:none}
   .waiting.has{display:block}
   .meetbar{display:none;width:min(736px,calc(100% - 28px));margin:8px auto 0;border:1px solid rgba(255,90,90,.6);background:rgba(34,8,10,.78);font-size:14px;flex:none;padding:9px 12px;align-items:center;gap:10px;color:var(--txt)}
@@ -512,6 +521,7 @@
   .phhero{border-radius:22px;padding:16px 18px 14px;margin:2px 0 14px;background:linear-gradient(rgb(190 230 255/.16),rgb(120 190 235/.08));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 34%,rgb(190 230 255/.2)),inset 0 1px 0 rgb(255 255 255/.22)} .phh{display:flex;gap:16px;align-items:center;min-height:84px} .phh>b{flex:none;font:400 60px/1 var(--ft);color:color-mix(in srgb,var(--c) 55%,#fff);font-variant-numeric:tabular-nums} .phh>b.t{font-size:40px} body.fxph #fxFocus .phht{flex:1;min-width:0;min-height:60px;padding:0;border:0;background:none;color:#fff;text-align:right;cursor:pointer} .phht span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:19px;line-height:1.34;text-align:right} .phht small{display:block;margin-top:4px;font-size:15px;color:#c5d8e8;text-align:right} .phha{display:flex;gap:8px;margin-top:12px} body.fxph #fxFocus .phha .fp{flex:1 1 auto;min-height:46px;padding:8px 14px} body.fxph #fxFocus .phha .fp.go{background:#eef8ff;color:#06182a}
   body.fxph #fxFocus .phln{display:flex;width:100%;min-height:56px;padding:6px 8px;border:0;border-radius:12px;background:none;color:#fff;justify-content:space-between;align-items:center;gap:18px;font-size:18px;cursor:pointer;text-align:right} .phln b{flex:none;font-weight:400} .phln span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;color:#cfe1ef} .phln.hot span{color:#ffc2b8} .phln[aria-expanded=true] span{opacity:.6} body.fxph #fxFocus :is(.phln,.phht):focus-visible{outline:1.5px solid rgb(143 224 255/.6);outline-offset:-2px;box-shadow:none}
   .phpk{padding:2px 8px 14px} .phpk p{margin:0;padding:5px 0;font-size:16px;line-height:1.45;color:#d6e6f2;overflow-wrap:anywhere} .phpk p b{font-weight:400;color:#fff;margin-inline-end:10px} body.fxph #fxFocus .phpk .fp{margin-top:8px} .phbar{height:3px;margin:-5px 8px 10px;border-radius:2px;background:rgb(215 238 255/.2)} .phbar i{display:block;height:100%;border-radius:2px;background:#8fe0ff}
+  .phwd{margin-top:8px} body.fxph #fxFocus .phwd .fp{display:flex;align-items:center;justify-content:center;gap:10px} .phwd .wi{width:22px;height:22px;flex:none}
   .phq{margin:16px 8px 8px!important;font-size:15px;color:#b5c9d8} .phqs{display:flex;flex-wrap:wrap;gap:8px} body.fxph #fxFocus .phqs .fp{flex:1 1 30%;min-height:48px;background:rgb(215 238 255/.12);font-size:16px}
   .phtop,.phold{display:none} body.fxph #fxFocus .phtop{display:flex;width:100%;align-items:center;gap:16px;min-height:92px;margin:0 0 11px;padding:12px 18px;border:0;border-radius:16px;background:color-mix(in srgb,var(--c) 13%,rgb(12 52 74));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent);color:#fff;text-align:right;cursor:pointer} .phtop>b{flex:none;font:400 54px/1 var(--ft);color:color-mix(in srgb,var(--c) 70%,#fff);font-variant-numeric:tabular-nums} .phtop div{flex:1;min-width:0} .phtop span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:20px;line-height:1.28;text-align:right} .phtop small{display:block;margin-top:4px;font-size:14.5px;color:var(--soft)} body.fxph .phold{display:block;margin:0 4px 10px;color:var(--am)}
 
@@ -8020,7 +8030,7 @@
   // bottom. How many, on which side and how large is his to decide: a window is dragged by its body and sized by its
   // corner, and the place and the size are kept on this computer. A window that is put away crumbles into the ball, letter by letter, and one that is called comes out of it.
   var FXK=["prom","day","msg","cli","goal","disc","bot","shop","home"], FXS={ prom:"R", day:"R", msg:"R", cli:"L", goal:"L", disc:"L", bot:"L", shop:"L", home:"L" };
-  var FXI={ disc:"M6 18 18 6M7.5 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5M16.5 14a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5", prom:"M12 4 2.5 20h19zM12 10v5M12 17.5v.1", day:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", msg:"M4 5h16v11H9l-5 4z", cli:"M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3.5 5.5", goal:"M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9M12 12v.1", bot:"M7 8h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zM12 8V4M9 13v2M15 13v2", shop:"M4 9h16l-1-5H5zM5 9v11h14V9M10 20v-6h4v6", home:"m3 11 9-8 9 8M6 9v11h12V9", x:"M5 5l14 14M19 5 5 19", size:"M5 12v7h7M5 19l6-6" };
+  var FXI={ disc:"M6 18 18 6M7.5 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5M16.5 14a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5", prom:"M12 4 2.5 20h19zM12 10v5M12 17.5v.1", day:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", msg:"M4 5h16v11H9l-5 4z", cli:"M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3.5 5.5", goal:"M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9M12 12v.1", bot:"M7 8h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zM12 8V4M9 13v2M15 13v2", shop:"M4 9h16l-1-5H5zM5 9v11h14V9M10 20v-6h4v6", home:"m3 11 9-8 9 8M6 9v11h12V9", x:"M5 5l14 14M19 5 5 19", size:"M5 12v7h7M5 19l6-6", world:"M2.5 20c1.6-1.4 3.2-1.4 4.8 0s3.200 1.400 4.800 0 3.200-1.400 4.800 0 3.200 1.400 4.600 0M4 16 9.500 8l3.500 5M11.600 11 14 8.500l5 7.500M18.500 3a1.900 1.900 0 1 1 0 3.800 1.900 1.900 0 0 1 0-3.800" };
   var win={ key:"atlas-desk-1", order:["prom","goal","day"], kept:[], alpha:70, side:{}, size:{}, pos:{}, free:false, hold:"", els:{}, busy:{}, jobs:[], cv:null, g:null };
   function winLim(v, a, b){ return Math.max(a,Math.min(b,v)); }
   function winRead(){ try{ var s=JSON.parse(localStorage.getItem(win.key)); if(s && Array.isArray(s.o)){ win.order=s.o.filter(function(k,i,a){ return FXK.indexOf(k)>=0 && a.indexOf(k)===i; }); win.kept=(Array.isArray(s.k) ? s.k : []).filter(function(k){ return FXK.indexOf(k)>=0; }); FXK.forEach(function(k){ var z=s.z && s.z[k]; if(s.s && /^[RL]$/.test(s.s[k])) win.side[k]=s.s[k]; if(z) win.size[k]={ w:z.w>0 ? winLim(z.w,.13,.46) : 0, h:z.h>0 ? winLim(z.h,.05,.9) : 0 }; }); win.free=s.f===true; FXK.forEach(function(k){ var p=s.p && s.p[k]; if(p && p.x>=0 && p.x<=1 && p.y>=0 && p.y<=1) win.pos[k]={ x:+p.x, y:+p.y, h:p.h>0 && p.h<1 ? +p.h : 0 }; }); if(s.a>=0 && s.a<=100) win.alpha=+s.a; } }catch(e){} }
@@ -8385,7 +8395,7 @@
     c.globalAlpha=1; c.globalCompositeOperation="source-over";
   }
   function winStart(){
-    winRead(); winGlass(); [["dockR",["prom","day","msg","cli"]],["dockL",["goal","disc","bot","shop","home"]]].forEach(function(s){ s[1].forEach(function(k){ var b=fxBtn("","",function(){ if(win.order.indexOf(k)>=0) winShut(k); else winShow(k); }); b.id="dock-"+k; b.appendChild(fxIcon(k)); b.appendChild(document.createTextNode(FXN[k])); fxId(s[0]).appendChild(b); }); });
+    winRead(); winGlass(); [["dockR",["prom","day","msg","cli"]],["dockL",["goal","disc","bot","shop","home"]]].forEach(function(s){ s[1].forEach(function(k){ var b=fxBtn("","",function(){ if(win.order.indexOf(k)>=0) winShut(k); else winShow(k); }); b.id="dock-"+k; b.appendChild(fxIcon(k)); b.appendChild(document.createTextNode(FXN[k])); fxId(s[0]).appendChild(b); }); }); var wb=fxBtn("","",worldTouch,"לפתוח את עולם הזיכרון"); wb.id="dock-world"; wb.appendChild(fxIcon("world")); wb.appendChild(document.createTextNode("זיכרון")); fxId("dockL").appendChild(wb);
     var fr=deskEl("div","fxside"); fr.id="fxF"; ["fxGx","fxGy"].forEach(function(q){ var g=deskEl("div","fxg"); g.id=q; g.hidden=true; fr.appendChild(g); }); document.body.appendChild(fr); fxId("deskTidy").onclick=winTidy; fxId("deskAll").onclick=winAll; var a=fxId("deskAlpha"); a.value=win.alpha; a.oninput=function(){ win.alpha=+a.value; winGlass(); }; a.onchange=winSave;
   }
 
@@ -8466,7 +8476,7 @@
       bot:function(){ if(!S) return ""; if(!S.starnet) return "StarNet סגור במחשב"; var w=0; S.rooms.forEach(function(r){ r.agents.forEach(function(a){ if(a.status!=="idle") w++; }); }); return S.requests.length ? "סוכן מחכה לבוס" : S.boss && S.boss.waiting.length ? "עבודה מחכה לבדיקה של הבוס" : w ? n(w,"סוכן אחד עובד","סוכנים עובדים") : "כולם פנויים"; },
       shop:function(){ var s=S && S.shop; return !s || !s.ok ? "" : n(s.shop.sales,"מכירה אחת","מכירות")+", "+s.listings.reduce(function(m,x){ return m+x.views; },0)+" צפיות"; },
       home:function(){ var b=fxHouse().filter(function(x){ return !x[1]; }), l=fx.les && fx.les.waiting.length; return !desk.d && !desk.fail ? "" : b.length ? [b[0][0]+" לא עובד",1] : l ? "הכול עובד, "+n(l,"לקח אחד לאישור","לקחים לאישור") : "הכול עובד"; } };
-    if(fx.ph && cfg.boardCalm!==false){ fxCalm(body, rows); return; }
+    if(fx.ph && cfg.boardCalm!==false){ fxCalm(body, rows); worldRow(body); return; }
     // one or two things that cannot wait are large on top, with one number and when it was read. Nothing urgent: nothing large.
     var top=fxTop().slice(0,2);
     top.forEach(function(x){
@@ -8476,7 +8486,14 @@
     FXK.forEach(function(k){
       if(big.indexOf(k)>=0) return;
       var v=rows[k](), hot=Array.isArray(v), b=fxBtn("","phrow"+(hot ? " hot" : ""),function(){ fxShow(k); }), t=deskEl("div"); b.dataset.k=k; t.appendChild(deskEl("b","",FXN[k])); var s=deskEl("span","",(hot ? v[0] : v) || (desk.fail || !stationOn() ? "המחשב בבית לא עונה" : "טוען…")); s.dir="auto"; t.appendChild(s); b.appendChild(fxIcon(k)); b.appendChild(t); body.appendChild(b); });
+    if(fx.ph) worldRow(body);
   }
+  // the world of his memory, by a touch. What goes wrong is said in plain words, for by a touch no voice explains it
+  function worldTouch(){
+    dbg("world","button"); if(!stationOn()){ fxToast("הזיכרון שמור במחשב בבית, והמכשיר הזה לא מחובר אליו."); return; }
+    worldPlay().then(function(r){ if(r && r.error && !/closed it/.test(r.error)) fxToast(/put together|first time/.test(r.error) ? "עולם הזיכרון עוד נבנה. אפשר לנסות שוב בעוד כמה דקות." : "המחשב בבית לא ענה. הזיכרון שמור שם."); });
+  }
+  function worldRow(body){ var q=deskEl("div","phqs phwd"), b=fxBtn("","fp",worldTouch,"לפתוח את עולם הזיכרון"); b.appendChild(fxIcon("world")); b.appendChild(deskEl("span","","עולם הזיכרון")); q.appendChild(b); body.appendChild(q); }
   function fxShopSeen(set){ var s=shops.d && shops.d.shop, v=s && s.ok ? Number(s.shop.sales)||0 : -1, was=null; if(v<0) return 0; try{ was=localStorage.getItem("atlas-shop-seen"); if(set || was===null) localStorage.setItem("atlas-shop-seen", String(v)); }catch(e){} return was===null ? 0 : Math.max(0, v-Number(was)); }
   // what a line shows when it is opened in its place: a few things, and the way to the whole window
   function fxPeek(k){
@@ -9646,20 +9663,45 @@
   window.worldCore=function(){ var c=document.getElementById("orb"); if(!c || !c.width) return null; var h=Math.min(c.width,c.height)/2; return { canvas:c, x:c.width/2, y:c.height/2, size:h, ball:h*(wdKind()==="orig" ? .56 : .67) }; };
   window.worldHides=function(){ return !!wdBox && /^(?:sea|rings|pearl|bloom|free)$/.test(wdKind()); };          // nothing is painted under it
   function wdClose(why){
-    if(!wdBox) return; wdBox.remove(); wdBox=null; wdData=null; dbg("world", "closed "+(why||"")); showShut();
+    if(!wdBox) return; var f=wdBox; wdBox=null; wdData=null; dbg("world", "closed "+(why||"")); showShut();
+    try{ f.querySelector("iframe").contentWindow.postMessage({ type:"world-end" }, "*"); }catch(e){}
+    f.classList.remove("filmfull","in"); f.style.pointerEvents="none"; f.setAttribute("aria-hidden","true"); wdGrow(f, true, function(){ f.remove(); }); if(f._from && f._from.isConnected) try{ f._from.focus({ preventScroll:true }); }catch(e){}
     if(nativeWake && cfg.always && core.getAttribute("data-state")==="idle"){ try{ waking=!!window.NovaNative.wakeStart(); }catch(e){} }
+  }
+  // the drop of glass: from the ball to the whole window, and back. Only the cut of the glass and its thin rim move, so the picture inside is not drawn again for it
+  function wdGrow(f, back, done){
+    var p=f.querySelector(".wpane"), rim=f.querySelector(".wrim"), end=function(){ if(done){ var d=done; done=null; d(); } };
+    var b={ left:p.offsetLeft, top:p.offsetTop, width:p.offsetWidth, height:p.offsetHeight }, c=core.getBoundingClientRect(), sees=c.width>20 && c.bottom>0 && c.top<innerHeight;
+    var r=sees ? Math.max(16, c.width*.36) : 30, x=Math.max(r, Math.min(b.width-r, (sees ? c.left+c.width/2 : innerWidth/2)-b.left)), y=Math.max(r, Math.min(b.height-r, (sees ? c.top+c.height/2 : innerHeight/2)-b.top));
+    Object.assign(rim.style, { left:b.left+"px", top:b.top+"px", width:b.width+"px", height:b.height+"px", boxSizing:"border-box" });
+    if(!p.animate || matchMedia("(prefers-reduced-motion:reduce)").matches) return end();
+    var small={ clipPath:"inset("+(y-r)+"px "+(b.width-x-r)+"px "+(b.height-y-r)+"px "+(x-r)+"px round "+r+"px)" }, big={ clipPath:"inset(0px 0px 0px 0px round 34px)" };
+    var rs={ left:b.left+x-r+"px", top:b.top+y-r+"px", width:2*r+"px", height:2*r+"px", borderRadius:r+"px" }, rb={ left:b.left+"px", top:b.top+"px", width:b.width+"px", height:b.height+"px", borderRadius:"34px" };
+    var o={ duration:back ? 430 : 820, easing:back ? "cubic-bezier(.5,0,.75,.2)" : "cubic-bezier(.22,.9,.24,1)", fill:back ? "forwards" : "none" };
+    p.animate(back ? [big,small] : [small,big], o); rim.animate(back ? [rb,rs] : [rs,rb], o); if(back) [p,rim].forEach(function(e){ e.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}], { duration:430, fill:"forwards" }); });
+    setTimeout(end, o.duration+20);
+  }
+  window.addEventListener("resize", function(){ if(!wdBox) return; var p=wdBox.querySelector(".wpane"), r=wdBox.querySelector(".wrim"); Object.assign(r.style, { left:p.offsetLeft+"px", top:p.offsetTop+"px", width:p.offsetWidth+"px", height:p.offsetHeight+"px" }); });
+  // pulled down by its head, like the board
+  function wdPull(f, head){
+    var y0=null, d=0, go=function(v, ms){ [f.querySelector(".wpane"), f.querySelector(".wrim")].forEach(function(e){ e.style.transition=ms ? "transform "+ms+"ms ease-out" : "none"; e.style.transform=v ? "translateY("+v+"px)" : ""; }); };
+    head.addEventListener("pointerdown", function(e){ if(e.target.closest("button")) return; y0=e.clientY; d=0; try{ head.setPointerCapture(e.pointerId); }catch(x){} });
+    head.addEventListener("pointermove", function(e){ if(y0===null) return; d=Math.max(0, e.clientY-y0); go(d); });
+    ["pointerup","pointercancel"].forEach(function(k){ head.addEventListener(k, function(){ if(y0===null) return; y0=null; if(d>90 && k==="pointerup" && wdBox===f) wdClose("pulled"); else go(0, 220); }); });
   }
   function wdSend(){
     if(!wdBox || !wdData || !wdBox._ready) return;
     var tries=0, go=function(){
       if(!wdBox || !wdData) return; if(core.getAttribute("data-state")!=="idle" && tries++<50) return setTimeout(go, 300);
-      wakeOff(); try{ wdBox.querySelector("iframe").contentWindow.postMessage({ type:"world", world:wdData, core:wdKind() }, "*"); }catch(e){}
+      wakeOff(); try{ wdBox.querySelector("iframe").contentWindow.postMessage({ type:"world", world:wdData, core:wdKind() }, "*"); }catch(e){} var lf=wdBox; setTimeout(function(){ lf.classList.add("lit"); }, 6000);
       dbg("world", "open islands="+wdData.isl.length+" people="+wdData.ppl.length+" days="+wdData.day.length+" core="+wdKind());
     }; go();
   }
   window.addEventListener("message", function(e){
     var m=e.data; if(!m || !wdBox || e.source!==wdBox.querySelector("iframe").contentWindow) return;
     if(m.type==="world-ready"){ wdBox._ready=true; wdSend(); }
+    if(m.type==="world-sound" && Array.isArray(m.files)){ var wf=wdBox, put=function(a){ if(wdBox===wf) try{ wf.querySelector("iframe").contentWindow.postMessage({ type:"world-sound", id:m.id, audio:a }, "*"); }catch(e){} }; station("/world/sound", { files:m.files.slice(0,4) }, 15000).then(function(d){ put(d && d.audio || {}); }, function(){ dbg("world", "sound not brought"); put({}); }); }
+    if(m.type==="world-shown") wdBox.classList.add("lit"); if(m.type==="world-turn") wdBox.querySelector(".wrim").style.setProperty("--wl", Math.round(Number(m.deg)||0)+"deg"); if(m.type==="world-close") wdClose("escape");
     if(m.type==="world-start") dbg("world", "entered");
     if(m.type==="world-core") dbg("world", "core "+String(m.said).slice(0,40));
     if(m.type==="world-pace") dbg("world", "pace "+String(m.said).slice(0,40));
@@ -9668,10 +9710,12 @@
     if(!stationOn()) return Promise.resolve({ error:"The home station is not paired on this device; the memory is kept there." });
     if(wdBox) return Promise.resolve({ playing:true });
     if(filmBox) filmClose("world"); if(trBox) trClose("world"); if(mpBox) mpClose("world");
-    var f=document.createElement("div"); f.className="filmfull mapf"; f.setAttribute("role","dialog"); f.setAttribute("aria-label","עולם הזיכרון");
-    var w=document.createElement("iframe"); w.title="עולם הזיכרון"; w.setAttribute("allow","autoplay"); frameFill(w, "world.html"); f.appendChild(w);
-    var x=document.createElement("button"); x.type="button"; x.className="filmx"; x.textContent="לסגור"; x.onclick=function(){ wdClose("touch"); }; f.appendChild(x);
-    document.body.appendChild(f); wdBox=f;
+    var mk=function(tag, cls, to){ var e=document.createElement(tag); e.className=cls; to.appendChild(e); return e; }, f=document.createElement("div"); f.className="filmfull wglass"; f.setAttribute("role","dialog"); f.setAttribute("aria-modal","true"); f.setAttribute("aria-label","עולם הזיכרון"); f._from=document.activeElement;
+    mk("div","wveil",f).onclick=function(){ if(Date.now()-f._at>900) wdClose("outside"); }; var p=mk("div","wpane",f), h=mk("div","wtop",p); mk("b","",h).textContent="עולם הזיכרון"; mk("i","",h);
+    var x=mk("button","filmx",h); x.type="button"; x.textContent="לסגור"; x.onclick=function(){ wdClose("touch"); };
+    var s=mk("div","wsea",p); mk("p","wwait",s).textContent="אוסף את הזיכרונות…"; var w=mk("iframe","",s); w.title="עולם הזיכרון"; w.setAttribute("allow","autoplay"); mk("div","wdeep",s); mk("div","wrim",f);
+    f.onkeydown=function(e){ if(e.key==="Escape"){ e.stopPropagation(); wdClose("escape"); } };
+    document.body.appendChild(f); wdBox=f; f._at=Date.now(); wdPull(f, h); wdGrow(f, false); requestAnimationFrame(function(){ f.classList.add("in"); }); p.tabIndex=-1; p.style.outline="none"; p.focus({ preventScroll:true }); frameFill(w, "world.html");
     return station("/world/get", {}, 120000).then(function(d){
       if(wdBox!==f) return { error:"He closed it." };
       if(!d || !d.ok){ wdClose(d && d.making ? "still being made" : "no world"); return { error:(d && d.error) || "Home did not put the world together." }; }
