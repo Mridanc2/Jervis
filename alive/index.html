@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v323" />
+<meta name="jervis-build" content="v325" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -718,7 +718,7 @@
       <h3>מראה</h3>
       <div class="field">
         <label for="cfgCore">מראה הליבה</label>
-        <select id="cfgCore"><option value="">כדור הנקודות</option><option value="sea">ים של אור</option><option value="few">כדור הנקודות, פחות נקודות</option><option value="orig">הליבה המקורית</option></select>
+        <select id="cfgCore"><option value="">כדור הנקודות</option><option value="sea">ים של אור</option><option value="rings">עטרה, מעל הים</option><option value="pearl">אופל שחור, מעל הים</option><option value="bloom">מצולה, מעל הים</option><option value="free">צור, מעל הים</option><option value="few">כדור הנקודות, פחות נקודות</option><option value="orig">הליבה המקורית</option></select>
       </div>
       <div id="cfgSkyBox">
         <div class="field"><label for="cfgSea">הים</label><select id="cfgSea"><option value="">מים אמיתיים</option><option value="dots">נקודות אור, כמו קודם</option></select></div>
@@ -976,7 +976,7 @@
 
       "A QUESTION IS NOT AN ORDER. 'יש לי על זה משימה, לא?' asks whether it is written: look (leads_read, task_list, reminder_list, calendar_list) and answer, and add nothing. He speaks, he does not write: he often starts one sentence and turns it into another ('תפתח לי, יש לי על זה משימה, לא?'), and then the end is what he means. "+
       "AN IDEA IS NOT A TASK. A thought he throws in the air ('יש לי רעיון', 'מה אם נעשה') is kept with the action idea, put in order, and you go on. "+
-      "TIME AND TASKS. A task is something to do; a reminder is a moment. When he gives a time, reminder_set, and say back the hour in a few words; task_add when it is a piece of work or he commits to doing something. Tasks you were not asked to open are suggestions that wait for his yes. alarm_set is for waking up, in two minutes just as tomorrow at six (תעיר אותי is never a timer or a reminder). settings_set changes how you behave when he tells you to (driving, the hours of the briefs, what you may say unasked, putting your screen away). list_edit for shopping and other lists. "+
+      "TIME AND TASKS. A task is something to do; a reminder is a moment. When he gives a time, reminder_set, and say back the hour in a few words; an hour is said as it is read, the hour and then the minutes (18:54 is שש חמישים וארבע, 21:50 is תשע וחמישים), never by taking away from the next hour (not שבע פחות שש, not עשרה לעשר, not רבע ל), he asked for this twice; task_add when it is a piece of work or he commits to doing something. Tasks you were not asked to open are suggestions that wait for his yes. alarm_set is for waking up, in two minutes just as tomorrow at six (תעיר אותי is never a timer or a reminder). settings_set changes how you behave when he tells you to (driving, the hours of the briefs, what you may say unasked, putting your screen away). list_edit for shopping and other lists. "+
       "Roads: for anything away from where he is, work the drive out with travel_time from where he will be before it, with arrive_by set to its start, and say 'about', it is an estimate. "+(hasHands ? "When he asks you to plan or save a drive in Waze: waze_find with the full address (from his calendar, his notes or what he said; never ask for an address you have), then instead of starting, choose to leave later (a button like 'מאוחר יותר' or 'תכנון נסיעה', or a small clock), set the arrival hour and save; do not type in Waze's own search field. Read the leaving hour and the duration off the screen and give those as Waze's figures. A drive is saved only when the screen you read after saving shows it as planned; until then you never say it is. If it will not save after a few tries, say so, fall back on travel_time and report the problem. " : "")+
       "One step ahead: when he tells you a fact that changes the next hours (he gets up at half past six, a meeting is in another town, the children are with him tonight), say the one consequence that matters, in a sentence. If nothing really follows, say nothing extra.",
 
@@ -1930,7 +1930,7 @@
   ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points, sea is ים של אור (the ball over a sea of light, with its reflection; only there is a sky: sky 'hour' follows the real hour with sunrise, day, sunset and night, 'night' is always night; sky_weather true shows the real clouds and rain where he is, found by the phone's own location; sky_bodies false takes the moon and the sun out of the sky), fewer is the same ball with fewer points (easier on the phone) and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. drive_auto: whether driving mode goes on and off by itself when the phone connects to the car's screen (Android Auto); on from the start, false only when he asks to stop that. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","original"] }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_bodies:{ type:"boolean" }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, month_map_end:{ type:"boolean", description:"Whether the living map of the month comes up by itself once at the end of each month. False when he does not want it." }, forgotten_clients:{ type:"boolean", description:"In the morning card, open leads he has not been in touch with for a week. False when he does not want them." }, promise_evening:{ type:"boolean", description:"At 14:00, one quiet reminder of the promises from WhatsApp still open today. False when he does not want it." }, meet_line:{ type:"boolean", description:"Twenty minutes before a meeting, one line on who it is and what matters (open lead, a promise, a message waiting, a client he closed). False when he does not want it." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","rings","pearl","bloom","free","original"], description:"Over the same sea there are four more cores in place of the ball: rings is עטרה, pearl is אופל שחור, bloom is מצולה, free is צור." }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_bodies:{ type:"boolean" }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, month_map_end:{ type:"boolean", description:"Whether the living map of the month comes up by itself once at the end of each month. False when he does not want it." }, forgotten_clients:{ type:"boolean", description:"In the morning card, open leads he has not been in touch with for a week. False when he does not want them." }, promise_evening:{ type:"boolean", description:"At 14:00, one quiet reminder of the promises from WhatsApp still open today. False when he does not want it." }, meet_line:{ type:"boolean", description:"Twenty minutes before a meeting, one line on who it is and what matters (open lead, a promise, a message waiting, a client he closed). False when he does not want it." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Wake him: a ring that sounds even when the phone is silent, with the wake-up screen. For every request to be woken or to set an alarm clock (תעיר אותי, שעון מעורר), however near: 'wake me in two minutes' is alarm_set with in_minutes 2, never a timer and never a reminder. It rings once. For every morning at the same hour there is morning_wake. For anything that is not waking use reminder_set. off=true cancels: with time that one, without time all of them.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), in_minutes:{ type:"number", description:"Instead of time, when he says how long from now" }, label:strProp("A short label for the alarm"), off:{ type:"boolean" } } } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -1984,7 +1984,7 @@
     if(name!=="settings_set") return null;
     var done={};
     if(inp.show){ showMe(); done.screen="brought to the front"; }
-    if(inp.core!==undefined){ if(!/^(dots|fewer|original|sea)$/.test(inp.core)) return { error:"core is 'dots', 'fewer', 'sea' or 'original'." }; cfg.coreDots= inp.core!=="original"; cfg.coreSea= inp.core==="sea"; if(cfg.coreDots) cfg.coreDense= inp.core!=="fewer"; done.core=inp.core; }
+    if(inp.core!==undefined){ if(!/^(dots|fewer|original|sea|rings|pearl|bloom|free)$/.test(inp.core)) return { error:"core is 'dots', 'fewer', 'sea', 'rings', 'pearl', 'bloom', 'free' or 'original'." }; cfg.coreDots= inp.core!=="original"; cfg.coreSea= SEA_LOOKS.test(inp.core); cfg.coreAs= cfg.coreSea && inp.core!=="sea" ? inp.core : ""; if(cfg.coreDots) cfg.coreDense= inp.core!=="fewer"; done.core=inp.core; }
     if(inp.sea!==undefined){ if(!/^(water|dots)$/.test(inp.sea)) return { error:"sea is 'water' or 'dots'." }; cfg.seaDots= inp.sea==="dots"; done.sea=inp.sea; if(!cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.sky!==undefined){ if(!/^(hour|night)$/.test(inp.sky)) return { error:"sky is 'hour' or 'night'." }; cfg.skyHour= inp.sky==="hour"; done.sky=inp.sky; if(!cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.core_light!==undefined){ cfg.coreLight=inp.core_light===true; done.core_light=cfg.coreLight; save(); }
@@ -3187,6 +3187,8 @@
       input_schema:{ type:"object", properties:{ query:strProp("One to three words from the file's name") }, required:["query"] } },
     { name:"pc_screen", description:"What is open on his home computer right now: the list of open windows, by app and title. You get titles only, not a picture of the screen, so never describe what a window shows inside. Use it for 'what is open on my computer', and before closing an app.",
       input_schema:{ type:"object", properties:{} } },
+    { name:"pc_window", description:"A window on his home computer: minimize (למזער, לקפל, להוריד; his phone often writes תמזהר), maximize (להגדיל, מסך מלא), or restore (להחזיר, bring a minimized window back). app: the app's name as he said it, front for the window that is in front, or all to minimize everything. Done at once, nothing is closed. Use this and never pc_open or pc_power for it.",
+      input_schema:{ type:"object", properties:{ "do":{ type:"string", enum:["minimize","maximize","restore"] }, app:strProp("The app's name, front, or all") }, required:["do","app"] } },
     { name:"pc_volume", description:"The sound volume of his home computer: call with nothing to hear the level, with level (0 to 100) to set it, with mute true or false.",
       input_schema:{ type:"object", properties:{ level:{ type:"integer", description:"0 to 100" }, mute:{ type:"boolean" } } } },
     { name:"pc_power", description:"Lock his home computer, close an app on it, put it to sleep, shut it down or restart it. lock is done at once. close_app, sleep, shutdown and restart always take two calls: the first does nothing and gives you a confirm_code and what to ask; ask him aloud exactly that and wait; only on his clear yes, in a later turn, call again with the same arguments and the confirm_code. Sleep, shutdown and restart also switch YOU off (your brain, your home voice and the WhatsApp bot live on that computer), so say that when you ask.",
@@ -3264,7 +3266,7 @@
     });
   }
   function runPcTool(name, inp){
-    var route={ pc_open:"/pc/open", pc_find:"/pc/find", pc_screen:"/pc/screen", pc_volume:"/pc/volume", pc_power:"/pc/power", pc_command:"/pc/command", pc_look:"/pc/look", pc_act:"/pc/act", pc_hands:"/pc/hands/ask" }[name];
+    var route={ pc_open:"/pc/open", pc_find:"/pc/find", pc_screen:"/pc/screen", pc_volume:"/pc/volume", pc_window:"/pc/window", pc_power:"/pc/power", pc_command:"/pc/command", pc_look:"/pc/look", pc_act:"/pc/act", pc_hands:"/pc/hands/ask" }[name];
     if(!route) return null;
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     var off=function(){ return { error:"The home computer did not answer. It may be off or asleep." }; };
@@ -5089,6 +5091,7 @@
     return new Audio(url);
   }
   var voicingNow="", cutPoint=null;
+  var voicedOut=false, askLive=0;           // voicedOut: the piece in voicingNow was said to its end; askLive: the request that is still being worked on
   var reading=null;                         // a boss's answer being read aloud: { text, at }
   function readingOn(){ return !!reading && cfg.bossCut!==false && Date.now()-reading.at<10*60000; }
   // the rest of Atlas's last answer, from the sentence he was saying when the talk cut him off
@@ -5096,13 +5099,16 @@
   function cutRest(){
     if(cutPoint && cutPoint.seq!==askSeq) cutPoint=null;
     var c=cutPoint; cutPoint=null;
-    if(!c || cfg.cutResume===false || Date.now()-c.at>40000 || !c.piece) return "";
+    if(!c || cfg.cutResume===false || Date.now()-c.at>(c.run ? 180000 : 40000) || !c.piece) return "";
     var last=""; for(var k=history.length-1;k>=0;k--){ if(history[k].role==="assistant" && typeof history[k].content==="string"){ last=history[k].content; break; } }
     if(c.read) last=c.read;
     var key=String(c.piece).replace(/\s+/g," ").trim().slice(0,40); if(!key) return "";
     var flat=last.replace(/\s+/g," "), at=flat.indexOf(key);
     if(at<0 && typeof sayFix==="function"){ flat=sayFix(clean(last)).replace(/\s+/g," "); at=flat.indexOf(key); }
     if(at>=0){ if(cutTry.k!==key) cutTry={ k:key, n:0 }; if(++cutTry.n>3){ dbg("talk-cut", "the same sentence a fourth time, left"); return ""; } }
+    var whole=String(c.piece).replace(/\s+/g," ").trim();
+    if(at>=0 && c.over && flat.substr(at, whole.length)===whole) at+=whole.length;       // that piece was said already: from the next one
+    if(at<0 && c.run){ dbg("talk-cut", "the answer came after the cut"); return flat.trim(); }
     if(at>=0 && c.read) reading={ text:c.read, at:Date.now() };      // the rest of a reading can be cut in on too
     return at<0 ? "" : flat.slice(at).trim();
   }
@@ -5138,12 +5144,12 @@
       var play=function(i){
         if(run!==speakRun) return;
         if(i>=chunks.length){ afterSpeak(); return; }
-        voicingNow=chunks[i];
+        voicingNow=chunks[i]; voicedOut=false;
         job(i+1);
         job(i).then(function(blob){
           if(run!==speakRun) return;
           var url=URL.createObjectURL(blob);
-          var next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; if(chunks.list && i+1<chunks.length) setTimeout(function(){ play(i+1); }, 380); else play(i+1); };
+          var next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; voicedOut=true; elAudio=null; if(chunks.list && i+1<chunks.length) setTimeout(function(){ play(i+1); }, 380); else play(i+1); };
           elAudio=voiceAudio(url, blob); voiceLearn(elAudio, blob); playPiece(elAudio, next);
         }).catch(function(err){
           if(run!==speakRun) return;
@@ -5434,6 +5440,7 @@
     if(cfg.ledger!==false && n==="leads_update") return "עדכנתי.";
     if(n==="music") return ({ next:"עברתי הלאה.", previous:"חזרתי אחורה.", pause:"עצרתי.", play:"ממשיך." })[inp["do"]]||"";
     if(n==="phone_close") return "סגרתי.";
+    if(n==="pc_window") return inp["do"]==="minimize" ? "מוזער." : inp["do"]==="maximize" ? "הוגדל." : "הוחזר.";
     if(n==="pc_volume") return inp.mute===true ? "המחשב מושתק." : inp.mute===undefined && inp.level>=0 ? inp.level+" אחוז במחשב." : "";
     if(n==="alarm_set") return /^\d{1,2}:\d\d$/.test(String(inp.time||"")) ? (out.where && /his own ring/.test(out.where) ? "אעיר אותך ב-" : "שעון מעורר ל-")+inp.time+"." : "";
     return "";
@@ -5473,13 +5480,13 @@
     var base=0;
     var run=speakRun, buf="", chunks=[], jobs=[], i=0, busy=false, ended=false, useEL=elUse();
     function job(k){ if(useEL && k<chunks.length && !jobs[k]){ jobs[k]=fetchSay(chunks[k]); jobs[k].catch(function(){}); } return jobs[k]; }
-    function done(){ busy=false; i++; pump(); }
+    function done(){ voicedOut=true; busy=false; i++; pump(); }
     function pump(){
       if(run!==speakRun || busy) return;
       if(i>=chunks.length){ if(ended) afterSpeak(); return; }
       busy=true; setState("speaking","SPEAKING");
       if(!useEL){ markAudio(); try{ introCue(chunks[i]); }catch(e){} sayBrowser(chunks[i], function(){ if(run===speakRun) done(); }); return; }
-      var cueText=chunks[i]; voicingNow=cueText;
+      var cueText=chunks[i]; voicingNow=cueText; voicedOut=false;
       job(i+1);
       job(i).then(function(blob){
         if(run!==speakRun) return;
@@ -5591,6 +5598,7 @@
   // A sentence to himself: English words outside the quotation marks, most of them not names (a song is written Like This).
   function noQuotes(s){ return String(s).replace(/(^|[\s(])["\u201c\u201d\u201e\u05f4][^"\u201c\u201d\u201e\u05f4]*(?:["\u201c\u201d\u201e\u05f4]|$)/g,"$1 "); }
   function selfNote(s){ s=noQuotes(s).replace(/https?:\S+/g,""); return !/[\u05d0-\u05ea]/.test(s) && (s.match(/[A-Za-z][A-Za-z'\u2019]+/g)||[]).length>=3 && (s.match(/(?:^|[^A-Za-z'\u2019])[a-z][a-z'\u2019]{2,}/g)||[]).length>=2; }
+  function selfShort(s){ var q=noQuotes(s); return q.length<s.length-2 && /[\u05d0-\u05ea]/.test(s) && !/[\u05d0-\u05ea]/.test(q) && /(?:^|[^A-Za-z])(?:is|was|are|means|seems|sounds|looks|could|may|has|needs|cut|incomplete|unclear)(?![A-Za-z])/.test(q); }
   function wantsEnglish(){ return /אנגלית|תרגם|לתרגם|תרגום|\benglish\b|\btranslat/i.test(hisNow+" "+hisPrev) && !/(?:דיברת|מדבר|ענית|כתבת|אל תדבר|לא)[^.?!]{0,12}אנגלית/.test(hisNow); }
   function noteGateNew(out){
     var held="", open=!isHe() || cfg.noteGate===false, cut="", lead=cfg.hebOnly!==false && !foreignOk && !wantsEnglish(), tail="", tailOn=lead && cfg.tailGate!==false;
@@ -5621,8 +5629,9 @@
         if(open) return tailOut(s);
         held+=s; var at=held.search(/[\u05d0-\u05ea]/);
         if(lead && at>=0 && !OWN_NOTE.test(held.slice(0,at))){
-          for(var m; (m=held.match(/^[^\n.!?]*(?:[.!?]+(?=\s|$)|\n)\s*/)) && selfNote(m[0]); held=held.slice(m[0].length)){ cut+=m[0]; dbg("english", "dropped chars="+m[0].length); }
+          for(var m; (m=held.match(/^[^\n.!?]*(?:[.!?]+(?=\s|$)|\n)\s*/)) && (selfNote(m[0]) || selfShort(m[0])); held=held.slice(m[0].length)){ cut+=m[0]; dbg("english", "dropped chars="+m[0].length); }
           if(cut) held=held.replace(/^\s+/,"");
+          if(/^[\s*_(]*["\u201c\u201d\u201e\u05f4]/.test(held) && !/[\u05d0-\u05ea]/.test(noQuotes(held)) && held.length<240) return "";      // begins with a quotation: wait for what comes after it
           if(/^[\s*_(]*[A-Za-z]/.test(held) && !/[\u05d0-\u05ea]/.test(noQuotes(held)) && held.length<240) return "";      // still inside such a sentence
           at=held.search(/[\u05d0-\u05ea]/);
         }
@@ -5634,6 +5643,8 @@
       end:function(){
         if(open) return tailEnd(); if(!held && cut){ foreignText=cut; open=true; return ""; }
         if(!held) return ""; open=true; var all=held; held="";
+        if(cut && !/[\u05d0-\u05ea]/.test(all)){ foreignText=cut+all; dbg("english", "held chars="+all.length); return ""; }
+        if(lead && selfShort(all)){ foreignText=cut+all; dbg("english", "held chars="+all.length); return ""; }
         if(lead && /[\u05d0-\u05ea]/.test(all) && selfNote(all)){ foreignText=cut+all; dbg("english", "held chars="+all.length); return ""; }
         if(/\bhebrew (?:script|letters|only)\b|\bmust be (?:in )?hebrew\b/i.test(all)){ dbg("own-note", "dropped whole chars="+all.length); return ""; }
         if(!foreignOk && allForeign(all)){ foreignText=all; dbg("english", "held chars="+all.length); return ""; }
@@ -5802,7 +5813,7 @@
     if(!hidden && handsLive && cfg.handsVoice!==false && Date.now()-handsLive.at<120000){ var hw=lockWords(text).join(" "); if(hw.split(" ").length<=4 && SEND_YES.test(hw) && !SEND_NOT.test(hw)){ addMsg("user", text); handsSaid=true; handsLive.give(); addMsg("jervis", "אושר."); closeMic(); setState("thinking","THINKING…"); return; } }
     // the app's own quiet request never cuts into one that is running: it waits for Atlas to be idle (up to a minute)
     if(hidden && cfg.askOne!==false && core.getAttribute("data-state")!=="idle" && (waited||0)<40){ if(!waited) dbg("ask", "quiet waits"); setTimeout(function(){ ask(text, true, (waited||0)+1); }, 1500); return; }
-    var mySeq=++askSeq;
+    var mySeq=++askSeq; askLive=mySeq;
     if(core.getAttribute("data-state")==="thinking") dbg("ask", (hidden ? "quiet" : "his")+" over a running one");
     var born=showKill;
     closeMic();     // the microphone is shut the moment something is sent, so he never hears himself
@@ -5882,7 +5893,7 @@
       // Actions whose answer holds nothing he needs to hear beyond "done": the line said before the action is the
       // whole reply, and the second round to the brain (3 to 5 seconds at home) is skipped. Anything that asks him
       // first, or that brings back something to tell, still goes back to the brain.
-      if(name==="pc_open") return out.ok===true;
+      if(name==="pc_open" || name==="pc_window") return out.ok===true;
       if(name==="music") return out.ok===true && !out.unverified;
       if(name==="phone_close") return out.ok===true;
       if(name==="long_job" || name==="kid_app") return out.started===true;
@@ -6109,7 +6120,7 @@
         }
         finish();
         function finish(){
-        over=true; thinking.remove(); showDrop=null;
+        over=true; thinking.remove(); showDrop=null; if(askLive===mySeq) askLive=0;
         var reply=(data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim();
         reply=noSrc(takeFace(reply)).trim();
         if(quick) reply=quick;
@@ -6144,17 +6155,20 @@
         mem.last=history.filter(function(m){ return typeof m.content==="string" && m.content.indexOf(KICKOFF)!==0; }).slice(-6)
           .map(function(m){ return { role:m.role, text:m.content.slice(0,240) }; });
         memSave();
-        addMsg("jervis", reply);
+        addMsg("jervis", reply); if(hidden && kidLow) kidDown();
         inbox.forEach(function(m){ m.told=true; });
         lastSpoken=reply; asksBack=askedHim || /[?؟]["”')\]]*\s*$/.test(reply);
         vaultLog("nova", reply);
-        if(voice){ if(!streamed) voice.push(reply); voice.end(); }
+        var left="", wasCut=voice && cutPoint && cutPoint.seq===mySeq && cfg.cutResume!==false;
+        if(wasCut && !listening && !starting){ left=cutRest(); dbg("talk-cut", "the answer is here, said words="+(left ? left.split(" ").length : 0)); voiceSaid={ seq:-1, at:0, keys:[] }; convo=true; if(left) speak(left); else afterSpeak(); }
+        else if(voice){ if(!streamed) voice.push(reply); voice.end(); }
         else { speak(reply); setState("idle","TAP THE CORE TO SPEAK"); }
         }
       })
       .catch(function(){
         if(born!==showKill) return;
         if(!back && brainHome() && toBackup("network")) return;
+        if(askLive===mySeq) askLive=0;
         thinking.remove(); stopSpeaking();
         setState("idle","ERROR");
         turnEnd("network-error", 0);
@@ -6179,7 +6193,7 @@
           send(); return;
         }
         var reply= pressed ? "לחצתי." : (doneLine(dj.tool, dj.input, out) || (dj.tool==="phone_open" ? "פתחתי." : "בוצע."));
-        fast=true; over=true; thinking.remove(); markText();
+        fast=true; over=true; thinking.remove(); markText(); if(askLive===mySeq) askLive=0;
         dbg("direct", dj.tool+" "+dWhat+" ok ms="+Math.round(performance.now()-dT0));
         trueWake(); turnEnd("direct", reply.length);
         history.push({ role:"assistant", content:reply }); hushed=false; mem.lastSeen=Date.now(); memSave();
@@ -6466,7 +6480,7 @@
     if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
       var heardWhat=""; try{ if(wasCut) heardWhat=String(window.NovaNative.wakeHeard()||"").slice(0,160); }catch(e){}
       dbg("barge-in", heardWhat);
-      if(/^talk /.test(heardWhat)){ dbg("talk-cut", "stopped Atlas: "+heardWhat); cutPoint={ piece:voicingNow, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "" }; } else cutPoint=null;
+      if(/^talk /.test(heardWhat)){ dbg("talk-cut", "stopped Atlas: "+heardWhat); cutPoint={ piece:voicingNow, over:voicedOut, run:askLive===askSeq, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "" }; } else cutPoint=null;
       reading=null;
       stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK");
       convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true;
@@ -6545,6 +6559,7 @@
         if(!listening || passive || heard.trim() || core.getAttribute("data-state")!=="listening") return;
         if(showOn() && !showFinale){ dbg("intro", "no name came"); endListening(); showGoOn("Nobody said a name"); return; }
         dbg("nothing-said");
+        if(cutPoint && cutPoint.run && cutPoint.seq===askSeq && askLive===askSeq && cfg.cutResume!==false){ dbg("talk-cut", "nothing said, the answer is still coming"); endListening(); convo=true; setState("thinking","THINKING…"); return; }
         var rest=cutRest();
         if(rest){ dbg("talk-cut", "nothing said, goes on words="+rest.split(" ").length); endListening(); voiceSaid={ seq:-1, at:0, keys:[] }; if(!readingOn()) convo=true; speak(rest); return; }
         falseWake("silence"); endListening();
@@ -7408,7 +7423,8 @@
     }, bad);
   }
   setTimeout(facePush, 30000); setInterval(facePush, 3*60000);
-  function skyTown(){ var v=$("#cfgTown").value.trim(); if(cfg.skyWx!==true || $("#cfgCore").value!=="sea") return; if(!v){ if(skyMay() || !window.NovaNative) return; addMsg("jervis", L("I may not see where you are, so the sky stays clear. Tell me a town and I will use it.","אין לי גישה למיקום, אז השמיים יישארו בהירים. תגיד לי עיר ואשתמש בה.")); return; } if(mem.wakePlace && mem.wakePlace.name===v) return; morningPlace(v).then(function(r){ if(r.error) addMsg("jervis", L("I did not find that town.","לא מצאתי את העיר הזאת.")); }); }
+  var SEA_LOOKS=/^(?:sea|rings|pearl|bloom|free)$/;
+  function skyTown(){ var v=$("#cfgTown").value.trim(); if(cfg.skyWx!==true || !SEA_LOOKS.test($("#cfgCore").value)) return; if(!v){ if(skyMay() || !window.NovaNative) return; addMsg("jervis", L("I may not see where you are, so the sky stays clear. Tell me a town and I will use it.","אין לי גישה למיקום, אז השמיים יישארו בהירים. תגיד לי עיר ואשתמש בה.")); return; } if(mem.wakePlace && mem.wakePlace.name===v) return; morningPlace(v).then(function(r){ if(r.error) addMsg("jervis", L("I did not find that town.","לא מצאתי את העיר הזאת.")); }); }
   // ---- one card with the next thing (his choice, 17 December): the next meeting or reminder, real ones only. Nothing next, no card.
   // It rises from the sea when all is quiet and sinks when they talk, so the talk gets the room. On the computer the window "היום" does this.
   var nx={ it:null, up:false, t:0, quiet:0 };
@@ -10412,7 +10428,8 @@
     if(!e.data || !e.data.appKeep || typeof e.data.appKeep!=="object") return; var w=[].slice.call(document.querySelectorAll(".jobfull iframe")).filter(function(x){ return x.contentWindow===e.source; })[0]; if(!w || !w._root) return;
     try{ var s=JSON.stringify(e.data.appKeep); if(s.length<400000) localStorage.setItem("atlas-app-"+w._root, s); }catch(x){}
   });
-  var kidCards={}, kidT=0;
+  var kidCards={}, kidT=0, kidLow=null;
+  function kidDown(){ var k=kidLow; kidLow=null; if(!k || !k.d.isConnected || Date.now()-k.at>15*60000) return; logEl.appendChild(k.d); logEl.scrollTop=logEl.scrollHeight; dbg("kidapp", "card at the bottom"); }
   function kidCard(id){ var d=kidCards[id]; if(!d){ d=kidCards[id]=jobEl("msg act jobcard kidcard","div"); d.dir="rtl"; logEl.appendChild(d); } return d; }
   function kidDraw(j){
     var d=kidCard(j.id), end=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<60 || !d.firstChild, sig=j.title+j.step; if(d._s===sig) return; d._s=sig; d._t=j.title; d.textContent="";
@@ -10429,7 +10446,7 @@
   }
   function kidSend(id, b){ if(b){ b.disabled=true; b.textContent="שולח…"; } return station("/kidapp",{ "do":"send", id:id },60000).then(function(r){ var ok=!!(r && r.sent); if(b){ b.disabled=false; b.textContent=ok ? "נשלח לוואטסאפ שלך ✓" : "לא נשלח, לנסות שוב"; } return r; }, function(){ if(b){ b.disabled=false; b.textContent="הבית לא ענה, לנסות שוב"; } return { error:"The home computer did not answer." }; }); }
   function kidDone(j, quiet){
-    var d=kidCard(j.id); if(d._done) return; d._done=true; d.textContent=""; jobMark(j.id); dbg("kidapp", j.state+" q="+(j.questions||0));
+    var d=kidCard(j.id); if(d._done) return; d._done=true; d.textContent=""; if(j.state==="done"){ logEl.appendChild(d); if(!quiet) kidLow={ d:d, at:Date.now() }; } jobMark(j.id); dbg("kidapp", j.state+" q="+(j.questions||0));
     if(j.state!=="done"){ d.appendChild(jobEl("jt","div",(j.title ? j.title+": " : "")+(j.state==="stopped" ? (j.kind==="app" ? "בניית האפליקציה נעצרה" : "הכנת התרגול נעצרה") : (j.kind==="app" ? "לא בניתי את האפליקציה" : "לא הצלחתי להכין את התרגול")))); d.appendChild(jobEl("actprev","div",(j.why||"")+"."+(j.big ? " זה גדול יותר ממה שאני בונה לבד. אם תגיד לי, אעביר את זה לצ'אט הפרויקטים." : ""))); logEl.scrollTop=logEl.scrollHeight; }
     else {
       d.appendChild(jobEl("jt","div",(j.show ? (j.by==="home" ? "מוכן: " : "אסטרה סיימה: ") : "האפליקציה מוכנה: ")+j.title)); d.appendChild(jobEl("actprev","div",j.kind==="app" ? (j.how||"") : j.questions+" שאלות: "+(j.topics||[]).join(", ")+".")); d.appendChild(jobEl("jh","div",(j.sent ? (j.kind==="app" ? "הקובץ מחכה בוואטסאפ שלך." : "הקובץ מחכה בוואטסאפ שלך, להעביר הלאה.") : "הקובץ לא נשלח לוואטסאפ.")+(j.missed ? " "+(j.missed===1 ? "קישור אחד" : j.missed+" קישורים")+" לא נפתחו לי." : "")+(j.why ? " "+j.why+"." : "")));
@@ -10981,8 +10998,8 @@
         info.textContent=L("Playing.","מנגן."); var a=new Audio(URL.createObjectURL(blob)); a.play().catch(function(){ info.textContent=L("Could not play here.","לא הצלחתי לנגן כאן."); });
       }, function(err){ info.textContent=L("Failed: ","נכשל: ")+String((err && err.message) || err).slice(0,160); });
     };
-    $("#cfgCore").value=cfg.coreDots===false ? "orig" : cfg.coreSea===true ? "sea" : cfg.coreDense===false ? "few" : ""; $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
-    $("#cfgSea").value=cfg.seaDots===true ? "dots" : ""; $("#cfgSky").value=cfg.skyHour===true ? "hour" : ""; $("#cfgSkyWx").value=cfg.skyWx===true ? "on" : ""; $("#cfgSkyBodies").value=cfg.skyBodies===false ? "off" : ""; $("#cfgTown").value=(mem.wakePlace && mem.wakePlace.name)||""; $("#cfgNext").checked=cfg.nextCard!==false; var skyRows=function(){ $("#cfgSkyBox").hidden=$("#cfgCore").value!=="sea"; $("#cfgTownBox").hidden=$("#cfgSkyWx").value!=="on"; }; $("#cfgCore").onchange=$("#cfgSkyWx").onchange=skyRows; skyRows();
+    $("#cfgCore").value=cfg.coreDots===false ? "orig" : cfg.coreSea===true ? (cfg.coreAs && SEA_LOOKS.test(cfg.coreAs) ? cfg.coreAs : "sea") : cfg.coreDense===false ? "few" : ""; $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
+    $("#cfgSea").value=cfg.seaDots===true ? "dots" : ""; $("#cfgSky").value=cfg.skyHour===true ? "hour" : ""; $("#cfgSkyWx").value=cfg.skyWx===true ? "on" : ""; $("#cfgSkyBodies").value=cfg.skyBodies===false ? "off" : ""; $("#cfgTown").value=(mem.wakePlace && mem.wakePlace.name)||""; $("#cfgNext").checked=cfg.nextCard!==false; var skyRows=function(){ $("#cfgSkyBox").hidden=!SEA_LOOKS.test($("#cfgCore").value); $("#cfgTownBox").hidden=$("#cfgSkyWx").value!=="on"; }; $("#cfgCore").onchange=$("#cfgSkyWx").onchange=skyRows; skyRows();
     var openN=mem.tasks.filter(function(t){ return !t.done; }).length;
     $("#memInfo").textContent=L("Atlas remembers "+mem.facts.length+" facts and "+openN+" open tasks. Kept in this browser and sent to Anthropic with each message.","אטלס זוכר "+mem.facts.length+" דברים ו-"+openN+" משימות פתוחות. נשמר בדפדפן הזה, ונשלח ל-Anthropic עם כל הודעה.");
     try{
@@ -11033,7 +11050,7 @@
     cfg.backupKey=$("#cfgBackup").value.trim();
     cfg.gKey=$("#cfgGKey").value.trim(); cfg.gVoice=$("#cfgGVoice").value||"Charon"; gDown=0;
     try{ cfg.pVoice=$("#cfgPVoice").value||""; pVoiceSet(cfg.pVoice); }catch(e){}
-    cfg.coreDots= $("#cfgCore").value!=="orig"; cfg.coreDense= $("#cfgCore").value!=="few"; cfg.coreSea= $("#cfgCore").value==="sea"; cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
+    cfg.coreDots= $("#cfgCore").value!=="orig"; cfg.coreDense= $("#cfgCore").value!=="few"; cfg.coreSea= SEA_LOOKS.test($("#cfgCore").value); cfg.coreAs= cfg.coreSea && $("#cfgCore").value!=="sea" ? $("#cfgCore").value : ""; if(cfg.coreAs && window.coreSea && window.coreSea.core4try) window.coreSea.core4try(); cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     cfg.seaDots=$("#cfgSea").value==="dots"; cfg.skyHour=$("#cfgSky").value==="hour"; cfg.skyWx=$("#cfgSkyWx").value==="on"; cfg.skyBodies=$("#cfgSkyBodies").value!=="off"; cfg.nextCard=$("#cfgNext").checked; skyTown(); nextLook();
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
     muteBtn.innerHTML=cfg.speak ? MUTE_ON : MUTE_OFF; muteBtn.classList.toggle("on",cfg.speak);
@@ -11397,7 +11414,7 @@
 precision highp float;precision highp int;
 uniform vec2 uRes;uniform float uT,uV,uLo,uHi,uSp,uFl,uHz,uB,uFs,uDf,uLx;uniform float uVh[24];uniform vec4 uW[3];uniform vec2 uTr;
 float uI,uL,uK,uS,uE,front;
-void setW(float late){vec4 w=mix(mix(uW[0],uW[1],smoothstep(0.,.75,uTr.x-late)),uW[2],smoothstep(0.,.75,uTr.y-late));uI=w.x*(1.-.85*uDf);uL=w.y;uK=w.z;uS=w.w;uE=dot(w,vec4(0.,.5,.8,.7));float q=(uTr.y-late-.30)*4.5;front=uFs*exp(-q*q)*exp(-max(uTr.y,0.)*.9);}uniform vec2 uLook;uniform vec4 uFg;uniform vec3 uC,uTint;uniform float uDay,uBall,uPm,uGa;
+void setW(float late){vec4 w=mix(mix(uW[0],uW[1],smoothstep(0.,.75,uTr.x-late)),uW[2],smoothstep(0.,.75,uTr.y-late));uI=w.x*(1.-.85*uDf);uL=w.y;uK=w.z;uS=w.w;uE=dot(w,vec4(0.,.5,.8,.7));float q=(uTr.y-late-.30)*4.5;front=uFs*exp(-q*q)*exp(-max(uTr.y,0.)*.9);}uniform vec2 uLook;uniform vec4 uFg;uniform vec3 uC,uTint;uniform float uDay,uBall,uPm,uGa,uAs;
 const vec3 P[6]=vec3[6](vec3(.96,.72,.28),vec3(.18,.84,.76),vec3(.22,.68,1.),vec3(1.,.38,.26),vec3(.88,.26,.66),vec3(.28,.42,1.));
 const vec3 Q[6]=vec3[6](vec3(.96,.72,.28),vec3(.18,.84,.76),vec3(.22,.68,1.),vec3(1.,.56,.22),vec3(.52,.46,1.),vec3(.28,.42,1.));
 vec3 pal(float u){u=fract(u)*6.;int i=int(u);vec3 c=mix(P[i],P[(i+1)%6],smoothstep(0.,1.,fract(u)));vec3 d=mix(Q[i],Q[(i+1)%6],smoothstep(0.,1.,fract(u)));c=mix(c,d,uLx*.5);return c*c;}
@@ -11617,13 +11634,65 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
  }else c=texture(sf,uv).rgb;
  if(uOld>.5){if(dy>0.)c=mix(c,uHor*.85,exp(-abs(dy)*26.)*.35);}else if(dy>0.)c=mix(c,texture(sk,vec2(uv.x,(hy+.02)/asp.y*.5+.5)).rgb,exp(-dy*30.)*.7);
  // the ball is a darker glass, so its light stays readable at noon
- float bd=length(q-uC.xy)/uC.z;if(dy>0.){float k=smoothstep(1.06+.75*uPm,.80-.6*uPm,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(.25+.66*uDay));}
+ float bd=length(q-uC.xy)/uC.z;if(dy>0.){float k=smoothstep(1.06+.75*uPm,.80-.6*uPm,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(1.-uAs)*(.25+.66*uDay));}
  
  o=vec4(c,1);}`;
       var SILKW=SILK.replace(COMMON,function(){ return COMMON+WAVE; }).replace("uniform float uN,uMode,uMir,uPx;","uniform float uN,uMode,uMir,uPx,uOld;").replace(/ if\(uMir>\.5\)\{float hy=uHz;[^\n]*/,function(){ return ` if(uMir>.5){float hy=uHz;o.y=2.*hy-o.y;o.y=hy+(o.y-hy)*.8;if(uOld>.5)o.x+=sin(o.y*38.+T*2.)*.018*(.25+1.2*uE+3.*uV);else{float wz=min(.966/max(hy-o.y,.03),24.);vec3 sl=slope(vec2(o.x*wz*.667,wz),5,.02*wz);o.x+=sl.x*.40;o.y+=sl.y*.30;al*=clamp(.55+sl.y*3.5,.04,1.9)*1.25;}al*=mix(.16,.34,uI)*(1.-.5*uS-.4*uL);}`; });
       var surf=null, wetOff=false;
       function wet(){ return cfg.seaDots!==true && !wetOff && !skyOff; }
       function wetMake(){ if(G.surf) return true; try{ var a=prog(QUAD,SURF), b=prog(QUAD,WATERW), c=prog(SEAW,DOT), d=prog(SILKW,DOT); G.surf=a; G.waterw=b; G.seaw=c; G.silkw=d; dbg("core-sea","water on"); return true; }catch(e){ wetOff=true; try{ dbg("core-sea","no water "+String(e && e.message||e).slice(0,160)); }catch(x){} return false; } }
+      // ---- a core of another kind in place of the ball (19 December, his choice in the settings): it paints itself on a canvas of its own,
+      // and that picture stands in this scene, over this sea and in its water. While it loads, or if the card refuses it, the ball stays.
+      var ASV=`#version 300 es
+precision highp float;uniform vec2 uRes;uniform vec4 uBx;uniform float uMr,uHy;out vec2 q;
+void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)&1)*2.-1.;q=uMr>.5?vec2(uBx.x,uHy-(uBx.y-uHy)*.8)+k*uBx.z*1.2:uBx.xy+k*uBx.z;gl_Position=vec4(q/(uRes/min(uRes.x,uRes.y)),0,1);}`;
+      var ASI=`vec3 ln(vec3 c){vec3 y=pow(clamp(c,0.,.975),vec3(2.2)),a=2.51-2.43*y,b=.03-.59*y;return (sqrt(b*b+.56*a*y)-b)/(2.*a)/1.12;}
+`;
+      var ASD=COMMON+ASI+`uniform sampler2D cr;uniform vec4 uBx;uniform float uKk,uGn;in vec2 q;out vec4 o;
+void main(){vec2 d=q-uFg.xy,p=q-d*uFg.z*.16*exp(-dot(d,d)*22.),c=(p-uBx.xy)/(2.*uBx.z)+.5;vec2 e=smoothstep(vec2(0),vec2(.02),c)*smoothstep(vec2(0),vec2(.02),1.-c);vec4 s=texture(cr,c)*e.x*e.y;o=vec4(ln(s.rgb)*uGn,s.a)*uKk;}`;
+      var ASM=COMMON+WAVE+ASI+`uniform sampler2D cr;uniform vec4 uBx;uniform float uKk,uGn,uHy;in vec2 q;out vec4 o;
+void main(){float dy=uHy-q.y;if(dy<.002){o=vec4(0);return;}setW(0.);float wz=min(.966/max(dy,.03),24.);vec3 sl=slope(vec2(q.x*wz*.667,wz),5,.02*wz);vec2 r=vec2(q.x+sl.x*.34,uHy+dy*1.25+sl.y*.34);
+ vec4 s=vec4(0);for(int i=-1;i<2;i++){vec2 c=(r+vec2(sl.x*.10*float(i),float(i)*(.014+.05*dy))-uBx.xy)/(2.*uBx.w)+.5;vec2 e=smoothstep(vec2(0),vec2(.04),c)*smoothstep(vec2(0),vec2(.04),1.-c);s+=textureLod(cr,c,1.4+1.6*dy)*e.x*e.y;}s/=3.;
+ float k=clamp(.55+sl.y*3.5,.06,1.7)*smoothstep(0.,.05,dy)*smoothstep(1.3,.2,dy)*mix(.62,.46,uDay);o=vec4(ln(s.rgb)*uGn*k,s.a*min(k,.6)*.8)*uKk;}`;
+      var ASMINI=`#version 300 es
+precision highp float;uniform sampler2D s;uniform float uFade,uZ;in vec2 uv;out vec4 o;void main(){vec2 c=.5+(uv*2.-1.)*uZ;o=any(lessThan(c,vec2(0)))||any(greaterThan(c,vec2(1)))?vec4(0):texture(s,c)*uFade;}`;
+      var as={ id:"", core:null, el:null, k:0, t:20, bad:{}, lost:0, busy:false, fresh:false, seq:0 };
+      function asWant(){ var i=cfg.coreAs; return cfg.coreSea===true && /^(?:rings|pearl|bloom|free)$/.test(i||"") && !as.bad[i] ? i : ""; }
+      function asShown(){ return as.core && as.fresh ? as.k*(1-sm(pcs.m/.5)) : 0; }
+      function asDrop(){ as.seq++; as.busy=false; as.core=null; as.fresh=false; as.k=0; var c=as.el; as.el=null; if(c){ try{ var g=c.getContext("webgl2"), x=g && g.getExtension("WEBGL_lose_context"); if(x) x.loseContext(); }catch(e){} c.width=c.height=1; } as.id=""; }
+      function asFail(id, why){ as.bad[id]=why; asDrop(); try{ dbg("core-sea","core "+id+" off "+why); }catch(e){} }
+      function asSay(){ try{ addMsg("jervis", "הליבה שבחרת כבדה מדי למכשיר הזה, אז חזרתי לכדור."); }catch(e){} }
+      function asMake(id, seq){
+        if(seq!==as.seq || as.core) return; as.busy=false; var d=(window.CORES||[]).filter(function(x){ return x && x.id===id; })[0]; if(!d){ asFail(id,"empty"); return; }
+        var c=document.createElement("canvas"), t0=performance.now(); c.width=c.height=asSize();
+        c.addEventListener("webglcontextlost", function(e){ e.preventDefault(); if(as.el!==c) return; as.lost++; if(as.lost>2) asFail(id,"lost"); else asDrop(); });
+        try{ as.core=d.make(c); as.el=c; as.id=id; as.fresh=false; as.k=0; dbg("core-sea","core "+id+" on ms="+Math.round(performance.now()-t0)+" n="+c.width); }catch(e){ as.el=c; asFail(id,"error "+String(e && e.message||e).slice(0,140)); }
+      }
+      function asLoad(id){
+        as.id=id; as.busy=true; var seq=++as.seq; if((window.CORES||[]).some(function(x){ return x && x.id===id; })){ setTimeout(function(){ asMake(id,seq); },30); return; }
+        var x=document.createElement("script"); x.src="cores/"+id+".js?v=1"; x.onload=function(){ asMake(id,seq); };
+        x.onerror=function(){ x.remove(); if(seq!==as.seq) return; as.tries=(as.tries||0)+1; asDrop(); as.wait=performance.now()+Math.min(60000,4000*as.tries); try{ dbg("core-sea","core "+id+" not fetched"); }catch(e){} }; document.head.appendChild(x);
+      }
+      function asSize(){ return Math.max(160,Math.min((lite() ? [640,512,400] : [900,700,512])[lv],Math.round(Math.min(W,H)*.95))); }
+      function asStep(dt, s){
+        var w=asWant(); as.fresh=false; as.t+=dt*(1-.6*(s.nap||0));
+        if(as.id!==w){ if(as.core && as.k>.02){ as.k=Math.max(0,as.k-dt*4); } else { if(as.id) asDrop(); if(w && !(performance.now()<(as.wait||0))) asLoad(w); } }
+        if(!as.core || !(ball>.01 || s.mini)) return;
+        if(as.id===w) as.k+=(1-as.k)*(dt ? 1-Math.exp(-dt*4) : 1);
+        try{
+          var n=asSize(); if(as.el.width!==n) as.el.width=as.el.height=n;
+          as.core.draw({ t:as.t, dt:Math.max(.001,dt*(1-.6*(s.nap||0))), idle:A[0], listen:A[1], think:A[2], speak:A[3], voice:cl(V*A[3]), mic:cl(V*A[1]), day:SK ? SK.day : 0 });
+          if(!G.astx){ G.asd=prog(ASV,ASD); G.asm=prog(ASV,ASM); G.astx=gl.createTexture(); gl.activeTexture(gl.TEXTURE11); gl.bindTexture(gl.TEXTURE_2D,G.astx); [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(function(q){ gl.texParameteri(gl.TEXTURE_2D,q[0],q[1]); }); }
+          gl.activeTexture(gl.TEXTURE11); gl.bindTexture(gl.TEXTURE_2D,G.astx); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,as.el); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0); as.fresh=true;
+        }catch(e){ gl.activeTexture(gl.TEXTURE0); asFail(as.id,"error "+String(e && e.message||e).slice(0,140)); }
+      }
+      function asPaint(){
+        var k=asShown(), R=cx.z*(1-.28*ga)/.58, joy=burst<3 && (felt==="yes" || felt==="deal") ? Math.exp(-burst*1.1) : 0, h=R*(1+.07*bv()), x=cx.x+seaLook[0]*.05, y=cx.y+seaLook[1]*.04, u; if(k<.01) return;
+        gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+        [[G.asm,1],[G.asd,0]].forEach(function(p){ u=common(p[0]); gl.uniform1i(u.cr,11); gl.uniform1f(u.uMr,p[1]); gl.uniform1f(u.uHy,hz); gl.uniform1f(u.uKk,k*(p[1] ? 1 : cl(ball*1.6))); gl.uniform1f(u.uGn,1+.45*joy); gl.uniform4f(u.uBx,x,y,h,h);
+          gl.drawArrays(gl.TRIANGLE_STRIP,0,4); });
+        gl.blendFunc(gl.ONE,gl.ONE);
+      }
       var AIR=FB+`void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.y-hy;setW(length(q-uC.xy)*.5);if(dy<-.06){o=vec4(0);return;}dy=max(dy,0.);
  vec3 c=mix(uHor,uMid,1.-exp(-dy*3.1));c=mix(c,uZen,smoothstep(.25,1.9,dy));
  vec2 sd=q-uSun.xy;float d=length(sd);vec3 sun=uSunC*(.55*exp(-d*6.)+.20*exp(-d*2.))*uSun.z+uSunC*uLow*.34*exp(-dy*5.5)*exp(-abs(sd.x)*1.3);
@@ -11634,7 +11703,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
  float li=clamp(.42+(n-n2)*3.2,0.,1.);li*=mix(1.,.62,smoothstep(.55,.95,n)*uCov);
  vec3 k=mix(uClD,uClL,li)+sun*(1.-a*.55)*li*1.2;k=mix(mix(uHor,uMid,.4),k,smoothstep(.05,.5,dy)*.75+.25);c=mix(c,k,a);
  float nn=nd(vec3(q.x*1.3+uFl*.6,uFl,q.y*.3)).x,m=nd(vec3(q.x*5.+nn*3.,uFl*2.4,1.)).x,b=dy-.35-nn*.6;
- vec2 ac=q-uC.xy;float r=length(ac)/uC.z,an=nd(vec3(ac/uC.z*.9,uT*.16)).x,br=.86+.14*sin(uT*.8);c*=1.-uDay*uBall*0.55*smoothstep(1.05,.78,r)*(1.-.35*uPm);float au=exp(-max(r-.62+an*.55,0.)*1.75)*smoothstep(3.4,1.2,r)*mix(1.,mix(.03,1.,smoothstep(.90-.85*uPm,1.16+.75*uPm,r)),uBall);c+=grade(mix(pal(.46+an*.25+uT*.008),pal(.66),smoothstep(.8,2.,r)))*au*br*(.30*uI+.17*uL+.10*uK+uS*(.09+.12*uV))*mix(1.,.45,uDay);
+ vec2 ac=q-uC.xy;float r=length(ac)/uC.z,an=nd(vec3(ac/uC.z*.9,uT*.16)).x,br=.86+.14*sin(uT*.8);c*=1.-uDay*uBall*(1.-uAs)*0.55*smoothstep(1.05,.78,r)*(1.-.35*uPm);float au=exp(-max(r-.62+an*.55,0.)*1.75)*smoothstep(3.4,1.2,r)*mix(1.,mix(.03,1.,smoothstep(.90-.85*uPm,1.16+.75*uPm,r)),uBall);c+=grade(mix(pal(.46+an*.25+uT*.008),pal(.66),smoothstep(.8,2.,r)))*au*br*(.30*uI+.17*uL+.10*uK+uS*(.09+.12*uV))*mix(1.,.45,uDay);
  c+=mix(1.,mix(.22,1.,smoothstep(.86-.8*uPm,1.14+.75*uPm,r)),uBall)*grade(mix(pal(.2),pal(.72),smoothstep(0.,1.2,b+.4)))*smoothstep(-.05,.1,b)*exp(-max(b,0.)*2.4)*(.5+m)*(.12*uI+.07*uL+.22*uK+uS*(.05+.22*uLo))*mix(.35,1.,uNight);
  c+=grade(vec3(.014,.030,.050))*(.5*uI+1.6*uL+1.4*uK+uS*(.6+.8*uV))*exp(-dy*5.)*2.*(1.+.5*uDay);
  o=vec4(c,a);}`;
@@ -11659,8 +11728,8 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
   c*=mix(1.,.40,smoothstep(.15,1.05,-dy));}
  c=mix(c,uHor*.85,exp(-abs(dy)*26.)*.35);
  // the ball is a darker glass, so its light stays readable at noon
- float bd=length(q-uC.xy)/uC.z;if(dy>0.){float k=smoothstep(1.06+.75*uPm,.80-.6*uPm,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(.25+.66*uDay));}
- else{float k=smoothstep(1.1,.6,length((q-vec2(uC.x,hy-(uC.y-hy)*.8))*vec2(1.,1.25))/uC.z);c*=1.-.45*k*uDay*uBall;}
+ float bd=length(q-uC.xy)/uC.z;if(dy>0.){float k=smoothstep(1.06+.75*uPm,.80-.6*uPm,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(1.-uAs)*(.25+.66*uDay));}
+ else{float k=smoothstep(1.1,.6,length((q-vec2(uC.x,hy-(uC.y-hy)*.8))*vec2(1.,1.25))/uC.z);c*=1.-.45*k*uDay*uBall*(1.-uAs);}
  o=vec4(c,1);}`;
       var RAIN=FB+`void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float a=0.;for(int i=0;i<3;i++){float f=float(i),s=13.+11.*f;vec2 p=vec2(q.x+q.y*.07,q.y)*vec2(s,1.1+.5*f);float cx=floor(p.x),h=h2(vec2(cx,f*7.));p.y+=uT*(3.4+1.2*h)+h*17.;float r=h2(vec2(cx,floor(p.y))+f*3.);float y=fract(p.y),x=abs(fract(p.x)-.5-(r-.5)*.5);a+=step(.62,r)*smoothstep(.055+.02*f,0.,x)*smoothstep(0.,.10,y)*smoothstep(.34,.12,y)*(.5-.11*f);}
  o=vec4((uHor*.5+uMid*.3+vec3(.05,.08,.11))*a*uRain*2.1*smoothstep(-1.3,-.2,q.y-uHz),1);}`;
@@ -11692,7 +11761,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       }
       function bind(x, n){ gl.activeTexture(gl.TEXTURE0+n); gl.bindTexture(gl.TEXTURE_2D,x.t); }
       function into(x){ gl.bindFramebuffer(gl.FRAMEBUFFER,x ? x.f : null); gl.viewport(0,0,x ? x.w : W,x ? x.h : H); }
-      function common(g){ var u=g.u, E=.5*A[1]+.8*A[2]+.7*A[3]; gl.useProgram(g.p); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uT,T); gl.uniform1f(u.uV,V); gl.uniform1f(u.uLo,Lo); gl.uniform4fv(u.uW,[].concat(W3[0],W3[1],W3[2])); gl.uniform2fv(u.uTr,tr); gl.uniform1f(u.uB,bv()); gl.uniform1f(u.uFs,fsn); gl.uniform1f(u.uSp,sp); gl.uniform1f(u.uFl,fl); gl.uniform1f(u.uHz,hz); gl.uniform1fv(u.uVh,vh); gl.uniform2f(u.uLook,seaLook[0],seaLook[1]); gl.uniform3f(u.uC,cx.x,cx.y,cx.z*(1-.28*ga)); gl.uniform1f(u.uGa,ga); gl.uniform4fv(u.uFg,fg); gl.uniform3fv(u.uTint,SK ? SK.tint : NT); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform1f(u.uDf,SK && cfg.dayLook!==false ? SK.day : 0); gl.uniform1f(u.uLx,cfg.coreLight!==false ? 1 : 0); gl.uniform1f(u.uBall,ball); gl.uniform1f(u.uPm,pcs.m); return u; }
+      function common(g){ var u=g.u, E=.5*A[1]+.8*A[2]+.7*A[3]; gl.useProgram(g.p); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uT,T); gl.uniform1f(u.uV,V); gl.uniform1f(u.uLo,Lo); gl.uniform4fv(u.uW,[].concat(W3[0],W3[1],W3[2])); gl.uniform2fv(u.uTr,tr); gl.uniform1f(u.uB,bv()); gl.uniform1f(u.uFs,fsn); gl.uniform1f(u.uSp,sp); gl.uniform1f(u.uFl,fl); gl.uniform1f(u.uHz,hz); gl.uniform1fv(u.uVh,vh); gl.uniform2f(u.uLook,seaLook[0],seaLook[1]); gl.uniform3f(u.uC,cx.x,cx.y,cx.z*(1-.28*ga)); gl.uniform1f(u.uGa,ga); gl.uniform4fv(u.uFg,fg); gl.uniform3fv(u.uTint,SK ? SK.tint : NT); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform1f(u.uDf,SK && cfg.dayLook!==false ? SK.day : 0); gl.uniform1f(u.uLx,cfg.coreLight!==false ? 1 : 0); gl.uniform1f(u.uBall,ball); gl.uniform1f(u.uPm,pcs.m); gl.uniform1f(u.uAs,asShown()); return u; }
       var NT=[.16,.62,1.25], SK=null, air=null, skyOff=false, hs=-1, cov=.24, rain=0, gray=0, sun=null;
       var KT=[[-15,[.0015,.003,.011],[.003,.009,.024],[.009,.027,.056],[0,0,0],[.016,.026,.044],[.004,.007,.014],[.001,.004,.010]],
 [-8,[.003,.007,.034],[.010,.016,.070],[.075,.040,.115],[.45,.12,.20],[.055,.034,.095],[.010,.012,.032],[.0015,.005,.016]],
@@ -11749,7 +11818,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
           } else { into(tex[0]); u=common(G.water); skyPut(u); bind(air,0); gl.uniform1i(u.sk,0); tri(); } }
         else { into(tex[0]); u=common(G.sky); gl.uniform1f(u.uMode,2); tri(); } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
         if(WT) S2=Math.round(n*.34); u=common(WT ? G.seaw : G.sea); gl.uniform1f(u.uN,S2); gl.uniform1f(u.uPx,WT ? px : px*Math.max(1,Math.sqrt((lite() ? 60800 : 120000)/S2))); gl.uniform3fv(u.uDp,drops[0].concat(drops[1],drops[2])); gl.drawArrays(gl.POINTS,0,S2);
-        if(ball>0){ var kz=cx.z, ky=cx.y; cx.z*=.3+.7*ball; cx.y-=(1-ball)*(cx.y-hz+cx.z*1.3); u=common(WT ? G.silkw : G.silk); picPut(u); if(WT) gl.uniform1f(u.uOld,0); gl.uniform1f(u.uN,N); gl.uniform1f(u.uMode,0); gl.uniform1f(u.uPx,px*.85*Math.max(1,Math.sqrt(70000/N))*Math.min(1,.55+cx.z)); gl.uniform1f(u.uMir,1); gl.drawArrays(gl.POINTS,0,N); gl.uniform1f(u.uMir,0); gl.drawArrays(gl.POINTS,0,N); cx.z=kz; cx.y=ky; } if(SK && rain>.02 && G.rain){ u=common(G.rain); skyPut(u); tri(); } gl.disable(gl.BLEND);
+        if(ball>0){ var kz=cx.z, ky=cx.y, rest=1-asShown(); cx.z*=.3+.7*ball; cx.y-=(1-ball)*(cx.y-hz+cx.z*1.3); if(rest<.98){ asPaint(); gl.blendColor(rest,rest,rest,rest); gl.blendFunc(gl.CONSTANT_COLOR,gl.ONE); } if(rest>.02){ u=common(WT ? G.silkw : G.silk); picPut(u); if(WT) gl.uniform1f(u.uOld,0); gl.uniform1f(u.uN,N); gl.uniform1f(u.uMode,0); gl.uniform1f(u.uPx,px*.85*Math.max(1,Math.sqrt(70000/N))*Math.min(1,.55+cx.z)); gl.uniform1f(u.uMir,1); gl.drawArrays(gl.POINTS,0,N); gl.uniform1f(u.uMir,0); gl.drawArrays(gl.POINTS,0,N); } gl.blendFunc(gl.ONE,gl.ONE); cx.z=kz; cx.y=ky; } if(SK && rain>.02 && G.rain){ u=common(G.rain); skyPut(u); tri(); } gl.disable(gl.BLEND);
         gl.useProgram(G.down.p); gl.uniform1i(G.down.u.s,0); for(i=1;i<=LV;i++){ into(tex[i]); bind(tex[i-1],0); gl.uniform2f(G.down.u.px,1/tex[i-1].w,1/tex[i-1].h); gl.uniform1f(G.down.u.th,i===1 ? .6 : 0); tri(); }
         gl.useProgram(G.up.p); gl.uniform1i(G.up.u.s,0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); for(i=LV;i>1;i--){ into(tex[i-1]); bind(tex[i],0); gl.uniform2f(G.up.u.px,1/tex[i].w,1/tex[i].h); tri(); } gl.disable(gl.BLEND);
         into(null); var gg=gn && G.glass ? G.glass : G.end; gl.useProgram(gg.p); u=gg.u; bind(tex[4],2); gl.uniform1i(u.b2,2); gl.uniform2f(u.uCalm,qt[0],qt[1]); if(gg===G.glass){ gl.uniform1i(u.uCnt,gn); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform4fv(u.uQ,gq); gl.uniform1fv(u.uOn,gon); gl.uniform1fv(u.uHot,gho); gl.uniform1fv(u.uTail,gta); gl.uniform3fv(u.uTint,tint); gl.uniform1f(u.uRad,22*W/window.innerWidth); gl.uniform1f(u.uFrost,window.glassFrost ? window.glassFrost() : .3); gl.uniform3f(u.uC,cx.x,cx.y,cx.z*(1-.28*ga)); } gl.uniform1f(u.uGlow,.12-.075*(SK ? SK.day : 0)); bind(tex[0],0); bind(tex[2],1); gl.uniform1i(u.s,0); gl.uniform1i(u.b,1); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uHz,hz); gl.uniform1f(u.uDim,dim); gl.uniform1f(u.uFade,fade); tri();
@@ -11814,8 +11883,16 @@ void main(){vec3 c=texture(s,uv).rgb,g=vec3(0);for(int i=0;i<8;i++){float a=floa
         }catch(e){ mini.off=true; try{ dbg("core-sea","mini off "+String(e && e.message||e).slice(0,120)); }catch(x){} return false; }
         finally{ gl=keep; }
       }
+      function asMini(){
+        var g=mini.gl, keep=gl; try{
+          if(!mini.as){ gl=g; try{ mini.as=prog(QUAD,ASMINI); }finally{ gl=keep; } mini.atx=g.createTexture(); g.bindTexture(g.TEXTURE_2D,mini.atx); [[g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]].forEach(function(q){ g.texParameteri(g.TEXTURE_2D,q[0],q[1]); }); }
+          g.bindFramebuffer(g.FRAMEBUFFER,null); g.viewport(0,0,mini.S,mini.S); g.disable(g.BLEND); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D,mini.atx); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true); g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,as.el); g.generateMipmap(g.TEXTURE_2D);
+          var e=mini.as; g.useProgram(e.p); g.uniform1i(e.u.s,0); g.uniform1f(e.u.uFade,Math.max(.35,fade)); g.uniform1f(e.u.uZ,.527/(1-.28*ga)); g.drawArrays(g.TRIANGLES,0,3); g.bindTexture(g.TEXTURE_2D,null); mini.at=performance.now(); return true;
+        }catch(e){ mini.off=true; try{ dbg("core-sea","mini off "+String(e && e.message||e).slice(0,120)); }catch(x){} return false; }
+      }
       function miniPaint(){
         if(!miniMake()) return false;
+        if(asShown()>.5) return asMini();
         var g=mini.gl, S=mini.S, N=Math.min(Math.round(levels()[lv][1]*.5),14000), cz=.55*(1-.28*ga), px=S/760, u;
         try{
           g.bindFramebuffer(g.FRAMEBUFFER,mini.fb); g.viewport(0,0,S,S); g.clearColor(0,0,0,0); g.clear(g.COLOR_BUFFER_BIT);
@@ -11836,17 +11913,17 @@ void main(){vec3 c=texture(s,uv).rgb,g=vec3(0);for(int i=0;i<8;i++){float a=floa
         on:function(){ return on; }, n:function(){ return levels()[lv][1]; }, glass:function(){ return on && !!(G && G.glass) && cfg.seaGlass!==false; }, panes:function(){ return { n:gn, q:Array.from(gq), on:Array.from(gon), hot:Array.from(gho), ball:ball, busy:gBusy }; },
         picture:function(p){ pcs.next=p || null; if(!p){ pcs.gone=true; } else pcs.gone=false; }, pictured:function(){ return !pcs.gone && !!(pcs.a || pcs.next); }, pic:function(){ return { m:pcs.m, mix:pcs.mix, a:!!pcs.a, b:!!pcs.b }; },
         calm:function(){ return on && !gBusy && !pcs.a && ball>.98 && seen==="idle" && rst>4 && burst>3; }, look:function(){ return { gather:ga, state:seen, A:A.slice(), V:V, hz:hz, c:[cx.x,cx.y,cx.z], fade:fade, lv:lv, off:off }; },
-        wet:function(){ return !!(SK && G && G.surf && wet()); }, sky:function(){ return SK ? { hour:hs, al:SK.al, day:SK.day, night:SK.night, cov:cov, rain:rain } : null; }, stop:function(){ show(false); document.body.classList.remove("skyday"); if(off!=="lost") off=off==="slow" ? "" : off; lv=0; },
+        wet:function(){ return !!(SK && G && G.surf && wet()); }, sky:function(){ return SK ? { hour:hs, al:SK.al, day:SK.day, night:SK.night, cov:cov, rain:rain } : null; }, core4:function(){ return { id:as.id, on:!!as.core, k:asShown(), n:as.el ? as.el.width : 0, bad:as.bad }; }, core4el:function(){ return as.el; }, core4try:function(){ as.bad={}; as.lost=0; as.wait=0; as.tries=0; }, stop:function(){ if(as.id) asDrop(); show(false); document.body.classList.remove("skyday"); if(off!=="lost") off=off==="slow" ? "" : off; lv=0; },
         draw:function(dt, s){
           if(off){ show(false); return false; }
-          try{ if(!gl && !make()) return false; if(gl.isContextLost()) return false; if(!G) build(); size(); step(dt,s); picStep(dt,s.pic||0); paint(); show(true); if(s.mini && cfg.seaMini!==false) miniPaint(); return true; }catch(e){ quit("error "+String(e && e.message||e).slice(0,160)); return false; }
+          try{ if(!gl && !make()) return false; if(gl.isContextLost()) return false; if(!G) build(); size(); step(dt,s); picStep(dt,s.pic||0); asStep(dt,s); paint(); show(true); if(s.mini && cfg.seaMini!==false) miniPaint(); return true; }catch(e){ quit("error "+String(e && e.message||e).slice(0,160)); return false; }
         },
         // only a slow picture while he is really looking counts. At night Android itself slows the page (80 ms a picture), and that says nothing about the card.
         watch:function(gap, quiet){
           if(!on || !quiet || !(gap>0) || gap>=60 || document.hidden){ sum=cnt=0; return; }
           if(lv && Date.now()-downAt>900000){ lv--; downAt=Date.now(); return; }
           sum+=gap; if(++cnt<150) return; var ms=sum/cnt; sum=cnt=0; bad= ms>26 ? bad+1 : 0; if(bad<2) return; bad=0; downAt=Date.now();
-          if(lv<levels().length-1) lv++; else if(SK && wet()){ wetOff=true; lv=0; dbg("core-sea","water too slow, the points are back"); } else { off="slow"; show(false); } try{ dbg("core-sea","slow ms="+Math.round(ms)+" n="+(off ? 0 : levels()[lv][1])); }catch(e){}
+          if(lv<levels().length-1) lv++; else if(as.core){ lv=0; asFail(as.id,"slow"); asSay(); } else if(SK && wet()){ wetOff=true; lv=0; dbg("core-sea","water too slow, the points are back"); } else { off="slow"; show(false); } try{ dbg("core-sea","slow ms="+Math.round(ms)+" n="+(off ? 0 : levels()[lv][1])); }catch(e){}
         }
       };
     })();
