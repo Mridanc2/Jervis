@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v329" />
+<meta name="jervis-build" content="v330" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -68,8 +68,8 @@
   .brand b{color:var(--gold);font-weight:700} .brand i{font-style:normal}
   body.sea.dayfix .brand{font-family:var(--body);font-weight:600;letter-spacing:.42em;color:#f4fbff;text-shadow:0 1px 8px rgb(0 30 70/.55)} body.sea.dayfix .brand i{display:none}
   body.sea.dayfix .brand b{background:linear-gradient(160deg,#ffd1e6,#ff8fc8 55%,#c59bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 6px rgb(255 140 200/.55))}
-  body.sea.dayfix .ticker{font-family:var(--body)} body.sea.dayfix .ticker .tile b{font-variant-numeric:tabular-nums;letter-spacing:0} body.sea.dayfix .ticker .tile.hot b{color:var(--hi)} body.sea.dayfix .ticker .tile i{letter-spacing:.02em}
-  body.sea.dayfix .ticker .tile.board,body.glass.sea.dayfix:not(.desk) .ticker .tile.board{flex-direction:row;gap:4px;border-radius:999px;padding:7px 14px;font-size:14px;color:#eaf6ff;background:rgb(10 26 50/.55)!important;box-shadow:inset 0 0 0 1px rgb(160 220 255/.4);clip-path:none;align-self:center}  body.sea.dayfix .ticker .tile.board svg{width:15px;height:15px}
+  body.sea .ticker.row2{font-family:var(--body)} body.sea .ticker.row2 .tile b{font-variant-numeric:tabular-nums;letter-spacing:0} body.sea .ticker.row2 .tile.hot b{color:var(--hi)} body.sea .ticker.row2 .tile i{letter-spacing:.02em}
+  body.sea .ticker.row2 .tile.board,body.glass.sea:not(.desk) .ticker.row2 .tile.board{flex-direction:row;gap:4px;border-radius:999px;padding:7px 14px;font-size:14px;color:#eaf6ff;background:rgb(10 26 50/.55)!important;box-shadow:inset 0 0 0 1px rgb(160 220 255/.4);clip-path:none;align-self:center}  body.sea .ticker.row2 .tile.board svg{width:15px;height:15px}
   .telemetry{display:flex;gap:14px;align-items:center;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--txt-dim)}
   .telemetry .stat b{color:var(--cyan)}
   .iconbtn{background:transparent;border:1px solid var(--line);color:var(--txt-dim);width:36px;height:36px;border-radius:50%;font-size:15px;cursor:pointer;display:grid;place-items:center;transition:.2s}
@@ -4748,7 +4748,7 @@
         tk.innerHTML="";
         try{ document.getElementById("brandVer").textContent=BUILD.toUpperCase()+(window.NovaNative ? " · "+shellVer : "")+" · "+String((turnUse && turnUse.m) || (modelNow().match(/haiku|sonnet|opus/)||["?"])[0].charAt(0)).toUpperCase(); }catch(e){}   // which version this screen is running, first so it is never cut off
         var oneList= isHe() && stationOn() && typeof fx!=="undefined" && fx && fx.p, items=[["TASKS", oneList ? fxSure().length : open.length],["INBOX", sideNew]]; if(isHe() && stationOn() && !deskOn()) items.push(["BOARD","פתח"]);
-        var dayRow=document.body.classList.contains("dayfix") && document.body.classList.contains("sea");
+        var dayRow=tidyRow(); tk.classList.toggle("row2", dayRow);
         if(cfg.elKey && !dayRow){ elQuota(false); items.push(["WORDS", elWordsTxt()]); }             // he asked for words left with his voice, in place of what it costs
         var tileName={ TASKS:L("TASKS","משימות"), INBOX:L("INBOX", dayRow ? "הודעות חדשות" : "הודעות"), BOARD:"הלוח", WORDS:L("WORDS TODAY","מילים להיום") };
         items.forEach(function(p){
@@ -4768,6 +4768,8 @@
       }
     }catch(e){}
   }
+  function tidyRow(){ return cfg.dayLook!==false && document.body.classList.contains("sea"); }
+  setInterval(function(){ try{ var tk=document.getElementById("ticker"); if(tk && tk.firstChild && tk.classList.contains("row2")!==tidyRow()) renderHud(); }catch(e){} }, 700);
   window.addEventListener("storage", renderHud);   // the Budget page in another tab changed something
   var KICKOFF="[SESSION START";
   function wake(){
