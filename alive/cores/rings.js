@@ -94,7 +94,7 @@
     }
     `;
 
-    const bandCount = 7;
+    const bandCount = 4;
     const divisions = 160;
 
     const bandVS = `#version 300 es
@@ -103,9 +103,9 @@
 
     ${colourGLSL}
 
-    uniform vec4 uGeometry[7];
-    uniform vec4 uMechanism[7];
-    uniform vec4 uWork[7];
+    uniform vec4 uGeometry[4];
+    uniform vec4 uMechanism[4];
+    uniform vec4 uWork[4];
 
     uniform vec2 uClip;
     uniform float uRadius;
@@ -280,12 +280,12 @@
         + 0.20 * sin(5.0 * material - uTime.x * 0.28 + seed);
 
       float depth = smoothstep(-0.83, 0.70, z);
-      float visibility = 0.19 + 0.81 * depth;
+      float visibility = 0.42 + 0.58 * depth;
       visibility *= 0.91 + 0.09 * cos(world - 2.2);
 
       float illumination =
-          0.090
-        + 0.24 * cloud
+          0.42
+        + 0.30 * cloud
         + 0.56 * softbox
         + 0.35 * moving
         + 0.22 * cutting
@@ -579,7 +579,7 @@
         + 0.05 * r2 * resolved;
 
       float metalLight = visibility
-        * (0.028 + 0.15 * illumination + 0.12 * spec);
+        * (0.11 + 0.34 * illumination + 0.16 * spec);
 
       vec3 metal =
           vec3(0.004, 0.006, 0.012)
@@ -640,8 +640,7 @@
       transverse *= transverse;
       transverse *= transverse;
 
-      faceColour += edge * transverse * quality * shoulder
-                  * (0.018 + 0.068 * light);
+
 
       // Recessed minute scale with a polished leading edge.
       float tickHeight =
@@ -667,7 +666,7 @@
                  * tickMask * resolved
                  * (0.39 + 0.61 * detailed);
 
-      faceColour *= 1.0 - 0.83 * cut;
+      
 
       float tickPower =
           0.055 + 0.17 * light + 0.23 * spec
@@ -677,7 +676,7 @@
         edge, preciousHue, 0.20 + 0.43 * major + 0.13 * medium
       );
 
-      faceColour += tickColour * tick * tickPower;
+      
 
       float pinY = faceY - tickEnd;
       float pin = 1.0 - smoothstep(
@@ -685,8 +684,7 @@
         length(vec2(xi, pinY))
       );
 
-      faceColour += hot * pin * quality
-                  * (0.075 * medium * light + 0.53 * flash);
+
 
       float inset = aaLine(faceY + 0.17 * face, 0.30)
                   * smoothstep(0.18, 0.33, abs(fract(tooth / 8.0) - 0.5))
@@ -769,7 +767,7 @@
              * (0.11 + 0.28 * light + 0.33 * cutLight * visibility
                + 0.36 * flash);
 
-      col = mix(col, jewel, mount * (0.54 + 0.46 * important));
+      
 
       float gleamDistance = length(vec2(
         xi, y - (0.28 - 0.56 * r1) * h
@@ -1150,12 +1148,13 @@
       vec3 glass = mix(uAura * 0.74, uInk * 0.50, smoothstep(0.05, 0.95, up));
       glass += uAura * (0.34 * corona + 0.22 * smoothstep(0.70, 1.0, r));
       ink = mix(ink, glass, day);
+      float veil = backing * mix(0.10, 0.45, day);
 
       float exposure = 1.78 + 0.105 * energy + 0.75 * day;
 
       vec3 c = scene.rgb * exposure;
 
-      c += ink * backing * (1.0 - scene.a);
+      c += ink * veil * (1.0 - scene.a);
 
       float originalPeak = peak(c);
       float glowStrength = (2.07 + 0.27 * energy)
@@ -1187,7 +1186,7 @@
       c -= vec3(minimum * 0.13 * highlight);
       c = max(c, vec3(0.0));
 
-      float alpha = scene.a + backing * (1.0 - scene.a);
+      float alpha = scene.a + veil * (1.0 - scene.a);
 
       float glowAlpha = clamp(
         peak(bloom) * (0.59 + 1.54 * day)
@@ -1643,13 +1642,10 @@
     // Radius, inclination, longitude, radial and axial half-width,
     // tooth count, winding direction, prominence, sounding excursion.
     const wheels = [
-      [0.982, 0.163,  0.155, 0.0160, 0.0105, 336,  1, 0.73, 0.017],
-      [0.936, 0.605,  0.975, 0.0235, 0.0155, 288, -1, 1.00, 0.061],
-      [0.887, 0.929, -0.375, 0.0170, 0.0135, 264,  1, 0.52, 0.045],
-      [0.838, 1.064, -2.025, 0.0220, 0.0160, 264, -1, 0.94, 0.078],
-      [0.788, 0.820,  2.480, 0.0150, 0.0115, 240,  1, 0.38, 0.044],
-      [0.739, 1.185,  1.355, 0.0205, 0.0140, 216, -1, 0.87, 0.086],
-      [0.690, 1.304, -0.510, 0.0170, 0.0130, 192,  1, 0.63, 0.063]
+      [0.975, 0.163,  0.155, 0.0250, 0.0120, 336,  1, 0.92, 0.017],
+      [0.905, 1.020,  0.975, 0.0290, 0.0150, 288, -1, 1.00, 0.061],
+      [0.830, 1.120, -2.025, 0.0270, 0.0150, 264,  1, 0.94, 0.078],
+      [0.750, 0.900,  2.480, 0.0250, 0.0130, 240, -1, 0.90, 0.044]
     ];
 
     const geometry = new Float32Array(4 * bandCount);
