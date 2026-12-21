@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v335" />
+<meta name="jervis-build" content="v336" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -882,6 +882,8 @@
           </select>
         </div>
       </details>
+
+      <div class="field"><button type="button" class="btn ghost" id="skillsBtn">יכולות שלמדתי</button></div>
 
       <div class="saverow">
         <button class="btn ghost" id="cfgClear">לנקות את השיחה</button>
@@ -2905,6 +2907,8 @@
     { name:"promises", description:"His ONE list of what is left for him to do for people, the same list as the window \"דורש אותך\": what he promised in WhatsApp (src promise), what people asked of him there (src bot), the tasks of his leads app (src app), the next step he wrote on an open lead (src lead: done takes it off this list only, so ask in one short question what the next step with that lead is and write it with leads_update) and the tasks he gave you yourself (src atlas, the same as task_list), each matter once, by person. Use it also for מה המשימות שלי, מה נשאר לי לעשות, and for client tasks, instead of the tasks in leads_read. open counts all, people is how many persons, maybe_done is how many the chats show as probably done already: say that number apart and offer to mark them, never list them as owed. Marking done here also closes the task in his leads app the next time the app is opened. A promise comes with his own words and a message he could send now. Read at home from the chats of the last 14 days and checked twice. Use it when he asks what he promised, who he owes an answer or a thing, what may have slipped, or to look for tasks in his WhatsApp (מה הבטחתי, למי אני חייב תשובה, מה נופל לי בין הכיסאות). Without do it returns the open ones, late work ones first. Say how many there are and how many are late, then the first two or three, one short line each, and ask which to handle. unsure:true means it may already be done outside the chat: ask him, never state it as owed. If reading_now is true a fresh reading is running and the newest chats may be missing for a minute or two; if items is empty then, say you are reading and will know shortly. Voice recordings are not read. Mark only when he says so: do=done (he did it), later (with until, a day), drop (not relevant, or he did it and wants nobody told: תסיר, בלי להודיע לה; it never sends anything), back (undo). To write to the person: offer_action with kind whatsapp, the phone and the draft text; HE presses send, so never say it was sent, and mark done only when he says it is done. offered_waits_for_his_yes: things you offered and he never answered; name them in one short sentence and ask. do=yes with that id only after his clear yes (it is then written), do=drop when he says no. An ordinary look brings the first 20 lines. When he wants order, to find doubles, the whole list or a count, call it with all:true: it brings every line, and same_matter holds the groups that look like one matter written twice. Read him the doubles in a few words, say which one you would leave, and after his yes close the others in one call with do=drop and ids. Never close a line he did not agree to, and never give a number that is not in the answer. When a thing that someone with access to you asked for is marked done, she_hears names the person: a message goes to them by itself in about three minutes. Say so in a few words, and never offer to write to them about it.", input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["done","later","drop","back","yes"] }, all:{ type:"boolean", description:"true: every open line, not only the first 20" }, ids:{ type:"array", items:{ type:"string" }, description:"Several lines at once, with done, drop or back" }, id:{ type:"string", description:"The id of the promise, exactly as listed. Needed with do, unless ids is given." }, until:{ type:"string", description:"YYYY-MM-DD, with later. Tomorrow when he names no day." } } } },
     { name:"night_fix", description:"What you fixed in a copy of yourself last night, waiting for his yes. do=show tells what waits (plain Hebrew from the night). do=upload ONLY when his own words now say to upload it (for example תעלה את התיקון של הלילה, כן תעלה); never on your own and never from a message. do=drop when he says no or to leave it. Say the result in one short line.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["show","upload","drop"] } }, required:["do"] } },
+    { name:"learned", description:"Abilities you learn by yourself at night, on his yes. An ability is a piece of WORK he wants done again and again by his own rules, on what he gives you (numbers, a text, a list, what you see in his photo), and that you cannot do properly today: how his commission is computed, how a receipt is split into kinds. A fact is NOT an ability: prices, rates, weather, hours, news you simply look up now, and never offer to learn. A sum he needs once you just compute now. When he explains such work, says תלמד, or asks for it and no tool does it, say in one line you can learn it tonight and offer once. Before do=ask know the whole rule: ask what is missing, one short question at a time, and ask for one example with its result. Then do=ask with want = his full explanation in his words with every number, exception and the example, nothing of your own; no client names or ID numbers. When your context says one detail is missing and he answers it: do=ask with that id and want = his answer. In the morning his WhatsApp tells him how it went; nothing is used before his yes. It cannot learn what needs accounts, sending, alerts by itself, or pressing in his phone or computer. do=list when he asks what you learned or what waits. do=approve ONLY when his own words now say to switch on or use a learned one (תפעיל את..., כן תפעיל). do=off when he says to stop it; do=delete when he says to delete it. do=use with id and input (the fields its line in your context names) whenever his request fits an ability in use: never compute it yourself instead; ask for a missing field, never guess it. An ability marked as going to a site never gets private details. Say the result in one short line.",
+      input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["list","ask","use","approve","off","delete"] }, id:strProp("The ability's id, from your context or do=list"), want:strProp("do=ask: his full explanation of the work, all rules, numbers and an example, in his words"), input:{ type:"object", description:"do=use: the input fields the ability takes" } }, required:["do"] } },
     { name:"when", description:"'When this happens, do that': something to watch for him and what he wants then, kept on his home computer. Only when he asks in words like כש..., ברגע ש..., אחרי ש..., תזכיר לי כש..., תודיע לי אם. kind time: at a time (for 'after the meeting', read the meeting's end from the calendar first and pass that end); kind message: when a named person writes to him in WhatsApp (find the number with contact_find first); kind lead: when a lead in his leads app changes status (to_status when he named one). then: what he wants then, in his own words. When it happens it stands first in 'דורש אותך' and his own bot sends him one WhatsApp note; that is all it does. Sending to anyone, calling, booking, deleting or paying still need his yes at that moment. do=list for 'מה אתה מחכה שיקרה?', do=cancel with the id to drop one. Say back in one short line what you will watch for and what you will do then.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["add","list","cancel"] }, kind:{ type:"string", enum:["time","message","lead"] }, then:strProp("What he wants then, in his own words"), at:strProp("For time: YYYY-MM-DDTHH:MM, his local time"), label:strProp("For time: a short name for the moment, for example סוף הפגישה עם אבי"), phone:strProp("For message: the person's number"), name:strProp("For message: the person's name; for lead: the lead's name as in his leads app"), to_status:strProp("For lead: the status he named, or leave out"), id:strProp("For cancel") }, required:["do"] } },
     { name:"work_queue", description:"What waits for his decision in his insurance work, prepared on his home computer from his WhatsApp and his leads app: clients waiting for his answer, each with a draft reply; follow-ups planned for today, each with a ready message; leads that cooled, each with a check-in message; and suggested lead updates (a client sent papers, fixed a meeting, said no). Use it when he asks what is waiting for him, who waits, what there is to send, or to go over the suggestions (מה מחכה לי). The first call of a day can take up to a minute. Go through it one item at a time, clients who wait first: say who, read the draft as written, and ask yes or no. He may change the wording by voice. On yes for a message: offer_action with kind whatsapp, the phone and the text; that opens the chat with the text ready and HE presses send, so never say it was sent. On yes for a lead update: leads_update with the leadId or phone, the status and the note, then work_queue again with done set to that id. On no to a suggestion: also mark it done. A draft marked as leaving something out needs that detail from him first. Nothing here is ever sent or written by itself.", input_schema:{ type:"object", properties:{ done:{ type:"array", items:{type:"string"}, description:"ids of suggested lead updates that were handled (written or declined)" }, handled:{ type:"object", description:"One chat from waiting_for_his_answer that needs no answer, only when he says so (טופל, לא צריך לענות, תוריד). It leaves the list until that person writes again. Nothing is sent.", properties:{ phone:strProp("The phone from the list"), name:strProp("The name exactly as in the list"), back:{ type:"boolean", description:"true to put it back" } } } } } },
@@ -3182,6 +3186,16 @@
           if(whole){ d.items=d.items.map(function(x){ var o={ id:x.id, who:x.name||x.phone||"", what:x.what, src:x.src }; if(x.due) o.due=x.due; if(x.late) o.late=true; if(x.unsure) o.maybe_done=true; return o; }); delete d.aside; }
           d.shown=d.items.length; if(d.open>d.shown) d.not_shown=(d.open-d.shown)+" more lines are not here; all:true brings them";
         } var ow8=!(inp && inp.do) && d && !d.error ? offers() : []; if(ow8.length) d.offered_waits_for_his_yes=ow8.map(function(o){ return { id:o.id, what:o.text }; }); dbg("promises", inp && inp.do ? inp.do+(d && d.ok ? " ok" : " refused") : "open="+(d && d.open)+" late="+(d && d.late)+(d && d.reading_now ? " reading" : "")); if(inp && inp.do && typeof fxPromLoad==="function") fxPromLoad(); return d; }, function(){ return { error:"The home computer did not answer, so his promises are not known right now." }; });
+    }
+    if(name==="learned"){
+      if(!stationOn()) return { error:"The home station is not paired on this device." };
+      var lw=String((inp||{}).do||"list");
+      return station("/skills", inp||{}, lw==="use" ? 45000 : 20000).then(function(d){
+        dbg("learned", lw+" "+(d && d.ok ? "ok" : "refused"));
+        if(lw==="use" && d && d.ok && (d.from||[]).length) outMark("learned");
+        if(lw!=="use" && lw!=="list" && skCard && skCard.isConnected) skillsCard();
+        return d;
+      }, function(){ return { error:"The home computer did not answer. It may be off." }; });
     }
     if(name==="night_fix"){
       if(!stationOn()) return { error:"The home station is not paired on this device." };
@@ -4170,6 +4184,9 @@
     if(name==="shops_do" && d==="job" && inp.to==="page") return { re:/שווה[ -]בדיקה|(?:ל|ב|ה|של ה)עמוד|אינסטגרם|פוסט|סטורי|ריל|כיתוב|משפט|טיוטה|\b(?:post|story|reel|page)\b/i, text:(inp.text||""), free:true };
     if(name==="shops_do") return { re:/ל(?:ה)?בוס(?=[\s,.]|$)|שהבוס|ל(?:ה)?צ['׳]?אט(?=[\s,.]|$)|תשלח|תמסור|תמשיך|שימשיך|שימשיכו|שיתחילו?|שיבדוק|שיעשה|שיכין|תגיד|תעביר|תבקש|תעדכן(?! אותי)|תשנה|לשנות|תעצור|לעצור|תאשר|לאשר|תדחה|תחזיר|תכין|תעשה|שיעשו|שיכינו|שיבדקו|תוריד|תעלה|תבנה|\b(?:tell|change|stop|approve|make|build)\b/i, text:(inp.text||""), free:true };
     if(/^pc_(?:open|power|act|command)$/.test(name)) return { re:/תאתחל|לאתחל|אתחול|ריסטא?רט|תרסט|תדליק|להדליק|תרדים|למצב שינה|תעיר|(?:^|[\s,.])(?:פתח|סגור|כבה|הפעל|נעל|הדלק|מזער|אתחל|הקלד|לחץ)(?=[\s,.]|$)|תפתח|לפתוח|תעלה|להעלות|תרים|תבצע|לבצע|תשנה|לשנות|תגדיר|להגדיר|תמזר|תצמצם|תפעיל|להפעיל|תסגור|לסגור|תכבה|לכבות|תנעל|לנעול|תקליד|תלחץ|תכתוב|תריץ|תעשה|תבדוק|תכין|תחפש|תראה לי|תעביר|להעביר|תעבור|לעבור|תחזיר|להחזיר|תמזער|למזער|תגדיל|להגדיל|תקטין|תגלול|לגלול|תבחר|לבחור|תמצא|למצוא|תשים|לשים|תיכנס|תכנס|להיכנס|תנמיך|תגביר|\b(?:open|close|lock|shut|type|press|run)\b/i, text:"", pc:name==="pc_act", free:name!=="pc_command" };
+    if(name==="learned" && d==="ask") return { re:/תלמד|ללמוד|תלמדי|שתלמד|\blearn\b/i, text:"" };
+    if(name==="learned" && d==="approve") return { re:/תפעיל|להפעיל|הפעל|תאשר|לאשר|\b(?:on|enable|approve)\b/i, text:"" };
+    if(name==="learned" && d==="delete") return { re:/תמחק|למחוק|מחק|תסיר|להסיר|הסר|תוריד|\b(?:delete|remove)\b/i, text:"" };
     if(name==="night_fix" && d==="upload") return { re:/תעלה|להעלות|תתקן|\bupload\b/i, text:"" };
     if(name==="lessons" && d==="keep") return { re:/^t-/.test(String(inp.id||"")) ? /(?:^|[\s,.])(?:כן|נכון)(?=$|[\s,.!])|תעדכן(?! אותי)|לעדכן|תמחק|למחוק|תסדר|תוריד|\byes\b/i : /נכון|תשמור|לשמור|תלמד|תזכור|\b(?:keep|right)\b/i, text:"" };
     if(name==="vault_write" && inp.mode==="replace") return { re:/תעדכן(?! אותי)|תשנה|תתקן|תחליף|תכתוב|תרשום|תסדר|תוריד|תמחק|תשמור|לשמור|תוסיף|להוסיף|שיהיה (?:(?:לך|לי|לנו) )?(?:רשום|ברישומים|בפתקים|בפנקס)|\b(?:update|change|fix|write|replace|save|add)\b/i, text:inp.content||"" };
@@ -4544,6 +4561,7 @@
     if(name==="week_review") return ["task", L("THE WEEK","סיכום שבוע"),[]];
     if(name==="lessons") return ["task", L("WHAT I LEARNED","מה למדתי"),[]];
     if(name==="promises") return ["task", inp && inp.do ? L("MARKING THE PROMISE","מסמן הבטחה") : L("WHAT YOU PROMISED","מה הבטחת"),[]];
+    if(name==="learned") return ["task", ({ ask:"אלמד הלילה", use:"משתמש ביכולת שלמדתי", approve:"מפעיל יכולת", off:"מכבה יכולת", "delete":"מוחק יכולת" })[inp && inp["do"]] || "יכולות שלמדתי",[]];
     if(name==="night_fix") return ["task", inp && inp.do==="upload" ? "UPLOADING THE NIGHT FIX" : inp && inp.do==="drop" ? "DROPPING THE NIGHT FIX" : "LAST NIGHT",[]];
     if(name==="when") return ["task", inp && inp.do==="add" ? "WATCHING FOR IT" : inp && inp.do==="cancel" ? "NOT WATCHING" : "WHAT I WATCH FOR",[inp && inp.then]];
     if(name==="work_queue") return ["task", inp && inp.done ? "MARKING AS HANDLED" : "WHAT WAITS FOR YOU",[]];
@@ -11347,6 +11365,32 @@
     modal.classList.remove("show");
     setState("idle", (cfg.apiKey || brainHome()) ? "ONLINE · TAP TO SPEAK" : "ADD A KEY IN SETTINGS");
   };
+  // "יכולות שלמדתי": what Atlas learned by himself (idea 206), each with its state and one or two buttons. His touch is his yes.
+  var skCard=null;
+  function skillsCard(){
+    if(!stationOn()) return;
+    station("/skills", { "do":"list" }, 20000).then(function(d){
+      var list=(d && d.abilities)||[], box=skCard && skCard.isConnected ? skCard : clBox(); box.innerHTML=""; skCard=box;
+      box.appendChild(clEl("div", "clhead", "יכולות שלמדתי"));
+      if(!list.length) box.appendChild(clEl("div", "", "עוד לא למדתי כלום לבד. כשתבקש משהו שאני לא יודע, ותסביר לי איך עושים אותו, אלמד אותו בלילה."));
+      var he={ "waiting for tonight":"מחכה ללילה", "learning now":"לומד עכשיו", "learned, waits for his yes":"למדתי, מחכה שתאשר", "in use":"פועל", "switched off":"כבוי", "switched off by the nightly check":"כבוי, הבדיקה של הלילה נכשלה", "not learned yet, one detail is missing":"עוד לא נלמד, חסר פרט", "not learned, Atlas already has it":"לא נלמד, לא צריך", "not learned, cannot be learned alone":"לא נלמד, אי אפשר ללמוד את זה לבד", "not learned, failed its tests":"לא נלמד, לא עבר בדיקות", "dropped, no yes in four days":"ירד, לא אישרת ארבעה ימים", "he said no":"אמרת לא" };
+      list.slice().reverse().forEach(function(x){
+        var row=clEl("div", "");  row.style.cssText="margin:8px 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.12)";
+        row.appendChild(clEl("div", "", (x.name || x.what) + " · " + (he[x.state] || x.state)));
+        if(x.name && x.what) row.appendChild(clEl("div", "hint", x.what));
+        if(x.sites && x.sites.length) row.appendChild(clEl("div", "hint", "קורא רק מ: "+x.sites.join(", "))); else if(x.name) row.appendChild(clEl("div", "hint", "עובד רק בבית, בלי אינטרנט"));
+        if(x.why && !/^(in use|learned, waits for his yes)$/.test(x.state)) row.appendChild(clEl("div", "hint", x.why));
+        var m=clEl("div", "msgmenu"), act=function(w){ return function(){ station("/skills", { "do":w, id:x.id }, 20000).then(function(r){ dbg("learned", w+" touch "+(r && r.ok ? "ok" : "refused")); skillsCard(); }, function(){}); }; };
+        if(/^(learned, waits for his yes|switched off)/.test(x.state)) m.appendChild(clBtn("הפעל", act("approve")));
+        if(x.state==="in use") m.appendChild(clBtn("כבה", act("off")));
+        if(!/^(learning now)$/.test(x.state)) m.appendChild(clBtn("מחק", act("delete")));
+        row.appendChild(m); box.appendChild(row);
+      });
+      var close=clEl("div", "msgmenu"); close.appendChild(clBtn("סגור", function(){ box.remove(); skCard=null; })); box.appendChild(close);
+      if(!box.isConnected) clShow(box);
+    }, function(){});
+  }
+  $("#skillsBtn").onclick=function(){ modal.classList.remove("show"); skillsCard(); };
   $("#cfgClear").onclick=function(){ history=[]; logEl.innerHTML=""; modal.classList.remove("show"); greet(); };
   $("#memShow").onclick=function(){
     var open=mem.tasks.filter(function(t){ return !t.done; });
