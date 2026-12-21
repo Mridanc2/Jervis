@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v336" />
+<meta name="jervis-build" content="v337" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -4151,8 +4151,16 @@
   var hisTurns=0, guardHeld=null, G_TELL=/^ת(?:גיד|גידי|ספר|קריא|סביר|סכם|ענה|דע|ודה|מיד|שובה|אריך|מונה|ור|ורים|וך|חת|שלום|קלה|קופה|וכנית|כנית|נאי|היה|היי|זכורת|זכורות|וצאה|וצאות|פקיד|יק|חזוקה|ביעה|עודת|ל|ם|בין|ראה|קשיב)$/;
   function hisOrder(s){ s=String(s||""); if(/(?:^|[\s,.])(?:אני )?(?:רוצה|צריך|מבקש) ש/.test(s) && !/שתגיד|שתספר|שתקריא|שתסביר/.test(s)) return true;
     return s.replace(/[^א-ת\s]/g," ").split(/\s+/).some(function(w){ w=w.replace(/^[וש](?=ת)/,""); return /^ת[א-ת]{2,}$/.test(w) && !G_TELL.test(w); }); }
-  function hisYes(s){ var w=lockWords(s).join(" "); return SEND_YES.test(w) && !SEND_NOT.test(w); }
+  function hisYes(s){ var w=lockWords(s).join(" "); return SEND_YES.test(w) && (!SEND_NOT.test(w) || longYes(s)); }
+  // 20 December, 12:16: "yes, if he had seen to it before, he would not be in this now" was taken as a no. A "not" far from the yes
+  // that belongs to the story (he was not, she will not be, they did not know) refuses nothing. Any other no, wait or change still does.
+  function longYes(s){
+    var w=lockWords(s); if(cfg.longYes===false || !SEND_YES.test(w.join(" "))) return false;
+    var left=w.filter(function(x, i){ return !(x==="לא" && i>=4 && /^(?:הי(?:ה|י?תה|ו)|[ית]היה|יהיו|הוא|היא|הם|הן|יכ(?:ול|ולה|ולים|לו)|ידע(?:ה|ו)?|קיבל(?:ה|ו)?|עשה|עשתה|עשו|דאגה?|הסכי(?:ם|מה|מו))$/.test(w[i+1]||"")); }).join(" ");
+    return !SEND_NOT.test(left);
+  }
   function sameHeld(name, inp){ var k=function(i){ return name==="pc_open" ? String(i.target||i.app||i.name||"").trim().toLowerCase() : JSON.stringify(i).toLowerCase(); }; return guardHeld && guardHeld.name===name && Date.now()-guardHeld.t<180000 && k(guardHeld.inp)===k(inp||{}); }
+  var pageWent=0;
   var outAt=0, outSrc="", seenAll="", guardPass=null, guardCard=null;
   function outMark(src){ outAt=Date.now(); outSrc=src; }
   function outNear(){ return Date.now()-outAt<10*60000 || inbox.some(function(m){ return Date.now()-(m.gotAt||0)<60*60000; }); }
@@ -4181,7 +4189,7 @@
     if(name==="mail_draft") return { re:/תכתוב|לכתוב|תנסח|לנסח|תכין|להכין|טיוטה|תענה|לענות|תשיב|\b(?:write|draft|reply|answer)\b/i, text:inp.body||"" };
     if(name==="contact_save") return { re:/תשמור|לשמור|שמור|תוסיף|להוסיף|תרשום|תשנה|תעדכן(?! אותי)|קוראים לו|קוראים לה|\b(?:save|add)\b/i, text:inp.name||"" };
     if(name==="call_now") return { re:/תתקשר|להתקשר|תחייג|לחייג|חייג|תצלצל|לצלצל|תרים טלפון|\bcall\b/i, text:"", named:inp.name||"" };
-    if(name==="shops_do" && d==="job" && inp.to==="page") return { re:/שווה[ -]בדיקה|(?:ל|ב|ה|של ה)עמוד|אינסטגרם|פוסט|סטורי|ריל|כיתוב|משפט|טיוטה|\b(?:post|story|reel|page)\b/i, text:(inp.text||""), free:true };
+    if(name==="shops_do" && d==="job" && inp.to==="page") return { re:/שווה[ -]בדיקה|(?:ל|ב|ה|של ה)עמוד|אינסטגרם|פוסט|סטורי|ריל|כיתוב|משפט|טיוטה|\b(?:post|story|reel|page)\b/i, text:(inp.text||""), free:true, page:true };
     if(name==="shops_do") return { re:/ל(?:ה)?בוס(?=[\s,.]|$)|שהבוס|ל(?:ה)?צ['׳]?אט(?=[\s,.]|$)|תשלח|תמסור|תמשיך|שימשיך|שימשיכו|שיתחילו?|שיבדוק|שיעשה|שיכין|תגיד|תעביר|תבקש|תעדכן(?! אותי)|תשנה|לשנות|תעצור|לעצור|תאשר|לאשר|תדחה|תחזיר|תכין|תעשה|שיעשו|שיכינו|שיבדקו|תוריד|תעלה|תבנה|\b(?:tell|change|stop|approve|make|build)\b/i, text:(inp.text||""), free:true };
     if(/^pc_(?:open|power|act|command)$/.test(name)) return { re:/תאתחל|לאתחל|אתחול|ריסטא?רט|תרסט|תדליק|להדליק|תרדים|למצב שינה|תעיר|(?:^|[\s,.])(?:פתח|סגור|כבה|הפעל|נעל|הדלק|מזער|אתחל|הקלד|לחץ)(?=[\s,.]|$)|תפתח|לפתוח|תעלה|להעלות|תרים|תבצע|לבצע|תשנה|לשנות|תגדיר|להגדיר|תמזר|תצמצם|תפעיל|להפעיל|תסגור|לסגור|תכבה|לכבות|תנעל|לנעול|תקליד|תלחץ|תכתוב|תריץ|תעשה|תבדוק|תכין|תחפש|תראה לי|תעביר|להעביר|תעבור|לעבור|תחזיר|להחזיר|תמזער|למזער|תגדיל|להגדיל|תקטין|תגלול|לגלול|תבחר|לבחור|תמצא|למצוא|תשים|לשים|תיכנס|תכנס|להיכנס|תנמיך|תגביר|\b(?:open|close|lock|shut|type|press|run)\b/i, text:"", pc:name==="pc_act", free:name!=="pc_command" };
     if(name==="learned" && d==="ask") return { re:/תלמד|ללמוד|תלמדי|שתלמד|\blearn\b/i, text:"" };
@@ -4203,12 +4211,14 @@
     if(g.re.test(" "+hisNow+" ")) return "";
     // nothing written by others was read since he spoke, so the action can only come from his words
     if(g.free && outAt<hisAt && hisOrder(hisNow)) return "";
+    if(g.page && Date.now()-pageWent<180000){ var fix=hisNow.replace(/(^|\s)לא(?=\s)/g," "); if(lockWords(fix).length>1 && lockCovers(fix, g.text, .5)) return ""; }
     if(g.named && lockCovers(g.named, hisNow, .6)) return "";
     if(g.told){ var his=talkLog.filter(function(x){ return !x.a; }).map(function(x){ return x.t; }).join(" "); if((g.who && lockCovers(g.who, his, .5)) || (g.text && lockCovers(g.text.replace(/\d+/g," "), his, .4))) return ""; }
     if(lockWords(g.text).length>1 && lockCovers(g.text, hisNow+" "+hisPrev, .6)) return "";
     if(/[?؟]/.test(heardNow)){                    // still inside the same request: Atlas asked something, and these words answer it
       if(g.re.test(" "+hisPrev+" ")) return "";
       if(SEND_YES.test(lockWords(hisNow).join(" ")) && !/(?:^| )(?:לא|אל|עזוב|תחכה|חכה|no|not|wait)(?: |$)/i.test(lockWords(hisNow).join(" "))) return "";
+      if(longYes(hisNow)) return "";
     }
     return "he did not ask for it";
   }
@@ -4283,7 +4293,7 @@
     else if(g) why=guardWhy(g);
     // it was stopped, Atlas told him what waits, and his very next words are a yes or "try again": that is the approval, for this action alone
     if(why && !leak && sameHeld(name, inp) && hisTurns===guardHeld.turn+1 && (hisYes(hisNow) || /^\s*(?:אטלס[, ]+)?(?:תנסה|נסה|תעשה|עוד פעם|שוב)(?: (?:שוב|עוד פעם|את זה))*[.! ]*$/.test(hisNow))){ dbg("guard", "his yes "+name); guardHeld=null; if(guardCard){ guardCard.remove(); guardCard=null; } return null; }
-    if(!why) return null;
+    if(!why){ if(g && g.page) pageWent=Date.now(); return null; }
     if(name==="vault_write" && !sure && !leak && inp.path && cfg.guardAdds!==false) return guardAdds(inp);
     guardHeld={ name:name, inp:JSON.parse(JSON.stringify(inp||{})), t:Date.now(), turn:hisTurns };
     dbg("guard", "held "+name+": "+why+" after="+(Date.now()-outAt<10*60000 ? outSrc : "message"));
@@ -5022,7 +5032,7 @@
       // cut himself off and wrote down what he had just said. So that voice is not listened over; a touch on the core stops it.
       // The voice made at home did the same (4 December: "atlas" heard in his own speech, five times in one minute), so it is not listened over either.
       var cutOk=elUse() && !hUse();
-      var talkOk=nativeWake && cfg.always && (convo || readingOn()) && cfg.talkCut!==false && window.NovaNative && window.NovaNative.wakeStartTalk && !onCall();
+      var talkOk=nativeWake && cfg.always && (convo || readingOn()) && cfg.talkCut!==false && cutDeaf!==askSeq && window.NovaNative && window.NovaNative.wakeStartTalk && !onCall();
       if(talkOk){
         try{ if(window.NovaNative.wakeStartTalk(cfg.cutEcho!==false)){ waking=true; wakeCut=true; talkOn=true; dbg("talk-cut","open"); } }catch(e){}
       }
@@ -5267,7 +5277,20 @@
     if(talkOn && cfg.nativeVoice!==false && N && N.voicePlay && N.voiceNativeOk && N.voiceNativeOk() && window.NovaBridge){ window.NovaBridge.voiceEv=nvEv; if(!voiceAudio.said){ voiceAudio.said=1; dbg("voice-native","on"); } return new NativeVoice(url, blob); }
     return new Audio(url);
   }
-  var voicingNow="", cutPoint=null;
+  var voicingNow="", voicedPrev="", cutPoint=null, cutKept=null, cutSaid={ t:"", at:0 }, cutDeaf=-1;
+  // cutSaid: what Atlas was saying when talk stopped him; cutKept: that point, kept while it is checked whether the talk was for him; cutDeaf: the answer that talk no longer stops
+  function cutEchoed(f){
+    if(cfg.selfEcho===false || !cutSaid.t || Date.now()-cutSaid.at>12000) return false;
+    var norm=function(s){ return voiceKey(s).split(" ").filter(Boolean); }, his=norm(f), said=norm(cutSaid.t); if(his.length<3) return false;
+    return his.filter(function(w){ return said.indexOf(w)>=0; }).length/his.length>=0.8;
+  }
+  // the talk was not for him: go on from the sentence that was cut. false when there is nothing to go on with
+  function cutGoOn(why){
+    if(cfg.cutResume===false) return false;
+    if(cutPoint && cutPoint.run && cutPoint.seq===askSeq && askLive===askSeq){ dbg("talk-cut", why+", the answer is still coming"); endListening(); convo=true; setState("thinking","THINKING…"); return true; }
+    var rest=cutRest(); if(!rest) return false;
+    dbg("talk-cut", why+", goes on words="+rest.split(" ").length); endListening(); voiceSaid={ seq:-1, at:0, keys:[] }; if(!readingOn()) convo=true; speak(rest); return true;
+  }
   var voicedOut=false, askLive=0;           // voicedOut: the piece in voicingNow was said to its end; askLive: the request that is still being worked on
   var reading=null;                         // a boss's answer being read aloud: { text, at }
   function readingOn(){ return !!reading && cfg.bossCut!==false && Date.now()-reading.at<10*60000; }
@@ -5321,7 +5344,7 @@
       var play=function(i){
         if(run!==speakRun) return;
         if(i>=chunks.length){ afterSpeak(); return; }
-        voicingNow=chunks[i]; voicedOut=false;
+        voicedPrev=voicingNow; voicingNow=chunks[i]; voicedOut=false;
         job(i+1);
         job(i).then(function(blob){
           if(run!==speakRun) return;
@@ -5663,7 +5686,7 @@
       if(i>=chunks.length){ if(ended) afterSpeak(); return; }
       busy=true; setState("speaking","SPEAKING");
       if(!useEL){ markAudio(); try{ introCue(chunks[i]); }catch(e){} sayBrowser(chunks[i], function(){ if(run===speakRun) done(); }); return; }
-      var cueText=chunks[i]; voicingNow=cueText; voicedOut=false;
+      var cueText=chunks[i]; voicedPrev=voicingNow; voicingNow=cueText; voicedOut=false;
       job(i+1);
       job(i).then(function(blob){
         if(run!==speakRun) return;
@@ -6317,6 +6340,12 @@
           history.pop();                                   // what was overheard is not part of the conversation
           stopSpeaking(); asksBack=false; convo=false;
           try{ var heard=logEl.querySelectorAll(".msg.you"); if(heard.length) heard[heard.length-1].remove(); }catch(e){}
+          var kept=cutKept; cutKept=null;
+          if(kept && Date.now()-kept.at<40000){
+            cutPoint=Object.assign({}, kept, { seq:askSeq, run:false }); cutDeaf=askSeq;
+            var was=""; for(var hk=history.length-1;hk>=0;hk--) if(history[hk].role==="assistant" && typeof history[hk].content==="string"){ was=history[hk].content; break; }
+            if(cutGoOn("not for him")){ asksBack=/[?؟]["”')\]]*\s*$/.test(was); return; }
+          }
           falseWake("overheard");
           setState("idle","TAP THE CORE TO SPEAK");
           try{ startListening(true); }catch(e){}
@@ -6658,7 +6687,7 @@
     if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
       var heardWhat=""; try{ if(wasCut) heardWhat=String(window.NovaNative.wakeHeard()||"").slice(0,160); }catch(e){}
       dbg("barge-in", heardWhat);
-      if(/^talk /.test(heardWhat)){ dbg("talk-cut", "stopped Atlas: "+heardWhat); cutPoint={ piece:voicingNow, over:voicedOut, run:askLive===askSeq, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "" }; } else cutPoint=null;
+      if(/^talk /.test(heardWhat)){ dbg("talk-cut", "stopped Atlas: "+heardWhat); cutPoint={ piece:voicingNow, over:voicedOut, run:askLive===askSeq, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "" }; cutSaid={ t:voicedPrev+" "+voicingNow, at:Date.now() }; } else cutPoint=null;
       reading=null;
       stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK");
       convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true;
@@ -6737,9 +6766,7 @@
         if(!listening || passive || heard.trim() || core.getAttribute("data-state")!=="listening") return;
         if(showOn() && !showFinale){ dbg("intro", "no name came"); endListening(); showGoOn("Nobody said a name"); return; }
         dbg("nothing-said");
-        if(cutPoint && cutPoint.run && cutPoint.seq===askSeq && askLive===askSeq && cfg.cutResume!==false){ dbg("talk-cut", "nothing said, the answer is still coming"); endListening(); convo=true; setState("thinking","THINKING…"); return; }
-        var rest=cutRest();
-        if(rest){ dbg("talk-cut", "nothing said, goes on words="+rest.split(" ").length); endListening(); voiceSaid={ seq:-1, at:0, keys:[] }; if(!readingOn()) convo=true; speak(rest); return; }
+        if(cutGoOn("nothing said")) return;
         falseWake("silence"); endListening();
       }, showOn() && !showFinale ? 15000 : (wokeAt && Date.now()-wokeAt<4000) ? 8000 : (followOpen ? Math.max(3, Math.min(20, cfg.followSec||8))*1000 : 5000));
       followOpen=false;      // after his name he gets time to start; after a question of Atlas's own, less, so the room is not listened to for long
@@ -6983,6 +7010,11 @@
   function sendHeard(){
     var f=heard.trim(); heard=""; numWait=null; clearTimeout(quietT);
     if(!f) return;
+    if(cutPoint && (cutEchoed(f) || isEcho(f))){
+      dbg("self-echo", "after a cut words="+f.split(/\s+/).length+" dropped"); heard=""; inputEl.value=""; cutDeaf=askSeq;
+      if(!cutGoOn("his own voice")){ cutPoint=null; endListening(); }
+      return;
+    }
     if(isEcho(f)){ dbg("dropped-as-echo"); return; }   // she heard herself: nothing is sent
     askWord=wordAt; wordAt=0;
     var m=WAKE.exec(f), named=!!(m && m.index<=12);
@@ -7022,7 +7054,7 @@
       return;
     }
     if(selfEcho(f)){ dbg("self-echo", "words="+f.split(/\s+/).length+" dropped"); heard=""; inputEl.value=""; endListening(); return; }
-    silent=0; quickFails=0; inputEl.value=""; heSaid=f; cutPoint=null; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false)+" breath="+Math.round(breath));
+    silent=0; quickFails=0; inputEl.value=""; heSaid=f; cutKept=cutPoint; cutPoint=null; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false)+" breath="+Math.round(breath));
     // the quiet comparison: the same sound goes to the hearing model on his own computer, with what the phone understood
     var gate=nameGate && !named && cfg.nameCheck!==false && stationOn() && window.NovaNative && window.NovaNative.earsCheck;
     nameGate=false;
