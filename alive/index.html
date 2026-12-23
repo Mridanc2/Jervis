@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v340" />
+<meta name="jervis-build" content="v341" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -597,6 +597,64 @@
 #introMo .br{stroke:#bcd9ff;stroke-width:5.5;transform-origin:50% 50%;animation:imBr .9s calc(var(--i)*-.13s) infinite alternate ease-in-out}#introMo .br:nth-child(3n){stroke:#d6c4ff}#introMo .br:nth-child(4n){stroke:#ffc2e4}@keyframes imBr{from{transform:scaleY(.1)}to{transform:scaleY(var(--h))}}
 @media(prefers-reduced-motion:reduce){#introMo *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 @media(max-height:720px){#introMo svg{height:118px}#introMo h4{font-size:23px;margin-bottom:8px}#introMo{padding:12px 16px 14px}}
+  /* ---- one design (252), stage 1: the home screen and the talk on the phone. All of it lives under body.nl ---- */
+  body.nl{--nl:158 211 255;--nlw:255 170 150;--nlhy:300px;--nlx:0px;--nly:0px;--nls:200px;--nlmax:400px}
+  #nlLow,#nlDoor,#nlBack,#nlCam{display:none}
+  body.nl header{position:static;padding:0;height:0} body.nl header>:not(.telemetry),body.nl .telemetry>:not(#muteBtn),body.nl :is(#ticker,#chips,#recBtn){display:none!important}
+  body.nl :is(#muteBtn,#nlDoor,#nlBack){position:fixed;top:calc(10px + env(safe-area-inset-top));height:46px;z-index:6;border:0;border-radius:23px;background:rgb(7 19 38/.26);color:#fff;box-shadow:none;cursor:pointer;display:grid;place-items:center;transition:opacity .3s;font:400 17px/1 "Varela Round",Arial,sans-serif;letter-spacing:0}
+  body.nl #muteBtn{left:12px;width:46px} body.nl #nlDoor{right:12px;padding:0 18px} body.nl #nlBack{right:12px;width:46px} body.nl :is(#muteBtn,#nlBack) svg{width:22px;height:22px;stroke-width:1.7} body.nl.nltalk #nlDoor,body.nl:not(.nltalk) #nlBack,body.nl.fxph :is(#nlDoor,#nlBack){display:none}
+  body.nl:not(.glass) :is(#muteBtn,#nlDoor,#nlBack,#nlCard,.bar,.attach,#nlCam,#log .msg.act,#log .msg.you,.hcard.deeds){background:rgb(17 37 64/.86)!important}
+  body.nl .center{justify-content:flex-end} body.nl .stage{display:contents} body.nl #log{order:1} body.nl .holo{order:2} body.nl #muteSign{order:3} body.nl .meetbar{order:4} body.nl .attach{order:5} body.nl .bar{order:6}
+  body.nl:not(.fxmini) #core{position:fixed;left:var(--nlx);top:var(--nly);width:var(--nls);height:var(--nls);margin:0;z-index:3;transition:none}
+  body.nl:not(.fxmini) #core::after{content:"";position:absolute;left:12%;right:12%;top:22%;bottom:-22%;border-radius:50%}
+  body.nl #status{position:fixed;inset:calc(var(--nlhy) + 16px) 0 auto;margin:0 auto;padding:0 22px;background:none!important;min-height:0;direction:rtl;text-align:center;font:400 25px/1.32 "Secular One",Arial,sans-serif;letter-spacing:0;text-transform:none;color:#fff;text-shadow:0 1px 16px rgb(2 9 20/.85);pointer-events:none;opacity:1;transition:opacity .35s;z-index:3;text-wrap:balance}
+  body.nl #status::before,body.nl #status::after{display:none} body.nl #status:is(.hint,.nlold){opacity:0} body.nl #core[data-state=idle].fault~#status,body.nl #status.nlbad{color:rgb(var(--nlw));font-size:21px}
+  body.nl.nltalk #status{inset:calc(var(--nlhy) - 14px) 0 auto;font:400 15px/1.3 "Varela Round",Arial,sans-serif} body.nl.nltalk #core:not([data-state=idle])~#status{opacity:0}
+  /* home */
+  body.nl:not(.nltalk) #nlLow{position:fixed;inset:calc(var(--nlhy) + 22px) 16px auto;display:grid;gap:18px;width:min(calc(100% - 32px),480px);margin:0 auto;direction:rtl;z-index:4;transition:top .6s cubic-bezier(.3,.7,.2,1),opacity .35s} body.nl.fxph #nlLow{opacity:0;pointer-events:none}
+  body.nl #nlHi{border:0;background:none;padding:0 6px;cursor:pointer;color:#fff;text-align:center;font:400 28px/1.24 "Secular One",Arial,sans-serif;text-shadow:0 1px 18px rgb(2 9 20/.9);text-wrap:balance;transition:opacity .35s} body.nl #nlHi span{display:block} body.nl.nlsay #nlHi{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+  body.nl #nlCard{border-radius:22px;background:rgb(7 19 38/.26);max-height:var(--nlmax);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;color:#fff;font:400 17px/1.45 "Varela Round",Arial,sans-serif;text-align:right;transition:opacity .3s} body.nl #nlCard::-webkit-scrollbar{display:none} body.nl #nlCard:not(.has){display:none} body.nl #nlCard.nlout{opacity:0}
+  body.nl #nlCard>*{display:none} body.nl #nlCard p{margin:0} body.nl #nlCard>:is(.waiting,.ownline){all:unset;display:none;direction:rtl}
+  body.nl #nlCard:is([data-k=ready],[data-k=wait],[data-k=own],[data-k=next])>#nlCap{display:block;padding:16px 18px 2px;font-size:14px;line-height:1.4;color:rgb(var(--nl))} body.nl #nlCard>#nlCap:empty{padding:4px 0 0}
+  body.nl #nlCard[data-k=ready]>#ready,body.nl #nlCard[data-k=wait]>#waiting,body.nl #nlCard[data-k=own]>.ownline{display:block;padding:0 18px 16px}
+  body.nl #nlCard .whead,body.nl #nlCard .wp:not(:first-child){display:none!important} body.nl #nlCard :is(.wbody,.wp){all:unset;display:block}
+  body.nl #nlCard .wn{display:flex;align-items:center;gap:8px;font:400 21px/1.3 "Secular One",Arial,sans-serif;color:#fff;margin:0} body.nl #nlCard .wn i{font:400 14px/1.4 "Varela Round",Arial,sans-serif}
+  body.nl #nlCard :is(.rwhy,.wt){font-size:17px;line-height:1.45;color:rgb(222 236 250/.84);margin:2px 0 0;padding:0} body.nl #nlCard .owntext{font-size:19px;line-height:1.42;color:#fff;margin:2px 0 0}
+  body.nl #nlCard .rtext{margin:12px auto 0 0;width:fit-content;max-width:88%;max-height:5.8em;overflow:auto;scrollbar-width:none;padding:10px 14px;border:0;border-radius:18px 18px 18px 6px;background:rgb(var(--nl)/.24);color:#fff;font-size:17px;line-height:1.42} body.nl #nlCard .rmiss{font-size:14px;color:rgb(var(--nlw));margin-top:8px}
+  @media(max-height:760px){body.nl #nlCard .rtext{max-height:3.4em} body.nl #nlHi{font-size:25px} body.nl:not(.nltalk) #nlLow{gap:12px}}
+  /* one main button, the rest are words */
+  body.nl :is(#nlCard,#log,.hcard.deeds) .msgmenu{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:14px 0 0;direction:rtl}
+  body.nl :is(#nlCard,#log) .msgmenu button,body.nl #nlDay,body.nl #nlCard .rund button{min-height:46px;padding:0 14px;border:0!important;border-radius:23px;background:none;color:rgb(236 245 255/.92);font:400 17px/1.2 "Varela Round",Arial,sans-serif;clip-path:none!important;cursor:pointer;box-shadow:none}
+  body.nl #nlCard :is(#ready,.ownline) .msgmenu button.on{order:-1} body.nl :is(#nlCard,#log) .msgmenu button.on,body.nl :is(#nlCard,#log) .msgmenu:not(:has(>button.on)) button:first-child,body.nl #nlDay{padding:0 22px;background:rgb(var(--nl))!important;color:#06131f;font-family:"Secular One",Arial,sans-serif} body.nl :is(#nlCard,#log) .msgmenu button:active{opacity:.7} body.nl :is(#nlCard,#log) .msgmenu button:disabled{opacity:.6}
+  body.nl .nlhid,body:not(.nl) .nlmore{display:none!important} body.nl #log .msgmenu.nlrows button:nth-child(n+3){flex:1 0 100%;text-align:right;border-radius:0;border-top:1px solid rgb(255 255 255/.1)!important} body.nl #log .msg.act.personcard .msgmenu button{background:none!important;padding:0 14px;color:rgb(236 245 255/.92);font-family:"Varela Round",Arial,sans-serif}
+  /* the quick answers: each on a line of its own, like something he said */
+  body.nl #nlCard #waiting .msgmenu button[data-r]{flex:1 0 100%;padding:10px 18px;text-align:right;border-radius:18px 18px 18px 6px;background:rgb(var(--nl)/.2)!important;color:#fff;font:400 17px/1.35 "Varela Round",Arial,sans-serif} body.nl #nlCard #waiting .msgmenu button[data-r].on{background:rgb(var(--nl))!important;color:#06131f} body.nl #nlCard #waiting .msgmenu button:not([data-r]){background:none!important;padding:0 14px;color:rgb(236 245 255/.92);font-family:"Varela Round",Arial,sans-serif}
+  body.nl #nlCard .rund{display:flex;align-items:center;justify-content:space-between;color:rgb(222 236 250/.88)}
+  /* the next meeting: the card itself, or the quiet line under another one */
+  body.nl #nlCard>#next.nlgo{display:block;width:100%} body.nl #nlCard[data-k=next]>#next.nlgo{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding:0 18px 16px;box-sizing:border-box} body.nl #next .nxopen{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;box-sizing:border-box;width:100%;min-height:50px;padding:4px 18px;direction:rtl} body.nl #next .nxopen b{font:400 17px/1 "Secular One",Arial,sans-serif;font-variant-numeric:tabular-nums;color:#fff;flex:none}
+  body.nl #next .nxopen span{min-width:0;color:rgb(222 236 250/.9);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} body.nl #nlCard:not([data-k=next]) #next :is(small,.nxno){display:none} body.nl #nlCard:not([data-k=next])>#next.nlgo{border-top:1px solid rgb(255 255 255/.1)}
+  body.nl #nlCard[data-k=next] #next .nxopen{flex:1 0 100%;align-items:baseline;gap:14px;padding:0 0 14px;min-height:46px} body.nl #nlCard[data-k=next] #next .nxopen b{font-size:30px;line-height:1.1} body.nl #nlCard[data-k=next] #next .nxopen span{white-space:normal} body.nl #nlCard[data-k=next] #next .nxopen bdi{display:block;font:400 21px/1.3 "Secular One",Arial,sans-serif;color:#fff} body.nl #nlCard[data-k=next] #next small{font-size:14px;color:rgb(222 236 250/.84)}
+  body.nl #nlCard[data-k=next] #next .nxno{all:unset;cursor:pointer;font-size:0;display:inline-grid;align-items:center;min-height:46px;padding:0 14px} body.nl #nlCard[data-k=next] #next .nxno::after{content:"אחר כך";font:400 17px/1.2 "Varela Round",Arial,sans-serif;color:rgb(236 245 255/.92)}
+  body.nl #nlCard>:is(#nlAsk,#nlNew).nlgo{display:flex;align-items:center;width:100%;min-height:50px;padding:4px 18px;border:0;border-top:1px solid rgb(255 255 255/.1);background:none;color:rgb(222 236 250/.94);font:inherit;text-align:right;cursor:pointer} body.nl #nlCard[data-k=line]>.nlgo:first-of-type,body.nl #nlCard[data-k=line]>#nlAsk.nlgo{border-top:0}
+  /* the talk */
+  body.nl:not(.nltalk) #log{display:none} body.nl.nltalk #log{direction:rtl;margin-top:calc(var(--nlhy) + 14px);padding:8px 16px 16px;gap:14px;width:min(100%,512px);scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)} body.nl #log::-webkit-scrollbar{display:none}
+  body.nl #log .msg{text-shadow:0 1px 14px rgb(2 9 20/.85);font-family:"Varela Round",Arial,sans-serif;transition:opacity .6s} body.nl #log .msg.jervis{align-self:flex-start;max-width:100%;padding:0 4px;border:0;color:#fff;font-size:21px;line-height:1.42} body.nl #log .msg.you{align-self:flex-end;max-width:84%;padding:10px 18px;border:0;border-radius:22px;background:rgb(7 19 38/.26);color:#fff;font-size:17px;line-height:1.45;text-align:right}
+  body.nl #log:not(.drawer):not(.bright) .msg.old1{opacity:.72} body.nl #log:not(.drawer):not(.bright) .msg.old2{opacity:.5} body.nl #log .msg:is(.act,.jobcard,.pricecard):has(button:not(:disabled)){opacity:1!important}
+  body.nl #log .msg.act{align-self:stretch;width:100%;max-width:100%;box-sizing:border-box;padding:16px 18px;border:0;border-radius:22px;background:rgb(7 19 38/.26);color:#fff;font-size:17px;line-height:1.45;text-shadow:none} body.nl #log .actprev{font-size:17px;line-height:1.45;color:#fff} body.nl #log .actbtn{min-height:46px;box-sizing:border-box;border:0;border-radius:23px;clip-path:none;padding:12px 22px;background:rgb(var(--nl));color:#06131f;font:400 17px/1.3 "Secular One",Arial,sans-serif}
+  body.nl #log .clcard .clhead{font:400 21px/1.3 "Secular One",Arial,sans-serif;color:#fff} body.nl #log .clcard .cllab{font-size:14px;color:rgb(222 236 250/.8)} body.nl #log .clcard .clrow{font-size:16px} body.nl #log .clcard button:not(.msgmenu button){min-height:44px;padding:0 16px;border:0;border-radius:22px;clip-path:none;background:rgb(255 255 255/.1);color:#fff;font:400 16px/1.2 "Varela Round",Arial,sans-serif} body.nl #log .clcard button.on:not(.msgmenu button){background:rgb(var(--nl)/.36)}
+  body.nl #log .clcard :is(input:not([type=checkbox]),textarea,select){min-height:46px;box-sizing:border-box;border:0;border-radius:14px;background:rgb(255 255 255/.1);color:#fff;font-size:17px;padding:8px 14px} body.nl #log :is(.jobcard,.stopcard) .jt{font:400 19px/1.35 "Secular One",Arial,sans-serif} body.nl #log .pricecard .pwrap{max-height:30vh}
+  body.nl #log.drawer .sidebar{background:none;font-size:14px} body.nl #log .sidebar button{min-height:44px;border:0;border-radius:22px;background:rgb(var(--nl)/.24);color:#fff;font-size:15px}
+  body.nl .holo{position:static;display:block;width:min(calc(100% - 32px),480px);margin:0 auto;padding:0;overflow:visible} body.nl .holo:empty,body.nl:not(.nltalk) .holo{display:none} body.nl .holo .hcard:not(.deeds){width:auto;padding:0} body.nl .holo .hcard:not(.deeds):not(:last-child){display:none}
+  body.nl .holo .hcard:not(.deeds) .hbody{padding:4px 4px 6px;background:none!important;box-shadow:none!important;display:flex;gap:8px;align-items:center;border:0!important} body.nl .holo .hcard:not(.deeds) .hbody>div:nth-child(2){display:none} body.nl .holo .hcard:not(.deeds) :is(.htitle,.hstate){font-size:14px;color:rgb(222 236 250/.88)} body.nl .holo .hbar{display:none}
+  body.nl .holo .hcard.deeds{display:block;width:100%;margin:6px 0 10px;border-radius:22px;background:rgb(7 19 38/.26)} body.nl .holo .hcard.deeds .hbody{background:none!important;box-shadow:none!important;padding:14px 18px} body.nl .holo .hcard .htitle{font:400 14px/1.4 "Varela Round",Arial,sans-serif;letter-spacing:0;color:rgb(var(--nl))}
+  /* the line he writes in, and what may stand right above it */
+  body.nl :is(#muteSign,.meetbar,.attach){width:min(calc(100% - 32px),480px);margin:0 auto 10px;box-sizing:border-box} body.nl #muteSign:not([hidden]){display:block;min-height:44px;border:0;border-radius:22px;padding:8px 16px;background:rgb(7 19 38/.5);color:#fff;font:400 15px/1.35 "Varela Round",Arial,sans-serif;letter-spacing:0} body.nl .meetbar.on{min-height:58px;padding:6px 18px;border:0;border-radius:22px;background:rgb(64 22 24/.62);color:#fff;font:400 17px/1.3 "Varela Round",Arial,sans-serif} body.nl .meetbar.on button{min-height:46px;margin-inline-end:-10px;padding:0 22px;border:0;border-radius:23px;clip-path:none;background:rgb(var(--nlw));color:#240a0a;font:400 17px/1.2 "Secular One",Arial,sans-serif}
+  body.nl .attach{flex-wrap:wrap;gap:8px 10px;padding:8px 8px 8px 16px;border-radius:22px;background:rgb(7 19 38/.26);color:#fff;font:400 15px/1.4 "Varela Round",Arial,sans-serif;direction:rtl} body.nl .attach>span{flex:1;min-width:0;padding-inline-start:8px} body.nl .attach button{width:46px;height:46px;border:0;border-radius:50%;color:#fff;font-size:17px} body.nl .nlth{flex:1 0 100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:4px} .nlth img{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none} body:not(.nl) .nlth{display:none}
+  body.nl .bar{position:relative;direction:ltr;box-sizing:border-box;display:flex;align-items:center;gap:2px;width:min(calc(100% - 24px),456px);height:58px;margin:0 auto calc(12px + env(safe-area-inset-bottom));padding:0 6px;border-radius:22px;background:rgb(7 19 38/.26)}
+  body.nl .bar :is(#micBtn,#camBtn,#sendBtn){width:46px;height:46px;border:0;border-radius:50%;clip-path:none;flex:none;display:grid;place-items:center} body.nl .bar :is(#micBtn,#sendBtn){background:rgb(var(--nl))!important;color:#06131f!important;order:-1} body.nl .bar #camBtn{background:none!important;color:#fff} body.nl .bar #sendBtn svg{transform:scaleX(-1)} body.nl .bar:not(.nltx) #sendBtn,body.nl .bar.nltx #micBtn{display:none}
+  body.nl .bar #input{height:46px;border:0;background:none!important;box-shadow:none!important;clip-path:none;padding:0 14px;font:400 17px/1.3 "Varela Round",Arial,sans-serif;color:#fff;direction:rtl;text-align:right} body.nl .bar #input::placeholder{color:rgb(226 239 252/.8);opacity:1}
+  body.nl #nlCam.on{position:fixed;left:16px;bottom:calc(80px + env(safe-area-inset-bottom));display:grid;z-index:7;border-radius:22px;padding:6px 0;background:rgb(9 24 44/.96);box-shadow:inset 0 0 0 1px rgb(200 228 255/.16),0 10px 34px rgb(1 6 14/.5);min-width:210px} body.nl #nlCam button{min-height:50px;padding:4px 18px;border:0;background:none;color:#fff;font:400 17px/1.3 "Varela Round",Arial,sans-serif;text-align:right;cursor:pointer}
+  body.nl.fxph #nlCam{display:none}
 </style>
 </head>
 <body>
@@ -737,6 +795,8 @@
 
       <h3>מראה</h3>
       <div class="field">
+        <label for="cfgLook">עיצוב</label>
+        <select id="cfgLook"><option value="new">חדש</option><option value="before">הקודם</option></select>
         <label for="cfgCore">מראה הליבה</label>
         <select id="cfgCore"><option value="">כדור הנקודות</option><option value="sea">ים של אור</option><option value="sea0">ים של אור, הכדור הקודם</option><option value="rings">עטרה, מעל הים</option><option value="pearl">אופל שחור, מעל הים</option><option value="bloom">מצולה, מעל הים</option><option value="free">צור, מעל הים</option><option value="few">כדור הנקודות, פחות נקודות</option><option value="orig">הליבה המקורית</option></select>
       </div>
@@ -1488,7 +1548,7 @@
     var s=document.createElement("span"); s.dir="auto";
     s.textContent="📎 "+(pending.length===1 ? pending[0].name : L(pending.length+" files", pending.length+" קבצים"))+" · "+L("say what to do, or wait a moment and I will look","אמור מה לעשות, או חכה רגע ואסתכל");
     var x=document.createElement("button"); x.textContent="✕"; x.setAttribute("aria-label","Remove attachments"); x.onclick=function(){ clearTimeout(lookT); pending=[]; showAttach(); };
-    attachEl.appendChild(s); attachEl.appendChild(x);
+    attachEl.appendChild(s); attachEl.appendChild(x); if(typeof nlOn==="function" && nlOn()) nlThumbs(attachEl);
   }
   function addPending(block, name){
     if(pending.length>=MAX_FILES){ addMsg("error",L("Up to "+MAX_FILES+" files at a time.","עד "+MAX_FILES+" קבצים בכל פעם.")); return; }
@@ -2121,7 +2181,7 @@
   ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points, sea is ים של אור (the ball over a sea of light, with its reflection; only there is a sky: sky 'hour' follows the real hour with sunrise, day, sunset and night, 'night' is always night; sky_weather true shows the real clouds and rain where he is, found by the phone's own location; sky_bodies false takes the moon and the sun out of the sky), fewer is the same ball with fewer points (easier on the phone) and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. drive_auto: whether driving mode goes on and off by itself when the phone connects to the car's screen (Android Auto); on from the start, false only when he asks to stop that. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","sea0","rings","pearl","bloom","free","original"], description:"Over the same sea there are four more cores in place of the ball: rings is עטרה, pearl is אופל שחור, bloom is מצולה, free is צור. sea0 is ים של אור with the earlier ball of points; core_light is about that ball only." }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_bodies:{ type:"boolean" }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, month_map_end:{ type:"boolean", description:"Whether the living map of the month comes up by itself once at the end of each month. False when he does not want it." }, forgotten_clients:{ type:"boolean", description:"In the morning card, open leads he has not been in touch with for a week. False when he does not want them." }, promise_evening:{ type:"boolean", description:"At 14:00, one quiet reminder of the promises from WhatsApp still open today. False when he does not want it." }, money_line:{ type:"boolean", description:"The money line in the morning, the warning before a minus and the offer of the weekly money talk. False when he does not want them." }, meet_line:{ type:"boolean", description:"Twenty minutes before a meeting, one line on who it is and what matters (open lead, a promise, a message waiting, a client he closed). False when he does not want it." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+      input_schema:{ type:"object", properties:{ look:{ type:"string", enum:["new","before"], description:"The design of the phone's screens (העיצוב): new is one sentence and one card on the home screen and a clean talk, before is the design from before (העיצוב הקודם)." }, core:{ type:"string", enum:["dots","fewer","sea","sea0","rings","pearl","bloom","free","original"], description:"Over the same sea there are four more cores in place of the ball: rings is עטרה, pearl is אופל שחור, bloom is מצולה, free is צור. sea0 is ים של אור with the earlier ball of points; core_light is about that ball only." }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_bodies:{ type:"boolean" }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, month_map_end:{ type:"boolean", description:"Whether the living map of the month comes up by itself once at the end of each month. False when he does not want it." }, forgotten_clients:{ type:"boolean", description:"In the morning card, open leads he has not been in touch with for a week. False when he does not want them." }, promise_evening:{ type:"boolean", description:"At 14:00, one quiet reminder of the promises from WhatsApp still open today. False when he does not want it." }, money_line:{ type:"boolean", description:"The money line in the morning, the warning before a minus and the offer of the weekly money talk. False when he does not want them." }, meet_line:{ type:"boolean", description:"Twenty minutes before a meeting, one line on who it is and what matters (open lead, a promise, a message waiting, a client he closed). False when he does not want it." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Wake him: a ring that sounds even when the phone is silent, with the wake-up screen. For every request to be woken or to set an alarm clock (תעיר אותי, שעון מעורר), however near: 'wake me in two minutes' is alarm_set with in_minutes 2, never a timer and never a reminder. It rings once. For every morning at the same hour there is morning_wake. For anything that is not waking use reminder_set. off=true cancels: with time that one, without time all of them.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), in_minutes:{ type:"number", description:"Instead of time, when he says how long from now" }, label:strProp("A short label for the alarm"), off:{ type:"boolean" } } } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -2180,6 +2240,7 @@
     var done={};
     if(inp.show){ showMe(); done.screen="brought to the front"; }
     if(inp.core!==undefined){ if(!/^(dots|fewer|original|sea0?|rings|pearl|bloom|free)$/.test(inp.core)) return { error:"core is 'dots', 'fewer', 'sea', 'sea0', 'rings', 'pearl', 'bloom', 'free' or 'original'." }; cfg.coreDots= inp.core!=="original"; cfg.coreSea= SEA_LOOKS.test(inp.core); cfg.coreAs= cfg.coreSea && !/^sea/.test(inp.core) ? inp.core : ""; if(/^sea/.test(inp.core)) cfg.coreSilk= inp.core==="sea"; if(cfg.coreDots) cfg.coreDense= inp.core!=="fewer"; done.core=inp.core; }
+    if(inp.look!==undefined){ if(!/^(new|before)$/.test(inp.look)) return { error:"look is 'new' or 'before'." }; cfg.newLook= inp.look==="new"; done.look=inp.look; if(cfg.newLook && !cfg.coreSea) done.look_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.sea!==undefined){ if(!/^(water|dots)$/.test(inp.sea)) return { error:"sea is 'water' or 'dots'." }; cfg.seaDots= inp.sea==="dots"; done.sea=inp.sea; if(!cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.sky!==undefined){ if(!/^(hour|night)$/.test(inp.sky)) return { error:"sky is 'hour' or 'night'." }; cfg.skyHour= inp.sky==="hour"; done.sky=inp.sky; if(!cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.core_light!==undefined){ cfg.coreLight=inp.core_light===true; done.core_light=cfg.coreLight; save(); }
@@ -2927,7 +2988,7 @@
   var shellVer=""; try{ if(window.NovaNative) shellVer=String(window.NovaNative.shell()).replace("android-",""); }catch(e){}
   var multiOk=!window.NovaNative || parseFloat(shellVer)>=0.6;
   if(!multiOk) fileIn.removeAttribute("multiple");
-  document.getElementById("camBtn").onclick=function(){ fileIn.value=""; fileIn.click(); };
+  document.getElementById("camBtn").onclick=function(){ if(typeof nlCamAsk==="function" && nlCamAsk()) return; fileIn.value=""; fileIn.click(); };
   fileIn.onchange=function(){
     var list=[].slice.call(fileIn.files||[], 0, MAX_FILES);
     if(!list.length){ addMsg("error",L("No file reached me from the picker."+(multiOk ? "" : " This app version can take one file at a time; install the newest version to choose several."),"לא הגיע אליי שום קובץ מהבורר."+(multiOk ? "" : " גרסת האפליקציה הזו מקבלת קובץ אחד בכל פעם. כדי לבחור כמה, התקן את הגרסה החדשה."))); return; }
@@ -5307,7 +5368,7 @@
   function signTap(){
     var N=window.NovaNative, k=""; try{ k=N && N.takeSign ? N.takeSign() : ""; }catch(e){} if(!k) return; var l=k==="done" ? signDone.map(function(x){ return x.el; }) : signCards(), c=l[l.length-1];
     dbg("sign", "touched "+k+(c ? " card" : "")); if(showOn()) return; if(k==="waiting" && !c){ if(signOffers()) fxPhOn("prom"); return; } if(!c) return;
-    if(fx.ph) fxPhOff(); setTimeout(function(){ logEl.appendChild(c); logEl.scrollTop=logEl.scrollHeight; c.style.outline="2px solid currentColor"; c.style.outlineOffset="4px"; setTimeout(function(){ c.style.outline=""; }, 1800); }, 250);
+    if(fx.ph) fxPhOff(); setTimeout(function(){ if(typeof nlShow==="function") nlShow(); logEl.appendChild(c); logEl.scrollTop=logEl.scrollHeight; c.style.outline="2px solid currentColor"; c.style.outlineOffset="4px"; setTimeout(function(){ c.style.outline=""; }, 1800); }, 250);
   }
   setTimeout(signTap, 3000); document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(signTap, 400); });
   setInterval(function(){ try{ signTell(); }catch(e){} }, 2000);
@@ -7803,6 +7864,7 @@
       done(b, r && r.set ? L("reminder set","אזכיר ב-")+(r.set ? z(t.getHours())+":"+z(t.getMinutes()) : "") : L("failed","נכשל"));
     });
     add(L("What is this about?","מה זה בעצם?"), function(){ talk(L("Explain briefly the message ["+m.id+"] from "+who+": what it wants from me and whether I need to do anything.","תסביר לי בקצרה את ההודעה ["+m.id+"] מ"+who+": מה רוצים ממני והאם אני צריך לעשות משהו.")); });
+    if(typeof nlOn==="function" && nlOn()) nlMore(row);
     card.appendChild(row); logEl.scrollTop=Math.max(logEl.scrollTop, card.offsetTop+card.offsetHeight-logEl.clientHeight+8);
   }
   function announce(m){
@@ -8154,7 +8216,7 @@
   }
   function nextSet(on){ if(nx.up===on) return; nx.up=on; nx.t=performance.now(); var b=document.getElementById("next"), sea=seaOn(); clearTimeout(nx.tm); if(on){ nextDraw(); b.classList.add("has"); nx.tm=setTimeout(function(){ b.classList.add("in"); }, sea ? 950 : 60); } else { b.classList.remove("in"); nx.tm=setTimeout(function(){ b.classList.remove("has"); }, sea ? 850 : 350); } }
   function nextLook(){
-    var b=document.getElementById("next"); if(!b) return; var now=Date.now(), may=isHe() && !deskOn() && cfg.nextCard!==false && !showOn() && !nightOn() && !fx.ph; if(!may){ nextSet(false); return; }
+    var b=document.getElementById("next"); if(!b) return; var now=Date.now(), may=isHe() && !deskOn() && cfg.nextCard!==false && !showOn() && !nightOn() && !fx.ph && !(typeof nlOn==="function" && nlOn()); if(!may){ nextSet(false); return; }
     if(now-(nx.at||0)>30000 || !nx.it){ nx.at=now; nx.it=nextOf(now); } var rest=core.getAttribute("data-state")==="idle" && !convo && !readyOpen; if(!rest) nx.quiet=now; if(nx.it && nx.up) nextDraw(); nextSet(!!nx.it && rest && now-nx.quiet>2500);
   }
   setInterval(function(){ if(!document.hidden) nextLook(); }, 700);
@@ -8173,7 +8235,7 @@
     head.appendChild(mk("span","", n===1 ? (dr ? L("one thing is ready","דבר אחד מוכן") : L("one thing","דבר אחד")) : dr ? L(n+" things are ready",n+" דברים מוכנים") : L(n+" things",n+" דברים")));
     head.appendChild(mk("em","",readyOpen ? "▴" : "▾"));
     head.onclick=function(){ readyOpen=!readyOpen; if(readyOpen){ dbg("ready", "looked n="+ready.length); waitAnswered(); } readyDraw(); };
-    box.appendChild(head); if(!readyOpen) return;
+    box.appendChild(head); if(!readyOpen && !(typeof nlOn==="function" && nlOn())) return;
     var body=mk("div","wbody"); body.dir=isHe() ? "rtl" : "ltr";
     ready.forEach(function(it){
       var c=mk("div","wp"), who=mk("div","wn",it.who); if(it.kind!=="lesson") faceIn(who,it.phone,it.who,it.hk); c.appendChild(who); c.appendChild(mk("div","rwhy",it.line)); if(it.text) c.appendChild(mk("div","rtext",it.text));
@@ -9052,11 +9114,117 @@
   window.glassPanes=function(){
     var L=[], f=fxId("fxFocus"), hid=document.body.classList.contains("fxf"), put=function(k, e, on, z, now){ var j=win.jobs.filter(function(x){ return x.sea && x.b===e; })[0]; L.push({ k:k, el:e, p:j ? j.p : -1, out:j ? j.out : false, on:on, z:z, now:now }); };
     if(deskOn()) Object.keys(win.els).forEach(function(k, i){ if(win.els[k].isConnected) put(k, win.els[k], !hid, (+win.els[k].style.zIndex||0)*20+i); }); if(f && !f.hidden) put("focus", f, true, 1e6, true);
+    if(typeof nlOn==="function" && nlOn()) return L.concat(nlPanes());
     var np=deskOn() ? null : nextPane(); if(np) L.push(np);
     if(!deskOn()) document.querySelectorAll("main .center>:is(.waiting:not(#next),.ownline,.bar)").forEach(function(e, i){
       if(!e.offsetWidth || !fx.ph && e.checkVisibility && !e.checkVisibility({ checkVisibilityCSS:true })) return; L.push({ k:"h"+(e.id||(e.classList.contains("bar") ? "bar" : "own")), el:e, p:-1, on:!fx.ph, z:i, pad:e.classList.contains("bar") ? 6 : 0 });
     }); return L;
   };
+  // ---------- one design (252, his yes 22 December), stage 1: the home screen and the talk on the phone ----------
+  // A skin on the real things: the same boxes, buttons and functions stand in new places. body.nl = the new look, body.nltalk = the talk is open.
+  // It needs the sea and its glass, and the home computer (the gear stands on the board); without them, on the computer, in English, in a show or with cfg.newLook=false everything stands as before.
+  var nl={ on:false, talk:false, away:false, at:0, lost:0, tall:0, hy:300, k:"", lit:"", litAt:0, vars:{}, made:false };
+  function nlOn(){ return nl.on; }
+  function nlMay(){ return cfg.newLook!==false && !nl.bad && isHe() && stationOn() && !deskOn() && !showOn(); }
+  function nlMake(){
+    if(nl.made) return; nl.made=true; var mk=function(tag, id, text, to){ var e=document.createElement(tag); e.id=id; if(tag==="button") e.type="button"; if(text) e.textContent=text; if(to) to.appendChild(e); return e; }, C=document.querySelector("main .center");
+    nl.low=mk("div","nlLow","",C); nl.hi=mk("button","nlHi","",nl.low); nl.hi.dir="rtl"; nl.hi1=mk("span","nlHi1","",nl.hi); nl.hi2=mk("span","nlHi2","",nl.hi); nl.card=mk("article","nlCard","",nl.low); nl.cap=mk("p","nlCap","",nl.card); nl.day=mk("button","nlDay","לפתוח את היום"); nl.ask=mk("button","nlAsk","משהו בשיחה מחכה לתשובה שלך",nl.card); nl.nu=mk("button","nlNew","",nl.card);
+    nl.door=mk("button","nlDoor","הלוח",document.body); nl.back=mk("button","nlBack","",document.body); nl.back.setAttribute("aria-label","חזרה למסך הבית"); nl.back.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    nl.cam=mk("div","nlCam","",document.body); nl.cam.dir="rtl"; mk("button","nlCam1","לצלם או לבחור קובץ",nl.cam).onclick=function(){ nlCamMenu(false); fileIn.value=""; fileIn.click(); }; mk("button","nlCam2","להקליט פגישה",nl.cam).onclick=function(){ nlCamMenu(false); var r=document.getElementById("recBtn"); if(r && r.onclick) r.onclick(); };
+    nl.hi.onclick=function(){ dbg("look","talk by the sentence"); nlTalk(true); }; nl.ask.onclick=function(){ nlTalk(true); var c=signCards(); c=c[c.length-1]; if(c && c.scrollIntoView) c.scrollIntoView({ block:"center" }); }; nl.nu.onclick=function(){ nlTalk(true); showSide(true); };
+    nl.door.onclick=function(){ fxPhOn("all"); }; nl.back.onclick=nlHome; nl.day.onclick=function(){ fxPhOn("day"); };
+    nl.left=!!logEl.querySelector(".msg.act:not(.side) button:not(:disabled)");      // a request that stood in the talk before the look came on: a line tells of it
+    // the talk opens when something is written in it: by him, by Atlas, or a card. A note of the phone goes to the drawer, and the greeting stays where it is.
+    // While the page opens, and right after he went home, a card is only told of. Not so the morning's stop button, an urgent word, a client's form and what goes out in a moment
+    new MutationObserver(function(l){ var his=false, any=false, cards=true, must=false; l.forEach(function(x){ [].forEach.call(x.addedNodes, function(n){ if(n.nodeType!==1 || !n.classList.contains("msg") || n.classList.contains("side") || n===greetEl) return; any=true; if(!n.classList.contains("act")) cards=false; if(n.matches(".clcard,.stopcard,.nowcard")) must=true; if(n.classList.contains("you")) his=true; }); }); nlText(); if(!any) return; nl.at=Date.now(); if(!nl.on) return; if(his || must) nl.away=false;
+      if(must || his || !nl.away && !(cards && performance.now()<8000)) nlTalk(true); else if(cards) nl.left=true; }).observe(logEl, { childList:true });
+    logEl.addEventListener("scroll", function(){ nl.at=Date.now(); }, { passive:true }); inputEl.addEventListener("input", nlText); inputEl.addEventListener("focus", function(){ if(nl.on){ nl.away=false; nlTalk(true); } });
+    new MutationObserver(function(){ if(nl.on){ nlSay(); nlPlace(); } }).observe(core, { attributes:true, attributeFilter:["data-state"] }); new MutationObserver(function(){ if(nl.on) nlSay(); }).observe(statusEl, { attributes:true, childList:true, characterData:true, subtree:true }); window.addEventListener("resize", function(){ if(nl.on) nlPlace(); });
+    nlPull(); document.addEventListener("click", function(e){ if(nl.cam.classList.contains("on") && !nl.cam.contains(e.target) && !e.target.closest("#camBtn")) nlCamMenu(false); }, true);
+  }
+  // more than three things to do: two of them, and "עוד" opens the rest as rows in the same card
+  function nlMore(row){
+    var b=[].slice.call(row.children); if(b.length<4) return; b.slice(2).forEach(function(x){ x.classList.add("nlhid"); }); var m=document.createElement("button"); m.type="button"; m.className="nlmore"; m.textContent="עוד";
+    m.onclick=function(e){ e.stopPropagation(); m.remove(); b.forEach(function(x){ x.classList.remove("nlhid"); }); row.classList.add("nlrows"); nl.at=Date.now(); if(row.scrollIntoView) row.scrollIntoView({ block:"nearest" }); }; row.appendChild(m);
+  }
+  function nlThumbs(box){
+    var r=document.createElement("div"); r.className="nlth"; pending.forEach(function(p){ var s=p.block && p.block.type==="image" && p.block.source; if(!s || s.type!=="base64") return; var i=new Image(); i.alt=""; i.decoding="async"; i.src="data:"+s.media_type+";base64,"+s.data; r.appendChild(i); }); if(r.firstChild) box.insertBefore(r, box.firstChild); nlPlace();
+  }
+  // a pull upward on the home screen opens the board, like its button. Not on the ball (there it is a stroke), not in a card that is longer than its place, not in the line he writes in
+  function nlPull(){
+    var up=null; document.addEventListener("touchstart", function(e){ var t=e.touches[0], q=e.target; up=null; if(!nl.on || nl.talk || fx.ph || cfg.pullClose===false || e.touches.length!==1 || !q.closest || !q.closest("main") || q.closest("#core,input") || q.closest("#nlCard") && nl.card.scrollHeight>nl.card.clientHeight+2) return; up=[t.clientX,t.clientY]; }, { passive:true });
+    document.addEventListener("touchcancel", function(){ up=null; }, { passive:true }); document.addEventListener("touchend", function(e){ if(!up) return; var t=e.changedTouches[0], x=t.clientX-up[0], y=up[1]-t.clientY; up=null; if(y>70 && Math.abs(x)<y*.7 && nl.on && !nl.talk && !fx.ph){ dbg("board","opened by a pull"); fxPhOn("all"); } }, { passive:true });
+  }
+  function nlShow(){ nl.away=false; nlTalk(true); }
+  function nlHome(){ nl.away=true; try{ inputEl.blur(); }catch(e){} nlTalk(false); }
+  // the phone's own back key: from the talk to the home screen, and from there it is the phone's as always
+  function nlBackKey(){ if(!nl.on || fx.ph) return false; if(nl.cam.classList.contains("on")){ nlCamMenu(false); return true; } if(!nl.talk) return false; dbg("look","back key"); nlHome(); return true; }
+  function nlCamAsk(){ var r=document.getElementById("recBtn"); if(!nl.on || !r || !r.classList.contains("show")) return false; nlCamMenu(!nl.cam.classList.contains("on")); return true; }
+  function nlCamMenu(on){ nl.cam.classList.toggle("on", !!on); }
+  function nlText(){ var b=document.querySelector("main .bar"), on=!!inputEl.value.trim(); if(b.classList.contains("nltx")!==on) b.classList.toggle("nltx", on); }
+  function nlVar(k, v){ if(nl.vars[k]===v) return; nl.vars[k]=v; document.body.style.setProperty(k, v); }
+  function nlSet(on){
+    if(nl.on===on) return; nlMake(); nl.on=on; var b=document.body, C=document.querySelector("main .center"), ids=["next","waiting","ready"], bar=document.getElementById("meetbar"), own=document.querySelector(".ownline");
+    if(on){ ids.forEach(function(i){ nl.card.insertBefore(document.getElementById(i), i==="next" ? nl.ask : document.getElementById("next").parentNode===nl.card ? document.getElementById("next") : nl.ask); }); if(own) nl.card.insertBefore(own, document.getElementById("ready")); nl.ph=inputEl.placeholder; inputEl.placeholder="לדבר או לכתוב"; window.seaFar=9; }
+    else { ids.forEach(function(i){ var e=document.getElementById(i); e.classList.remove("nlgo"); C.insertBefore(e, bar); }); if(own) C.insertBefore(own, document.getElementById("ready")); if(nl.ph!==undefined) inputEl.placeholder=nl.ph; window.seaFar=undefined; nlCamMenu(false); nl.talk=false; Object.keys(nl.vars).forEach(function(k){ b.style.removeProperty(k); }); nl.vars={}; nl.k=""; }
+    b.classList.toggle("nl", on); b.classList.toggle("nltalk", on && nl.talk); if(!on) b.classList.remove("nlsay"); try{ localStorage.setItem("jervis_nl", on ? "1" : ""); }catch(e){} dbg("look", on ? "new" : "before"); waitDraw(); readyDraw(); if(on){ nlText(); nlTick(); } else logEl.scrollTop=logEl.scrollHeight;
+  }
+  function nlTalk(on){
+    if(!nl.on || nl.talk===on){ if(on && nl.on) nl.at=Date.now(); return; } nl.talk=on; nl.at=Date.now(); document.body.classList.toggle("nltalk", on); if(!on && logBox().classList.contains("drawer")) showSide(false); nlPlace(); if(on){ nl.left=false; logEl.scrollTop=logEl.scrollHeight; } else nlTick();
+  }
+  // under the ball: what he is doing now, or what does not answer. At rest the sentence stands there
+  function nlSay(){ var t=statusEl.textContent.trim(), rest=core.getAttribute("data-state")==="idle", say; if(nl.word!==t){ nl.word=t; nl.wordAt=Date.now(); } say=!statusEl.classList.contains("hint") && !!t && !(rest && !window.coreFault && Date.now()-nl.wordAt>8000); statusEl.classList.toggle("nlold", rest && !say); document.body.classList.toggle("nlsay", nl.on && !nl.talk && say); statusEl.classList.toggle("nlbad", !!window.coreFault && rest); }
+  function nlKeys(){ return document.activeElement===inputEl && window.innerHeight<nl.tall*.8; }
+  function nlCalm(){ var now=Date.now(); return now-nl.at>90000 && core.getAttribute("data-state")==="idle" && !convo && !listening && !inputEl.value.trim() && !nlKeys() && !logBox().classList.contains("drawer") && !signCards().length; }
+  // one card at a time, in his order: a line of Atlas's own, a meeting within half an hour, who waits, what not to forget, the next meeting
+  function nlCardLook(){
+    var now=Date.now(), el=function(i){ return document.getElementById(i); }, own=nl.card.querySelector(".ownline"), W=el("waiting"), R=el("ready"), N=el("next"), may=cfg.nextCard!==false && !nightOn(), has=function(e){ return e.classList.contains("has"); };
+    if(nl.it && !nx.it || now-(nx.at||0)>(nx.it ? 30000 : 4000) || nx.it && nx.it.at<now-5*60000){ nx.at=now; nx.it=nextOf(now); } nl.it=nx.it; var it=may ? nx.it : null; if(it) nextDraw(); var soon=!!it && it.at-now<30*60000, wait=signCards().length>0 || nl.left;
+    var k= own ? "own" : soon ? "next" : has(W) ? "wait" : has(R) ? "ready" : it ? "next" : wait || sideNew ? "line" : "";
+    var r0=ready[0], cap= k==="own" ? (own.classList.contains("moneyline") ? "הכסף שלך" : "אטלס") : k==="next" ? "הדבר הבא" : k==="wait" ? "מחכים לך" : k==="ready" ? (!r0 ? "" : r0.kind==="wait" ? "הדבר הבא בשבילך" : r0.kind==="promise" ? "הבטחת" : r0.kind==="quiet" ? "מזמן לא דיברתם" : "לאישור שלך") : "";
+    if(nl.cap.textContent!==cap) nl.cap.textContent=cap; N.classList.toggle("nlgo", !!it); if(k==="next"){ if(nl.day.parentNode!==N) N.insertBefore(nl.day, N.querySelector(".nxno")); } else if(nl.day.parentNode) nl.day.remove();
+    nl.ask.classList.toggle("nlgo", wait); var at=signCards().length ? "משהו בשיחה מחכה לתשובה שלך" : "משהו חדש בשיחה"; if(wait && nl.ask.textContent!==at) nl.ask.textContent=at; nl.nu.classList.toggle("nlgo", sideNew>0); var nt=sideNew===1 ? "הודעה חדשה אחת" : sideNew+" הודעות חדשות"; if(nl.nu.textContent!==nt) nl.nu.textContent=nt;
+    if(nl.card.getAttribute("data-k")!==k) nl.card.setAttribute("data-k", k); nl.card.classList.toggle("has", !!k); if(nl.k!==k){ nl.k=k; nl.card.scrollTop=0; dbg("look","card "+(k||"none")); if(k==="ready") waitAnswered(); }
+    var n=(own ? 1 : 0)+(soon ? 1 : 0)+(has(W) ? waiting.length : 0)+(has(R) ? ready.length : 0), a=greetPart(new Date(now).getHours())+".", s= n===1 ? "יש רק דבר אחד שמחכה לך." : n===2 ? "שני דברים מחכים לך." : n>2 ? n+" דברים מחכים לך." : it ? "הדבר הבא שלך "+(new Date(it.at).toDateString()!==new Date(now).toDateString() ? "מחר ב-" : "ב-")+hm(new Date(it.at))+"." : wait || sideNew ? "אין משהו דחוף." : "זהו. שום דבר לא מחכה לך עכשיו.";
+    if(nl.hi1.textContent!==a) nl.hi1.textContent=a; if(nl.hi2.textContent!==s) nl.hi2.textContent=s;
+  }
+  // where the ball belongs: always whole, above the words. The sea reads the place of the core and lets it glide there
+  function nlBottom(){ var t=window.innerHeight; ["muteSign","meetbar","attach"].forEach(function(i){ var e=document.getElementById(i), r=e && e.getBoundingClientRect(); if(r && r.height>4) t=Math.min(t, r.top); }); var r=document.querySelector("main .bar").getBoundingClientRect(); return r.height ? Math.min(t, r.top) : t-70; }
+  function nlPlace(){
+    if(!nl.on) return; var h=window.innerHeight, w=window.innerWidth, st=core.getAttribute("data-state"), hy, s, f=nl.talk ? .76 : .72;
+    if(nl.talk){ hy=Math.max(150,Math.min(240,h*.27)); s=hy*.9; }
+    else { var bt=nlBottom()-14, hi=nl.hi.offsetHeight, gap=h<=760 ? 12 : 18; nlVar("--nlmax", Math.max(150,Math.round(bt-22-hi-gap-Math.max(176,h*.24)))+"px"); hy=Math.min(bt-22-nl.low.offsetHeight, h*.6); s=Math.min(Math.max(150,Math.min(360,hy*.8)), w*.86); }
+    if(st!=="idle") s*= st==="speaking" ? f : st==="thinking" ? (1+f)/2 : 1; nl.hy=hy;
+    nlVar("--nlhy", Math.round(hy)+"px"); nlVar("--nls", Math.round(s)+"px"); nlVar("--nlx", Math.round(w/2-s/2)+"px"); nlVar("--nly", Math.round(hy-1.068*s)+"px");
+  }
+  // one light for the whole screen, taken from the core: rest, listening, thinking, speaking
+  function nlLight(){
+    if(!nl.on || document.hidden) return; var L=window.coreSea && window.coreSea.look ? window.coreSea.look() : null, A=L && L.A || [1,0,0,0], t=Date.now()/1000*.55, sp=[[150,226,255],[196,176,255],[255,176,214],[255,206,150],[255,176,214],[196,176,255]], i=Math.floor(t)%6, x=t%1; x=x*x*(3-2*x);
+    var rest=document.body.classList.contains("skyday") ? [198,231,255] : [158,211,255], P=[lookArr(rest), [255,208,126], [202,178,255], sp[i].map(function(v, j){ return v+(sp[(i+1)%6][j]-v)*x; })], q=[0,1,2].map(function(j){ return Math.round(A.reduce(function(a, w, n){ return a+w*P[n][j]; }, 0)); }), o=nl.rgb||[0,0,0];
+    if(Math.max(Math.abs(q[0]-o[0]),Math.abs(q[1]-o[1]),Math.abs(q[2]-o[2]))<3) return; nl.rgb=q; nlVar("--nl", q.join(" "));
+  }
+  // where the words begin the water is calm, so they can be read over it
+  function nlQuiet(sea){ sea.line=nl.hy+10; return nl.talk ? (document.body.classList.contains("skyday") ? .72 : .42) : .26; }
+  function nlTick(){
+    // while nobody looks, and while the board is open, the sea may rest: that is no reason to change the look
+    if(document.hidden || fx.ph && nlMay()){ nl.lost=0; return; } nl.tall=Math.max(nl.tall, window.innerHeight);
+    var may=nlMay(), sea=seaOn(), now=Date.now(); if(sea) nl.lost=0; else if(!nl.lost) nl.lost=now;
+    if(!may || !sea && now-nl.lost>(nl.first ? 9000 : 4000)){ nl.first=false; nlSet(false); return; } if(!nl.on){ if(sea) nlSet(true); return; }
+    if(nl.away && now-nl.at>20000 && !convo && core.getAttribute("data-state")==="idle") nl.away=false;
+    if(nl.talk && nlCalm()) nlTalk(false); nlText(); nlSay(); nlCardLook(); nlPlace();
+  }
+  // a look that breaks gives way: the earlier one stands there until the next opening
+  setInterval(function(){ try{ nlTick(); nl.errs=0; }catch(e){ nl.errs=(nl.errs||0)+1; if(!nl.err){ nl.err=true; dbg("look","error "+String(e && e.message).slice(0,120)); } if(nl.errs>2 && !nl.bad){ nl.bad=true; dbg("look","gave way"); try{ nlSet(false); }catch(x){ nl.on=false; document.body.classList.remove("nl","nltalk","nlsay"); } } } }, 700); setInterval(function(){ try{ nlLight(); }catch(e){} }, 90);
+  // he had it a moment ago: it is there from the first picture, and the sea joins it
+  setTimeout(function(){ try{ if(localStorage.getItem("jervis_nl")==="1" && nlMay() && cfg.coreSea===true && cfg.coreDots!==false && cfg.seaGlass!==false && !nl.on){ nl.first=true; nl.lost=Date.now(); nlSet(true); } }catch(e){} }, 0);
+  // the glass under each of them, for the sea. A card of the talk gets shorter under the horizon and over the writing line
+  function nlPanes(){
+    var L=[], put=function(k, e, z, clip){ if(!e || !e.offsetWidth || e.checkVisibility && !e.checkVisibility({ checkVisibilityCSS:true })) return; if(!clip){ L.push({ k:k, el:e, p:-1, on:!fx.ph, z:z }); return; } var r=e.getBoundingClientRect(), t=Math.max(r.top, clip[0]), b=Math.min(r.bottom, clip[1]); if(b-t<24) return; if(!e._nlp) e._nlp={ getBoundingClientRect:function(){ return e._nlr; } }; e._nlr={ left:r.left, top:t, width:r.width, height:b-t, right:r.right, bottom:b }; L.push({ k:k, el:e._nlp, p:-1, on:!fx.ph, z:z }); };
+    put("nlbar", document.querySelector("main .bar"), 90); put("nlmute", muteBtn, 91); put("nlattach", attachEl, 89); if(!nl.talk){ put("nldoor", nl.door, 92); put("nlcard", nl.card, 1); return L; }
+    put("nlback", nl.back, 92); put("nldeeds", document.querySelector("#holo .hcard.deeds"), 80); var b=logEl.getBoundingClientRect(), n=0, C=logEl.children; for(var i=C.length-1;i>=0 && n<5;i--){ var e=C[i]; if(!e._nlk) e._nlk="nl"+(++nlPanes.n); if(!/(^| )(act|you)( |$)/.test(e.className)) continue; var r=e.getBoundingClientRect(); if(r.bottom<b.top) break; if(r.top>b.bottom) continue; put(e._nlk, e, i-1e4, [b.top+4, b.bottom]); n++; } return L;
+  }
+  nlPanes.n=0;
+  function nlSetRow(body){ var q=deskEl("div","phqs phwd"), b=fxBtn("","fp",function(){ fxPhOff(); openSettings(); },"הגדרות"); b.appendChild(deskEl("span","","הגדרות")); q.appendChild(b); b=fxBtn("","fp",function(){ fxPhOff(); nlTalk(true); showSide(true); },"מה שהגיע לטלפון"); b.appendChild(deskEl("span","","הגיעו לטלפון")); q.appendChild(b); body.appendChild(q); }
   function seaStep(j, dt){ j.t+=dt; j.p=Math.max(0,Math.min(1,j.out ? 1-j.t/.85 : j.t/1.3)); var a=Math.max(0,Math.min(1,(j.p-.74)/.24)); j.b.style.opacity=(a*a*(3-2*a)).toFixed(3); return j.out ? j.p<=0 : j.p>=1; }
   function winPaint(dt){
     if(!win.cv){ win.cv=fxId("dkFx"); win.g=win.cv.getContext("2d"); } var c=win.g, D=Math.min(phLite() ? 1.5 : 2,window.devicePixelRatio||1), W=window.innerWidth, H=window.innerHeight, i;
@@ -9160,7 +9328,8 @@
       bot:function(){ if(!S) return ""; if(!S.starnet) return "StarNet סגור במחשב"; var w=0; S.rooms.forEach(function(r){ r.agents.forEach(function(a){ if(a.status!=="idle") w++; }); }); return S.requests.length ? "סוכן מחכה לבוס" : S.boss && S.boss.waiting.length ? "עבודה מחכה לבדיקה של הבוס" : w ? n(w,"סוכן אחד עובד","סוכנים עובדים") : "כולם פנויים"; },
       shop:function(){ var s=S && S.shop; return !s || !s.ok ? "" : n(s.shop.sales,"מכירה אחת","מכירות")+", "+s.listings.reduce(function(m,x){ return m+x.views; },0)+" צפיות"; },
       home:function(){ var b=fxHouse().filter(function(x){ return !x[1]; }), l=fx.les && fx.les.waiting.length; return !desk.d && !desk.fail ? "" : b.length ? [b[0][0]+" לא עובד",1] : l ? "הכול עובד, "+n(l,"לקח אחד לאישור","לקחים לאישור") : "הכול עובד"; } };
-    if(fx.ph && cfg.boardCalm!==false){ fxCalm(body, rows); worldRow(body); return; }
+    if(fx.ph && (typeof nlOn==="function" && nlOn()) && cfg.boardCalm===false) nlSetRow(body);
+    if(fx.ph && cfg.boardCalm!==false){ try{ fxCalm(body, rows); worldRow(body); } finally { if(typeof nlOn==="function" && nlOn()) nlSetRow(body); } return; }
     // one or two things that cannot wait are large on top, with one number and when it was read. Nothing urgent: nothing large.
     var top=fxTop().slice(0,2);
     top.forEach(function(x){
@@ -9578,7 +9747,7 @@
   (function(){
     fxId("fxNames").onclick=deskNames; fxId("fxBack").onclick=fxHide;
     // the phone's own back button, asked by the app from 3.30: true when the board took it
-    window.boardBack=function(){ if(!fx.ph) return false; dbg("board","back button"); fxHide(); return true; };
+    window.boardBack=function(){ if(typeof nlBackKey==="function" && nlBackKey()) return true; if(!fx.ph) return false; dbg("board","back button"); fxHide(); return true; };
     if(window.NovaNative){
       setInterval(function(){      // only while the board is open
         if(document.hidden || !fx.ph) return; if(showOn()){ fxPhOff(); return; }
@@ -9666,7 +9835,7 @@
     head.appendChild(b); head.appendChild(names); head.appendChild(arrow);
     head.onclick=function(){ waitOpen=!waitOpen; waitFresh=false; waitDraw(); };
     box.appendChild(head);
-    if(!waitOpen) return;
+    if(!waitOpen && !(typeof nlOn==="function" && nlOn())) return;
     var body=document.createElement("div"); body.className="wbody"; body.dir=isHe() ? "rtl" : "ltr";
     waiting.forEach(function(w){
       var card=document.createElement("div"); card.className="wp";
@@ -9674,7 +9843,7 @@
       if(w.why){ var y=document.createElement("i"); y.textContent=" · "+w.why; n.appendChild(y); }
       var t=document.createElement("div"); t.className="wt"; t.dir="auto"; t.textContent=w.m.text;
       var row=document.createElement("div"); row.className="msgmenu";
-      var add=function(label, act){ var x=document.createElement("button"); x.type="button"; x.textContent=label; x.onclick=function(){ act(x); }; row.appendChild(x); return x; };
+      var add=function(label, act){ var x=document.createElement("button"); x.type="button"; x.textContent=label; x.onclick=function(){ act(x); }; if(w.replies.indexOf(label)>=0) x.setAttribute("data-r","1"); row.appendChild(x); return x; };
       w.replies.forEach(function(text){
         var armed=0;
         add(text, function(x){
@@ -12186,7 +12355,7 @@
         info.textContent=L("Playing.","מנגן."); var a=new Audio(URL.createObjectURL(blob)); a.play().catch(function(){ info.textContent=L("Could not play here.","לא הצלחתי לנגן כאן."); });
       }, function(err){ info.textContent=L("Failed: ","נכשל: ")+String((err && err.message) || err).slice(0,160); });
     };
-    $("#cfgCore").value=cfg.coreDots===false ? "orig" : cfg.coreSea===true ? (cfg.coreAs && SEA_LOOKS.test(cfg.coreAs) ? cfg.coreAs : cfg.coreSilk===false ? "sea0" : "sea") : cfg.coreDense===false ? "few" : ""; $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
+    $("#cfgLook").value=cfg.newLook===false ? "before" : "new"; $("#cfgCore").value=cfg.coreDots===false ? "orig" : cfg.coreSea===true ? (cfg.coreAs && SEA_LOOKS.test(cfg.coreAs) ? cfg.coreAs : cfg.coreSilk===false ? "sea0" : "sea") : cfg.coreDense===false ? "few" : ""; $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
     $("#cfgSea").value=cfg.seaDots===true ? "dots" : ""; $("#cfgSky").value=cfg.skyHour===true ? "hour" : ""; $("#cfgSkyWx").value=cfg.skyWx===true ? "on" : ""; $("#cfgSkyBodies").value=cfg.skyBodies===false ? "off" : ""; $("#cfgTown").value=(mem.wakePlace && mem.wakePlace.name)||""; $("#cfgNext").checked=cfg.nextCard!==false; var skyRows=function(){ $("#cfgSkyBox").hidden=!SEA_LOOKS.test($("#cfgCore").value); $("#cfgTownBox").hidden=$("#cfgSkyWx").value!=="on"; }; $("#cfgCore").onchange=$("#cfgSkyWx").onchange=skyRows; skyRows();
     var openN=mem.tasks.filter(function(t){ return !t.done; }).length;
     $("#memInfo").textContent=L("Atlas remembers "+mem.facts.length+" facts and "+openN+" open tasks. Kept in this browser and sent to Anthropic with each message.","אטלס זוכר "+mem.facts.length+" דברים ו-"+openN+" משימות פתוחות. נשמר בדפדפן הזה, ונשלח ל-Anthropic עם כל הודעה.");
@@ -12238,7 +12407,7 @@
     cfg.backupKey=$("#cfgBackup").value.trim();
     cfg.gKey=$("#cfgGKey").value.trim(); cfg.gVoice=$("#cfgGVoice").value||"Charon"; gDown=0;
     try{ cfg.pVoice=$("#cfgPVoice").value||""; pVoiceSet(cfg.pVoice); }catch(e){}
-    cfg.coreDots= $("#cfgCore").value!=="orig"; cfg.coreDense= $("#cfgCore").value!=="few"; cfg.coreSea= SEA_LOOKS.test($("#cfgCore").value); cfg.coreAs= cfg.coreSea && !/^sea/.test($("#cfgCore").value) ? $("#cfgCore").value : ""; if(/^sea/.test($("#cfgCore").value)) cfg.coreSilk= $("#cfgCore").value==="sea"; if(cfg.coreAs && window.coreSea && window.coreSea.core4try) window.coreSea.core4try(); cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
+    cfg.newLook= $("#cfgLook").value!=="before"; cfg.coreDots= $("#cfgCore").value!=="orig"; cfg.coreDense= $("#cfgCore").value!=="few"; cfg.coreSea= SEA_LOOKS.test($("#cfgCore").value); cfg.coreAs= cfg.coreSea && !/^sea/.test($("#cfgCore").value) ? $("#cfgCore").value : ""; if(/^sea/.test($("#cfgCore").value)) cfg.coreSilk= $("#cfgCore").value==="sea"; if(cfg.coreAs && window.coreSea && window.coreSea.core4try) window.coreSea.core4try(); cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     cfg.seaDots=$("#cfgSea").value==="dots"; cfg.skyHour=$("#cfgSky").value==="hour"; cfg.skyWx=$("#cfgSkyWx").value==="on"; cfg.skyBodies=$("#cfgSkyBodies").value!=="off"; cfg.nextCard=$("#cfgNext").checked; skyTown(); nextLook();
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
     muteBtn.innerHTML=cfg.speak ? MUTE_ON : MUTE_OFF; muteBtn.classList.toggle("on",cfg.speak);
@@ -12851,7 +13020,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
  }else c=texture(sf,uv).rgb;
  if(uOld>.5){if(dy>0.)c=mix(c,uHor*.85,exp(-abs(dy)*26.)*.35);}else if(dy>0.)c=mix(c,texture(sk,vec2(uv.x,(hy+.02)/asp.y*.5+.5)).rgb,exp(-dy*30.)*.7);
  // the ball is a darker glass, so its light stays readable at noon
- float bd=length(q-uC.xy)/uC.z;if(dy>0.){float k=smoothstep(1.06+.75*uPm,.80-.6*uPm,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(1.-uAs)*(.25+.66*uDay));}
+ float zb=uC.z*(.3+.7*uBall);vec2 cb=vec2(uC.x,uC.y-(1.-uBall)*(uC.y-hy+zb*1.3));float bd=length(q-cb)/zb;if(dy>0.){float k=smoothstep(1.06+.75*uPm,.80-.6*uPm,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(1.-uAs)*(.25+.66*uDay));}
  
  o=vec4(turnd(c),1);}`;
       var SILKW=SILK.replace(COMMON,function(){ return COMMON+WAVE; }).replace("uniform float uN,uMode,uMir,uPx;","uniform float uN,uMode,uMir,uPx,uOld;").replace(/ if\(uMir>\.5\)\{float hy=uHz;[^\n]*/,function(){ return ` if(uMir>.5){float hy=uHz;o.y=2.*hy-o.y;o.y=hy+(o.y-hy)*.8;if(uOld>.5)o.x+=sin(o.y*38.+T*2.)*.018*(.25+1.2*uE+3.*uV);else{float wz=min(.966/max(hy-o.y,.03),24.);vec3 sl=slope(vec2(o.x*wz*.667,wz),5,.02*wz);o.x+=sl.x*.40;o.y+=sl.y*.30;al*=clamp(.55+sl.y*3.5,.04,1.9)*1.25;}al*=mix(.16,.34,uI)*(1.-.5*uS-.4*uL);}`; });
@@ -13022,7 +13191,7 @@ precision highp float;uniform sampler2D s;uniform float uFade,uZ;in vec2 uv;out 
  float li=clamp(.42+(n-n2)*3.2,0.,1.);li*=mix(1.,.62,smoothstep(.55,.95,n)*uCov);
  vec3 k=mix(uClD,uClL,li)+sun*(1.-a*.55)*li*1.2;k=mix(mix(uHor,uMid,.4),k,smoothstep(.05,.5,dy)*.75+.25);c=mix(c,k,a);
  float nn=nd(vec3(q.x*1.3+uFl*.6,uFl,q.y*.3)).x,m=nd(vec3(q.x*5.+nn*3.,uFl*2.4,1.)).x,b=dy-.35-nn*.6;
- vec2 ac=q-uC.xy;float r=length(ac)/uC.z,an=nd(vec3(ac/uC.z*.9,uT*.16)).x,br=.86+.14*sin(uT*.8);c*=1.-uDay*uBall*(1.-uAs)*0.55*smoothstep(1.05,.78,r)*(1.-.35*uPm);float au=exp(-max(r-.62+an*.55,0.)*1.75)*smoothstep(3.4,1.2,r)*mix(1.,mix(.03,1.,smoothstep(.90-.85*uPm,1.16+.75*uPm,r)),uBall);c+=grade(mix(pal(.46+an*.25+uT*.008),pal(.66),smoothstep(.8,2.,r)))*au*br*(.30*uI+.17*uL+.10*uK+uS*(.09+.12*uV))*mix(1.,.45,uDay);
+ float zb=uC.z*(.3+.7*uBall);vec2 cb=vec2(uC.x,uC.y-(1.-uBall)*(uC.y-hy+zb*1.3));vec2 ac=q-cb;float r=length(ac)/zb,an=nd(vec3(ac/zb*.9,uT*.16)).x,br=.86+.14*sin(uT*.8);c*=1.-uDay*uBall*(1.-uAs)*0.55*smoothstep(1.05,.78,r)*(1.-.35*uPm);float au=exp(-max(r-.62+an*.55,0.)*1.75)*smoothstep(3.4,1.2,r)*mix(1.,mix(.03,1.,smoothstep(.90-.85*uPm,1.16+.75*uPm,r)),uBall);c+=grade(mix(pal(.46+an*.25+uT*.008),pal(.66),smoothstep(.8,2.,r)))*au*br*(.30*uI+.17*uL+.10*uK+uS*(.09+.12*uV))*mix(1.,.45,uDay);
  c+=mix(1.,mix(.22,1.,smoothstep(.86-.8*uPm,1.14+.75*uPm,r)),uBall)*grade(mix(pal(.2),pal(.72),smoothstep(0.,1.2,b+.4)))*smoothstep(-.05,.1,b)*exp(-max(b,0.)*2.4)*(.5+m)*(.12*uI+.07*uL+.22*uK+uS*(.05+.22*uLo))*mix(.35,1.,uNight);
  c+=grade(vec3(.014,.030,.050))*(.5*uI+1.6*uL+1.4*uK+uS*(.6+.8*uV))*exp(-dy*5.)*2.*(1.+.5*uDay);
  o=vec4(c,a);}`;
@@ -13047,7 +13216,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
   c*=mix(1.,.40,smoothstep(.15,1.05,-dy));}
  c=mix(c,uHor*.85,exp(-abs(dy)*26.)*.35);
  // the ball is a darker glass, so its light stays readable at noon
- float bd=length(q-uC.xy)/uC.z;if(dy>0.){float k=smoothstep(1.06+.75*uPm,.80-.6*uPm,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(1.-uAs)*(.25+.66*uDay));}
+ float zb=uC.z*(.3+.7*uBall);vec2 cb=vec2(uC.x,uC.y-(1.-uBall)*(uC.y-hy+zb*1.3));float bd=length(q-cb)/zb;if(dy>0.){float k=smoothstep(1.06+.75*uPm,.80-.6*uPm,bd);c=mix(c,c*vec3(.10,.16,.26)+uMid*.02,k*uBall*(1.-uAs)*(.25+.66*uDay));}
  else{float k=smoothstep(1.1,.6,length((q-vec2(uC.x,hy-(uC.y-hy)*.8))*vec2(1.,1.25))/uC.z);c*=1.-.45*k*uDay*uBall*(1.-uAs);}
  o=vec4(turnd(c),1);}`;
       var RAIN=FB+TURN+`void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float a=0.;for(int i=0;i<3;i++){float f=float(i),s=13.+11.*f;vec2 p=vec2(q.x+q.y*.07,q.y)*vec2(s,1.1+.5*f);float cx=floor(p.x),h=h2(vec2(cx,f*7.));p.y+=uT*(3.4+1.2*h)+h*17.;float r=h2(vec2(cx,floor(p.y))+f*3.);float y=fract(p.y),x=abs(fract(p.x)-.5-(r-.5)*.5);a+=step(.62,r)*smoothstep(.055+.02*f,0.,x)*smoothstep(0.,.10,y)*smoothstep(.34,.12,y)*(.5-.11*f);}
@@ -13106,8 +13275,8 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       }
       function skyPut(u){
         ["uZen","uMid","uHor","uSunC","uClL","uClD","uDeep"].forEach(function(k, i){ if(u[k]) gl.uniform3fv(u[k],SK.c[i]); }); var D=SK.D, t=(hs-D.rise)/(D.set-D.rise), top=window.innerHeight/Math.min(window.innerWidth,window.innerHeight)-hz;
-        gl.uniform4f(u.uSun,cfg.dayLook!==false ? (cl(t)<.5 ? mix1(.66,.55,cl(t)*2) : mix1(-.55,-.66,cl(t)*2-1)) : mix1(.66,-.66,cl(t)),hz+SK.al/Math.max(34,D.alt(D.noon)+2)*Math.min(1.45,top*.80),cl((SK.al+2.5)/3)*Math.max(0,1-gray*1.3),.085+.05*SK.low); gl.uniform4f(u.uMoon,-.60,hz+Math.min(1.12,top*.66),D.moon,.15+.85*(1-Math.cos(D.moon*6.2832))/2);
-        if(cfg.skyBodies===false){ gl.uniform4f(u.uSun,9,9,0,.085); gl.uniform4f(u.uMoon,9,9,.5,0); }        // his choice: no moon and no sun
+        var skB=window.skyBo===undefined ? 1 : window.skyBo, skI=1-.2*(window.skyIn||0), skX=window.skyIn===undefined ? 0 : Math.min(0,cx.x)*1.1; gl.uniform4f(u.uSun,skX+skI*(cfg.dayLook!==false ? (cl(t)<.5 ? mix1(.66,.55,cl(t)*2) : mix1(-.55,-.66,cl(t)*2-1)) : mix1(.66,-.66,cl(t))),hz+SK.al/Math.max(34,D.alt(D.noon)+2)*Math.min(1.45,top*.80)+(1-skB)*1.7,skB*cl((SK.al+2.5)/3)*Math.max(0,1-gray*1.3),.085+.05*SK.low); gl.uniform4f(u.uMoon,-.60*skI+skX,hz+Math.min(1.12,top*.66)+(1-skB)*1.7,D.moon,skB*(.15+.85*(1-Math.cos(D.moon*6.2832))/2));
+        if(window.skyBo===undefined){ if(cfg.skyBodies===false){ gl.uniform4f(u.uSun,9,9,0,.085); gl.uniform4f(u.uMoon,9,9,.5,0); } } else if(skB<.01) gl.uniform4f(u.uMoon,9,9,.5,0);        // his choice: no moon and no sun
         gl.uniform1f(u.uCov,cov); gl.uniform1f(u.uRain,rain); gl.uniform1f(u.uNight,SK.night); gl.uniform1f(u.uLow,SK.low);
       }
       function skyMake(){ if(G.air) return true; try{ var a=prog(QUAD,AIR), b=prog(QUAD,WATER), c=prog(QUAD,RAIN); G.air=a; G.water=b; G.rain=c; dbg("core-sea","sky on hour="+(cfg.skyHour===true ? 1 : 0)+" weather="+(cfg.skyWx===true ? 1 : 0)); return true; }catch(e){ skyOff=true; SK=null; document.body.classList.remove("skyday"); try{ dbg("core-sea","no sky "+String(e && e.message||e).slice(0,160)); }catch(x){} return false; } }
@@ -13240,7 +13409,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
         var want= st==="speak" ? Math.max(s.talk,s.beat) : st==="listen" ? (s.hear>=0 ? s.hear*.8 : .10+.05*Math.sin(T*2.1)) : 0; V+=(want-V)*e(want>V ? 22 : 7); Lo+=((s.low>=0 ? s.low*.55+V*.45 : V)-Lo)*e(s.low>=0 ? 14 : 7);
         sp+=dt*(.05+.10*A[0]+.04*A[1]+.75*A[2]+.12*A[3])*(1-.7*s.nap); fl+=dt*(.022+.030*A[0]+.02*A[1]+.15*A[2]+.07*A[3])*(1-.6*s.nap); vt+=dt; while(vt>.06){ vt-=.06; vh.copyWithin(1,0); vh[0]=V*A[3]; }
         var r=s.rect, m=Math.min(window.innerWidth,window.innerHeight)/2, R0=r.width/2/m*.80, y0=(window.innerHeight/2-(r.top+r.height/2))/m, x0=(r.left+r.width/2-window.innerWidth/2)/m, hg=y0-R0*1.42, R=R0*{ idle:.80, listen:.86, think:.94, speak:1.12 }[seen]*(1-.05*s.nap), y={ idle:hg+R*.98, listen:y0-R0*.05, think:y0+R0*.14, speak:y0+R0*.05 }[seen];
-        var far=!set || Math.abs(x0-cx.x)+Math.abs(hg-hz)>.9; set=true; var tq=window.lookTurn ? window.lookTurn() : 0; turned= turned===null || far ? tq : turned+(tq-turned)*e(3); if(Math.abs(tq-turned)<.002) turned=tq; if(far){ cx.x=x0; hz=hg; cx.z=R; cx.y=y; } else { cx.x+=(x0-cx.x)*e(6); hz+=(hg-hz)*e(5); cx.z+=(R-cx.z)*e(3); cx.y+=(y-cx.y)*e(3.2); }
+        var far=!set || Math.abs(x0-cx.x)+Math.abs(hg-hz)>(window.seaFar||.9); set=true; var tq=window.lookTurn ? window.lookTurn() : 0; turned= turned===null || far ? tq : turned+(tq-turned)*e(3); if(Math.abs(tq-turned)<.002) turned=tq; if(far){ cx.x=x0; hz=hg; cx.z=R; cx.y=y; } else { var pq=window.seaPace||1; cx.x+=(x0-cx.x)*e(6*pq); hz+=(hg-hz)*e(5*pq); cx.z+=(R-cx.z)*e(3*pq); cx.y+=(y-cx.y)*e(3.2*pq); }
         qt[0]+=((s.quiet || 0)-qt[0])*e(3); if(s.line>0) qt[1]+=(1-s.line/window.innerHeight-qt[1])*(qt[0]<.05 ? 1 : e(6)); var l0=.514, tc=[.46,.60,.70], mx=function(g, k){ for(var z=0;z<3;z++) tc[z]+=(g[z]*l0-tc[z])*k; }; mx([.16,.62,1.25],A[0]*.55); mx([2.3,1.25,.34],A[1]*.9); mx([1.25,.34,2.3],A[2]*.75); tint=tc;
         ball+=((s.board ? 0 : 1)-ball)*e(s.board ? 5 : 2.6); if(ball<.004) ball=0; panes(dt); skyStep(dt);
         seaLook[0]=s.look[0]+s.shake*.8; seaLook[1]=s.look[1];
@@ -13318,7 +13487,7 @@ void main(){vec3 c=texture(s,uv).rgb,g=vec3(0);for(int i=0;i<8;i++){float a=floa
     window.coreSea=sea;
     // where the words begin on the phone: from there down the water is calm
     function seaQuiet(){
-      var b=document.body.classList, e=document.getElementById("ticker"); if(b.contains("desk") || b.contains("fxph") || cfg.seaGlass===false){ return 0; }
+      var b=document.body.classList, e=document.getElementById("ticker"); if(b.contains("desk") || b.contains("fxph") || cfg.seaGlass===false){ return 0; } if(typeof nlOn==="function" && nlOn()) return nlQuiet(sea);
       var r=e && e.getBoundingClientRect(), l=document.getElementById("log"); if(!r || !r.height) r=l && l.getBoundingClientRect(); if(!r || !r.width) return 0; sea.line=r.height && e && e.offsetHeight ? r.bottom : r.top; return b.contains("chat") ? .45 : .22;
     }
     // 142: the moment he stops talking the ball gathers, and it opens again if he goes on. A sign only: the wait for the end of his words is as it was.
