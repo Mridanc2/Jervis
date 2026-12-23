@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v338" />
+<meta name="jervis-build" content="v339" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1160,6 +1160,9 @@
     var dm=dayMoments(); if(dm.length) slow.push("Today's moments that you set (each reaches him at its hour; set the whole list again with day_moments when the day changes): "+dm.map(function(x){ return x.at+" "+x.text; }).join(" | ")+".");
     var rw=reminders().filter(function(r){ return !r.fired; });
     if(rw.length) out.push("Reminders waiting to go off: "+rw.map(function(r){ return "#"+r.id+" "+r.text+" ("+remWhen(r)+")"; }).join(" | ")+".");
+    if(cfg.muteEnds!==false && cfg.muteSoon) out.push("He asked you to be silent "+(cfg.muteSoon.till>0 ? "until "+muteWhen(cfg.muteSoon.till) : "until he tells you")+". This one answer he still hears, to its end, and only after it are you silent.");
+    else if(cfg.muteEnds!==false && !cfg.speak) out.push("YOUR VOICE IS OFF, "+(cfg.muteTill>0 ? "until "+muteWhen() : "until he brings it back")+", as he asked. He hears nothing from you and reads what you write. It is no reason not to answer: answer everything he says to you, in writing.");
+    else if(cfg.muteEnds!==false && Date.now()-(cfg.voiceBack||0)<6*3600000) out.push("Your voice is on: it came back at "+hm(new Date(cfg.voiceBack))+", whatever was said above about being silent.");
     if(nightOn()) out.push("NIGHT MODE IS ON until "+hm(new Date(cfg.quietUntil))+". He is in bed or asleep. If he speaks to you, answer in one short quiet sentence and do not start anything new unless he asks; if he says he is up, switch night mode off.");
     if(driving()) out.push("HE IS DRIVING NOW. Keep every answer to one or two short spoken sentences, no lists, nothing that needs the screen. Read messages aloud and offer to answer by voice. Do not start long jobs unless he asks.");
     var wl=watches(); if(wl.length) slow.push("Things you are watching for him (check each with a web search in the morning brief, and say only what is real news): "+wl.map(function(x){ return "#"+x.id+" "+x.what+" (since "+x.d+")"; }).join(" | ")+".");
@@ -1691,7 +1694,7 @@
   if(!cfg.own1){ cfg.own1=true; cfg.pulse=true; save(); }
   function ownMem(){ var m=mem.own; if(!m || !m.told) m=mem.own={ told:{}, streak:0 }; if(m.day!==today()){ m.day=today(); m.said=0; m.mute=false; } return m; }
   function ownMost(){ return (ownMem().streak||0)>=2 ? 1 : Number(cfg.ownMost)||3; }
-  function ownLoud(){ return !!cfg.speak && (driving() || privateAudio()); }
+  function ownLoud(){ return !!cfg.speak && !cfg.muteSoon && (driving() || privateAudio()); }
   function ownSeen(){ try{ return !document.hidden && (!window.NovaNative.onScreen || window.NovaNative.onScreen()); }catch(e){ return false; } }
   function ownBlock(now){
     var d=new Date(now), h=d.getHours()+d.getMinutes()/60, m=ownMem();
@@ -2004,7 +2007,7 @@
   function onlyLook(x){ return x.k==="look" ? LOOKS.test(x.n) || /^(?:my_clients|goal_aim|promises|work_queue|lessons|day_moments|watch_add)$/.test(x.n) : x.k==="no" && x.n!=="client_file" && LOOKS.test(x.n); }
   // The brain had no words twice, and he hears what really became of what he asked: by what was carried out, not by the rows of the receipt, which know only some of the actions.
   function quietSays(){
-    var l=turnTrace.filter(function(x){ return !x.aside && !/^(?:report_problem|remember|set_inner_state|phone_note)$/.test(x.n) && !onlyLook(x); }), did=0, wait=0, bad=0, fly=!!(nowGoing && !nowGoing.off && l.some(function(x){ return x.n==="message_now" && x.st==="queued"; }));
+    var l=turnTrace.filter(function(x){ return !x.aside && !/^(?:report_problem|remember|set_inner_state|phone_note|voice_mute)$/.test(x.n) && !onlyLook(x); }), did=0, wait=0, bad=0, fly=!!(nowGoing && !nowGoing.off && l.some(function(x){ return x.n==="message_now" && x.st==="queued"; }));
     l=l.filter(function(x, i){ return !(x.own && x.own.ask) || i===l.length-1; });      // "which one?" was meant for him only when nothing came after it
     var halt=l.filter(function(x){ return x.own && x.own.say; }).pop(); if(halt) l=l.filter(function(x){ return !(x.own && x.own.say); });      // "עצור": the truth about the message, in its own words
     if(halt && !l.length) return halt.own.say;
@@ -2068,9 +2071,35 @@
     var last=-1; turnTrace.forEach(function(x, i){ if(/^phone_(?:tap|type|scroll)$/.test(x.n) && x.k!=="no") last=i; });
     return last>=0 && !turnTrace.slice(last+1).some(function(y){ return /^phone_(?:read|look)$/.test(y.n); });
   }
+  // "I am silent", after he was asked to be, and the voice is on: these words are not a deed either
+  var HUSH_WISH=/(?:^|[^א-ת])[וש]{0,2}(?:(?:תשתיקי?|השתק) (?:עכשיו )?(?:את )?(?:עצמך|הקול שלך)|תשתוק|שתוק|(?:תהיה|תהיי|תי?שאר) (?:(?:קצת|לי|עכשיו) )?(?:ב?שקט|בשתיקה|מושתק)|(?:אל|לא) תדבר(?!(?: איתי| איתו| איתה| אליי?)? (?:על|עם|ככה|ליד)(?![א-ת]))|(?:תפסיק|די|לא) לדבר(?!(?: איתי| איתו| איתה| אליי?)? (?:על|עם|ככה|ליד)(?![א-ת])))(?![א-ת]| רגע| שני?יה)/;
+  // what he wants to be told, written or reminded about somebody else's silence is not a wish of his: "תוסיף משימה להגיד לדנה לא לדבר על המתנה"
+  var HUSH_TOLD=/(?:^|[^א-ת])ו?(?:תגידי?|להגיד|לומר|תבקשי?|לבקש|תכתבי|תכתוב|לכתוב|תשלחי?|לשלוח|תודיעי?|להודיע|תסבירי?|להסביר|תזכירי?|להזכיר|תזכורת|משימה|תרשמי|תרשום|לרשום)(?![א-ת]).*?[^א-ת](?:ש(?:לא |אל )?(?:תדבר|תהיה|תשתוק|תי?שאר|תפסיק)|(?:לא|די) לדבר)(?![א-ת])/;
+  // "אל תשתוק", "לא ביקשתי שתשתוק": the same words and the opposite. "לא תשתוק" is left alone, after a question it means "no, be silent". "לא צריך תשתוק שעה" are two sentences, only with ש is it one
+  var HUSH_NOT=/(?:^|[^א-ת])ו?(?:(?:ש?אל|ש?לא (?:ביקשתי|אמרתי|רציתי|התכוונתי)(?: ממך| לך)?) ש?(?:תשתיקי? (?:את )?(?:עצמך|הקול(?: שלך)?)|תשתוק|(?:תהיה|תהיי|תי?שאר) (?:ב?שקט|בשתיקה|מושתק)|תפסיק לדבר)|ש?(?:לא|אין) (?:ביקשתי|אמרתי|רציתי|התכוונתי|רוצה|צריך|חייב|צורך|סיבה)(?:(?:(?: ממך| לך)? ש| שאתה )(?:תשתיקי? (?:את )?(?:עצמך|הקול(?: שלך)?)|תשתוק|(?:תהיה|תהיי|תי?שאר) (?:ב?שקט|בשתיקה|מושתק)|תפסיק לדבר)|(?: ממך| לך| שאתה)? (?:להשתיק (?:את )?(?:עצמך|הקול(?: שלך)?)|לשתוק|(?:להיות|להישאר) (?:ב?שקט|בשתיקה|מושתק)|להפסיק לדבר))|לא ל(?:שתוק|השתיק (?:את )?עצמך|היות בשקט|הפסיק לדבר))(?![א-ת])/g;
+  var hushLeft=null;      // he asked for silence and was asked something first: { n: which of his requests, t: his words, at }. When he answers within two minutes, the wish still stands after it
+  function hushWords(){ return hushIn(hisNow) ? hisNow : hushLeft && hushLeft.n===hisTurns-1 && hisAt-hushLeft.at<120000 && !(cfg.voiceBack>hushLeft.at) ? hushLeft.t : ""; }
+  function hushOwed(){ return cfg.muteEnds!==false && !!cfg.speak && !cfg.muteSoon && !turnTrace.some(function(x){ return x.n==="voice_mute" && x.k!=="no"; }) && !!hushWords(); }
+  function hushIn(s){
+    // "מה מזג האוויר מחר ותשתיק את עצמך לשעה": a question that stands before the wish does not make the wish a question
+    var h=String(s||"").replace(HUSH_TOLD," ").replace(HUSH_NOT," "), w=HUSH_WISH.exec(h), b=w ? h.slice(0, w.index) : "";
+    return !!w && !onlyAsking(/^[^א-ת]?ו/.test(w[0]) || /(?:[,.!?]|(?:^|[^א-ת])ו(?:אז|אחר כך|אחרי זה|בבקשה))\s*$/.test(b) ? h.slice(w.index) : h);
+  }
+  // whatever was said to him about it. Not while he is asked something first, nor when the word QUIET may well mean that it was said to somebody else
+  function hushMissed(said, sure){ return hushOwed() && !/[?؟]["”')\]]*\s*$/.test(said) && (sure || !/^\W*QUIET\W*$/.test(said)); }
+  // the mirror of it: he is muted, he asks to hear him again, and is only told "I am back", in writing
+  var HEAR_NOT=/(?:^|[^א-ת])(?:ש?אל|ש?לא|בלי|אסור)\s+[א-ת]+(?:\s+(?:לדבר|לשמוע אותך|איתי|אליי?|בקול|את הקול))*(?![א-ת])/g;
+  var HEAR_WISH=/(?:^|[^א-ת])[וש]{0,2}(?:(?:תחזירי?|החזר|תדליקי?|הדלק|תפעילי?|הפעל) (?:לי )?(?:את )?ה?קול|(?:תחזירי?|החזר) (?:לי )?(?:את )?הכו?ל|(?:תחזור|תתחיל|תמשיך) (?:שוב )?לדבר|(?:אפשר|מותר|יכול)(?: (?:כבר|לך|שוב))* (?:לחזור )?לדבר|תדבר (?:(?:שוב|כבר) )?(?:איתי|אליי?|בקול|כרגיל|רגיל)|(?:תבטלי?|בטל|תורידי?|תסירי?|תפסיקי?) (?:את )?ה?השתקה|(?:תפסיק|די) לשתוק|(?:צא|תצא) מה?השתקה|לשמוע אותך)(?![א-ת])/;
+  function hearMissed(said){
+    if(cfg.muteEnds===false || cfg.speak && !cfg.muteSoon || /[?؟]["”')\]]*\s*$/.test(said)) return false;
+    var h=String(hisNow||"").replace(HUSH_TOLD," "); if(h.replace(HUSH_NOT," ")!==h) return !onlyAsking(h);
+    h=h.replace(HEAR_NOT," "); return HEAR_WISH.test(h) && !onlyAsking(h);
+  }
   function emptyClaim(said){
     if(cfg.truth===false) return claimsDone(said) && !turnTrace.length;
-    var k=turnTrace.map(function(x){ return x.k; }), onlyRead=k.length>0 && k.every(function(x){ return x==="look"; });
+    // his own silence proves no other deed: "שותק. קבעתי לך תזכורת לשמונה", and only the voice was turned off
+    var other=turnTrace.filter(function(x){ return x.n!=="voice_mute"; }); if(other.length<turnTrace.length) said=String(said||"").replace(/[א-ת]+תי\s+(?:לך\s+)?(?:את\s+)?(?:עצמי|ה?קול(?: שלי)?|ה?השתקה)(?![א-ת])/g," ");
+    var k=other.map(function(x){ return x.k; }), onlyRead=k.length>0 && k.every(function(x){ return x==="look"; });
     if(k.indexOf("yes")>=0) return false;
     var c=claimOf(said, onlyRead);
     return !!c && !(c==="note" && k.indexOf("note")>=0);
@@ -2097,6 +2126,8 @@
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), in_minutes:{ type:"number", description:"Instead of time, when he says how long from now" }, label:strProp("A short label for the alarm"), off:{ type:"boolean" } } } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
       input_schema:{ type:"object", properties:{ on:{ type:"boolean" }, wake:strProp("The hour he gets up, as HH:MM. Needed when switching on.") }, required:["on"] } },
+    { name:"voice_mute", description:"Your own voice: the only thing that really makes you silent, or gives you your voice back. Saying that you are quiet does nothing. muted true when he asks you to be silent, not to talk or to mute yourself for a while (תשתיק את עצמך, אל תדבר בשעה הקרובה, תהיה בשקט עד שמונה): from then on you only write, his name still wakes you and his alarms still ring. Give minutes, or until as HH:MM, only when he named a time; open true when he said until he tells you; none of them when he named no time or said until his meeting is over: it then ends by itself after the meeting, or after two hours. When silence is all he asks for, call it at once, without a line before it, and never answer such a wish with the word QUIET alone. When he asks for something else in the same breath (תגיד לי מה המשימות שלי ואז תשתוק), do that first and call this in the same message as its answer, after the words: he still hears that answer to its end. When he only asks whether you can do it, answer him and stay as you are. muted false when he wants to hear you again. Not for the volume or the silence of his phone (phone_quick) or of the computer (pc_volume), not for going to sleep (night_mode), not for one word like שקט or די and not for a moment (תשתוק רגע, אל תדבר שנייה), which only stop what you are saying now and leave your voice on, and not for words he says to a child or to somebody else beside him.",
+      input_schema:{ type:"object", properties:{ muted:{ type:"boolean" }, minutes:{ type:"number" }, until:strProp("HH:MM, the next time the clock shows it"), open:{ type:"boolean" } }, required:["muted"] } },
     { name:"watch_add", description:"Start keeping an eye on something for him over the coming days: a price he is waiting to drop, tickets going on sale, a product coming back in stock, a result to be published. You check each watched thing with a web search during the morning brief.",
       input_schema:{ type:"object", properties:{ what:strProp("What to watch and what would count as news, e.g. 'flight to London in May, tell me under 600 NIS'") }, required:["what"] } },
     { name:"watch_remove", description:"Stop watching something, by its number.",
@@ -2105,6 +2136,7 @@
   function watches(){ if(!Array.isArray(mem.watches)) mem.watches=[]; return mem.watches; }
   function runSettingTool(name, inp){
     inp=inp||{};
+    if(name==="voice_mute") return runMuteTool(inp);
     if(name==="watch_add"){
       var w=String(inp.what||"").trim(); if(!w) return { error:"Say what to watch." };
       var it={ id:mem.watchSeq=(mem.watchSeq||0)+1, what:w.slice(0,240), d:today() };
@@ -2792,7 +2824,7 @@
   function remWaiting(){ var now=Date.now(); return reminders().filter(function(r){ return r.wait && now-(r.due||r.at)<30*60000; }); }
   function remSay(between){
     var l=remWaiting(); if(!l.length) return false;
-    if(!sayOk("remind") || !cfg.speak || onCall() || (meet && meet.on) || showLive() || (!hasAlerts && !aloudOk())) return false;
+    if(!sayOk("remind") || !cfg.speak || cfg.muteSoon || onCall() || (meet && meet.on) || showLive() || (!hasAlerts && !aloudOk())) return false;
     if(core.getAttribute("data-state")!=="idle" || listening || (convo && !between) || (between && asksBack)) return false;
     var line=l.map(remLine).join(" "); l.forEach(function(r){ delete r.wait; }); memSave();
     dbg("reminder", "said #"+l.map(function(r){ return r.id; }).join(",")+" late="+Math.round((Date.now()-(l[0].due||l[0].at))/1000)+"s"+(between ? " in the talk" : "")); sayAloud(line); return true;
@@ -4133,6 +4165,7 @@
     else if(name==="watch_add") line="Started watching: "+cut(inp.what);
     else if(name==="day_moments") line="Set today's moments: "+(out.moments||[]).map(function(m){ return m.at+" "+cut(m.text,50); }).join("; ");
     else if(name==="alarm_set" && out.alarm_set) line="Set an alarm in his clock for "+cut(inp.time,8);
+    else if(name==="voice_mute") line= out.same ? "" : out.muted ? "Turned his own voice off until "+cut(out.until,20) : "Turned his own voice on again";
     else if(name==="night_mode") line= out.night ? "Switched night mode on until "+cut(out.until,8) : "Switched night mode off";
     else if(name==="shops_do" && out.ok) line= inp.do==="job" ? "Passed a job to "+(out.passed_to||"the boss")+", not running yet: "+cut(inp.text,120) : inp.do==="stop" ? "Stopped "+(out.stopped||[]).join(", ") : inp.do==="answer" ? out.done : (inp.do==="undo" ? "Brought back" : "Changed")+" Etsy listing "+inp.listing_id+": "+(out.changed||[]).join(", ");
     else if(st==="queued" && LEADQ.test(name)) line="Left for the leads app: "+(name==="leads_task_add" ? "a task, "+cut(inp.task) : name==="leads_lead_add" ? "a new lead, "+cut(inp.name,60) : "an update about "+cut(out.lead||inp.name||inp.phone,60)+", "+cut(inp.note||inp.summary||inp.task||inp.status));
@@ -4147,7 +4180,7 @@
       task_add:["הוספתי משימה", inp.text], task_done:["סימנתי שבוצע", (out.done||[]).map(function(x){ return x.text; }).join(", ")], task_remove:["מחקתי משימה", (out.removed||[]).map(function(x){ return x.text; }).join(", ")],
       reminder_set:["קבעתי תזכורת", inp.text], reminder_cancel:out.skipped ? ["דילגתי על פעם אחת", out.goes_on.text] : ["ביטלתי תזכורת", (out.cancelled||{}).text], calendar_add:["הוספתי ליומן", inp.title||inp.summary], calendar_remove:["מחקתי אירוע מהיומן",""],
       my_clients:[({ save:"רשמתי פרטי לקוח", remove:"הסרתי לקוח מהרשימה", back:"החזרתי לקוח לרשימה" })[inp["do"]]||"הלקוחות שלי", inp.name||inp.who||""], goal_aim:[({ save:"רשמתי על הכוונת", sold:"סימנתי שנמכר", lost:"סימנתי שלא נמכר", back:"החזרתי לרשימה" })[inp["do"]]||"על הכוונת", inp.client||inp.who||""], goal_add:["הוספתי עסקה ליעד",""], goal_remove:[inp.undo===true ? "החזרתי עסקה ליעד" : "הסרתי עסקה מהיעד",""], goal_target:["קבעתי יעד", Number(out.target||0).toLocaleString("en-US")+" ₪"+(out.month ? " ל"+out.month : "")], vault_write:["רשמתי בפנקס", String(inp.path||"").replace(/\.md$/,"")], offer_action:["הכנתי לך כפתור", inp.label||""], settings_set:["שיניתי הגדרה",""], watch_add:["התחלתי לעקוב", inp.what],
-      day_moments:["קבעתי את רגעי היום",""], alarm_set:["כיוונתי שעון מעורר", inp.time], night_mode:[out.night ? "הפעלתי מצב לילה" : "כיביתי מצב לילה",""] }[name] || ["ביצעתי פעולה",""];
+      day_moments:["קבעתי את רגעי היום",""], alarm_set:["כיוונתי שעון מעורר", inp.time], night_mode:[out.night ? "הפעלתי מצב לילה" : "כיביתי מצב לילה",""], voice_mute:[out.muted ? "השתקתי את עצמי" : "החזרתי את הקול", out.muted && !out.open ? "עד "+out.until : ""] }[name] || ["ביצעתי פעולה",""];
     if(!Array.isArray(mem.did)) mem.did=[];
     mem.did.push({ t:Date.now(), n:name, st:st||undefined, s:line, h:HE[0], d:cut(HE[1],110) }); if(mem.did.length>40) mem.did=mem.did.slice(-40);
     memSave();
@@ -4188,6 +4221,29 @@
   }
   // "wake me in a quarter of an hour", said in full: no need to ask the brain
   var MINW={ "דקה":1,"שתי דקות":2,"שתיים דקות":2,"שלוש דקות":3,"ארבע דקות":4,"חמש דקות":5,"שש דקות":6,"שבע דקות":7,"שמונה דקות":8,"תשע דקות":9,"עשר דקות":10,"עשרים דקות":20,"שלושים דקות":30,"ארבעים דקות":40,"חמישים דקות":50,"רבע שעה":15,"חצי שעה":30,"שלושת רבעי שעה":45,"שעה":60,"שעה וחצי":90,"שעתיים":120,"שעתיים וחצי":150 };
+  // The same in any length, in minutes: "עשרים וחמש דקות", "שעה ורבע", "3 שעות". 0: this is no length of time, or it can be meant in two ways ("עשר חמש עשרה דקות")
+  var NUMSAY={ "אחת":1,"אחד":1,"שתי":2,"שתיים":2,"שתים":2,"שלוש":3,"שלושה":3,"שלושת":3,"ארבע":4,"ארבעה":4,"ארבעת":4,"חמש":5,"חמישה":5,"חמשת":5,"שש":6,"שישה":6,"שבע":7,"שבעה":7,"שמונה":8,"תשע":9,"תשעה":9,"עשר":10,"עשרה":10,"עשרת":10,"עשרים":20,"שלושים":30,"ארבעים":40,"חמישים":50,"שישים":60,"תשעים":90 };
+  function numSays(x){
+    if(/^\d{1,3}$/.test(x)) return +x;
+    var w=x.split(" "), a=NUMSAY[w[0]]||0, u= /^ו/.test(w[1]||"") ? NUMSAY[w[1].slice(1)]||0 : 0;
+    return w.length===1 ? a : w.length>2 ? 0 : w[1]==="עשרה" ? (a>0 && a<10 ? a+10 : 0) : a>=20 && u>0 && u<10 ? a+u : 0;
+  }
+  function saidMinutes(s){
+    if(MINW[s]) return MINW[s];
+    var m=/^(?:(.+) )?(שעה|שעתיים|ה?שעות)(?: ו(חצי|רבע|.+ דקות))?$/.exec(s), h, t;
+    if(!m) return (m=/^(.+) ה?דקות$/.exec(s)) ? numSays(m[1]) : 0;
+    h= m[2]==="שעה" ? 1 : m[2]==="שעתיים" ? 2 : 0; h= h ? (m[1] ? 0 : h) : m[1] ? numSays(m[1]) : 0;
+    t= !m[3] ? 0 : m[3]==="חצי" ? 30 : m[3]==="רבע" ? 15 : numSays(m[3].replace(/ דקות$/,""))||-1; return h && t>=0 ? h*60+t : 0;
+  }
+  // "תשתיק את עצמך לחמש דקות הקרובות": his voice, for a time that he names. Only words that can be meant for nobody else, and only a length, up to twelve hours. All the rest is for
+  // the brain: "תהיה בשקט חמש דקות" may be said to a child, and with "עד שמונה" it knows which eight he means.
+  var QUIET_FOR=/^(?:(?:אטלס|טוב|אוקיי?|יאללה|אז|נו|עכשיו|בבקשה) )*(?:(?:תשתיקי?|השתק) (?:את )?(?:עצמך|הקול שלך)|(בלי קול)) (.+)$/;
+  function quietFor(s){
+    var m=cfg.muteEnds===false ? null : QUIET_FOR.exec(String(s||"").replace(/[-־–.,!?]+/g," ").replace(/\s+/g," ").trim()), n;
+    if(!m || m[1] && asksBack && Date.now()-spokeEndAt<=90000) return 0;      // "with a voice or without one?": that was an answer
+    s=m[2].replace(/(?: (?:ה?קרוב(?:ות|ה|ים)|ה?באות|ה?באה|מעכשיו|עכשיו|בבקשה|בערך|לפחות|תודה|אחי|אטלס))+$/,"").replace(/^(?:במשך|למשך|לפחות|בערך) /,"").replace(/^[לב]?ה? ?(?=[0-9א-ת])/,"");
+    n=saidMinutes(s); return n>=1 && n<=720 ? n : 0;
+  }
   function wakeIn(s){ var m=/^(?:תעיר|תעירי) אותי (?:עוד|בעוד) (.+)$/.exec(s), n; if(!m) return 0; if(MINW[m[1]]) return MINW[m[1]]; n=/^(\d{1,3}) דק(?:ות|ה)$/.exec(m[1]); return n && +n[1]>0 && +n[1]<=600 ? +n[1] : 0; }
   var hisNow="", hisPrev="", hisAt=0, heardNow="", typedNow={ t:0, text:"" }, talkLog=[];
   var calledNow=false, hisCalled=false;        // these words came right after his name or a touch on the core, not from a microphone that opened by itself
@@ -4818,6 +4874,7 @@
     if(name==="parking_find") return ["web","FINDING THE CAR",[]];
     if(name==="music") return ["web", inp.do==="find" ? "PLAYING" : "MUSIC "+String(inp.do||"").toUpperCase(), inp.do==="find" ? [String(inp.what||"").slice(0,40)] : []];
     if(name==="alarm_set") return ["task","SETTING ALARM",[inp.time]];
+    if(name==="voice_mute") return ["memory", inp.muted ? "VOICE OFF" : "VOICE ON", [inp.until||(inp.minutes ? inp.minutes+" MIN" : "")]];
     if(name==="night_mode") return ["memory", inp.on ? "NIGHT MODE ON" : "NIGHT MODE OFF", [inp.wake||""]];
     if(name==="watch_add") return ["web","WATCHING",[inp.what]];
     if(name==="watch_remove") return ["web","STOP WATCHING",["#"+inp.id]];
@@ -4912,6 +4969,7 @@
     if(name==="report_problem") return ["FOR THE BUILDER", "NOTED"];
     if(name==="alarm_set") return [inp.time, out.alarm_set ? "ALARM SET" : "NOTIFICATION ONLY"];
     if(name==="night_mode") return [out.night ? "UNTIL "+out.until : "OFF"];
+    if(name==="voice_mute") return [!out.muted ? "ON" : out.open ? "OFF" : "UNTIL "+out.until];
     if(name==="self_check") return [out.all_good ? "ALL WORKING" : (out.broken||[]).length+" NOT WORKING"];
     if(name==="watch_add") return [inp.what, "WATCHING"];
     if(name==="watch_remove") return [out.still_watching+" STILL WATCHED"];
@@ -5437,6 +5495,7 @@
     spokeEndAt=Date.now(); reading=null;
     setState("idle","TAP THE CORE TO SPEAK");
     spokeAt=Date.now();
+    if(cfg.muteSoon && !askLive && !asksBack){ muteNow(); if(!cfg.speak){ chain=0; if(!nowWait(800)){ convo=false; rearm(1200); } return; } }
     // He asked for this on 11 December 2026: saying the name before every sentence is tiresome. After any spoken reply in a
     // conversation the microphone opens again, quietly, and waits a few seconds for him to go on; silence ends it.
     var sang=!asksBack && !!lastTurn && Date.now()-(lastTurn.at||0)<60000 && lastTurn.tools.some(function(u){ return u.n==="music" && u.ok; }) && nowPlaying().playing===true;
@@ -5535,6 +5594,9 @@
   function readingOn(){ return !!reading && cfg.bossCut!==false && Date.now()-reading.at<10*60000; }
   // the rest of Atlas's last answer, from the sentence he was saying when the talk cut him off
   var cutTry={ k:"", n:0 };
+  // "רגע, אני בטלפון", "עזוב, לא משנה" over "בודק.": he drops it himself or asks for a moment, and the answer that came meanwhile stays on the screen
+  var CUT_DROP=/(?:^|[^א-ת])ו?(?:ת?עזוב|ת?עזבי|לא (?:משנה|חשוב|צריך|עכשיו|רלוונטי)|אחר כך|רגע|שני?יה|ת?חכה|ת?חכי|תודה|די|מספיק|ת?בטל|הבנתי|ראיתי|אני (?:בטלפון|בשיחה|בפגישה|עסוק)|[א-ת]{0,2}שקט|ת?שתוק|(?:אל|לא) (?:ת|ל)דבר)(?![א-ת])/;
+  function ackWord(s){ return Object.keys(ACKS).some(function(k){ return ACKS[k].indexOf(s)>=0; }) || s==="רגע."; }
   function cutRest(){
     if(cutPoint && cutPoint.seq!==askSeq) cutPoint=null;
     var c=cutPoint; cutPoint=null;
@@ -5547,7 +5609,7 @@
     if(at>=0){ if(cutTry.k!==key) cutTry={ k:key, n:0 }; if(++cutTry.n>3){ dbg("talk-cut", "the same sentence a fourth time, left"); return ""; } }
     var whole=String(c.piece).replace(/\s+/g," ").trim();
     if(at>=0 && c.over && flat.substr(at, whole.length)===whole) at+=whole.length;       // that piece was said already: from the next one
-    if(at<0 && c.run){ dbg("talk-cut", "the answer came after the cut"); return flat.trim(); }
+    if(at<0 && (c.run || c.all && ackWord(whole))){ dbg("talk-cut", "the answer came after the cut"); return flat.trim(); }
     if(at>=0 && c.read) reading={ text:c.read, at:Date.now() };      // the rest of a reading can be cut in on too
     return at<0 ? "" : flat.slice(at).trim();
   }
@@ -5851,9 +5913,11 @@
   var DIRECT_APPS={ "וויז":"Waze","ווייז":"Waze","waze":"Waze","וולט":"Wolt","wolt":"Wolt","יוטיוב":"YouTube","youtube":"YouTube","וואטסאפ":"WhatsApp","ווטסאפ":"WhatsApp","whatsapp":"WhatsApp","כרום":"Chrome","chrome":"Chrome","גוגל מפות":"Maps","מפות":"Maps","ג'ימייל":"Gmail","ג׳ימייל":"Gmail","gmail":"Gmail","מצלמה":"Camera","המצלמה":"Camera","גלריה":"Gallery","הגלריה":"Gallery","נטפליקס":"Netflix","netflix":"Netflix","אינסטגרם":"Instagram","instagram":"Instagram","פייסבוק":"Facebook","facebook":"Facebook","טיקטוק":"TikTok","tiktok":"TikTok","מוביט":"Moovit","moovit":"Moovit","גט":"Gett","gett":"Gett","יאנגו":"Yango","yango":"Yango","טלגרם":"Telegram","telegram":"Telegram","מחשבון":"Calculator","המחשבון":"Calculator","פנגו":"Pango","pango":"Pango" };
   // a whole sentence that is one of a few fixed commands, or null. Anything more than that goes to the brain as before.
   function directOf(text){
-    if(cfg.direct===false || !isHe() || !hasHands || showOn()) return null;
+    if(cfg.direct===false || !isHe() || showOn()) return null;
     var s=String(text||"").toLowerCase().replace(/[.,!?؟"״'׳:;…]+/g," ").replace(/\s+/g," ").trim().replace(/^(אטלס|atlas) /,"").replace(/ (בבקשה|תודה|אחי)$/,"").replace(/^(בבקשה|אחי) /,"").trim();
     var mu=s.replace(/ (ב|של |ב-|דרך )?(ה)?ספוטי(פ|פי|פיי)$/,""), m, playing=function(){ try{ if(hush) return true; return !!(window.NovaNative && NovaNative.musicPlaying && NovaNative.musicPlaying()); }catch(e){ return false; } };
+    if(!askOver && (m=quietFor(s))) return { tool:"voice_mute", input:{ muted:true, minutes:m, his:true } };
+    if(!hasHands) return null;
     if((m=wakeIn(s)) && window.NovaNative && NovaNative.morningOnce) return { tool:"alarm_set", input:{ in_minutes:m } };
     if(/^((תדליק|הדלק|תפעיל|דלק)( לי)?( את)? ה?פנס|פנס)$/.test(s)) return { tool:"phone_quick", input:{ what:"torch", on:true } };
     if(/^(תכבה|כבה|תסגור|סגור)( לי)?( את)? ה?פנס$/.test(s)) return { tool:"phone_quick", input:{ what:"torch", on:false } };
@@ -5879,6 +5943,7 @@
     if(cfg.ledger!==false && n==="leads_update") return "עדכנתי.";
     if(n==="music") return ({ next:"עברתי הלאה.", previous:"חזרתי אחורה.", pause:"עצרתי.", play:"ממשיך." })[inp["do"]]||"";
     if(n==="phone_close") return "סגרתי.";
+    if(n==="voice_mute") return out.muted===false ? "הקול חזר." : out.muted!==true ? "" : out.open ? "מושתק עד שתחזיר את הקול." : "מושתק עד "+out.until+".";
     if(n==="pc_window") return inp["do"]==="minimize" ? "מוזער." : inp["do"]==="maximize" ? "הוגדל." : "הוחזר.";
     if(n==="pc_volume") return inp.mute===true ? "המחשב מושתק." : inp.mute===undefined && inp.level>=0 ? inp.level+" אחוז במחשב." : "";
     if(n==="alarm_set") return /^\d{1,2}:\d\d$/.test(String(inp.time||"")) ? (out.where && /his own ring/.test(out.where) ? "אעיר אותך ב-" : "שעון מעורר ל-")+inp.time+"." : "";
@@ -5981,7 +6046,7 @@
     if(hasTunes) tools=tools.concat(MUSIC_TOOLS);
     if(cloudOn()) tools=tools.concat(CLOUD_TOOLS);
     if(hasBrowser) tools=tools.concat(BROWSER_TOOLS);
-    tools=tools.concat(FILM_TOOLS, TRAILER_TOOLS, MAP_TOOLS, WORLD_TOOLS, REMINDER_TOOLS, SETTING_TOOLS, CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
+    tools=tools.concat(FILM_TOOLS, TRAILER_TOOLS, MAP_TOOLS, WORLD_TOOLS, REMINDER_TOOLS, SETTING_TOOLS.filter(function(t){ return cfg.muteEnds!==false || t.name!=="voice_mute"; }), CAMERA_TOOLS, PROBLEM_TOOLS, DAY_TOOLS, TRAVEL_TOOLS);
     if(hasHands) tools=tools.concat(PHONE_TOOLS);
     if(hasQuick) tools=tools.concat(QUICK_TOOLS);
     if(hasCalls) tools=tools.concat(CALL_TOOLS);
@@ -6220,14 +6285,14 @@
     setState("thinking","THINKING…");
     return selfCheck().catch(function(){ return { all_good:false, broken:[], not_checked:["the check itself"] }; }).then(function(o){
       if(lastAskAt!==mine || core.getAttribute("data-state")!=="thinking") return;            // he went on to something else meanwhile
-      var line=checkLine(o); trueWake();
+      askLive=0; var line=checkLine(o); trueWake();
       history.push({ role:"assistant", content:line }); addMsg("jervis", line); vaultLog("nova", line);
       lastSpoken=line; asksBack=false;
       if(cfg.speak) speak(line); else { setState("idle","TAP THE CORE TO SPEAK"); muteAsk(); afterSpeak(); }
     });
   }
   var showKill=0, showDrop=null;          // a request that was under way when he stopped the show is dropped whole: no more words, no more actions
-  var askSeq=0;
+  var askSeq=0, askOver=false, doneSeq=0;            // askOver: an earlier request was still being worked on when this one came. doneSeq: the request whose answer is the last one in the talk
   var HEARD_KEEP=/^(כן|לא|מהר|לאט|רגע|טוב|יופי|די|עוד|הרבה|ממש|סתם|נו|אט|מעט|פעם|יום|שוב|בדיוק|הלו|היי|וואו|אוי|ביי)$/;
   var HEARD_NUM=/^ו?(?:\d+|אפס|אחת|אחד|שתיים|שתים|שניים|שתי|שני|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה|עשרים|שלושים|ארבעים|חמישים|שישים|שבעים|שמונים|תשעים|מאה|מאתיים|אלף|zero|one|two|three|four|five|six|seven|eight|nine)$/;
   function heardOnce(s){
@@ -6252,8 +6317,9 @@
     // 18.12, his choice: while the card for the computer's mouse and keyboard waits, his spoken yes gives them
     if(!hidden && handsLive && cfg.handsVoice!==false && Date.now()-handsLive.at<120000){ var hw=lockWords(text).join(" "); if(hw.split(" ").length<=4 && SEND_YES.test(hw) && !SEND_NOT.test(hw)){ addMsg("user", text); handsSaid=true; handsLive.give(); addMsg("jervis", "אושר."); closeMic(); setState("thinking","THINKING…"); return; } }
     // the app's own quiet request never cuts into one that is running: it waits for Atlas to be idle (up to a minute)
-    if(hidden && cfg.askOne!==false && core.getAttribute("data-state")!=="idle" && (waited||0)<40){ if(!waited) dbg("ask", "quiet waits"); setTimeout(function(){ ask(text, true, (waited||0)+1); }, 1500); return; }
-    var mySeq=++askSeq; askLive=mySeq;
+    if(hidden && cfg.askOne!==false && (core.getAttribute("data-state")!=="idle" || cfg.muteSoon) && (waited||0)<40){ if(!waited) dbg("ask", "quiet waits"); setTimeout(function(){ ask(text, true, (waited||0)+1); }, 1500); return; }
+    if(cfg.muteSoon && (hidden || Date.now()-Math.max(cfg.muteSoon.at, spokeEndAt, asksAt)>60000)) muteNow();      // a request of the app itself, or the page slept over the end of that answer
+    askOver=!hidden && !!askLive; var mySeq=++askSeq; askLive=mySeq;
     if(core.getAttribute("data-state")==="thinking") dbg("ask", (hidden ? "quiet" : "his")+" over a running one");
     var born=showKill;
     closeMic();     // the microphone is shut the moment something is sent, so he never hears himself
@@ -6267,7 +6333,7 @@
     if(!hidden && !att.length && trailerWants(text)){
       mem.trailerDay=today(); memSave(); vaultLog("me", text);
       history.push({ role:"user", content:text }); history.push({ role:"assistant", content:"בוקר טוב. הנה היום שלך." }); if(history.length>16) history=history.slice(-16);
-      addMsg("jervis", "בוקר טוב. הנה היום שלך."); vaultLog("nova", "בוקר טוב. הנה היום שלך. (הטריילר של היום)"); dbg("trailer", "good morning"); convo=false; chain=0; setState("idle","TAP THE CORE TO SPEAK");
+      addMsg("jervis", "בוקר טוב. הנה היום שלך."); vaultLog("nova", "בוקר טוב. הנה היום שלך. (הטריילר של היום)"); dbg("trailer", "good morning"); askLive=0; convo=false; chain=0; setState("idle","TAP THE CORE TO SPEAK");
       trailerPlay().then(function(o){ if(o && o.error){ dbg("trailer", "fell back"); history.splice(-2, 2); ask(text, true); } });
       return;
     }
@@ -6278,6 +6344,7 @@
     if(!hidden) vaultLog("me", text);
     if(history.length>16) history=history.slice(-16);
     if(!hidden && !att.length && !showOn() && checkAsked(text)){ checkAnswer(); return; }
+    if(!hidden && !att.length && !showOn() && !askOver && muteAsked(text)){ askLive=0; muteAnswer(); return; }
 
     if(!cfg.apiKey && !brainHome()){
       setState("idle","NOT JOINED");
@@ -6328,6 +6395,7 @@
       if(!out || out.error) return false;
       if(name==="alarm_set") return out.alarm_set===true;
       if(name==="night_mode") return out.night===true || out.night===false;
+      if(name==="voice_mute") return out.muted===true && (!!dj || asking(clean(hopSaid)));      // by the brain it is not the end: "תשתיק את עצמך לשעה ותזכיר לי בשמונה", and the reminder was lost. Only a question that he wrote together with it is: now it is his turn
       if(name==="reminder_set") return out.set===true;
       if(name==="task_add") return out.added===true;
       // Actions whose answer holds nothing he needs to hear beyond "done": the line said before the action is the
@@ -6366,13 +6434,13 @@
     }
     // the stronger brain takes the request over from its start: the light one's unfinished step is dropped
     function climb(why){
-      useModel=cfg.model; canClimb=false; turnUse.up=1; live=""; hopSaid=""; heardHops=[];
+      useModel=cfg.model; canClimb=false; turnUse.up=1; live=""; hopSaid=""; heardHops=[]; rawHops="";
       tools=tools.filter(function(t){ return t.name!=="strong_brain"; }).map(function(t){ return t.type==="web_search_20250305" ? { type:"web_search_20260209", name:"web_search" } : t; });
       dbg("brain", "strong: "+String(why||"").slice(0,90));
       send();
     }
     // What he already heard in this answer, before an action, is not said again after it (17 December, 08:47). A question, another number or a "not" is never dropped.
-    var heardHops=[], dupBuf="";
+    var heardHops=[], rawHops="", dupBuf="";      // the second as it was written, with its links
     function saidLines(s){ return String(s||"").match(/[^.!?…؟\n]+[.!?…؟\n]*\s*|[.!?…؟\n]+\s*/g)||[]; }
     function saidTwice(line){
       if(cfg.noTwice===false || /[?؟]/.test(line)) return false; var w=lockWords(line), num=function(a){ return a.filter(function(x){ return /\d/.test(x) || x==="לא" || x==="אין" || x==="בלי"; }).sort().join(" "); }; if(w.length<3) return false;
@@ -6383,19 +6451,31 @@
     // 22 December, 09:01: five actions ran for him, then came the single word QUIET ("not meant for me"): his request vanished and an old answer went on. Once an
     // action ran for him, or he already heard a part of the answer, that word is not accepted: the brain is asked once more, in silence, and if nothing comes of it
     // he is told. A private note alone is no such action, nor is the app's own "רגע.", so overheard talk stays overheard. cfg.quietTwice=false: as before.
+    // what was looked up or done in this request and he was not told of yet: { n, s: its step }. A line tells what the steps before it brought, and a deed that went through is told by the line right before it
+    // soft: a silent look that is only about his voice. hushGot: "on" or "off", what this very request did to the voice. turnTrace does not know: a step of a request that was replaced lands in the trace of the newer one
+    var untold=[], soft=false, hushGot="";
+    function hushTold(){ return hushDone() && !untold.length; }
+    function asking(s){ s=String(s||"").trim(); return /[?؟]["”')\]]*\s*$/.test(s) || !!cfg.muteSoon && /[?؟]["”')\]]*\s[^?؟]{1,60}$/.test(s); }      // while the silence waits, also a question with one short sentence after it
+    function hushDone(){ return hushGot==="on" && (!cfg.speak || !!cfg.muteSoon); }
+    // A newer request took over, and this one had told something together with the silence: that is an answer like any other, so it stays in the talk and on the screen. When the newer words were not for him, he goes on from there
+    function hushKeep(){
+      var s=(rawHops+noSrc(hopSaid)).trim() || (proving ? firstReply : ""); if(!s || hidden || !hushDone()) return;
+      history.push({ role:"assistant", content:s }); addMsg("jervis", s); vaultLog("nova", s); doneSeq=mySeq;
+    }
     var QUIETW=/^\W*QUIET\W*$/i, NOTES=/^(report_problem|remember|set_inner_state)$/;
     // a deed is his business wherever the words came from. A look-up alone is, only when they were surely his: he touched the phone, or home confirmed his name right before them
     function sureHis(){ return hisAt-touchAt<60000 || hisCalled && sureCall>0; }
-    function owed(){ return cfg.quietTwice!==false && !hidden && mySeq===askSeq && !overheard() && (twice || !!(lat && lat.audio && streamed) || (hops>0 || !!dj) && turnTrace.some(function(x){ return !NOTES.test(x.n) && (!onlyLook(x) || sureHis()); })); }
+    function owed(){ return cfg.quietTwice!==false && !hidden && mySeq===askSeq && !overheard() && (twice || !!(lat && lat.audio && streamed) || (hops>0 || !!dj) && turnTrace.some(function(x){ return !NOTES.test(x.n) && x.n!=="voice_mute" && (!onlyLook(x) || sureHis()); })); }
     function isSign(s){ return QUIETW.test(s) && (/QUIET/.test(s) || !/[\u05d0-\u05ea]/.test(s)); }      // beside Hebrew only the capital word is the sign: a song may be called Quiet
     function quietIn(d){ var s=noSrc((d.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join("\n")); return isSign(s) && !/[\u05d0-\u05ea]\W*QUIET/i.test(s); }      // the word itself, not an answer with the word after it
-    function unsay(){ if(clean(hopSaid).trim()){ hopSaid=""; if(voice) voice=Speaker(); } }      // what this step wrote and is not to be heard
+    function unsay(){ if(clean(hopSaid).trim()){ hopSaid=""; if(voice) voice= cfg.speak ? Speaker() : null; } }      // what this step wrote and is not to be heard
     function sayOut(t){ if(!t || (!hidden && cfg.quietTwice!==false && QUIETW.test(t) && !/[\u05d0-\u05ea]/.test(t) && (/QUIET/.test(t) || !clean(hopSaid).trim()))) return; streamed=true; live+=t; hopSaid+=t; markText(); if(voice) voice.push(t); if(thinking.lastChild) thinking.lastChild.textContent=clean(live) || "…"; logEl.scrollTop=logEl.scrollHeight; }
     function send(){
       if(born!==showKill) return;
-      if(mySeq!==askSeq && cfg.askOne!==false){ dbg("ask", "old one left at step "+hops); try{ thinking.remove(); }catch(e){} return; }      // a newer request took over
-      if(handsSaid){ handsSaid=false; if(voice) voice=Speaker(); }        // he approved by voice, which closed this answer's own voice
-      if(clean(hopSaid).trim() && streamed) heardHops=heardHops.concat(saidLines(clean(hopSaid))); dupBuf="";
+      if(mySeq!==askSeq && cfg.askOne!==false){ dbg("ask", "old one left at step "+hops); try{ thinking.remove(); }catch(e){} hushKeep(); return; }      // a newer request took over
+      if(handsSaid){ handsSaid=false; if(voice) voice= cfg.speak ? Speaker() : null; }        // he approved by voice, which closed this answer's own voice
+      if(clean(hopSaid).trim()) untold=untold.filter(function(x){ return x.s===hops; });
+      if(clean(hopSaid).trim() && streamed){ heardHops=heardHops.concat(saidLines(clean(hopSaid))); rawHops+=noSrc(hopSaid).trim()+" "; } dupBuf="";
       showDrop=function(){ over=true; try{ thinking.remove(); }catch(e){} var l=history[history.length-1]; if(l && l.role==="user") history.pop(); };
       foreignText=""; foreignOk=translated; headDone=false; headBuf=""; hopSaid=""; if(!plainCache) warmAt=Date.now();
       turnUse.m=(useModel.match(/haiku|sonnet|opus/)||["?"])[0].charAt(0);
@@ -6415,7 +6495,7 @@
         if(born!==showKill || hops!==0 || streamed || acked || hidden || !voice || !name || proving) return;
         var ak=ackFor([{ name:name, input:{} }]);
         if(ak){ acked=true; dbg("ack", "early "+name); markText(); voice.push(ak); voice.flush(); return; }
-        if(cfg.ack===false || !isHe() || showOn() || name==="introduce_yourself") return;
+        if(cfg.ack===false || !isHe() || showOn() || name==="introduce_yourself" || name==="voice_mute") return;
         acked=true;
         setTimeout(function(){
           if(streamed || fast || over || showOn() || core.getAttribute("data-state")!=="thinking") return;
@@ -6434,11 +6514,12 @@
         if(heardHops.length){ dupBuf+=t; t=sayDup(false); }
         sayOut(t);
       }, toolNow, back)
-      .catch(function(x){ if(!twice) throw x; return { error:{ message:"the line fell" } }; })      // he is still owed an answer: see below
+      .catch(function(x){ if(!twice && !soft && !(hushTold() && rawHops)) throw x; return { error:{ message:"the line fell" } }; })      // he is still owed an answer: see below
       .then(function(data){
         if(born!==showKill) return;
         if(dupBuf) sayOut(sayDup(true));
         if(!data.error) brainOk=Date.now();
+        else if(mySeq===askSeq && (soft || hushTold())){ dbg("mute", "the brain fell "+(soft ? "in the look at it" : "after it")); if(soft || rawHops) data={ content:[{ type:"text", text:soft ? "OK" : "QUIET" }], stop_reason:"end_turn" }; else muteNow(); }
         if(data.searched) outMark("web");
         if(data.error && useModel===LIGHT_MODEL && cfg.model!==LIGHT_MODEL && !triedStrong && !/credit|billing|authentication|api[- ]key/i.test(String(data.error.message||""))){
           triedStrong=true; dbg("brain", "light failed: "+String(data.error.message||"").slice(0,90)); climb("the light brain failed"); return;   // never leave him without an answer
@@ -6466,6 +6547,7 @@
           var m=data.error.message||"Unknown error.";
           if(/credit|billing/i.test(m)) m=L("Your Anthropic account needs credits to run me.","אין יתרה בחשבון של המוח.");
           if(/authentication|api[- ]key|invalid x-api-key/i.test(m)) m=L("That API key was rejected. Check it in ⚙ Settings.","המפתח של המוח נדחה.");
+          if(askLive===mySeq){ askLive=0; if(nowOffer) nowOffer.fell=mySeq; }
           turnEnd("api-error: "+String(m).slice(0,80), 0);
           if(brainHome()){ homeDown(m==="The brain at home did not answer." ? "no answer" : "brain: "+String(m).slice(0,60)); return; }
           addMsg("error",L("Brain offline: ","המוח לא זמין: ")+m+" [build "+BUILD+"]");
@@ -6493,7 +6575,7 @@
             }
             // Music, driving mode and the like get no word at once, because they are usually over in a moment. When one is
             // not, he used to hear nothing for 13 to 25 seconds; now he hears one word after three.
-            if(!acked && !streamed && !hidden && voice && cfg.ack!==false && isHe() && !showOn() && !uses.some(function(u){ return u.name==="introduce_yourself"; })){
+            if(!acked && !streamed && !hidden && voice && cfg.ack!==false && isHe() && !showOn() && !uses.some(function(u){ return u.name==="introduce_yourself" || u.name==="voice_mute"; })){
               acked=true;
               setTimeout(function(){
                 if(streamed || fast || over || showOn() || core.getAttribute("data-state")!=="thinking") return;
@@ -6503,10 +6585,16 @@
             var one=function(b){ picsFor(myPics);
               if(born!==showKill) return Promise.resolve(null);
               // after QUIET he is owed an answer, not new deeds: it may look again and it may stop a message, but nothing is sent, booked or deleted on words it took for someone else's
-              if(twice && !(LOOKS.test(b.name) && !(b.name==="client_file" && /^(?:open|products|set_details)$/.test((b.input||{}).action))) && !NOTES.test(b.name) && !(b.name==="message_now" && (b.input||{}).action==="stop")){ unsettled=true; return Promise.resolve({ type:"tool_result", tool_use_id:b.id, content:JSON.stringify({ error:"Not carried out: this step is only for the answer. Tell him in one short sentence what is done and what is not, take back anything you just said about this, and ask whether he still wants the rest." }) }); }
+              if(twice && b.name!=="voice_mute" && !(LOOKS.test(b.name) && !(b.name==="client_file" && /^(?:open|products|set_details)$/.test((b.input||{}).action))) && !NOTES.test(b.name) && !(b.name==="message_now" && (b.input||{}).action==="stop")){ unsettled=true; return Promise.resolve({ type:"tool_result", tool_use_id:b.id, content:JSON.stringify({ error:"Not carried out: this step is only for the answer. Tell him in one short sentence what is done and what is not, take back anything you just said about this, and ask whether he still wants the rest." }) }); }
               wakeMean(b);
               return Promise.resolve(runTool(b.name, b.input)).then(function(out){
-                inpOf[b.name]=b.input||{};
+                if(b.name==="voice_mute" && out && typeof out.muted==="boolean") hushGot=out.muted ? "on" : "off";
+                if(b.name==="voice_mute" && out && out.muted===true){
+                  var line=clean(hopSaid).trim(), got=untold.filter(function(x){ return !line || x.s===hops; }).map(function(x){ return x.n; }).filter(function(n, i, a){ return a.indexOf(n)===i; });
+                  if(got.length && !proving && cfg.muteSoon) out.note="He has NOT heard yet what came of "+got.join(", ")+", and he asked for it before the silence. Write it to him now, whole, exactly as you would have told it without the silence: this answer he still hears to its end, and only then are you silent. No word about the silence is needed.";
+                }
+                inpOf[b.name]=b.input||{}; if(!NOTES.test(b.name) && b.name!=="voice_mute" && !(clean(hopSaid).trim().length>1 && settled(b.name, out))) untold.push({ n:b.name, s:hops });
+                if(hushGot==="on" && cfg.muteSoon && driving()) cfg.muteSoon.drive=true;      // "אני נוהג, תשתיק את עצמך לשעה": the drive was told in the same breath, and may be written down after the silence
                 if(cfg.truth!==false && !hidden && out && !out.__image && !out.__images){
                   var told=clean(hopSaid).trim(), pf=proofOf(b.name, b.input, out), silent=/^(report_problem|remember|set_inner_state)$/.test(b.name);
                   if(pf==="no" && claimOf(told)){ dbg("truth", "said before failing "+b.name); out=Object.assign({}, out, { not_done:"He already heard you say: \""+told.slice(0,160)+"\". It did NOT happen. Your next sentence takes it back plainly, or does it properly first." }); }
@@ -6530,6 +6618,7 @@
               : Promise.all(uses.map(one));
             all.then(function(results){
               if(born!==showKill) return;
+              if(!hidden && !unsettled && (hushOwed() || !hushGot && hearMissed(clean(hopSaid).trim()))) unsettled=true;
               var lk=hidden || unsettled ? 0 : lacking(clean(hopSaid)), lr=lk && results[results.length-1];
               if(lk && lr && typeof lr.content==="string") try{
                 var lo=JSON.parse(lr.content); lo.still_missing="He asked for "+lk+" things in this request and so far only "+wrote()+" was done. Do the missing ones now, each with its own action. Only if this one action already covers everything he asked, or he asked for one thing, leave it as it is. When nothing is missing any more, say one short word in Hebrew and nothing else."+(clean(hopSaid).trim() ? " He already heard you say: \""+clean(hopSaid).trim().slice(0,160)+"\"." : "");
@@ -6555,7 +6644,7 @@
           turn.push({role:"user", content:"[From the app, not his words.] Your last reply was in English and he did not hear it. Say the same thing now in Hebrew, in your usual short way, without mentioning this. Only if he himself asked for English words, give the same reply again."});
           send(); return;
         }
-        if(!twice && !proving && data.stop_reason!=="tool_use" && quietIn(data) && owed()){
+        if(!twice && !proving && data.stop_reason!=="tool_use" && quietIn(data) && (hushDone() ? untold.length>0 : owed())){      // silent now, and what he asked for beside it was looked up and never told
           var ranN=turnTrace.map(function(x){ return x.n; }).filter(function(n, i, a){ return a.indexOf(n)===i; }).slice(0,8).join(", ");
           dbg("quiet-twice", "asked again tools="+turnTrace.length+" heard="+(lat && lat.audio ? 1 : 0)); twice=true; cutKept=null; unsay();
           turn.push({role:"assistant", content:"QUIET"});
@@ -6574,58 +6663,70 @@
             turn.push({role:"user", content:"[A check by the app, not his words. He does not hear this exchange unless you speak.] You pressed in another app and said it worked, but you did not look at the screen after the last press. Look now with phone_read. If it is as you said, answer with the single word OK. If not, tell him in one short honest sentence what really happened."});
             send(); return;
           }
-          if(emptyClaim(said0) || halfDone(said0) || lk0){
+          var hush0= hushMissed(said0, sureHis()) ? "he asked you to be silent, or so it sounds, but your voice is still on: only voice_mute turns it off, and you did not call it. If he did ask for that, from now on, call it now, with the time he named if he named one." :
+            !hushGot && hearMissed(said0) ? "he asked to hear you again, or so it sounds, but "+(cfg.speak ? "the silence that he asked for before still comes right after this answer" : "your voice is still off and he hears nothing")+": only voice_mute turns it on, and you did not call it. If he did ask for that, call it now with muted false." : "";
+          var old0=emptyClaim(said0) || halfDone(said0) || lk0, alsoHush= hush0 && old0 ? " And "+hush0 : "";
+          if(old0 || hush0){ soft=!old0; if(soft && voice && voice.flush) voice.flush();      // this answer stands, whatever comes of the look: its last words do not wait for it
             var fell=turnTrace.filter(function(x){ return x.k==="no"; }).map(function(x){ return x.n+(x.e ? " ("+x.e+")" : ""); }).join("; ");
             proving=true; firstReply=said0; dbg("claim-check", "tools="+(turnTrace.map(function(x){ return x.n+":"+x.k; }).join(",")||"none"));
             turn.push({role:"assistant", content:said0});
             if(lk0){ lackAsked=true; dbg("receipt","one missing at the end want="+lk0+" did="+wrote()); }
-            turn.push({role:"user", content:lk0 && !fell ? "[A check by the app, not his words. He does not hear this exchange unless you speak.] He asked for "+lk0+" things in this request and only "+wrote()+" was carried out. Carry out the missing ones now, each with its own action, and when they went through answer with the single word OK. If one action already covered everything, or he asked for one thing, answer with the single word OK. If something cannot be done, or you need a detail from him, say so to him in one short honest sentence." : "[A check by the app, not his words. He does not hear this exchange unless you speak.] Your last reply says something was done, set, sent, saved or written down, but "+(fell ? "this did not go through: "+fell : turnTrace.length ? "in this request you only read or showed things, and no such action was carried out" : "no action was carried out in this request")+". If it was truly done earlier in this conversation, or the reply did not claim a new action, answer with the single word OK. Otherwise carry it out now with the right action, and when it went through answer with the single word OK. If it cannot be done, or you need something from him first, say so to him in one short honest sentence that takes back what you said."});
+            turn.push({role:"user", content:hush0 && !old0 ? "[A check by the app, not his words. He does not hear this exchange unless you speak.] "+hush0.charAt(0).toUpperCase()+hush0.slice(1)+" Then, or if he meant something else, answer with the single word OK." : lk0 && !fell ? "[A check by the app, not his words. He does not hear this exchange unless you speak.] He asked for "+lk0+" things in this request and only "+wrote()+" was carried out. Carry out the missing ones now, each with its own action, and when they went through answer with the single word OK. If one action already covered everything, or he asked for one thing, answer with the single word OK. If something cannot be done, or you need a detail from him, say so to him in one short honest sentence."+alsoHush : "[A check by the app, not his words. He does not hear this exchange unless you speak.] Your last reply says something was done, set, sent, saved or written down, but "+(fell ? "this did not go through: "+fell : turnTrace.length ? "in this request you only read or showed things, and no such action was carried out" : "no action was carried out in this request")+". If it was truly done earlier in this conversation, or the reply did not claim a new action, answer with the single word OK. Otherwise carry it out now with the right action, and when it went through answer with the single word OK. If it cannot be done, or you need something from him first, say so to him in one short honest sentence that takes back what you said."+alsoHush});
             send(); return;
           }
         }
         finish();
         function finish(){
-        over=true; thinking.remove(); showDrop=null; if(askLive===mySeq) askLive=0;
+        over=true; thinking.remove(); showDrop=null; if(askLive===mySeq) askLive=0; if(muteMid) setTimeout(muteTick, 0);
         var reply=(data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim();
         reply=noSrc(takeFace(reply)).trim();
-        if(quick) reply=quick;
+        if(hushDone() && !proving && /^[^a-z\u05d0-\u05ea]*OK[^a-z\u05d0-\u05ea]*$/i.test(reply)) reply="";
+        var none= !quick && !proving && (!reply || isSign(reply)), signOnly=false, past= cfg.muteEnds!==false && !hidden && (!voice || !cfg.speak || hushDone()) && !(none && reply && !owed() && !hushDone()) ? rawHops.trim() : "";
+        if(quick) reply=past ? past+" "+quick : quick;
+        else if(past && !proving && !none) reply=(past+" "+onlyNew(reply).trim()).trim();
         else if(heardHops.length && !proving && reply){ var fresh=onlyNew(reply).trim(); if(fresh!==reply) reply=fresh || heardHops.join("").trim(); }
         if(proving){
           proving=false; proved=true;
           var more= /^\W*OK\W*$/i.test(reply) ? "" : reply; if(cfg.quietTwice!==false && isSign(more)) more=more.replace(/QUIET[\s\S]*$/i,"").trim();
           dbg("claim-check", (turnTrace.length ? "did: "+turnTrace.map(function(x){ return x.n; }).join(",") : "no action")+(more ? " | said more" : ""));
           if(more && voice) voice.push(" "+more);
-          reply= more ? firstReply+" "+more : firstReply;
+          reply= past ? past+(more ? " "+more : "") : more ? firstReply+" "+more : firstReply;
         }
+        if(isSign(reply) && hushDone()) reply="";
         if(!reply && data.stop_reason==="refusal") reply=L("I can't help with that one.","עם זה אני לא יכול לעזור.");
         if(owed() && (isSign(reply) || (twice && !reply))){
           var had=reply.replace(/QUIET[\s\S]*$/i,"").trim();
           if(/[\u05d0-\u05ea]/.test(had)) reply=had;                 // he was answered, and the word came only after it
           else { dbg("quiet-twice", "told him"); unsay(); streamed=false; reply=quietSays(); saidAlone.push({ t:reply, at:Date.now() }); }      // the brain at home does not see this line: it comes with his next words
         }
+        if(!reply && !past && hushDone()){ var hEnd=cfg.muteSoon ? cfg.muteSoon.till : cfg.muteTill; signOnly=streamed=true; reply= hEnd>0 ? L("Muted until ","מושתק עד ")+muteWhen(hEnd)+"." : L("Muted until you bring the voice back.","מושתק עד שתחזיר את הקול."); }      // written, not said
+        if(past && none) reply= !reply || isSign(reply) ? past : past+" "+onlyNew(reply).trim();      // and when nothing came at the end, that too is told after it
         if(!reply) reply=L("I don't have an answer for that.","אין לי תשובה לזה.");
         if(isSign(reply)){
           turnEnd("quiet", 0); dbg("quiet");
           if(mySeq!==askSeq) return;
-          history.pop();                                   // what was overheard is not part of the conversation
-          stopSpeaking(); asksBack=false; convo=false;
+          for(var hp=history.length-1;hp>=0;hp--) if(history[hp].role==="user"){ history.splice(hp, 1); break; }      // what was overheard is not part of the conversation. An answer that came in the meantime is
+          stopSpeaking(); if(cfg.muteSoon && asksBack) cfg.muteSoon.open=true; asksBack=false; convo=false;      // open: nor are they his answer to the question before the silence
           try{ var heard=logEl.querySelectorAll(".msg.you"); if(heard.length) heard[heard.length-1].remove(); }catch(e){}
           var kept=cutKept; cutKept=null;
           if(kept && Date.now()-kept.at<40000){
-            cutPoint=Object.assign({}, kept, { seq:askSeq, run:false }); cutDeaf=askSeq;
+            cutPoint=Object.assign({}, kept, { seq:askSeq, run:false, all:doneSeq===kept.seq && !CUT_DROP.test(hisNow) }); cutDeaf=askSeq;
             var was=""; for(var hk=history.length-1;hk>=0;hk--) if(history[hk].role==="assistant" && typeof history[hk].content==="string"){ was=history[hk].content; break; }
-            if(cutGoOn("not for him")){ asksBack=/[?؟]["”')\]]*\s*$/.test(was); return; }
+            if(cutGoOn("not for him")){ asksBack=asking(was); return; }
           }
           falseWake("overheard");
           setState("idle","TAP THE CORE TO SPEAK");
           try{ startListening(true); }catch(e){}
           return;
         }
-        var askedHim=/[?؟]["”')\]]*\s*$/.test(reply), tail=hidden ? "" : deedTail(live+" "+reply);
+        // he is silent when this has been said. Only a question, also with one short sentence after it, or a message that still waits for his yes, keeps the talk open for his answer
+        var soon=!!cfg.muteSoon, waits=soon && (lockAt>=lastAskAt && lockWent<lockAt || !!nowOffer && Date.now()-nowOffer.at<120000);
+        var askedHim=asking(reply) || waits; if(askedHim && hushOwed()) hushLeft={ n:hisTurns, t:hushWords(), at:Date.now() };
+        var tail=hidden ? "" : deedTail(live+" "+reply);
         if(tail){ dbg("deed", "told it waits"); reply+=" "+tail; if(streamed && voice) voice.push(" "+tail); }
         trueWake(); if(back) backupTold=true;
         turnEnd(fast ? "fast" : (data.stop_reason==="tool_use" ? "ran-out-of-steps" : (data.stop_reason||"end")), reply.length);
-        history.push({role:"assistant", content:reply}); hushed=false;
+        history.push({role:"assistant", content:reply}); doneSeq=mySeq; hushed=false;
         // keep the tail of this conversation so the next session can pick up from it
         mem.lastSeen=Date.now();
         mem.last=history.filter(function(m){ return typeof m.content==="string" && m.content.indexOf(KICKOFF)!==0; }).slice(-6)
@@ -6639,11 +6740,12 @@
         var left="", wasCut=voice && cutPoint && cutPoint.seq===mySeq && cfg.cutResume!==false;
         if(wasCut && !listening && !starting){ left=cutRest(); dbg("talk-cut", "the answer is here, said words="+(left ? left.split(" ").length : 0)); voiceSaid={ seq:-1, at:0, keys:[] }; convo=true; if(left) speak(left); else afterSpeak(); }
         else if(voice){ if(!streamed) voice.push(reply); voice.end(); }
-        else { setState("idle","TAP THE CORE TO SPEAK"); speak(reply); }
+        else { setState("idle","TAP THE CORE TO SPEAK"); if(signOnly) afterSpeak(); else speak(reply); }
         }
       })
       .catch(function(){
         if(born!==showKill) return;
+        if(mySeq===askSeq && hushTold()) muteNow();      // he asked for nothing but silence: what fell he only reads
         if(!back && brainHome() && toBackup("network")) return;
         if(askLive===mySeq) askLive=0;
         thinking.remove(); stopSpeaking();
@@ -6670,7 +6772,7 @@
           send(); return;
         }
         var reply= pressed ? "לחצתי." : (doneLine(dj.tool, dj.input, out) || (dj.tool==="phone_open" ? "פתחתי." : "בוצע."));
-        fast=true; over=true; thinking.remove(); markText(); if(askLive===mySeq) askLive=0;
+        fast=true; over=true; thinking.remove(); markText(); if(askLive===mySeq) askLive=0; if(muteMid) setTimeout(muteTick, 0);
         dbg("direct", dj.tool+" "+dWhat+" ok ms="+Math.round(performance.now()-dT0));
         trueWake(); turnEnd("direct", reply.length);
         history.push({ role:"assistant", content:reply }); hushed=false; mem.lastSeen=Date.now(); memSave();
@@ -6749,7 +6851,7 @@
   var toneOpen=false; function nowShut(){ if((!nowEar || toneOpen) && earTone()) blip(true); toneOpen=false; }      // toneOpen: he heard it open and has not heard it close
   function nowOnly(){ nowShut(); nowEar=true; showLabel("listening","YOU CAN SAY STOP"); nowStay(nowLeft()); }
   // He answered "לשלוח?" and that answer is still being worked on: the message is not set yet, and a word of regret must not be lost in these two seconds.
-  function nowSoon(){ return !nowGoing && !!nowOffer && hisAt>nowOffer.at && hisAt-nowOffer.at<180000 && !!askLive && nowYes()===""; }      // his yes counts for two minutes, and a minute for setting it
+  function nowSoon(){ return !nowGoing && !!nowOffer && hisAt>nowOffer.at && hisAt-nowOffer.at<180000 && (!!askLive || !!nowOffer.fell && nowOffer.fell===askSeq) && nowYes()===""; }      // his yes counts for two minutes, and a minute for setting it
   function nowDrop(){
     nowOffer=null; if(lockCard){ lockCard.remove(); lockCard=null; } dbg("now", "stopped before it was set");
     return { stopped:true, how:"stopped", say:L("Stopped. The message did not go out.","עצרתי. ההודעה לא יצאה.") };
@@ -6989,10 +7091,10 @@
     if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
       var heardWhat=""; try{ if(wasCut) heardWhat=String(window.NovaNative.wakeHeard()||"").slice(0,160); }catch(e){}
       dbg("barge-in", heardWhat);
-      if(/^talk /.test(heardWhat)){ dbg("talk-cut", "stopped Atlas: "+heardWhat); cutPoint={ piece:voicingNow, over:voicedOut, run:askLive===askSeq, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "" }; cutSaid={ t:voicedPrev+" "+voicingNow, at:Date.now() }; } else cutPoint=null;
+      if(/^talk /.test(heardWhat)){ dbg("talk-cut", "stopped Atlas: "+heardWhat); cutPoint={ piece:voicingNow, over:voicedOut, run:askLive===askSeq, all:doneSeq===askSeq, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "" }; cutSaid={ t:voicedPrev+" "+voicingNow, at:Date.now() }; } else cutPoint=null;
       reading=null;
       stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK");
-      convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true;
+      convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true; if(cfg.muteSoon) cfg.muteSoon.at=Date.now();
       setTimeout(function(){ startListening(false); }, 150);
       return;
     }
@@ -7359,7 +7461,7 @@
   function stopEverything(how){
     var did=[], left=[], bad=[]; dbg("stop-all", how);
     if(nowGoing){ var to=nowGoing.to, r=nowStop(); (r.stopped ? did : bad).push("ההודעה אל "+to+(({ stopped:" לא יצאה", sent:" כבר יצאה", handed:" מחכה לנגיעה בהתראה" })[r.how]||" אולי כבר יצאה. תבדוק בוואטסאפ")); }       // first: it has seconds
-    if(!showStop("stop-all")){ var busyNow=core.getAttribute("data-state")==="thinking"; showKill++; if(busyNow) did.push("הפסקתי את מה שעבדתי עליו"); try{ showDrop && showDrop(); }catch(e){} showDrop=null; }
+    if(!showStop("stop-all")){ var busyNow=core.getAttribute("data-state")==="thinking"; showKill++; askLive=0; if(busyNow) did.push("הפסקתי את מה שעבדתי עליו"); try{ showDrop && showDrop(); }catch(e){} showDrop=null; }
     convo=false; chain=0; asksBack=false; hushed=true; inputEl.value=""; stopSpeaking(); closeMic(); setState("idle","TAP THE CORE TO SPEAK"); rearm(1500);
     try{ hush=null; if(window.NovaNative && window.NovaNative.musicPlaying() && window.NovaNative.mediaKey("pause")) did.push("המוזיקה נעצרה"); }catch(e){}
     try{ var l=JSON.parse(window.NovaNative.laterList()||"[]").length; if(l) left.push(l===1 ? "הודעה אחת שתזמנת" : l+" הודעות שתזמנת"); }catch(e){}
@@ -7424,12 +7526,12 @@
     if(STOP_WORDS.test(f)){                     // "quiet" ends everything at once, without a reply
       if(!/הבנתי/.test(f)) hushed=true;
       convo=false; chain=0; inputEl.value=""; cutPoint=cutKept=null; stopSpeaking(); closeMic();
-      setState("idle","TAP THE CORE TO SPEAK"); rearm(1500);
+      setState("idle","TAP THE CORE TO SPEAK"); rearm(1500); if(cfg.muteSoon) muteNow();
       return;
     }
     if(cfg.muteEnds!==false && !showLive()){    // his voice by word of mouth, without the brain; an answer to a question of Atlas's ("with sound or without?") is not an order
-      var wasMute=!cfg.speak || Date.now()-overAt<30000, mm=MUTE_ME.exec(f); muteTick(true);
-      if(wasMute && VOICE_BACK.test(f)){ trueWake(); nameGate=false; closeMic(); inputEl.value=""; addMsg("user", f); voiceOn("his word"); addMsg("jervis", lastSpoken=L("I'm back.","הקול חזר.")); asksBack=false; convo=true; speak(lastSpoken); return; }
+      var wasMute=!cfg.speak || !!cfg.muteSoon || Date.now()-overAt<30000, mm=MUTE_ME.exec(f); muteTick(true);
+      if(wasMute && VOICE_BACK.test(f) && !undoWish(f)){ trueWake(); nameGate=false; closeMic(); inputEl.value=""; addMsg("user", f); voiceOn("his word"); addMsg("jervis", lastSpoken=L("I'm back.","הקול חזר.")); asksBack=false; convo=true; speak(lastSpoken); return; }
       if(mm && (mm[1] || !asksBack || Date.now()-spokeEndAt>90000)){ trueWake(); convo=false; chain=0; closeMic(); inputEl.value=""; addMsg("user", f); setState("idle","TAP THE CORE TO SPEAK"); voiceOff("his word"); rearm(1500); return; }
     }
     if(OPEN_ME.test(f)){                        // "Atlas, wake up": his screen comes to the front, and he listens for what comes next
@@ -7626,7 +7728,7 @@
   var missed={};
   function gotCall(m){
     var who=m.from, wa=m.app==="WhatsApp", via= wa ? L(" on WhatsApp"," בוואטסאפ") : "";
-    var say=function(line){ if(sayOk("calls") && cfg.speak && !nightOn() && !onCall() && !convo && core.getAttribute("data-state")==="idle") sayAloud(line); };
+    var say=function(line){ if(sayOk("calls") && cfg.speak && !cfg.muteSoon && !nightOn() && !onCall() && !convo && core.getAttribute("data-state")==="idle") sayAloud(line); };
     var push=function(id, line){ if(hasAlerts){ try{ if(!window.NovaNative.onScreen()) window.NovaNative.notifyNow(id, L("Atlas · call","אטלס · שיחה"), line); }catch(e){} } };
     if(m.call==="incoming"){
       var ring=who+L(" is calling"," מתקשר")+via;
@@ -7809,14 +7911,14 @@
         var line=(/^(?:חנות 1|בניית אטלס|שווה בדיקה)$/.test(x.who) ? "הצ'אט של " : "הבוס של ")+(x.who||"החנות")+" סיים. "+a+(d.items.length>1 ? " ויש עוד "+(d.items.length-1)+" בוואטסאפ." : "");
         noteLine("📋", line); signEnd("boss"+Date.now(), logEl.lastElementChild);
         (function say(n){
-          if(n<200 && (convo || listening || starting || core.getAttribute("data-state")!=="idle" || onCall())){ setTimeout(function(){ say(n+1); }, 3000); return; }
+          if(n<200 && (cfg.muteSoon || convo || listening || starting || core.getAttribute("data-state")!=="idle" || onCall())){ setTimeout(function(){ say(n+1); }, 3000); return; }
           dbg("boss-voice","said n="+d.items.length+" chars="+line.length+(n ? " waited="+n*3+"s" : "")); reading={ text:line, at:Date.now() }; sayAloud(line);
         })(0);
       });
     }).then(free, free);
   }
   setInterval(function(){ try{ bossVoiceTick(); }catch(e){} }, 60000);
-  function aloudOk(){ return !nightOn() && !onCall() && (cfg.speakerRead || driving() || privateAudio()); }
+  function aloudOk(){ return !cfg.muteSoon && !nightOn() && !onCall() && (cfg.speakerRead || driving() || privateAudio()); }
   window.coreNap=function(){ return nightOn() || !!(deskOn() && desk.d && desk.d.night>Date.now()); };
   function nightLook(){ try{ document.documentElement.style.filter= nightOn() ? "brightness(.55)" : ""; }catch(e){} }
   setInterval(function(){
@@ -11493,7 +11595,7 @@
   function askSleeps(now){ var h=new Date(now).getHours(); return (nightOn() || h>=23 || h<7) && (!askUp(now) || !cfg.speak); }
   function askRinger(){ try{ return window.NovaNative && window.NovaNative.urgentState ? JSON.parse(window.NovaNative.urgentState()) : null; }catch(e){ return null; } }
   function askBlock(now){
-    if(onCall()) return "call"; if(askSleeps(now)) return ""; if(!cfg.speak) return "voice off"; if(showOn()) return "guests"; if(meet && meet.on) return "meeting";
+    if(onCall()) return "call"; if(askSleeps(now)) return ""; if(!cfg.speak || cfg.muteSoon) return "voice off"; if(showOn()) return "guests"; if(meet && meet.on) return "meeting";
     if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking"; var h=new Date(now).getHours(); if(h>=23 || h<7) return "";
     try{ var s=JSON.parse(window.NovaNative.alertState()); if(s.dnd>1) return "do not disturb"; }catch(e){}
     if(!driving() && calAllowed() && calRead(now-60000, now+60000).some(function(e){ return !e.allDay && e.begin<=now && (e.end||0)>now; })) return "in a meeting";
@@ -11661,7 +11763,7 @@
   function showStop(how){
     if(!showLive()) return false;
     dbg("intro", "stopped by "+how); introMoOff();
-    showUntil=0; showFinale=false; showKill++; introRun++; convo=false; chain=0; silent=0; asksBack=false; hushed=true;
+    showUntil=0; showFinale=false; showKill++; askLive=0; introRun++; convo=false; chain=0; silent=0; asksBack=false; hushed=true;
     try{ showDrop && showDrop(); }catch(e){} showDrop=null;
     stopSpeaking(); introMusicStop(200); stageBootEnd(); clearTimeout(cueT); window.coreStage=0;
     try{ var eye=document.getElementById("introEye"); if(eye) eye.remove(); }catch(e){}
@@ -11912,7 +12014,8 @@
   }, 30000);
 
   // ---------- events ----------
-  function submit(){ var v=inputEl.value.trim(); if(!v) return; inputEl.value=""; if(STOP_ALL.test(v)){ addMsg("user", v); stopEverything("typed"); return; } ask(v); }
+  function submit(){ var v=inputEl.value.trim(); if(!v) return; inputEl.value=""; muteNow();      // he types: he reads the answer
+    if(STOP_ALL.test(v)){ addMsg("user", v); stopEverything("typed"); return; } ask(v); }
   $("#sendBtn").onclick=submit;
   inputEl.addEventListener("keydown",function(e){ if(e.key==="Enter") submit(); }); inputEl.addEventListener("input", vaultSoon);
   micBtn.onclick=listen;
@@ -11923,8 +12026,8 @@
   // He muted Atlas in a meeting, and Atlas stayed silent until the next morning without a sign. The button now mutes until the event of now is over, otherwise
   // for two hours, and then the voice comes back by itself, in silence. cfg.speak stays the one switch everything reads, cfg.muteTill is the time. The box
   // in the settings turns the voice off for good. Off: cfg.muteEnds=false.
-  var muteSign=$("#muteSign"), muteMid=null, muteOffer=0, muteRow=null, muteWait={};
-  var VOICE_BACK=/^(?:(?:אטלס|טוב|אוקיי?|יאללה|אז|נו|עכשיו)[\s,]+)*(?:(?:תחזירי?|החזר|תדליקי?|הדלק|תפעילי?|הפעל)\s+(?:לי\s+)?(?:את\s+)?ה?קול(?:\s+שלך)?|(?:(?:תבטלי?|בטלי?|תורידי?|הורד|תסירי?|הסר|תפסיקי?)\s+(?:את\s+)?|ת?צאי?\s+מ)ה?השתקה|(?:כבר\s+)?(?:אפשר|מותר|אתה\s+יכול)(?:\s+(?:כבר|לך))*\s+לדבר|תדברי?|דבר\s+(?:איתי|אליי?)|(?:תחזור|תתחיל)\s+לדבר)(?:[\s,]+(?:בבקשה|עכשיו|שוב|כבר|חזרה|בחזרה|איתי|אליי?|בקול|אטלס))*[\s.!?]*$/;
+  var muteSign=$("#muteSign"), muteMid=null, muteAuto=0, muteOffer=0, muteRow=null, muteWait={};
+  var VOICE_BACK=/^(?:(?:אטלס|טוב|אוקיי?|יאללה|אז|נו|עכשיו)[\s,]+)*(?:(?:תחזירי?|החזר|תדליקי?|הדלק|תפעילי?|הפעל)\s+(?:לי\s+)?(?:את\s+)?ה?קול(?:\s+שלך)?|(?:תחזירי?|החזר)\s+(?:לי\s+)?(?:את\s+)?הכו?ל|(?:(?:תבטלי?|בטלי?|תורידי?|הורד|תסירי?|הסר|תפסיקי?)\s+(?:את\s+)?|ת?צאי?\s+מ)ה?השתקה|(?:כבר\s+)?(?:אפשר|מותר|אתה\s+יכול)(?:\s+(?:כבר|לך))*\s+לדבר|תדברי?|דבר\s+(?:איתי|אליי?)|(?:תחזור|תתחיל)\s+לדבר)(?:[\s,]+(?:בבקשה|עכשיו|שוב|כבר|חזרה|בחזרה|איתי|אליי?|בקול|אטלס))*[\s.!?]*$/;
   var MUTE_ME=/^(?:(?:אטלס|טוב|אוקיי?|יאללה|אז|נו|עכשיו)[\s,]+)*(?:((?:תשתיקי?|השתק)\s+(?:את\s+)?(?:עצמך|הקול\s+שלך))|בלי\s+קול)(?:[\s,]+(?:בבקשה|עכשיו|כרגע|אטלס))*[\s.!]*$/;
   function muteShort(l){ return l.filter(function(e){ return e.end-e.begin<=4*3600000; }); }
   // the mute goes by a meeting (cfg.muteMeet), and at its end the calendar has nothing at all, a day around: it did not answer. A meeting that was taken off stands among others that are there
@@ -11937,37 +12040,54 @@
   function muteDay(t){ var d=new Date(t), h=d.getHours(); if(h>=22 || h<7){ if(h>=22) d.setDate(d.getDate()+1); d.setHours(7,0,0,0); } return +d; }      // he or the children sleep: not back in the middle of the night
   function muteLook(){                   // the line by the core: that he is silent, until when, and that a touch ends it
     var on=!cfg.speak && cfg.muteEnds!==false && !showLive();
-    if(on){ var t= overHour() ? L("Muted, the meeting may be running over · touch to bring the voice back","מושתק, אולי הפגישה נמשכת · נגיעה מחזירה את הקול") : cfg.muteTill>0 ? L("Muted until ","מושתק עד ")+hm(new Date(cfg.muteTill))+L(" · touch to bring the voice back"," · נגיעה מחזירה את הקול") : L("The voice is off · touch to turn it on","הקול כבוי · נגיעה מחזירה אותו"); if(muteSign.textContent!==t){ muteSign.textContent=t; muteSign.setAttribute("aria-label", t); } }
+    if(on){ var t= overHour() ? L("Muted, the meeting may be running over · touch to bring the voice back","מושתק, אולי הפגישה נמשכת · נגיעה מחזירה את הקול") : cfg.muteTill>0 ? L("Muted until ","מושתק עד ")+muteWhen()+L(" · touch to bring the voice back"," · נגיעה מחזירה את הקול") : L("The voice is off · touch to turn it on","הקול כבוי · נגיעה מחזירה אותו"); if(muteSign.textContent!==t){ muteSign.textContent=t; muteSign.setAttribute("aria-label", t); } }
     if(muteSign.hidden===on) muteSign.hidden=!on;
   }
   function muteDraw(){ muteBtn.innerHTML=cfg.speak ? MUTE_ON : MUTE_OFF; muteBtn.classList.toggle("on",cfg.speak); $("#cfgSpeak").checked=cfg.speak; renderHud(); muteLook(); }
-  function voiceOff(how){
-    var now=Date.now(), st=core.getAttribute("data-state"), till= cfg.muteEnds===false ? 0 : muteEnd(now, calNow(now));
-    if(!cfg.speak) till= cfg.muteTill>0 ? Math.max(cfg.muteTill, till) : 0;             // muted already: only longer, and for good stays for good
-    cfg.muteMeet= till>0 && (!cfg.speak && cfg.muteMeet===true || muteShort(calNow(now)).length>0);
+  function muteWhen(t){ t=t||cfg.muteTill; return (t-Date.now()>12*3600000 && new Date(t).toDateString()!==new Date().toDateString() ? L("tomorrow at ","מחר ב-") : "")+hm(new Date(t)); }
+  // hour: a time that he named himself. Then it is exactly that, also in the middle of a meeting and at night; 0 is until he brings the voice back
+  // He asks for silence together with something else ("תגיד לי מה המשימות שלי ואז תשתוק שעה"): that answer is an answer like any other, and the silence begins when it is over. A question of
+  // Atlas's he may still answer, for a minute. cfg.muteSoon: { hour, till, at, drive }; it also stays when the page loads again in the middle
+  function muteOpen(t){ return (asksBack || !!cfg.muteSoon && cfg.muteSoon.open===true) && t-Math.max(spokeEndAt, asksAt)<60000; }
+  function muteNow(){
+    var s=cfg.muteSoon; if(!s) return;
+    if(s.till>0 && s.till<=Date.now()){ cfg.muteSoon=null; save(); dbg("mute", "that silence was over before the answer was"); return; }
+    voiceOff("the brain, after the answer"); if(!s.drive){ cfg.muteDrive=false; save(); } muteAuto=Date.now();
+  }
+  function voiceOff(how, hour){
+    var now=Date.now(), st=core.getAttribute("data-state"), soon=cfg.muteSoon, end=0; if(soon && hour===undefined){ hour=soon.hour; end=soon.till; }
+    var said=hour>now, till= cfg.muteEnds===false || hour===0 ? 0 : said ? hour : end>now ? end : muteEnd(now, calNow(now));
+    if(how==="the brain" && cfg.muteEnds!==false && cfg.speak && (askLive>0 && askLive===askSeq || st==="speaking")){ cfg.muteSoon={ hour:hour, till:till, at:now, drive:driving() }; save(); dbg("mute", "asked by the brain, after this answer"); return; }
+    cfg.muteSoon=null;
+    if(!cfg.speak && !said) till= cfg.muteTill>0 && hour!==0 ? Math.max(cfg.muteTill, till) : 0;             // muted already: only longer, and for good stays for good. A time that he names counts as he named it
+    cfg.muteSaid= till>0 && (said || !cfg.speak && cfg.muteSaid===true && till===cfg.muteTill);
+    cfg.muteMeet= till>0 && !cfg.muteSaid && (!cfg.speak && cfg.muteMeet===true || muteShort(calNow(now)).length>0);
     if(cfg.speak || !cfg.muteFrom) cfg.muteFrom=now; cfg.speak=false; cfg.muteTill=till; cfg.muteOver=0; cfg.muteDrive=driving(); save(); stopSpeaking(); muteDraw(); dbg("mute", "on by "+how+(till ? " min="+Math.round((till-now)/60000) : " for good"));
     if(cfg.muteEnds===false || showLive()) return;
     // a voice that was cut never tells that it ended: he stayed on "speaking", or on "thinking" after the answer was written, and was deaf to his name
     if(st!=="speaking" && st!=="thinking") return; convo=false; chain=0;
-    if(askLive && askLive===askSeq){ muteMid={ seq:askSeq, was:lastSpoken }; setState("thinking","THINKING…"); } else if(st==="speaking"){ setState("idle","TAP THE CORE TO SPEAK"); rearm(700); }
+    if(askLive && askLive===askSeq){ muteMid={ seq:askSeq, was:lastSpoken, at:now }; setState("thinking","THINKING…"); } else if(st==="speaking"){ setState("idle","TAP THE CORE TO SPEAK"); rearm(700); }
   }
   function voiceOn(how, alone){
     if(alone){                           // nobody asked for it now: a reminder that was shown more than ten minutes ago is not read out late
       var now=Date.now(), n=0; reminders().forEach(function(r){ var at= r.wait>1e12 ? r.wait : Math.min(+(r.due||r.at)||0, r.id in muteWait ? muteWait[r.id] : now); if(r.wait && now-at>10*60000){ delete r.wait; n++; } });
       if(n){ memSave(); dbg("mute", "reminders not said late n="+n); }
     }
-    cfg.speak=true; cfg.muteTill=0; cfg.muteOver=0; cfg.muteFrom=0; cfg.muteDrive=cfg.muteMeet=false; save(); if(muteRow){ muteRow.remove(); muteRow=null; } muteDraw(); dbg("mute", "off by "+how);
+    cfg.speak=true; cfg.muteTill=0; cfg.muteOver=0; cfg.muteFrom=0; cfg.muteDrive=cfg.muteMeet=cfg.muteSaid=false; cfg.muteSoon=null; cfg.voiceBack=Date.now(); save(); if(muteRow){ muteRow.remove(); muteRow=null; } muteDraw(); dbg("mute", "off by "+how);
   }
   // the light clock of all this. now: he is speaking to Atlas at this moment, and the page may have slept past the hour
   function muteTick(now){
     if(cfg.muteEnds===false) return; var t=Date.now(), car=driving(), st=core.getAttribute("data-state");
+    var s=cfg.muteSoon; if(s && !cfg.speak){ cfg.muteSoon=null; save(); }
+    else if(s && st!=="idle"){ if(st==="listening" && t-Math.max(s.at, spokeEndAt, asksAt)>60000) muteNow(); else s.at=t; }      // the page slept over the end of it, and he comes back
+    else if(s && !muteOpen(t) && !((listening || starting) && !passive) && (!askLive && !convo || t-s.at>(askLive ? 120000 : 10000))) muteNow();
     if(muteMid && (st!=="thinking" || muteMid.seq!==askSeq)) muteMid=null;
-    else if(muteMid && !askLive){ var fresh=lastSpoken!==muteMid.was; muteMid=null; setState("idle","TAP THE CORE TO SPEAK"); if(cfg.speak && fresh) speak(lastSpoken); else rearm(700); }
+    else if(muteMid && (!askLive || t-muteMid.at>120000)){ var fresh=lastSpoken!==muteMid.was; muteMid=null; setState("idle","TAP THE CORE TO SPEAK"); if(cfg.speak && fresh) speak(lastSpoken); else rearm(700); }
+    reminders().forEach(function(r){ if(!r.wait) delete muteWait[r.id]; else if(!cfg.speak && !(r.id in muteWait)) muteWait[r.id]=t; });
     if(!cfg.speak){
-      reminders().forEach(function(r){ if(!r.wait) delete muteWait[r.id]; else if(!(r.id in muteWait)) muteWait[r.id]=t; });
       if(cfg.muteDrive && !car){ cfg.muteDrive=false; save(); }
       if(runsOver() && !(car && !cfg.muteDrive)){ var nx=muteShort(calNow(t)); if(nx.length){ cfg.muteTill=muteEnd(t, nx); cfg.muteOver=0; cfg.muteMeet=true; save(); dbg("mute", "longer, the next meeting began min="+Math.round((cfg.muteTill-t)/60000)); } }      // or this one was made longer
-      if(cfg.muteTill>0 && t>=cfg.muteTill && !(car && !cfg.muteDrive)){      // the time is over and he sits in the next meeting: not in the middle of that one
+      if(cfg.muteTill>0 && t>=cfg.muteTill && !cfg.muteSaid && !(car && !cfg.muteDrive)){      // the time is over and he sits in the next meeting: not in the middle of that one
         var on=calNow(t), late=on.filter(function(e){ return cfg.muteFrom && e.begin>=cfg.muteFrom; }); on=muteShort(on).concat(late); if(on.length){ cfg.muteTill=muteEnd(t, on); cfg.muteOver=0; cfg.muteMeet=muteShort(on).length>0; save(); dbg("mute", "longer, a meeting goes on min="+Math.round((cfg.muteTill-t)/60000)); }
         else if(!cfg.muteOver && (muteShort(calNow(cfg.muteTill-11*60000)).length || muteBlind(t))){      // it ended with a meeting, ten minutes after its hour: one hour more
           cfg.muteOver=cfg.muteTill; cfg.muteTill=muteDay(cfg.muteTill+3600000); save(); dbg("mute", "the meeting may be running over min="+Math.round((cfg.muteTill-t)/60000));
@@ -11977,7 +12097,34 @@
     }
     if(muteBtn.classList.contains("on")!==!!cfg.speak) muteDraw(); else muteLook();
   }
-  function muteStart(){ reminders().forEach(function(r){ var at=+(r.due||r.at)||0; if(r.wait) muteWait[r.id]= at<=Date.now() ? at : 0; }); muteTick(); setInterval(muteTick, 2000); }
+  // The brain had no way to do it and could only say that he is silent
+  function runMuteTool(inp){
+    if(cfg.muteEnds===false) return { error:"Not possible from here. The voice button at the top of his screen does it." };
+    if(typeof inp.muted!=="boolean") return { error:"muted is true (be silent) or false (speak again)." };
+    if(!inp.muted){ if(cfg.speak && !cfg.muteSoon) return { muted:false, same:true, note:"The voice was on already." }; voiceOn("the brain"); return { muted:false }; }
+    var now=Date.now(), m=Number(inp.minutes), x=/^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(inp.until||"").trim()), d, hour;
+    if(inp.until && !x || inp.minutes!==undefined && !(m>=1 && m<=1440)) return { error:"NOT MUTED. until is an hour as HH:MM, minutes is 1 to 1440. Leave both out when he named no time." };
+    if(x){ d=new Date(now); d.setHours(+x[1], +x[2], 0, 0); if(+d<=now && now-d<=30*60000) return { error:"NOT MUTED. "+x[0]+" has only just passed. Ask him until when he means." }; if(+d<=now) d.setDate(d.getDate()+1); hour=+d; } else if(m) hour=now+m*60000; else if(inp.open===true) hour=0;
+    voiceOff(inp.his===true ? "his words" : "the brain", hour);      // by the page itself: nothing else was asked, so at once
+    var s=cfg.muteSoon, end=s ? s.till : cfg.muteTill; return Object.assign({ muted:true }, end>0 ? { until:muteWhen(end) } : { open:true }, { note: s ? "This one answer he still hears to its end, and only then are you silent. Whatever else he asked for in the same breath is done and told now, aloud and as usual, and what you must know from him you ask now: he can answer. Do not repeat what he already heard. When nothing is left to tell him, answer with the single word QUIET: the line on his screen says until when." : "From now on he only reads you, and the line on his screen says until when. If he asked for anything else, do that too; then one short written line." });
+  }
+  // "אתה מושתק?": the page knows. Left to the brain it was answered with silence, as if he were (23.12.2026, 12:48)
+  function muteAsked(text){
+    if(cfg.muteEnds===false) return false;
+    var s=String(text||"").replace(/[?!.,;:"'״׳…-]/g," ").replace(/\s+/g," ").trim().replace(/^(?:היי |הי |אז |נו |ו?תגיד )*(?:אטלס )?/,"");
+    // "with a ring, or muted?" "מושתק": that was an answer. And with the voice on, "על השתק" and no more is a request, of the phone or of him; only "מושתק?" asks
+    if(!/(?:^| )אתה /.test(s) && (asksBack || cfg.speak && (!/[?؟]/.test(String(text)) || /^(?:\S+ )?על /.test(s)))) return false;
+    return /^(?:האם )?(?:(?:עד מתי|כמה זמן) )?(?:אתה )?(?:(?:עדיין|עכשיו|כבר|כרגע|בכלל) )?(?:מושתק|בהשתקה|על השתקה|על השתק)(?: (?:עכשיו|עדיין|כבר|כרגע|או לא|אטלס))*$/.test(s);
+  }
+  function muteAnswer(){
+    muteTick(true); muteNow(); dbg("mute", "asked, the voice is "+(cfg.speak ? "on" : "off")); trueWake();
+    var line= cfg.speak ? L("No, my voice is on.","לא, הקול פועל.") : cfg.muteTill>0 ? L("Yes, until ","כן, עד ")+muteWhen()+"." : L("Yes, until you bring the voice back.","כן, עד שתחזיר את הקול.");
+    history.push({ role:"assistant", content:line }); addMsg("jervis", line); vaultLog("nova", line); lastSpoken=line; asksBack=false;
+    if(cfg.speak) speak(line); else { setState("idle","TAP THE CORE TO SPEAK"); muteAsk(); afterSpeak(); }
+  }
+  // "תחזיר את הכל" right after something was deleted for him is about that, not about the voice, and so it is as an answer to a question about bringing back. After any other question, and after the page's own "כן?", it is the voice
+  function undoWish(f){ return /הכו?ל/.test(f) && asksBack && Date.now()-Math.max(asksAt, cfg.speak ? spokeEndAt : 0)<90000 && /[?؟]/.test(lastSpoken) && /חזיר|חזר|מחק|מחיק|ביטל|בטל|הסר|הורד/.test(lastSpoken) || /הכו?ל/.test(f) && (Array.isArray(mem.did) ? mem.did : []).some(function(d){ return Date.now()-d.t<10*60000 && /_(?:remove|cancel|delete|trash)$|^(?:forget|list_edit)$/.test(d.n||""); }) || /הכו?ל/.test(f) && !!lastTurn && Date.now()-lastTurn.at<10*60000 && lastTurn.tools.some(function(u){ return u.n==="pc_window" && u.ok; }); }
+  function muteStart(){ muteNow(); reminders().forEach(function(r){ var at=+(r.due||r.at)||0; if(r.wait) muteWait[r.id]= at<=Date.now() ? at : 0; }); muteTick(); setInterval(muteTick, 2000); }
   // he spoke to a silent Atlas and got it in writing: one small button under the answer, at most once in ten minutes
   function muteAsk(){
     var now=Date.now(); if(cfg.speak || cfg.muteEnds===false || now-muteOffer<10*60000 || now-lastAskAt>5*60000 || showLive()) return;
@@ -11985,7 +12132,7 @@
     var b=document.createElement("button"); b.type="button"; b.textContent=L("Bring the voice back","להחזיר את הקול"); b.onclick=function(){ voiceOn("the button under an answer"); }; muteRow.appendChild(b); logEl.appendChild(muteRow); logEl.scrollTop=logEl.scrollHeight;
   }
   muteSign.onclick=function(){ voiceOn("a touch on the line"); };
-  muteBtn.onclick=function(){ if(cfg.speak) voiceOff("the button"); else voiceOn("the button"); };
+  muteBtn.onclick=function(){ if(cfg.speak) voiceOff("the button"); else if(Date.now()-muteAuto>1200) voiceOn("the button"); };
 
   // ---------- chips ----------
   var chips=[
@@ -12083,7 +12230,7 @@
   modal.addEventListener("click",function(e){ if(e.target===modal) modal.classList.remove("show"); });
   $("#cfgSave").onclick=function(){
     cfg.apiKey=$("#cfgKey").value.trim(); cfg.model=$("#cfgModel").value; cfg.lang=$("#cfgLang").value;
-    cfg.name=$("#cfgName").value.trim()||"Commander"; if($("#cfgSpeak").checked || cfg.speak) cfg.muteTill=0; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.earSign=$("#cfgEarSign").checked; earSignSet(); if($("#cfgDriveAuto").checked!==(cfg.driveAuto!==false)) runSettingsDrive($("#cfgDriveAuto").checked); cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; cfg.autoTasks=$("#cfgAutoTasks").checked; if(!cfg.always && passive) closeMic();
+    cfg.name=$("#cfgName").value.trim()||"Commander"; if($("#cfgSpeak").checked && !cfg.speak) cfg.voiceBack=Date.now(); if($("#cfgSpeak").checked || cfg.speak) cfg.muteTill=0; cfg.speak=$("#cfgSpeak").checked; cfg.auto=$("#cfgAuto").checked; cfg.always=$("#cfgAlways").checked; cfg.earSign=$("#cfgEarSign").checked; earSignSet(); if($("#cfgDriveAuto").checked!==(cfg.driveAuto!==false)) runSettingsDrive($("#cfgDriveAuto").checked); cfg.readMsgs=$("#cfgReadMsgs").checked; cfg.readGroups=$("#cfgReadGroups").checked; cfg.speakerRead=$("#cfgSpeakerRead").checked; cfg.autoTasks=$("#cfgAutoTasks").checked; if(!cfg.always && passive) closeMic();
     cfg.brainToken=$("#cfgBrainKey").value.trim(); var pc=$("#cfgPair").value.trim(); if(/^off$/i.test(pc)){ cfg.stationUrl=""; cfg.stationToken=""; } else if(pc) pairStation(pc).then(function(ok){
       if(!ok){ addMsg("error",L("That pairing code is wrong, used or expired.","קוד הצימוד שגוי, כבר נוצל או שפג תוקפו.")); return; }
       vaultRefresh().then(function(){ addMsg("jervis", vaultUp ? L("Paired. My long memory is connected.","צומדתי. הזיכרון הארוך שלי מחובר.") : L("Paired, but the home computer is not answering right now.","צומדתי, אבל המחשב בבית לא עונה כרגע.")); });
