@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v339" />
+<meta name="jervis-build" content="v340" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -738,7 +738,7 @@
       <h3>מראה</h3>
       <div class="field">
         <label for="cfgCore">מראה הליבה</label>
-        <select id="cfgCore"><option value="">כדור הנקודות</option><option value="sea">ים של אור</option><option value="rings">עטרה, מעל הים</option><option value="pearl">אופל שחור, מעל הים</option><option value="bloom">מצולה, מעל הים</option><option value="free">צור, מעל הים</option><option value="few">כדור הנקודות, פחות נקודות</option><option value="orig">הליבה המקורית</option></select>
+        <select id="cfgCore"><option value="">כדור הנקודות</option><option value="sea">ים של אור</option><option value="sea0">ים של אור, הכדור הקודם</option><option value="rings">עטרה, מעל הים</option><option value="pearl">אופל שחור, מעל הים</option><option value="bloom">מצולה, מעל הים</option><option value="free">צור, מעל הים</option><option value="few">כדור הנקודות, פחות נקודות</option><option value="orig">הליבה המקורית</option></select>
       </div>
       <div id="cfgSkyBox">
         <div class="field"><label for="cfgSea">הים</label><select id="cfgSea"><option value="">מים אמיתיים</option><option value="dots">נקודות אור, כמו קודם</option></select></div>
@@ -2121,7 +2121,7 @@
   ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device, dots is the ball of points, sea is ים של אור (the ball over a sea of light, with its reflection; only there is a sky: sky 'hour' follows the real hour with sunrise, day, sunset and night, 'night' is always night; sky_weather true shows the real clouds and rain where he is, found by the phone's own location; sky_bodies false takes the moon and the sun out of the sky), fewer is the same ball with fewer points (easier on the phone) and original is what he calls הליבה המקורית. brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. drive_auto: whether driving mode goes on and off by itself when the phone connects to the car's screen (Android Auto); on from the start, false only when he asks to stop that. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","rings","pearl","bloom","free","original"], description:"Over the same sea there are four more cores in place of the ball: rings is עטרה, pearl is אופל שחור, bloom is מצולה, free is צור." }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_bodies:{ type:"boolean" }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, month_map_end:{ type:"boolean", description:"Whether the living map of the month comes up by itself once at the end of each month. False when he does not want it." }, forgotten_clients:{ type:"boolean", description:"In the morning card, open leads he has not been in touch with for a week. False when he does not want them." }, promise_evening:{ type:"boolean", description:"At 14:00, one quiet reminder of the promises from WhatsApp still open today. False when he does not want it." }, money_line:{ type:"boolean", description:"The money line in the morning, the warning before a minus and the offer of the weekly money talk. False when he does not want them." }, meet_line:{ type:"boolean", description:"Twenty minutes before a meeting, one line on who it is and what matters (open lead, a promise, a message waiting, a client he closed). False when he does not want it." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+      input_schema:{ type:"object", properties:{ core:{ type:"string", enum:["dots","fewer","sea","sea0","rings","pearl","bloom","free","original"], description:"Over the same sea there are four more cores in place of the ball: rings is עטרה, pearl is אופל שחור, bloom is מצולה, free is צור. sea0 is ים של אור with the earlier ball of points; core_light is about that ball only." }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_bodies:{ type:"boolean" }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, month_map_end:{ type:"boolean", description:"Whether the living map of the month comes up by itself once at the end of each month. False when he does not want it." }, forgotten_clients:{ type:"boolean", description:"In the morning card, open leads he has not been in touch with for a week. False when he does not want them." }, promise_evening:{ type:"boolean", description:"At 14:00, one quiet reminder of the promises from WhatsApp still open today. False when he does not want it." }, money_line:{ type:"boolean", description:"The money line in the morning, the warning before a minus and the offer of the weekly money talk. False when he does not want them." }, meet_line:{ type:"boolean", description:"Twenty minutes before a meeting, one line on who it is and what matters (open lead, a promise, a message waiting, a client he closed). False when he does not want it." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Wake him: a ring that sounds even when the phone is silent, with the wake-up screen. For every request to be woken or to set an alarm clock (תעיר אותי, שעון מעורר), however near: 'wake me in two minutes' is alarm_set with in_minutes 2, never a timer and never a reminder. It rings once. For every morning at the same hour there is morning_wake. For anything that is not waking use reminder_set. off=true cancels: with time that one, without time all of them.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), in_minutes:{ type:"number", description:"Instead of time, when he says how long from now" }, label:strProp("A short label for the alarm"), off:{ type:"boolean" } } } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -2179,7 +2179,7 @@
     if(name!=="settings_set") return null;
     var done={};
     if(inp.show){ showMe(); done.screen="brought to the front"; }
-    if(inp.core!==undefined){ if(!/^(dots|fewer|original|sea|rings|pearl|bloom|free)$/.test(inp.core)) return { error:"core is 'dots', 'fewer', 'sea', 'rings', 'pearl', 'bloom', 'free' or 'original'." }; cfg.coreDots= inp.core!=="original"; cfg.coreSea= SEA_LOOKS.test(inp.core); cfg.coreAs= cfg.coreSea && inp.core!=="sea" ? inp.core : ""; if(cfg.coreDots) cfg.coreDense= inp.core!=="fewer"; done.core=inp.core; }
+    if(inp.core!==undefined){ if(!/^(dots|fewer|original|sea0?|rings|pearl|bloom|free)$/.test(inp.core)) return { error:"core is 'dots', 'fewer', 'sea', 'sea0', 'rings', 'pearl', 'bloom', 'free' or 'original'." }; cfg.coreDots= inp.core!=="original"; cfg.coreSea= SEA_LOOKS.test(inp.core); cfg.coreAs= cfg.coreSea && !/^sea/.test(inp.core) ? inp.core : ""; if(/^sea/.test(inp.core)) cfg.coreSilk= inp.core==="sea"; if(cfg.coreDots) cfg.coreDense= inp.core!=="fewer"; done.core=inp.core; }
     if(inp.sea!==undefined){ if(!/^(water|dots)$/.test(inp.sea)) return { error:"sea is 'water' or 'dots'." }; cfg.seaDots= inp.sea==="dots"; done.sea=inp.sea; if(!cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.sky!==undefined){ if(!/^(hour|night)$/.test(inp.sky)) return { error:"sky is 'hour' or 'night'." }; cfg.skyHour= inp.sky==="hour"; done.sky=inp.sky; if(!cfg.coreSea) done.sky_note="It is seen only with the look 'sea' (ים של אור), which is off now."; }
     if(inp.core_light!==undefined){ cfg.coreLight=inp.core_light===true; done.core_light=cfg.coreLight; save(); }
@@ -8134,7 +8134,7 @@
     }, bad);
   }
   setTimeout(facePush, 30000); setInterval(facePush, 3*60000);
-  var SEA_LOOKS=/^(?:sea|rings|pearl|bloom|free)$/;
+  var SEA_LOOKS=/^(?:sea0?|rings|pearl|bloom|free)$/;
   function skyTown(){ var v=$("#cfgTown").value.trim(); if(cfg.skyWx!==true || !SEA_LOOKS.test($("#cfgCore").value)) return; if(!v){ if(skyMay() || !window.NovaNative) return; addMsg("jervis", L("I may not see where you are, so the sky stays clear. Tell me a town and I will use it.","אין לי גישה למיקום, אז השמיים יישארו בהירים. תגיד לי עיר ואשתמש בה.")); return; } if(mem.wakePlace && mem.wakePlace.name===v) return; morningPlace(v).then(function(r){ if(r.error) addMsg("jervis", L("I did not find that town.","לא מצאתי את העיר הזאת.")); }); }
   // ---- one card with the next thing (his choice, 17 December): the next meeting or reminder, real ones only. Nothing next, no card.
   // It rises from the sea when all is quiet and sinks when they talk, so the talk gets the room. On the computer the window "היום" does this.
@@ -12186,7 +12186,7 @@
         info.textContent=L("Playing.","מנגן."); var a=new Audio(URL.createObjectURL(blob)); a.play().catch(function(){ info.textContent=L("Could not play here.","לא הצלחתי לנגן כאן."); });
       }, function(err){ info.textContent=L("Failed: ","נכשל: ")+String((err && err.message) || err).slice(0,160); });
     };
-    $("#cfgCore").value=cfg.coreDots===false ? "orig" : cfg.coreSea===true ? (cfg.coreAs && SEA_LOOKS.test(cfg.coreAs) ? cfg.coreAs : "sea") : cfg.coreDense===false ? "few" : ""; $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
+    $("#cfgCore").value=cfg.coreDots===false ? "orig" : cfg.coreSea===true ? (cfg.coreAs && SEA_LOOKS.test(cfg.coreAs) ? cfg.coreAs : cfg.coreSilk===false ? "sea0" : "sea") : cfg.coreDense===false ? "few" : ""; $("#cfgWeb").checked=cfg.web; $("#cfgBudget").checked=cfg.budget;
     $("#cfgSea").value=cfg.seaDots===true ? "dots" : ""; $("#cfgSky").value=cfg.skyHour===true ? "hour" : ""; $("#cfgSkyWx").value=cfg.skyWx===true ? "on" : ""; $("#cfgSkyBodies").value=cfg.skyBodies===false ? "off" : ""; $("#cfgTown").value=(mem.wakePlace && mem.wakePlace.name)||""; $("#cfgNext").checked=cfg.nextCard!==false; var skyRows=function(){ $("#cfgSkyBox").hidden=!SEA_LOOKS.test($("#cfgCore").value); $("#cfgTownBox").hidden=$("#cfgSkyWx").value!=="on"; }; $("#cfgCore").onchange=$("#cfgSkyWx").onchange=skyRows; skyRows();
     var openN=mem.tasks.filter(function(t){ return !t.done; }).length;
     $("#memInfo").textContent=L("Atlas remembers "+mem.facts.length+" facts and "+openN+" open tasks. Kept in this browser and sent to Anthropic with each message.","אטלס זוכר "+mem.facts.length+" דברים ו-"+openN+" משימות פתוחות. נשמר בדפדפן הזה, ונשלח ל-Anthropic עם כל הודעה.");
@@ -12238,7 +12238,7 @@
     cfg.backupKey=$("#cfgBackup").value.trim();
     cfg.gKey=$("#cfgGKey").value.trim(); cfg.gVoice=$("#cfgGVoice").value||"Charon"; gDown=0;
     try{ cfg.pVoice=$("#cfgPVoice").value||""; pVoiceSet(cfg.pVoice); }catch(e){}
-    cfg.coreDots= $("#cfgCore").value!=="orig"; cfg.coreDense= $("#cfgCore").value!=="few"; cfg.coreSea= SEA_LOOKS.test($("#cfgCore").value); cfg.coreAs= cfg.coreSea && $("#cfgCore").value!=="sea" ? $("#cfgCore").value : ""; if(cfg.coreAs && window.coreSea && window.coreSea.core4try) window.coreSea.core4try(); cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
+    cfg.coreDots= $("#cfgCore").value!=="orig"; cfg.coreDense= $("#cfgCore").value!=="few"; cfg.coreSea= SEA_LOOKS.test($("#cfgCore").value); cfg.coreAs= cfg.coreSea && !/^sea/.test($("#cfgCore").value) ? $("#cfgCore").value : ""; if(/^sea/.test($("#cfgCore").value)) cfg.coreSilk= $("#cfgCore").value==="sea"; if(cfg.coreAs && window.coreSea && window.coreSea.core4try) window.coreSea.core4try(); cfg.web=$("#cfgWeb").checked; cfg.budget=$("#cfgBudget").checked;
     cfg.seaDots=$("#cfgSea").value==="dots"; cfg.skyHour=$("#cfgSky").value==="hour"; cfg.skyWx=$("#cfgSkyWx").value==="on"; cfg.skyBodies=$("#cfgSkyBodies").value!=="off"; cfg.nextCard=$("#cfgNext").checked; skyTown(); nextLook();
     save(); renderHud(); applyLang(); renderChips(); elWarned=false;
     muteBtn.innerHTML=cfg.speak ? MUTE_ON : MUTE_OFF; muteBtn.classList.toggle("on",cfg.speak);
@@ -12855,6 +12855,108 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
  
  o=vec4(turnd(c),1);}`;
       var SILKW=SILK.replace(COMMON,function(){ return COMMON+WAVE; }).replace("uniform float uN,uMode,uMir,uPx;","uniform float uN,uMode,uMir,uPx,uOld;").replace(/ if\(uMir>\.5\)\{float hy=uHz;[^\n]*/,function(){ return ` if(uMir>.5){float hy=uHz;o.y=2.*hy-o.y;o.y=hy+(o.y-hy)*.8;if(uOld>.5)o.x+=sin(o.y*38.+T*2.)*.018*(.25+1.2*uE+3.*uV);else{float wz=min(.966/max(hy-o.y,.03),24.);vec3 sl=slope(vec2(o.x*wz*.667,wz),5,.02*wz);o.x+=sl.x*.40;o.y+=sl.y*.30;al*=clamp(.55+sl.y*3.5,.04,1.9)*1.25;}al*=mix(.16,.34,uI)*(1.-.5*uS-.4*uL);}`; });
+      // ---- the woven core (the same ball, drawn anew): one small pass on the card works out where every thread is and lets it move
+      // with weight; the threads are whole fibres and not dots, there is a living light inside, and the sea mirrors the ball itself.
+      var NZ=`uniform highp sampler3D nz;vec4 nt(vec3 x){return textureLod(nz,x*.0625,0.);}
+const mat3 TN=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6);
+vec3 rich(vec3 c,float s){float m=max(max(c.r,c.g),c.b),n=min(min(c.r,c.g),c.b);return max(m-(m-c)*clamp(s*m/max(m-n,.02),1.,4.),0.);}
+`;
+      var VOL=COMMON.replace("vec3 hh(vec3 p){","vec3 hh(vec3 p){p=mod(p,16.);")+`uniform float uLay;out vec4 o;void main(){o=nd(vec3(gl_FragCoord.xy,uLay+.5)*.25);}`;
+      var WEAVE=COMMON+NZ+`uniform highp sampler2D tX,tV;uniform float uM,uNf,uNd,uDt,uRst,uKick;uniform vec4 uFv;
+layout(location=0) out vec4 oX;layout(location=1) out vec4 oV;layout(location=2) out vec4 oC;
+void main(){setW(0.);ivec2 g=ivec2(gl_FragCoord.xy);float f=float(g.y),j=float(g.x),T=uT;bool dust=f>=uNf;
+ float id=dust?(f-uNf)*uM+j+7.:f,r1=h11(id*.371+1.),r2=h11(id*.173+9.),r3=h11(id*.617+4.);vec3 d;
+ if(dust){float y=1.-2.*(id-6.5)/uNd,q=sqrt(max(1.-y*y,0.)),a=id*2.399963229728653;d=vec3(cos(a)*q,y,sin(a)*q);}
+ else{float y=1.-2.*(f+.5)/uNf,q=sqrt(1.-y*y),a=f*2.399963229728653;vec3 ax=vec3(cos(a)*q,y,sin(a)*q),u=normalize(cross(ax,abs(ax.y)<.8?vec3(0,1,0):vec3(1,0,0))),w=cross(ax,u);
+  float c=(r3-.5)*1.3,th=6.2831853*j/uM;d=ax*c+sqrt(1.-c*c)*(u*cos(th)+w*sin(th));}
+ float t=uFl,pull=dust?mix(.25,1.,smoothstep(0.,.45,r1)):mix(.40,.94,r1)*(1.-.42*uK);vec3 p=d;
+ vec4 n=nt(TN*p*1.35+vec3(0,t,t*.7)+3.);vec3 k=n.yzw*TN*1.35;k-=p*dot(k,p);
+ p=normalize(p-k*n.x/(dot(k,k)+.16)*pull+cross(p,k)*(.10+.07*sin(T*.21)));
+ n=nt(TN*p.yzx*(2.5+uK*.8)+vec3(t*1.6,7.,-t));k=(n.yzw*TN).zxy*2.5;k-=p*dot(k,p);
+ p=normalize(p-k*n.x/(dot(k,k)+.22)*pull*.85+cross(p,k)*.028);
+ n=nt(TN*p.zxy*5.2+vec3(-t*2.,2.,t*1.5));k=(n.yzw*TN).yzx*5.2;k-=p*dot(k,p);
+ p=normalize(p-k*n.x/(dot(k,k)+.9)*pull*(dust?.72:.60));
+ float thread=smoothstep(.16,0.,abs(n.x))*pull,big=nt(p*1.1+vec3(T*.16,0,T*.1)).x,al=1.;
+ // in thought the threads are wound around him in bands; the ball under them stays whole
+ float tw=uK*1.1*sin(p.y*2.6+T*.9);vec3 ps=p;ps.xz=rot(tw)*ps.xz;
+ float rad=1.+mix(big,nt(ps*1.1+vec3(T*.16,0,T*.1)).x,uK)*mix(.17-.06*uK,.03,max(uL,uI*.5))+uS*uLo*(.14+.62*max(0.,nt(p*1.8+vec3(0,T*.7,5)).x))-uL*.10;
+ rad+=uK*.062*sin(atan(ps.z,ps.x)*2.+p.y*5.-T*5.)*(1.-p.y*p.y)+.035*uE*sin(p.y*7.-T*2.2);
+ if(dust){if(r2>.70){float q=(r2-.70)/.30;rad*=.45+.5*q;al=.8;}
+  if(r3>.86){float q=fract(T*.42+r1);rad*=1.04+uI*pow(r1,3.)*.4+uL*(1.-q)*1.1+uS*q*(.5+.9*uLo);al=mix(.5,sin(q*3.14),1.-uI);
+   if(uK>.02){float an=r2*6.283+q*9.+T*1.5;p=mix(p,vec3(cos(an),0.,sin(an))*(.25+1.25*h11(id+5.))*(1.-.45*q)+vec3(0,-1.75+q*1.75,0),uK);rad=mix(rad,1.,uK);}}
+  rad=uB<0.?rad*(1.+uB*.42):r1>.70?mix(rad,1.06+.62*uB+.05*r2,smoothstep(0.,.25,uB)):rad*(1.+uB*.13);}
+ else{float deep=smoothstep(.50,1.,r2);rad*=mix(.985+.03*r3,mix(.42,.90,clamp(.5+1.3*nt(p*.8+vec3(r3*9.,T*.04,2.)).x,0.,1.)),deep);al=mix(1.,.8,deep);rad*=1.+uB*(uB<0.?.42:.10+.28*r3);}
+ vec3 col=pal(p.y*.36+big*.5+.14*sin(p.x*2.+T*.1)+.42+T*.008);
+ if(uGa>.001){rad=mix(rad,(r3>.93?.90:.96)+.05*r2-.25*smoothstep(.5,1.,r2),uGa*.82);al=mix(al,1.,uGa*.6);col*=1.+.55*uGa;}
+ p.xz=rot(uSp+uLook.x+tw)*p.xz;p.yz=rot(.28+uLook.y)*p.yz;
+ {float lu=dot(col,vec3(.3,.45,.25));col=rich(max(mix(vec3(lu),col,1.4-.22*uDay),0.),.70+.08*uS);}vec3 gc=grade(col);gc=mix(gc,col*(1.+.6*uS),uDay*.6*(1.-.8*uK));gc*=mix(vec3(1),vec3(.62-.27*uDay,1.04,1.20),uK);
+ vec3 q=p*rad;
+ // weight: every thread is held by its own soft spring, so a finger, a syllable or a change of state moves it and it flows back
+ vec4 X=texelFetch(tX,g,0),V=texelFetch(tV,g,0);vec3 x=X.xyz,v=V.xyz;float lo=V.w;
+ if(uRst>.5||distance(x,q)>1.7){x=q;v=vec3(0);lo=0.;}
+ float fz=3.2/max(3.2-x.z,.5);vec2 o=x.xy*fz*uC.z+uC.xy,dd=o-uFg.xy;
+ float near=exp(-dot(dd,dd)/(uC.z*uC.z*.17))*uFg.z*(.25+.75*smoothstep(-.5,.7,x.z));
+ lo=max(lo*exp(-uDt*.75),near);
+ v.xy+=(uFv.xy/uC.z-v.xy)*near*(1.-exp(-uDt*14.));v+=normalize(x+1e-4)*uKick*(.25+1.5*max(0.,nt(x*1.6+vec3(0,T*.9,r1*3.)).x))*uS;
+ float w=mix(mix(10.,22.,r1),mix(2.2,3.6,r3),pow(lo,.35)),z=mix(.55,.72,lo),wd=w*sqrt(1.-z*z),e=exp(-z*w*uDt),cs=cos(wd*uDt),sn=sin(wd*uDt);vec3 a=x-q;
+ x=q+e*(a*cs+(v+z*w*a)/wd*sn);v=e*(v*cs-(w*w*a+z*w*v)/wd*sn);
+ oX=vec4(x,thread);oV=vec4(v,lo);oC=vec4(gc*(1.+.8*uDay),al);}`;
+      var SCR=`vec2 scr(vec3 p){float f=3.2/max(3.2-p.z,.5);vec2 o=p.xy*f*uC.z+uC.xy;return (o/(uRes/min(uRes.x,uRes.y))*.5+.5)*uRes;}
+`;
+      var LUM=`float lumi(vec3 p,float z,float a,float r1,float r3,float e){float T=uT,ln=length(p.xy),wave=uL*1.9*pow(.5+.5*sin(ln*8.+T*6.),6.)+uS*uV*1.8*pow(.5+.5*sin(ln*7.-T*7.),5.);
+ return a*e*((.14+1.5*z*z)*1.12+wave*1.1)*(1.+.7*uE+.7*max(uB,0.)+1.05*max(-uB,0.)+.45*front)*mix(1.,.52+.10*sin(T*.9),uI);}
+`;
+      var RIB=COMMON+SCR+LUM+`uniform highp sampler2D tX;uniform highp sampler2D tC;uniform float uM,uSb,uPx,uG;uniform vec4 uBv;out vec3 vC;out vec2 vA;
+void main(){setW(0.);int M=int(uM),S=int(uSb),k=gl_VertexID>>1,j=(k/S)%M,f=gl_InstanceID;float t=float(k%S)/uSb,s=1.-t,sd=float(gl_VertexID&1)*2.-1.,ff=float(f),T=uT;
+ vec4 A=texelFetch(tX,ivec2((j+M-1)%M,f),0),B=texelFetch(tX,ivec2(j,f),0),D=texelFetch(tX,ivec2((j+1)%M,f),0),E=texelFetch(tX,ivec2((j+2)%M,f),0),C=mix(texelFetch(tC,ivec2(j,f),0),texelFetch(tC,ivec2((j+1)%M,f),0),t);
+ // a soft curve through the knots that keeps the roundness of the ball also where a thread is stretched thin
+ float lb=length(B.xyz),ld=length(D.xyz),rr=mix(lb,ld,t);vec3 a=normalize(A.xyz),b=B.xyz/lb,d=D.xyz/ld,e=normalize(E.xyz);
+ vec3 q=normalize(a*s*s*s+b*(3.*t*t*t-6.*t*t+4.)+d*(-3.*t*t*t+3.*t*t+3.*t+1.)+e*t*t*t)*rr,g=(-a*s*s+b*(3.*t*t-4.*t)+d*(-3.*t*t+2.*t+1.)+e*t*t)*.5*rr;
+ vec2 o=scr(q),u=scr(q+g*.2)-o;float L=length(u);u=L>1e-3?u/L:vec2(1,0);
+ float r1=h11(ff*.371+1.),r2=h11(ff*.173+9.),r3=h11(ff*.617+4.),z=clamp(q.z*.5+.5,0.,1.6),th=mix(B.w,D.w,t);
+ float den=clamp(6.2832/uM/max(length(g),.002),.08,2.6);
+ // a spark of light travels along the thread, slow at rest and quick in thought
+ float w=fract((float(j)+t)/uM*(1.+floor(r2*2.99))+(r1>.5?1.:-1.)*T*(.035+.05*r3)*(1.+2.6*uK+1.2*uS)+r3*7.),run=(exp(-w*22.)+exp(-(1.-w)*160.))*step(.35,r3);
+ float al=lumi(q,z,C.a,r1,r3,.10+.62*th*th)*(.30+.70*min(den,1.6))+run*(.35+.9*uK+.7*uS*uV+.5*uL)*(.10+z*z)*C.a;
+ float hw=(.62+.62*z+.35*th+.55*run)*uPx,bl=max(0.,abs(q.z-.55)-.35)*1.5*uPx,ww=hw+bl,px=max(ww,.75);al*=hw/ww*min(1.,ww/px)*uG;
+ o+=vec2(-u.y,u.x)*sd*(px*1.9);gl_Position=vec4((o-uBv.xy)/uBv.zw*2.-1.,0,1);vC=C.rgb*al;vA=vec2(sd*1.9,0.);}`;
+      var RIBF=`#version 300 es
+precision highp float;in vec3 vC;in vec2 vA;out vec4 o;void main(){o=vec4(vC*exp(-vA.x*vA.x*1.55),0.);}`;
+      var DUST=COMMON+LUM+`uniform highp sampler2D tX;uniform highp sampler2D tC;uniform float uM,uNf,uPx,uG;out vec4 vC;
+void main(){setW(0.);int M=int(uM);ivec2 g=ivec2(gl_VertexID%M,int(uNf)+gl_VertexID/M);vec4 B=texelFetch(tX,g,0),C=texelFetch(tC,g,0);float id=float(gl_VertexID)+7.,r1=h11(id*.371+1.),r3=h11(id*.617+4.),T=uT;
+ float z=clamp(B.z*.5+.5,0.,1.6),coc=abs(B.z-.72)*1.2,sz=(1.05+1.25*z+.8*B.w)*uPx,bl=coc*1.5*uPx*step(.82,r1),tot=sz+bl;
+ float al=lumi(B.xyz,z,C.a,r1,r3,.24+.5*B.w)*(1.+3.2*pow(max(0.,sin(T*(.7+1.3*r3)+r1*40.)),40.))*pow(sz/tot,1.6)*uG;
+ float f=3.2/max(3.2-B.z,.5);vec2 o=B.xy*f*uC.z+uC.xy;float px=max(tot,1.4);al*=min(1.,tot*tot/(px*px));gl_PointSize=px;gl_Position=vec4(o/(uRes/min(uRes.x,uRes.y)),0,1);vC=vec4(C.rgb*al,1.);}`;
+      // the light inside: a slow coloured mist in the depth of the ball. His voice is born in the middle and runs outward, on into the sea
+      var HEART=COMMON+NZ+`uniform vec4 uBv;uniform vec2 uHs;out vec4 o;
+void main(){setW(0.);vec2 px=uBv.xy+gl_FragCoord.xy/uHs*uBv.zw,q=(px/uRes*2.-1.)*uRes/min(uRes.x,uRes.y),c=(q-uC.xy)/uC.z/1.04/(1.+.10*max(uB,0.));float r2=dot(c,c),T=uT;if(r2>1.){o=vec4(0);return;}
+ float z1=sqrt(1.-r2),dz=2.*z1/14.,ji=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),tr=1.;vec3 s=vec3(0);
+ float sw=uSp*.55+uLook.x;mat2 A=rot(-(.28+uLook.y));
+ for(int i=0;i<14;i++){float z=z1-(float(i)+ji)*dz;vec3 P=vec3(c,z);float r=length(P);P.yz=A*P.yz;P.xz=rot(-(sw+(1.-r)*(1.2*uK+.5)*sin(T*.11+1.)))*P.xz;
+  float a=nt(P*1.25+vec3(0,uFl,uFl*.7)+3.).x,b=nt(P*2.5+vec3(a*2.2,-uFl*2.2,T*.06)).x,e=nt(P*5.2+vec3(-T*.05,b*2.1,uFl*3.)).x;
+  float fil=pow(clamp(1.-abs(b*2.4+e*.9),0.,1.),5.),mist=smoothstep(-.05,.6,a*.7+b*.45+e*.25+.26-r*.50),dn=(mist*.30+fil*1.55*smoothstep(1.,.35,r))*smoothstep(1.,.78,r)*(1.+.6*uGa);
+  float vo=uS*vh(r*5.),em=(.20*uI+.30*uL+.42*uK+.13*uS+.55*vo+.5*max(-uB,0.)+.9*max(uB,0.)*exp(-r*2.)+.7*uGa)*mix(.22,1.5,exp(-r*r*3.2));
+  s+=tr*rich(pal(P.y*.36+a*(.62+.45*uS)+.14*sin(P.x*2.+T*.1)+.42+T*.008+b*(.16+.25*uS)),.74)*dn*em*dz;tr*=exp(-dn*dz*1.7);}
+ vec3 k=s;float lu=dot(k,vec3(.3,.45,.25));k=max(mix(vec3(lu),k,1.04),0.);vec3 h=grade(k);h=mix(h,k*(1.+.6*uS),uDay*.6*(1.-.8*uK));h*=mix(vec3(1),vec3(.70-.30*uDay,1.,1.15),uK);
+ o=vec4(h,(1.-tr)*.92);}`;
+      var HPUT=`#version 300 es
+precision highp float;uniform sampler2D s;in vec2 uv;out vec4 o;void main(){o=texture(s,uv);}`;
+      var FIN=`#version 300 es
+precision highp float;uniform sampler2D s;uniform float uSat,uLim,uAu;in vec2 uv;out vec4 o;void main(){vec4 c=texture(s,uv);float l=dot(c.rgb,vec3(.30,.50,.20));vec3 x=max(mix(vec3(l),c.rgb,uSat),0.);x=mix(x,l*mix(vec3(2.35,.98,.17),vec3(2.15,1.33,.50),smoothstep(.4,3.,l)),uAu*.72);float m=max(max(x.r,x.g),max(x.b,1e-4));vec2 k=smoothstep(vec2(0),vec2(.05),uv)*smoothstep(vec2(0),vec2(.05),1.-uv);o=vec4(x*uLim*(1.-exp(-m/uLim))/m,c.a)*k.x*k.y;}`;
+      var BPUT=`#version 300 es
+precision highp float;uniform sampler2D s;uniform vec4 uBv;uniform float uK0,uDk;out vec4 o;void main(){vec4 c=texelFetch(s,ivec2(gl_FragCoord.xy-uBv.xy),0);o=vec4(c.rgb,c.a*uDk)*uK0;}`;
+      // the sea with the ball itself in it. Each wave is a small mirror: the light that comes back from it is followed to the ball,
+      // and what it meets there, the very threads of this moment, is what is seen in the water.
+      var SURF2=SURF.replace("uniform sampler2D sk;",`uniform sampler2D sk,bl;uniform float uNk,uLm,uBs;
+vec3 bal(vec2 e,float l){vec2 u=.5+e*uBs,k=smoothstep(vec2(0),vec2(.06),u)*smoothstep(vec2(0),vec2(.06),1.-u);return textureLod(bl,u,l).rgb*k.x*k.y;}
+`)
+       .replace("lamp*=mix(.25,1.,uBall);","lamp*=mix(.25,1.,uBall);vec2 e=(R*tb-L).xy/vec2(Rd,uC.z*4.952)+vec2(0.,.48/uC.z);{vec3 av=bal(vec2(clamp(q.x-uC.x,-1.,1.)*.75,-.15),uLm-2.3);float la=max(max(av.r,av.g),max(av.b,1e-3));lamp=mix(lamp,av/la*min(la*2.6,1.15),uNk);}")
+       .replace("c+=lamp*body*pw*(.10+1.35*F)*1.25;",`c+=lamp*body*pw*(.10+1.35*F)*1.25*mix(1.,.62-.16*uS,uNk);
+ {float lz=log(max(z,.2)),xs=q.x/(.07-dy),rp=.6*sin(lz*21.+2.4*sin(xs*2.1+uT*.4)-uT*1.5)+.4*sin(lz*37.+1.9*sin(xs*3.7-uT*.3+2.)+uT*2.1);vec3 mi=vec3(0);float fo=max(length(dFdx(e)),length(dFdy(e)))*uBs*exp2(uLm),lo=max(log2(max(fo,1e-3))+.35,.7+.20*min(z,9.)),sp=.05+.010*min(z,6.);
+ for(int i=0;i<5;i++){float k=float(i)-2.;mi+=exp(-k*k*.28)*bal(e+vec2(k*sl.x*.10+rp*.03,k*sp+rp*.12),lo);}mi*=1.+.55*rp;
+ float ml=dot(mi,vec3(.30,.50,.20));mi=mix(vec3(ml),mi,.86);c+=uNk*uBall*mi*.36*(.12+1.45*min(F,.48-.18*uS))*mix(1.,.72,uDay)*mix(1.,.30,smoothstep(.55,1.45,-dy))*smoothstep(-.02,.17,-dy)*(1.+.35*uK);}`);
+      var SEAW2=SEAW.replace("uniform vec3 uDp[3];","uniform vec3 uDp[3];uniform highp sampler2D bl;uniform float uNk,uLm;")
+       .replace("vC=vec4(turnd(grade(c)*al*1.9),1);",`vec3 av=textureLod(bl,vec2(.5+.17*clamp((o.x-uC.x)/uC.z,-1.2,1.2),.44),uLm-2.3).rgb;av/=max(max(av.r,av.g),max(av.b,.05));vC=vec4(turnd(mix(grade(c),av*1.5,uNk*.78))*al*(1.9-.55*uS*uNk),1);`);
       var surf=null, wetOff=false;
       function wet(){ return cfg.seaDots!==true && !wetOff && !skyOff; }
       function wetMake(){ if(G.surf) return true; try{ var a=prog(QUAD,SURF), b=prog(QUAD,WATERW), c=prog(SEAW,DOT), d=prog(SILKW,DOT); G.surf=a; G.waterw=b; G.seaw=c; G.silkw=d; dbg("core-sea","water on"); return true; }catch(e){ wetOff=true; try{ dbg("core-sea","no water "+String(e && e.message||e).slice(0,160)); }catch(x){} return false; } }
@@ -12956,7 +13058,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       function levels(){ return lite() ? [[.8,76000],[.66,42000],[.52,22000]] : [[.9,150000],[.75,84000],[.6,42000]]; }
       function cl(x){ return Math.max(0,Math.min(1,x)); } function sm(x){ x=cl(x); return x*x*(3-2*x); }
       function bv(){ return burst<.26 ? -Math.sin(burst/.26*Math.PI*.5) : burst<.36 ? -1+(burst-.26)*19 : .9*Math.exp(-(burst-.36)*2.3); }
-      function quit(why){ off=why; G=null; tex=[]; air=surf=null; SK=null; document.body.classList.remove("skyday"); W=H=0; show(false); try{ dbg("core-sea","off "+why); }catch(e){} }
+      function quit(why){ off=why; G=null; tex=[]; air=surf=null; SK=null; nwLost(); document.body.classList.remove("skyday"); W=H=0; show(false); try{ dbg("core-sea","off "+why); }catch(e){} }
       function prog(v, f){
         var p=gl.createProgram(); [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(function(q){ var h=gl.createShader(q[0]); gl.shaderSource(h,q[1]); gl.compileShader(h); if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)) throw new Error("shader "+gl.getShaderInfoLog(h)); gl.attachShader(p,h); });
         gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error("link"); var u={}, i, n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS); for(i=0;i<n;i++){ var k=gl.getActiveUniform(p,i).name.replace("[0]",""); u[k]=gl.getUniformLocation(p,k); } return { p:p, u:u };
@@ -13026,17 +13128,84 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
         gl.uniform3f(u.uPic,on1 ? pcs.m : 0,pcs.mix,Math.min(.6,lift)); [["uPp",7,"a","p"],["uPc",8,"a","c"],["uPq",9,"b","p"],["uPd",10,"b","c"]].forEach(function(q){ gl.uniform1i(u[q[0]],q[1]); if(on1){ gl.activeTexture(gl.TEXTURE0+q[1]); gl.bindTexture(gl.TEXTURE_2D,(pcs[q[2]] || pcs.a)[q[3]]); } }); gl.activeTexture(gl.TEXTURE0);
       }
       var turned=null;
+      // 22.12: the ball of ים של אור is woven from whole threads now, with light living inside it, and the sea mirrors the ball itself. Same shape, motion and colours.
+      // cfg.coreSilk=false: the earlier ball of points. That one also stands in while the new programs are made, on a card that cannot, and when it is too slow.
+      var nw={ off:"", job:null, in:0, vol:null, st:null, ball:null, raw:null, hrt:null, M:192, S:2, F:0, D:0, rst:1, dt:0, kick:0, v0:0, hg:0, hv:0, fv:[0,0], f0:null, r0:.5, bv:[0,0,1,1], see:0 };
+      function nwLost(){ nw.vol=nw.st=nw.ball=nw.raw=nw.hrt=nw.job=null; nw.rst=1; nw.in=0; }
+      function nwTex(w, h, f, lin, lv){ var x=gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D,x); gl.texStorage2D(gl.TEXTURE_2D,lv||1,f,w,h); [[gl.TEXTURE_MIN_FILTER,lv ? gl.LINEAR_MIPMAP_LINEAR : lin ? gl.LINEAR : gl.NEAREST],[gl.TEXTURE_MAG_FILTER,lin ? gl.LINEAR : gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(function(q){ gl.texParameteri(gl.TEXTURE_2D,q[0],q[1]); }); gl.activeTexture(gl.TEXTURE0); return x; }
+      function nwFbo(list){ var f=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,f); list.forEach(function(t, i){ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,t,0); }); gl.drawBuffers(list.map(function(t, i){ return gl.COLOR_ATTACHMENT0+i; })); if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw new Error("no float target"); return f; }
+      function nwUnit(n, t, kind){ gl.activeTexture(gl.TEXTURE0+n); gl.bindTexture(kind||gl.TEXTURE_2D,t); gl.activeTexture(gl.TEXTURE0); }
+      // made once, and never in his way: the card builds the new programs beside the running picture, today's ball stays until they are all ready
+      function nwProg(v, f){ var p=gl.createProgram(); [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(function(s){ var x=gl.createShader(s[0]); gl.shaderSource(x,s[1]); gl.compileShader(x); gl.attachShader(p,x); gl.deleteShader(x); }); gl.linkProgram(p); return p; }
+      function nwReady(){
+        var L=[["vol",QUAD,VOL],["weave",QUAD,WEAVE],["rib",RIB,RIBF],["dust",DUST,DOT],["heart",QUAD,HEART],["hput",QUAD,HPUT],["bput",QUAD,BPUT],["fin",QUAD,FIN],["surf2",QUAD,SURF2],["seaw2",SEAW2,DOT]], x=gl.getExtension("KHR_parallel_shader_compile"), i, k, n, w;
+        if(!nw.job){ nw.job={ p:[], t:performance.now() }; if(x) L.forEach(function(q){ nw.job.p.push(nwProg(q[1],q[2])); }); return false; }
+        if(!x && nw.job.p.length<L.length){ w=L[nw.job.p.length]; nw.job.p.push(nwProg(w[1],w[2])); return false; }        // no help from the card: one program a picture
+        if(x) for(i=0;i<L.length;i++) if(!gl.getProgramParameter(nw.job.p[i],x.COMPLETION_STATUS_KHR)) return false;
+        L.forEach(function(q, m){ var p=nw.job.p[m], u={}; if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(q[0]+" "+String(gl.getProgramInfoLog(p)||"").slice(0,120)); n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS); for(k=0;k<n;k++){ w=gl.getActiveUniform(p,k).name.replace("[0]",""); u[w]=gl.getUniformLocation(p,w); } G[q[0]]={ p:p, u:u }; });
+        try{ dbg("core-sea","silk ready ms="+Math.round(performance.now()-nw.job.t)); }catch(e){} nw.job=null; return true;
+      }
+      // one small block of smooth noise that all of them read instead of working it out again for every point
+      function nwNoise(){
+        var i, v=G.vol, f=gl.createFramebuffer(), t=gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_3D,t); gl.texStorage3D(gl.TEXTURE_3D,1,gl.RGBA16F,64,64,64); [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT],[gl.TEXTURE_WRAP_R,gl.REPEAT]].forEach(function(q){ gl.texParameteri(gl.TEXTURE_3D,q[0],q[1]); }); gl.activeTexture(gl.TEXTURE0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER,f); gl.viewport(0,0,64,64); gl.useProgram(v.p); for(i=0;i<64;i++){ gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,t,0,i); gl.uniform1f(v.u.uLay,i); gl.drawArrays(gl.TRIANGLES,0,3); } gl.deleteFramebuffer(f); nw.vol=t;
+      }
+      function nwMake(){
+        if(nw.off || cfg.coreSilk===false || !HDR) return false;
+        try{
+          if(!nw.vol){ if(!nwReady()) return false; nwNoise(); }
+          var pr=nw.r0*Math.min(W,H)/2, F=Math.max(48,Math.round(Math.min(lite() ? 176 : 300,Math.max(120,pr*.95))*[1,.6,.34][lv]/8)*8), D=Math.max(20,Math.round(Math.min(lite() ? 74 : 128,Math.max(44,pr*.40))*[1,.6,.34][lv]/4)*4);        // as many threads as the size of the ball can show
+          if(!nw.st || nw.F!==F){
+            if(nw.st) nw.st.forEach(function(s){ gl.deleteTexture(s.x); gl.deleteTexture(s.v); gl.deleteFramebuffer(s.f); }); if(nw.c) gl.deleteTexture(nw.c); nw.F=F; nw.D=D; nw.c=nwTex(nw.M,F+D,gl.RGBA16F); nw.rst=1;
+            nw.st=[0,1].map(function(){ var x=nwTex(nw.M,F+D,gl.RGBA32F), v=nwTex(nw.M,F+D,gl.RGBA16F); return { x:x, v:v, f:nwFbo([x,v,nw.c]) }; });
+          }
+          var B=Math.max(64,Math.ceil(nw.r0*Math.min(W,H)/2*3.5/2)*2);
+          if(!nw.ball || Math.abs(nw.ball.w-B)>B*.06){
+            [nw.ball,nw.raw,nw.hrt].forEach(function(x){ if(x){ gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); } }); var bt=nwTex(B,B,gl.RGBA16F,1,Math.floor(Math.log2(B))+1); nw.ball={ t:bt, f:nwFbo([bt]), w:B, h:B }; nw.raw=target(B,B); nw.hrt=target(B/2,B/2);
+          }
+          return true;
+        }catch(e){ nw.off=String(e && e.message||e).slice(0,160)||"error"; gl.activeTexture(gl.TEXTURE0); try{ dbg("core-sea","no silk "+nw.off); }catch(x){} return false; }
+      }
+      function nwStep(dt, r0){
+        nw.dt=Math.min(dt,.05); nw.r0=r0; nw.kick=Math.max(0,V-nw.v0)*2.6; nw.v0=V; if(dt>.25) nw.rst=1; nw.hv+=(196*(Math.min(0,bv())-nw.hg)-24*nw.hv)*nw.dt; nw.hg+=nw.hv*nw.dt;
+        var f=nw.f0; if(dt>0){ var k=1-Math.exp(-dt*22), ok=f && f[2]>.05 && fg[2]>.05; nw.fv[0]+=((ok ? Math.max(-9,Math.min(9,(fg[0]-f[0])/dt)) : 0)-nw.fv[0])*k; nw.fv[1]+=((ok ? Math.max(-9,Math.min(9,(fg[1]-f[1])/dt)) : 0)-nw.fv[1])*k; nw.f0=fg.slice(); }
+      }
+      function nwPx(){ return Math.max(.72,Math.min(1.7,nw.r0*Math.min(W,H)/344)); }        // how thick a thread is, by the size of the ball on this screen
+      function nwGlass(){ return .55; }
+      function nwHug(u, k){ gl.uniform3f(u.uC,cx.x,cx.y,cx.z*(1-.28*ga)*(1+.42*Math.max(-1,Math.min(0,nw.hg))*k)); }        // the light around him draws in with him before he speaks
+      // the weave and the picture of the ball. Returns how much of it is seen: none while a picture is made of the points, or under another core.
+      function nwFrame(){
+        var see=ball>0 ? (1-sm(pcs.m/.35))*(1-asShown()) : 0; if(see<.01 || !nwMake()){ nw.rst=1; return nw.see=0; } nw.in=Math.min(1,nw.in+nw.dt*1.6); see*=sm(nw.in);
+        var u, a=nw.st[0], b=nw.st[1], B=nw.ball.w, M=nw.M, R=nw.F+nw.D, kz=cx.z, ky=cx.y, m=Math.min(W,H)/2; cx.z*=.3+.7*ball; cx.y-=(1-ball)*(cx.y-hz+cx.z*1.3);
+        nw.bv=[Math.round(W/2+cx.x*m-B/2),Math.round(H/2+cx.y*m-B/2),B,B]; gl.disable(gl.BLEND); nwUnit(3,nw.vol,gl.TEXTURE_3D);
+        // where every thread is now
+        gl.bindFramebuffer(gl.FRAMEBUFFER,b.f); gl.viewport(0,0,M,R); u=common(G.weave); nwUnit(4,a.x); nwUnit(5,a.v); gl.uniform1i(u.nz,3); gl.uniform1i(u.tX,4); gl.uniform1i(u.tV,5); gl.uniform1f(u.uM,M); gl.uniform1f(u.uNf,nw.F); gl.uniform1f(u.uNd,nw.D*M); gl.uniform1f(u.uDt,nw.dt); gl.uniform1f(u.uRst,nw.rst); gl.uniform1f(u.uKick,nw.kick); gl.uniform4f(u.uFv,nw.fv[0],nw.fv[1],0,0); gl.drawArrays(gl.TRIANGLES,0,3); nw.st=[b,a]; nw.rst=0;
+        // the light inside, at half size
+        into(nw.hrt); u=common(G.heart); nwHug(u,1); gl.uniform1i(u.nz,3); gl.uniform4fv(u.uBv,nw.bv); gl.uniform2f(u.uHs,nw.hrt.w,nw.hrt.h); gl.drawArrays(gl.TRIANGLES,0,3);
+        // the ball: the light, and the threads over it
+        into(nw.raw); gl.useProgram(G.hput.p); bind(nw.hrt,0); gl.uniform1i(G.hput.u.s,0); gl.drawArrays(gl.TRIANGLES,0,3);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); u=common(G.rib); nwUnit(4,b.x); nwUnit(5,nw.c); gl.uniform1i(u.tX,4); gl.uniform1i(u.tC,5); gl.uniform1f(u.uM,M); gl.uniform1f(u.uSb,nw.S); gl.uniform4fv(u.uBv,nw.bv); gl.uniform1f(u.uPx,nwPx()); gl.uniform1f(u.uG,Math.sqrt(176/nw.F)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,(M*nw.S+1)*2,nw.F); gl.disable(gl.BLEND);
+        // the finish, and smaller copies of it for the sea
+        into(nw.ball); u=G.fin.u; gl.useProgram(G.fin.p); bind(nw.raw,0); gl.uniform1i(u.s,0); gl.uniform1f(u.uSat,(1.32+.10*A[3])*(1-.12*(SK ? SK.day : 0))); gl.uniform1f(u.uAu,A[1]); gl.uniform1f(u.uLim,1.55); gl.drawArrays(gl.TRIANGLES,0,3);
+        gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D,nw.ball.t); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0);
+        cx.z=kz; cx.y=ky; return nw.see=see;
+      }
+      function nwSea(u, k){ gl.uniform1i(u.bl,6); gl.uniform1f(u.uBs,cx.z*Math.min(W,H)/2/nw.ball.w); gl.uniform1f(u.uNk,k); gl.uniform1f(u.uLm,Math.log2(nw.ball.w)); }
+      function nwPut(k){
+        var u=G.bput.u, v=nw.bv; gl.useProgram(G.bput.p); gl.uniform1i(u.s,6); gl.uniform4fv(u.uBv,v); gl.uniform1f(u.uK0,k); gl.uniform1f(u.uDk,.8); gl.enable(gl.SCISSOR_TEST); gl.scissor(v[0],v[1],v[2],v[3]); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES,0,3); gl.disable(gl.SCISSOR_TEST);
+        gl.blendFunc(gl.ONE,gl.ONE); u=common(G.dust); nwUnit(4,nw.st[0].x); nwUnit(5,nw.c); gl.uniform1i(u.tX,4); gl.uniform1i(u.tC,5); gl.uniform1f(u.uM,nw.M); gl.uniform1f(u.uNf,nw.F); gl.uniform1f(u.uPx,.95*nwPx()); gl.uniform1f(u.uG,k); gl.drawArrays(gl.POINTS,0,nw.D*nw.M);
+      }
       function paint(){
         var n=levels()[lv][1], N=Math.round(n*.5*(cfg.coreLight!==false ? 1.6 : 1)), S2=Math.round(n*.8), px=Math.min(W,H)/760, u, i; function tri(){ gl.drawArrays(gl.TRIANGLES,0,3); }
         gl.disable(gl.BLEND);
-        var WT=!!(SK && wet() && skyMake() && wetMake());
-        if(SK && skyMake()){ if(!air){ var ak=Math.min(.5,Math.sqrt(420000/(W*H))); air=target(Math.max(2,Math.round(W*ak)),Math.max(2,Math.round(H*ak))); } into(air); u=common(G.air); skyPut(u); tri(); if(WT){
+        var WT=!!(SK && wet() && skyMake() && wetMake()), NK=WT ? nwFrame() : 0;
+        if(SK && skyMake()){ if(!air){ var ak=Math.min(.5,Math.sqrt(420000/(W*H))); air=target(Math.max(2,Math.round(W*ak)),Math.max(2,Math.round(H*ak))); } into(air); u=common(G.air); skyPut(u); if(NK>0) nwHug(u,NK); tri(); if(WT){
             if(!surf){ var sk0=Math.min(1,Math.sqrt((lite() ? 900000 : 1500000)*[1,.6,.35][lv]/(W*H))); surf=target(Math.max(2,Math.round(W*sk0)),Math.max(2,Math.round(H*sk0))); }
-            into(surf); u=common(G.surf); skyPut(u); gl.uniform1f(u.uOld,0); bind(air,0); gl.uniform1i(u.sk,0); tri(); into(tex[0]); u=common(G.waterw); skyPut(u); gl.uniform1f(u.uOld,0); bind(air,0); bind(surf,1); gl.uniform1i(u.sk,0); gl.uniform1i(u.sf,1); tri();
+            into(surf); u=common(NK>0 ? G.surf2 : G.surf); skyPut(u); gl.uniform1f(u.uOld,0); bind(air,0); gl.uniform1i(u.sk,0); if(NK>0) nwSea(u,NK); tri(); into(tex[0]); u=common(G.waterw); skyPut(u); if(NK>0) gl.uniform1f(u.uAs,Math.max(asShown(),NK*nwGlass())); if(NK>0) nwHug(u,NK); gl.uniform1f(u.uOld,0); bind(air,0); bind(surf,1); gl.uniform1i(u.sk,0); gl.uniform1i(u.sf,1); tri();
           } else { into(tex[0]); u=common(G.water); skyPut(u); bind(air,0); gl.uniform1i(u.sk,0); tri(); } }
         else { into(tex[0]); u=common(G.sky); gl.uniform1f(u.uMode,2); tri(); } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
-        if(WT) S2=Math.round(n*.34); u=common(WT ? G.seaw : G.sea); gl.uniform1f(u.uN,S2); gl.uniform1f(u.uPx,WT ? px : px*Math.max(1,Math.sqrt((lite() ? 60800 : 120000)/S2))); gl.uniform3fv(u.uDp,drops[0].concat(drops[1],drops[2])); gl.drawArrays(gl.POINTS,0,S2);
-        if(ball>0){ var kz=cx.z, ky=cx.y, rest=1-asShown(); cx.z*=.3+.7*ball; cx.y-=(1-ball)*(cx.y-hz+cx.z*1.3); if(rest<.98){ asPaint(); gl.blendColor(rest,rest,rest,rest); gl.blendFunc(gl.CONSTANT_COLOR,gl.ONE); } if(rest>.02){ u=common(WT ? G.silkw : G.silk); picPut(u); if(WT) gl.uniform1f(u.uOld,0); gl.uniform1f(u.uN,N); gl.uniform1f(u.uMode,0); gl.uniform1f(u.uPx,px*.85*Math.max(1,Math.sqrt(70000/N))*Math.min(1,.55+cx.z)); gl.uniform1f(u.uMir,1); gl.drawArrays(gl.POINTS,0,N); gl.uniform1f(u.uMir,0); gl.drawArrays(gl.POINTS,0,N); } gl.blendFunc(gl.ONE,gl.ONE); cx.z=kz; cx.y=ky; } if(SK && rain>.02 && G.rain){ u=common(G.rain); skyPut(u); tri(); } gl.disable(gl.BLEND);
+        if(WT) S2=Math.round(n*.34); u=common(WT ? NK>0 ? G.seaw2 : G.seaw : G.sea); if(NK>0) nwSea(u,NK); gl.uniform1f(u.uN,S2); gl.uniform1f(u.uPx,WT ? px : px*Math.max(1,Math.sqrt((lite() ? 60800 : 120000)/S2))); gl.uniform3fv(u.uDp,drops[0].concat(drops[1],drops[2])); gl.drawArrays(gl.POINTS,0,S2);
+        if(ball>0){ var kz=cx.z, ky=cx.y, rest=1-asShown(); cx.z*=.3+.7*ball; cx.y-=(1-ball)*(cx.y-hz+cx.z*1.3); if(rest<.98){ asPaint(); gl.blendColor(rest,rest,rest,rest); gl.blendFunc(gl.CONSTANT_COLOR,gl.ONE); } if(NK>0) nwPut(NK); if(NK>0 && NK<1){ gl.blendColor(1-NK,1-NK,1-NK,1-NK); gl.blendFunc(gl.CONSTANT_COLOR,gl.ONE); } if(rest>.02 && NK<1){ u=common(WT ? G.silkw : G.silk); picPut(u); if(WT) gl.uniform1f(u.uOld,0); gl.uniform1f(u.uN,N); gl.uniform1f(u.uMode,0); gl.uniform1f(u.uPx,px*.85*Math.max(1,Math.sqrt(70000/N))*Math.min(1,.55+cx.z)); gl.uniform1f(u.uMir,1); gl.drawArrays(gl.POINTS,0,N); gl.uniform1f(u.uMir,0); gl.drawArrays(gl.POINTS,0,N); } gl.blendFunc(gl.ONE,gl.ONE); cx.z=kz; cx.y=ky; } if(SK && rain>.02 && G.rain){ u=common(G.rain); skyPut(u); tri(); } gl.disable(gl.BLEND);
         gl.useProgram(G.down.p); gl.uniform1i(G.down.u.s,0); for(i=1;i<=LV;i++){ into(tex[i]); bind(tex[i-1],0); gl.uniform2f(G.down.u.px,1/tex[i-1].w,1/tex[i-1].h); gl.uniform1f(G.down.u.th,i===1 ? .6 : 0); tri(); }
         gl.useProgram(G.up.p); gl.uniform1i(G.up.u.s,0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); for(i=LV;i>1;i--){ into(tex[i-1]); bind(tex[i],0); gl.uniform2f(G.up.u.px,1/tex[i].w,1/tex[i].h); tri(); } gl.disable(gl.BLEND);
         into(null); var gg=gn && G.glass ? G.glass : G.end; gl.useProgram(gg.p); u=gg.u; bind(tex[4],2); gl.uniform1i(u.b2,2); gl.uniform2f(u.uCalm,qt[0],qt[1]); if(gg===G.glass){ gl.uniform1i(u.uCnt,gn); gl.uniform1f(u.uDay,SK ? SK.day : 0); gl.uniform4fv(u.uQ,gq); gl.uniform1fv(u.uOn,gon); gl.uniform1fv(u.uHot,gho); gl.uniform1fv(u.uTail,gta); gl.uniform3fv(u.uTint,tint); gl.uniform1f(u.uRad,22*W/window.innerWidth); gl.uniform1f(u.uFrost,window.glassFrost ? window.glassFrost() : .3); gl.uniform3f(u.uC,cx.x,cx.y,cx.z*(1-.28*ga)); } gl.uniform1f(u.uGlow,.12-.075*(SK ? SK.day : 0)); bind(tex[0],0); bind(tex[2],1); gl.uniform1i(u.s,0); gl.uniform1i(u.b,1); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uHz,hz); gl.uniform1f(u.uDim,dim); gl.uniform1f(u.uFade,fade); tri();
@@ -13076,6 +13245,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
         ball+=((s.board ? 0 : 1)-ball)*e(s.board ? 5 : 2.6); if(ball<.004) ball=0; panes(dt); skyStep(dt);
         seaLook[0]=s.look[0]+s.shake*.8; seaLook[1]=s.look[1];
         fg[0]=(r.left+r.width/2-window.innerWidth/2+s.finger[0])/m; fg[1]=y0-s.finger[1]/m; fg[2]=s.finger[2];
+        nwStep(dt,R0);
         var bright=(1-.45*s.nap)*(s.sleep ? .38 : 1)*(s.mic===1 ? .74 : 1)*(1-.3*s.no); fade+=(bright-fade)*e(3); dim+=((s.board ? .7 : s.text ? (SK && wet() ? .20 : .13) : s.desk ? (SK && wet() ? .72 : .5) : SK && wet() ? .62 : .34)-dim)*e(3);
       }
       // the same ball, small: its own little surface, the ball's points only, no sky and no water. Asked for while the ball sits in the
@@ -13130,8 +13300,8 @@ void main(){vec3 c=texture(s,uv).rgb,g=vec3(0);for(int i=0;i<8;i++){float a=floa
         miniPic:function(){ return !mini.off && cfg.seaMini!==false && on && performance.now()-mini.at<400 ? mini.el : null; },
         on:function(){ return on; }, n:function(){ return levels()[lv][1]; }, glass:function(){ return on && !!(G && G.glass) && cfg.seaGlass!==false; }, panes:function(){ return { n:gn, q:Array.from(gq), on:Array.from(gon), hot:Array.from(gho), ball:ball, busy:gBusy }; },
         picture:function(p){ pcs.next=p || null; if(!p){ pcs.gone=true; } else pcs.gone=false; }, pictured:function(){ return !pcs.gone && !!(pcs.a || pcs.next); }, pic:function(){ return { m:pcs.m, mix:pcs.mix, a:!!pcs.a, b:!!pcs.b }; },
-        calm:function(){ return on && !gBusy && !pcs.a && ball>.98 && seen==="idle" && rst>4 && burst>3; }, look:function(){ return { gather:ga, state:seen, A:A.slice(), V:V, hz:hz, c:[cx.x,cx.y,cx.z], fade:fade, lv:lv, off:off }; },
-        wet:function(){ return !!(SK && G && G.surf && wet()); }, sky:function(){ return SK ? { hour:hs, al:SK.al, day:SK.day, night:SK.night, cov:cov, rain:rain } : null; }, core4:function(){ return { id:as.id, on:!!as.core, k:asShown(), n:as.el ? as.el.width : 0, bad:as.bad }; }, core4el:function(){ return as.el; }, lookOff:function(){ return !!(off && off!=="lost") || !!as.bad[cfg.coreAs]; }, turned:function(){ return turned; }, core4try:function(){ as.bad={}; as.lost=0; as.wait=0; as.tries=0; }, stop:function(){ if(as.id) asDrop(); show(false); document.body.classList.remove("skyday"); if(off!=="lost") off=off==="slow" ? "" : off; lv=0; },
+        calm:function(){ return on && !gBusy && !pcs.a && ball>.98 && seen==="idle" && rst>4 && burst>3; }, look:function(){ return { gather:ga, state:seen, A:A.slice(), V:V, hz:hz, c:[cx.x,cx.y,cx.z], fade:fade, lv:lv, off:off, silk:nw.off||nw.see }; },
+        wet:function(){ return !!(SK && G && G.surf && wet()); }, sky:function(){ return SK ? { hour:hs, al:SK.al, day:SK.day, night:SK.night, cov:cov, rain:rain } : null; }, core4:function(){ return { id:as.id, on:!!as.core, k:asShown(), n:as.el ? as.el.width : 0, bad:as.bad }; }, core4el:function(){ return as.el; }, lookOff:function(){ return !!(off && off!=="lost") || !!as.bad[cfg.coreAs]; }, turned:function(){ return turned; }, core4try:function(){ as.bad={}; as.lost=0; as.wait=0; as.tries=0; }, stop:function(){ if(as.id) asDrop(); show(false); document.body.classList.remove("skyday"); if(off!=="lost") off=off==="slow" ? "" : off; if(nw.off==="slow") nw.off=""; lv=0; },
         draw:function(dt, s){
           if(off){ show(false); return false; }
           try{ if(!gl && !make()) return false; if(gl.isContextLost()) return false; if(!G) build(); size(); step(dt,s); picStep(dt,s.pic||0); asStep(dt,s); paint(); show(true); if(s.mini && cfg.seaMini!==false) miniPaint(); return true; }catch(e){ quit("error "+String(e && e.message||e).slice(0,160)); return false; }
@@ -13141,7 +13311,7 @@ void main(){vec3 c=texture(s,uv).rgb,g=vec3(0);for(int i=0;i<8;i++){float a=floa
           if(!on || !quiet || !(gap>0) || gap>=60 || document.hidden){ sum=cnt=0; return; }
           if(lv && Date.now()-downAt>900000){ lv--; downAt=Date.now(); return; }
           sum+=gap; if(++cnt<150) return; var ms=sum/cnt; sum=cnt=0; bad= ms>26 ? bad+1 : 0; if(bad<2) return; bad=0; downAt=Date.now();
-          if(lv<levels().length-1) lv++; else if(as.core){ lv=0; asFail(as.id,"slow"); asSay(); } else if(SK && wet()){ wetOff=true; lv=0; dbg("core-sea","water too slow, the points are back"); } else { off="slow"; show(false); } try{ dbg("core-sea","slow ms="+Math.round(ms)+" n="+(off ? 0 : levels()[lv][1])); }catch(e){}
+          if(lv && nw.see>0 && wet()){ nw.off="slow"; nw.see=0; lv=0; try{ dbg("core-sea","silk too slow, the ball of points is back"); }catch(e){} } else if(lv<levels().length-1) lv++; else if(as.core){ lv=0; asFail(as.id,"slow"); asSay(); } else if(SK && wet()){ wetOff=true; lv=0; dbg("core-sea","water too slow, the points are back"); } else { off="slow"; show(false); } try{ dbg("core-sea","slow ms="+Math.round(ms)+" n="+(off ? 0 : levels()[lv][1])); }catch(e){}
         }
       };
     })();
