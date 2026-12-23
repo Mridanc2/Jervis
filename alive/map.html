@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>אטלס, המפה החיה</title>
 <meta name="description" content="The living map of his month inside Atlas: meetings as points of light, drives as trails. Towns only.">
@@ -95,7 +96,7 @@ addEventListener('message',e=>{const m=e.data;if(!m||m.type!=='map'||!m.map||e.s
  VO={t:Object.assign({},f.t),d:{},a:Object.assign({},f.audio)};AC=null;
  DAYS=(f.days||[]).map(x=>({d:+x.d,wd:+x.wd,n:(x.m||[]).length,m:(x.m||[]).map(k=>{let c=CT.find(q=>q[0]===k.n);if(!c){c=[String(k.n).slice(0,30),+k.la,+k.lo,0,0];CT.push(c)}return c})}));
  $('top').querySelector('small').textContent=String(f.month||'');plan();fit();start();try{parent.postMessage({type:'map-start'},'*')}catch(e){}});
-if(EMBED){document.documentElement.classList.add('embed');try{parent.postMessage({type:'map-ready'},'*')}catch(e){}}$('again').onclick=()=>{if(vsrc)try{vsrc.stop()}catch{}start()};
+if(EMBED){document.documentElement.classList.add('embed');const tell=m=>{try{parent.postMessage(m,'*')}catch(e){}};for(const k of ['pointerdown','keydown'])addEventListener(k,()=>tell({type:'map-touch'}),true);$('again').addEventListener('click',()=>tell({type:'map-start'}));tell({type:'map-ready',v:2})}$('again').onclick=()=>{if(vsrc)try{vsrc.stop()}catch{}start()};
 $('snd').onclick=()=>{on=!on;$('snd').textContent=on?'עם קול':'בלי קול';$('snd').setAttribute('aria-pressed',on);if(MG)MG.gain.value=on?1:0};
 // tap a city to see how many meetings were there
 const tip=$('tip');function hit(x,y){if(!done)return;let best=null,bd=28;for(const n in CNT){const c=CT.find(k=>k[0]===n),[px,py]=P(c[1],c[2]),d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=[c,px,py]}}if(best){tip.textContent=`${best[0][0]} · ${CNT[best[0][0]]} פגישות`;tip.style.left=best[1]+'px';tip.style.top=best[2]+'px';tip.className='on'}else tip.className=''}

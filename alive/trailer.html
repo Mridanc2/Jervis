@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <title>אטלס, הטריילר של היום</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet">
@@ -611,7 +612,7 @@ const KIND={
  sound:()=>SVG0(rep8(25,i=>`<path class="br" style="--i:${i};--h:${(.25+.75*Math.abs(Math.sin(i*1.7)*Math.cos(i*.6))).toFixed(2)}" d="M${18+i*11} 20V130"/>`))};
 const DAYS=[
  [['route','חזרה הביתה','a1'],['list','שש משימות','a2'],['clock','עוד שתי דקות','a3']],
- [['cal','איטליה','b1'],['doc','מבחן בלשון','b2'],['sound','סיפור לדרך','b3']],
+ [['cal','פגישה','b1'],['doc','מסמך','b2'],['sound','סיפור לדרך','b3']],
  [['call','עשר שיחות','c1'],['list','בלי כפולים','c2'],[null,'','c3']]];
 let day=0;const setDay=i=>{day=i;$('dy').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))};
 const mcard=(k,ti)=>`<h4>${ti}</h4><div class="mv v-${k}">${KIND[k]()}</div>`;

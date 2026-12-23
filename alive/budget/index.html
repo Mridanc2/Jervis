@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>רגע לפני</title>
 <style>
@@ -171,7 +172,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const nis = n => Math.round(n).toLocaleString('he-IL') + ' ₪';
 const MONTHS = ['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'];
 const TRANSFERS = 'העברות';
-const GAME_RE = /KINGSHOT|CENTURY GAMES|TOP FORCE|ROBLOX|PLAYSTATION/;
+// well-known games, by the name a card statement gives them
+const GAMES = { 'Brawl Stars': /BRAWL STARS/, 'Candy Crush': /CANDY CRUSH/, 'Clash of Clans': /CLASH OF CLANS/, 'Coin Master': /COIN MASTER/, 'Fortnite': /FORTNITE/, 'Kingshot': /KINGSHOT|CENTURY GAMES/, 'Minecraft': /MINECRAFT/, 'Pokemon Go': /POKEMON GO/, 'Royal Match': /ROYAL MATCH/, 'Top Force': /TOP FORCE/ };
+const GAME_RE = new RegExp(Object.values(GAMES).map(r => r.source).join('|') + '|ROBLOX|PLAYSTATION');
 const TYPE_LABEL = { games: 'משחקים ואפליקציות', food: 'אוכל בחוץ ומשלוחים', shop: 'בגדים וקניות' };
 
 let DATA = null;   // analysis result, used by the pause flow
@@ -188,8 +191,7 @@ function parseCsv(text) {
 
 function normBiz(b) {
   const u = b.toUpperCase();
-  if (/KINGSHOT|CENTURY GAMES/.test(u)) return 'Kingshot (משחק)';
-  if (/TOP FORCE/.test(u)) return 'Top Force (משחק)';
+  for (const g in GAMES) if (GAMES[g].test(u)) return g + ' (משחק)';
   if (/WOLT/.test(u)) return 'Wolt';
   if (/PAYBOX/.test(u)) return 'PayBox';
   if (/DISCORD/.test(u)) return 'Discord';
