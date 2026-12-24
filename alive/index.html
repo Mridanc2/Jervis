@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v345" />
+<meta name="jervis-build" content="v346" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -600,7 +600,7 @@
   /* ---- one design (252), stage 1: the home screen and the talk on the phone. All of it lives under body.nl ---- */
   body.nl{--nl:158 211 255;--nlw:255 170 150;--nlhy:300px;--nlx:0px;--nly:0px;--nls:200px;--nlmax:400px}
   #nlLow,#nlDoor,#nlBack,#nlCam{display:none}
-  body.nl header{position:static;padding:0;height:0} body.nl header>:not(.telemetry),body.nl .telemetry>:not(#muteBtn),body.nl :is(#ticker,#chips,#recBtn){display:none!important}
+  body.nl header{position:static;z-index:auto;padding:0;height:0} body.nl header>:not(.telemetry),body.nl .telemetry>:not(#muteBtn),body.nl :is(#ticker,#chips,#recBtn){display:none!important}
   body.nl :is(#muteBtn,#nlDoor,#nlBack){position:fixed;top:calc(10px + env(safe-area-inset-top));height:46px;z-index:6;border:0;border-radius:23px;background:rgb(7 19 38/.26);color:#fff;box-shadow:none;cursor:pointer;display:grid;place-items:center;transition:opacity .3s;font:400 17px/1 "Varela Round",Arial,sans-serif;letter-spacing:0}
   body.nl #muteBtn{left:12px;width:46px} body.nl #nlDoor{right:12px;padding:0 18px} body.nl #nlBack{right:12px;width:46px} body.nl :is(#muteBtn,#nlBack) svg{width:22px;height:22px;stroke-width:1.7} body.nl.nltalk #nlDoor,body.nl:not(.nltalk) #nlBack{display:none}
   body.nl:not(.glass) :is(#muteBtn,#nlDoor,#nlBack,#nlCard,.bar,.attach,#nlCam,#log .msg.act,#log .msg.you,.hcard.deeds){background:rgb(17 37 64/.86)!important}
@@ -804,6 +804,7 @@
   body.nl .abgo{all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;box-sizing:border-box;width:100%;min-height:66px;padding:13px 18px;direction:rtl;text-align:right;opacity:0;transition:opacity .3s;-webkit-tap-highlight-color:transparent} body.nl .ab.in .abgo{opacity:1} body.nl div.abgo{cursor:default} body.nl .abgo:focus-visible{outline:2px solid rgb(var(--nl));outline-offset:-4px;border-radius:22px}
   body.nl .abgo b{font:400 30px/1.1 "Secular One",Arial,sans-serif;font-variant-numeric:tabular-nums;flex:none} body.nl .abgo.num{align-items:baseline} body.nl .abgo .face{--fs:42px} body.nl .abgo>span:last-child{min-width:0;flex:1;display:block} body.nl .abgo bdi{display:block;font:400 19px/1.3 "Secular One",Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   body.nl .abgo small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 14px/1.4 "Varela Round",Arial,sans-serif;color:rgb(222 236 250/.84);margin-top:2px}
+  :is(body.nl,body.nd) #muteBtn#muteBtn{transition:opacity .3s,background-color .2s,transform .12s;-webkit-tap-highlight-color:transparent} :is(body.nl,body.nd) #muteBtn#muteBtn:active{transform:scale(.88)} :is(body.nl,body.nd) #muteBtn#muteBtn:not(.on){background:rgb(240 247 255/.95)!important;color:#06131f!important}
 </style>
 </head>
 <body>
@@ -13159,7 +13160,7 @@
     var b=document.createElement("button"); b.type="button"; b.textContent=L("Bring the voice back","להחזיר את הקול"); b.onclick=function(){ voiceOn("the button under an answer"); }; muteRow.appendChild(b); logEl.appendChild(muteRow); logEl.scrollTop=logEl.scrollHeight;
   }
   muteSign.onclick=function(){ voiceOn("a touch on the line"); };
-  muteBtn.onclick=function(){ if(cfg.speak) voiceOff("the button"); else if(Date.now()-muteAuto>1200) voiceOn("the button"); };
+  muteBtn.onclick=function(){ if(cfg.speak) voiceOff("the button"); else if(Date.now()-muteAuto>1200) voiceOn("the button"); if(typeof nl!=="undefined" && nl.on && fx.ph && !document.querySelector("#fxToast:not([hidden]) button")) fxToast(cfg.speak ? "הקול חזר." : cfg.muteTill>0 ? "מושתק עד "+muteWhen()+"." : "הקול כבוי."); };
 
   // ---------- chips ----------
   var chips=[
