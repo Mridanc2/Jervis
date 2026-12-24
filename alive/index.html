@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v347" />
+<meta name="jervis-build" content="v348" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -5531,6 +5531,13 @@
   }
   function earSignSet(){ try{ if(window.NovaNative && window.NovaNative.earSign) window.NovaNative.earSign(cfg.earSign!==false); }catch(e){} }
   setTimeout(earSignSet, 1500);
+  // 24 December 2026: in the car the microphone hears Atlas from the car's speakers louder than it hears the driver, so an app that goes by loudness alone
+  // made Atlas stop himself: every such stop there was his own voice. There he is not listened over any more, and a touch on the core stops him.
+  // An app that asks at home who spoke before it stops him says so in talkAsks(). Off: cfg.carCalm=false.
+  function talkCar(){
+    var N=window.NovaNative; if(cfg.carCalm===false || !(driving() || carWas===2) || !N) return false;      // carWas 2: on the car's screen, also at night or after "I'm not driving"
+    try{ return !!N.voiceNativeOk && !N.voiceNativeOk() && !(N.talkAsks && N.talkAsks()); }catch(e){ return false; }
+  }
   function setState(s, label){
     core.setAttribute("data-state", s);
     musicUnder(s);
@@ -5540,11 +5547,11 @@
       // cut himself off and wrote down what he had just said. So that voice is not listened over; a touch on the core stops it.
       // The voice made at home did the same (4 December: "atlas" heard in his own speech, five times in one minute), so it is not listened over either.
       var cutOk=elUse() && !hUse();
-      var talkOk=nativeWake && cfg.always && (convo || readingOn()) && cfg.talkCut!==false && cutDeaf!==askSeq && window.NovaNative && window.NovaNative.wakeStartTalk && !onCall();
+      var talkOk=nativeWake && cfg.always && (convo || readingOn()) && cfg.talkCut!==false && cutDeaf!==askSeq && window.NovaNative && window.NovaNative.wakeStartTalk && !onCall() && !talkCar();
       if(talkOk){
         try{ if(window.NovaNative.wakeStartTalk(cfg.cutEcho!==false)){ waking=true; wakeCut=true; talkOn=true; dbg("talk-cut","open"); } }catch(e){}
       }
-      else if(nativeWake && cfg.always && !cutOk){ if(!wakeCut) dbg("cut-skip", hUse() ? "home voice" : "phone voice"); wakeOff(); wakeCut=true; }   // wakeCut: so the ear is opened again when he falls silent
+      else if(nativeWake && cfg.always && !cutOk){ if(!wakeCut) dbg("cut-skip", talkCar() ? "car" : hUse() ? "home voice" : "phone voice"); wakeOff(); wakeCut=true; }   // wakeCut: so the ear is opened again when he falls silent
       if(nativeWake && cfg.always && cutOk){
         try{
           if(window.NovaNative.wakeStartCut){ if(window.NovaNative.wakeStartCut(cfg.cutEcho!==false)){ waking=true; wakeCut=true; } }
