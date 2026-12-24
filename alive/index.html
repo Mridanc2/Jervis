@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v344" />
+<meta name="jervis-build" content="v345" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -799,6 +799,11 @@
   @media(max-width:1400px){body.nd #deskClock small{display:none}} @media(max-width:1400px){body.nd header:has(#deskTidy:not([hidden])) #deskClock{display:none}} @media(max-width:1120px){body.nd header #deskTidy{display:none!important}} body.nd header:has(#deskTidy:not([hidden])) #deskClock small{display:none} @media(max-width:1180px){body.nd:not(.fxf):not(.ndtalk) header #deskClock{display:none}} @media(max-width:1250px){body.nd #ndNav{gap:0} #ndNav button{padding:0 8px;font-size:16px} body.nd header:has(#deskTidy:not([hidden])) #deskClock{display:none} body.nd header{gap:10px} body.nd header :is(#deskNames,#deskAll,#deskTidy,#deskHouse){padding:0 12px;font-size:16px}}
   @media(max-width:1060px){#ndNav button{padding:0 6px;font-size:15px}}
   @media(prefers-reduced-motion:reduce){body.nd main .center,body.nd main .panel{transition:none!important} body.nd.desk #fxToast:not([hidden]){animation:none}}
+  /* what the answer is about, a card under it */
+  body.nl #log .msg.ab{align-self:stretch;width:100%;max-width:100%;box-sizing:border-box;padding:0;border:0;border-radius:22px;background:rgb(7 19 38/.26);color:#fff;text-shadow:none;margin:0} body.nl #log .msg.ab:not(.in){background:none} body:not(.nl) .msg.ab{display:none}
+  body.nl .abgo{all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;box-sizing:border-box;width:100%;min-height:66px;padding:13px 18px;direction:rtl;text-align:right;opacity:0;transition:opacity .3s;-webkit-tap-highlight-color:transparent} body.nl .ab.in .abgo{opacity:1} body.nl div.abgo{cursor:default} body.nl .abgo:focus-visible{outline:2px solid rgb(var(--nl));outline-offset:-4px;border-radius:22px}
+  body.nl .abgo b{font:400 30px/1.1 "Secular One",Arial,sans-serif;font-variant-numeric:tabular-nums;flex:none} body.nl .abgo.num{align-items:baseline} body.nl .abgo .face{--fs:42px} body.nl .abgo>span:last-child{min-width:0;flex:1;display:block} body.nl .abgo bdi{display:block;font:400 19px/1.3 "Secular One",Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  body.nl .abgo small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 14px/1.4 "Varela Round",Arial,sans-serif;color:rgb(222 236 250/.84);margin-top:2px}
 </style>
 </head>
 <body>
@@ -4862,7 +4867,7 @@
       if(!memOk && out && !out.error && /^(task_(add|done|remove|edit)|remember|forget|list_edit|reminder_set|reminder_cancel)$/.test(name)){ dbg("truth", "not saved "+name); out={ error:"The phone did not keep this: the save failed, so it will be gone when the app closes. Tell him it was NOT saved." }; }
       try{ var tr0=traceOf(name, input, out, Math.round(performance.now()-toolT0)), many0=Math.max(Number(out && out.affected)||0, name==="list_edit" ? (input.add||[]).length+(input.remove||[]).length : 0); if(many0>1) tr0.c=many0; turnTrace.push(tr0); deedPut(name, input||{}, out, tr0, card.el); }catch(e){}
       if(out && out.explained) card.fail("לא חייגתי, רק אמרת מי זה", "לא חויג"); else if(out && out.asking) card.fail("זו שאלה, אז קודם בודק", "בודק"); else if(name==="message_now" && out && out.stopped===false) card.fail(out.which ? (out.waiting && out.waiting.length===1 ? L("Asking you first","שואל אותך קודם") : L("Several messages wait. Which one?","מחכות כמה הודעות, צריך לבחור איזו")) : L("The earlier message stays as it was","ההודעה הקודמת נשארה כמו שהיא"), L("NOT STOPPED","לא נעצרה")); else if(out && out.held) card.fail(L("Waiting for your yes","מחכה לאישור שלך"), L("WAITING","מחכה")); else if(out && out.error) card.fail(cardWhy(name, out.error), L("FAILED","לא הסתדר")); else card.done(toolDone(name, input||{}, out||{}));
-      try{ noteDone(name, input||{}, out||{}); }catch(e){}
+      try{ noteDone(name, input||{}, out||{}); }catch(e){} try{ abGot(name, out); }catch(e){}
       if(out && !out.error && (mem.offers||[]).length) try{ offerDone(name, input||{}); }catch(e){}
       renderHud();
       return out;
@@ -5582,8 +5587,9 @@
   // the last two lines of the conversation are bright, the two before them softer, the rest dim
   function dimOld(){
     try{
-      var all=logBox().querySelectorAll(".msg:not(.side)"), n=all.length;
+      var all=logBox().querySelectorAll(".msg:not(.side):not(.ab)"), n=all.length;
       for(var i=0;i<n;i++){ var back=n-1-i; all[i].classList.toggle("old1", back>=2 && back<4); all[i].classList.toggle("old2", back>=4); }
+      if(typeof abDim==="function") abDim();
     }catch(e){}
   }
   var brightT=0;
@@ -9282,7 +9288,7 @@
     nl.left=!!logEl.querySelector(".msg.act:not(.side) button:not(:disabled)");      // a request that stood in the talk before the look came on: a line tells of it
     // the talk opens when something is written in it: by him, by Atlas, or a card. A note of the phone goes to the drawer, and the greeting stays where it is.
     // While the page opens, and right after he went home, a card is only told of. Not so the morning's stop button, an urgent word, a client's form and what goes out in a moment
-    new MutationObserver(function(l){ var his=false, any=false, cards=true, must=false; l.forEach(function(x){ [].forEach.call(x.addedNodes, function(n){ if(n.nodeType!==1 || !n.classList.contains("msg") || n.classList.contains("side") || n===greetEl) return; any=true; if(!n.classList.contains("act")) cards=false; if(n.matches(".clcard,.stopcard,.nowcard")) must=true; if(n.classList.contains("you")) his=true; }); }); nlText(); if(!any) return; nl.at=Date.now(); if(!nl.on) return; if(his || must) nl.away=false;
+    new MutationObserver(function(l){ var his=false, any=false, cards=true, must=false; l.forEach(function(x){ [].forEach.call(x.addedNodes, function(n){ if(n.nodeType!==1 || !n.classList.contains("msg") || n.classList.contains("side") || n.classList.contains("ab") || n===greetEl) return; any=true; if(!n.classList.contains("act")) cards=false; if(n.matches(".clcard,.stopcard,.nowcard")) must=true; if(n.classList.contains("you")) his=true; }); }); nlText(); if(!any) return; nl.at=Date.now(); if(!nl.on) return; if(his || must) nl.away=false;
       if(must || his || !nl.away && !(cards && performance.now()<8000)) nlTalk(true); else if(cards) nl.left=true; nbNow(l); }).observe(logEl, { childList:true });
     logEl.addEventListener("scroll", function(){ nl.at=Date.now(); }, { passive:true }); inputEl.addEventListener("input", nlText); inputEl.addEventListener("focus", function(){ if(nl.on){ nl.away=false; nlTalk(true); } });
     new MutationObserver(function(){ if(nl.on){ nlSay(); nlPlace(); } }).observe(core, { attributes:true, attributeFilter:["data-state"] }); new MutationObserver(function(){ if(nl.on) nlSay(); }).observe(statusEl, { attributes:true, childList:true, characterData:true, subtree:true }); window.addEventListener("resize", function(){ if(nl.on) nlPlace(); });
@@ -9369,10 +9375,118 @@
     var L=[], put=function(k, e, z, clip){ if(!e || !e.offsetWidth || e.checkVisibility && !e.checkVisibility({ checkVisibilityCSS:true })) return; if(!clip){ L.push({ k:k, el:e, p:-1, on:!fx.ph, z:z }); return; } var r=e.getBoundingClientRect(), t=Math.max(r.top, clip[0]), b=Math.min(r.bottom, clip[1]); if(b-t<24) return; if(!e._nlp) e._nlp={ getBoundingClientRect:function(){ return e._nlr; } }; e._nlr={ left:r.left, top:t, width:r.width, height:b-t, right:r.right, bottom:b }; L.push({ k:k, el:e._nlp, p:-1, on:!fx.ph, z:z }); };
     if(nbOn()){ put("nlmute", muteBtn, 91); put("nlback", nl.back, 92); L.forEach(function(x){ x.on=true; }); var q=fxId("fxFocus").querySelectorAll(".nbg"), m=0, H=window.innerHeight; for(var j=0;j<q.length && m<8;j++){ var g=q[j].getBoundingClientRect(); if(!g.height || g.bottom<nb.cut+24) continue; if(g.top>H) break; if(!q[j]._nbk) q[j]._nbk="nb"+j; put(q[j]._nbk, q[j], j+1, [nb.cut+6, H+30]); L[L.length-1].on=true; m++; } return L; }
     put("nlbar", document.querySelector("main .bar"), 90); put("nlmute", muteBtn, 91); put("nlattach", attachEl, 89); if(!nl.talk){ put("nldoor", nl.door, 92); put("nlcard", nl.card, 1); return L; }
-    put("nlback", nl.back, 92); put("nldeeds", document.querySelector("#holo .hcard.deeds"), 80); var b=logEl.getBoundingClientRect(), n=0, C=logEl.children; for(var i=C.length-1;i>=0 && n<5;i--){ var e=C[i]; if(!e._nlk) e._nlk="nl"+(++nlPanes.n); if(!/(^| )(act|you)( |$)/.test(e.className)) continue; var r=e.getBoundingClientRect(); if(r.bottom<b.top) break; if(r.top>b.bottom) continue; put(e._nlk, e, i-1e4, [b.top+4, b.bottom]); n++; } return L;
+    put("nlback", nl.back, 92); put("nldeeds", document.querySelector("#holo .hcard.deeds"), 80); var b=logEl.getBoundingClientRect(), n=0, C=logEl.children; for(var i=C.length-1;i>=0 && n<5;i--){ var e=C[i]; if(!e._nlk) e._nlk="nl"+(++nlPanes.n); if(!/(^| )(act|you|ab)( |$)/.test(e.className)) continue; var r=e.getBoundingClientRect(); if(r.bottom<b.top) break; if(r.top>b.bottom) continue; put(e._nlk, e, i-1e4, [b.top+4, b.bottom]); if(e._ab){ var up=(performance.now()-e._ab)/1150; if(up<1){ if(L.length && L[L.length-1].el===e._nlp) L[L.length-1].p=Math.max(0,up); } else e._ab=0; } n++; } return L;
   }
   nlPanes.n=0;
   function nlSetRow(body){ var q=deskEl("div","phqs phwd"), b=fxBtn("","fp",function(){ fxPhOff(); openSettings(); },"הגדרות"); b.appendChild(deskEl("span","","הגדרות")); q.appendChild(b); b=fxBtn("","fp",function(){ fxPhOff(); nlTalk(true); showSide(true); },"מה שהגיע לטלפון"); b.appendChild(deskEl("span","","הגיעו לטלפון")); q.appendChild(b); body.appendChild(q); }
+  // ---- the card of what the answer is about, while he still speaks (252, the last part) ----
+  // Only in the new talk on the phone, only for an answer to his words, two at the most, and only when it is certain: the hour and the words are those of a real thing of his.
+  // An answer that did something has its receipt instead. It is a door, not a request: nothing waits on it and nothing is sent from it. cfg.aboutCard=false: none.
+  var ab={ his:null, ans:null, txt:"", q:"", done:{}, keys:{}, cards:[], got:[], off:false, t:0 };
+  var AB_N={ "אחת":1,"שתיים":2,"שתים":2,"שלוש":3,"ארבע":4,"חמש":5,"שש":6,"שבע":7,"שמונה":8,"תשע":9,"עשר":10,"אחת עשרה":11,"שתים עשרה":12,"שתיים עשרה":12 }, AB_NW="אחת עשרה|שתיי?ם עשרה|אחת|שתיי?ם|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע|עשר";
+  var AB_M={ "חצי":30,"רבע":15,"חמישה":5,"חמש":5,"עשרה":10,"עשרים":20,"עשרים וחמש":25,"עשרים וחמישה":25,"שלושים":30,"ארבעים":40,"ארבעים וחמש":45,"חמישים":50 }, AB_MON=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"], AB_DOW=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+  var AB_HR=new RegExp("[^א-ת0-9:.,/][ושה]?(?:(?:[במל] ?|(?:ב|מ|ל)?שעה )?(\\d{1,2}):(\\d\\d)|[במ](רבע|עשרה|עשרים וחמי?שה?|עשרים|חמישה|חמש) ל("+AB_NW+")|(?:[במ]|(?:ב|מ)שעה )("+AB_NW+")(?: ו(חצי|רבע|עשרים וחמי?שה?|עשרים|עשרה|חמישה|שלושים|ארבעים וחמש|ארבעים|חמישים))?|(?:[במ] ?|(?:ב|מ)שעה )(\\d{1,2}))(?![א-ת0-9/%₪]|[.,:]\\d| ?[%₪])(?= ?([א-ת]*))","g");
+  // "בשש פגישות", "בעשר דקות", "ב-20 שקל", "ב-5 בדצמבר", "באחת מהן": a number, not an hour
+  function abNoun(w){ return !/^ה?צהרי/.test(w) && /(?:ים|ות)$/.test(w) || /^(?:שקל|שח|אחוז|איש|אלף|מיליון|דולר|יורו|יום|שנה|חודש|מטר|קילו|דקה|מהן|מהם|מתוך|לחודש)$/.test(w) || AB_MON.indexOf(w.replace(/^[בל]/,""))>=0; }
+  // the hours a sentence names, in minutes of half a day: "בשש" may be either. half: 1 before noon, 2 after it, 0 not said
+  function abHalf(before, after, h, dig){
+    if(h>12) return 2; if(dig && (!h || dig.charAt(0)==="0")) return 1; var w=(after.match(/^[ ,]*((?:[בה]|לפנות )?(?:בוקר|ערב|לילה)|(?:ב|אחרי? ה)?צהריים|אחהצ)/)||before.match(/((?:[בה])?(?:בוקר|ערב|לילה|צהריים))[ ,]*$/)||[])[1]||""; return /בוקר/.test(w) ? 1 : /לילה/.test(w) ? h%12<5 ? 1 : 2 : w ? 2 : 0;
+  }
+  function abHours(s){
+    var l=[], half=[], t=" "+String(s||"").replace(/[־–—-]/g," ").replace(/["״׳']/g,"").replace(/\s+/g," ")+" ", m, h, n; AB_HR.lastIndex=0;
+    while((m=AB_HR.exec(t))){ if(m[0]==="") AB_HR.lastIndex++; if(abNoun(m[8]||"")) continue; h= m[1]!==undefined ? +m[1] : m[4] ? AB_N[m[4]] : m[5] ? AB_N[m[5]] : +m[7]; n= m[1]!==undefined ? +m[2] : m[4] ? -AB_M[m[3]] : m[6] ? AB_M[m[6]] : 0; if(h>24 || n>59 || h!==h || n!==n) continue; var p=abHalf(t.slice(Math.max(0,m.index-14), m.index+1), t.slice(AB_HR.lastIndex, AB_HR.lastIndex+16), h, m[1]); n=((h%12)*60+n+720)%720; if(l.indexOf(n)<0){ l.push(n); half.push(p); } }
+    l.half=half; return l;
+  }
+  // "in twenty minutes": minutes from now. 0: not said
+  var AB_T={ "חמש עשרה":15,"עשר":10,"עשרים":20,"שלושים":30,"ארבעים":40,"חמישים":50,"שתי":2 };
+  function abIn(s){
+    var m=(" "+String(s||"").replace(/[־–—-]/g," ").replace(/\s+/g," ")+" ").match(/[^א-ת]ב?עוד (?:כ ?|בערך |כמעט )?(?:(\d{1,3}|[א-ת]+(?: עשרה)?(?: ו[א-ת]+)?) דקות|(דקה)|(חצי שעה)|(רבע שעה)|(שעה וחצי)|(שעה ורבע)|(שעה)|(שעתיים)|(\d|שלוש|ארבע|חמש|שש) שעות)(?![א-ת])/), w, v=function(x){ return AB_T[x]||AB_N[x]||0; };
+    if(!m) return 0; if(m[1]){ if(/^\d/.test(m[1])) return +m[1]; w=m[1].split(" ו"); return v(w[0]) ? v(w[0])+(w[1] ? v(w[1]) : 0) : 0; } return m[2] ? 1 : m[3] ? 30 : m[4] ? 15 : m[5] ? 90 : m[6] ? 75 : m[7] ? 60 : m[8] ? 120 : 60*(+m[9]||v(m[9]));
+  }
+  // the days it names, counted from today. null: none
+  function abDays(s, from){
+    var t=" "+String(s||"").replace(/[־–—-]/g," ").replace(/[^א-ת0-9.\/ ]+/g," ").replace(/\s+/g," ")+" ", l=[], D=new Date(from===undefined ? Date.now() : from), T=new Date(D.getFullYear(),D.getMonth(),D.getDate()), m, r, next=/שבוע הבא/.test(t), put=function(n){ if(l.indexOf(n)<0) l.push(n); }, date=function(d, mo){ var y=T.getFullYear(), x=new Date(y,mo,d), n=Math.round((x-T)/864e5); if(n<-200) n=Math.round((new Date(y+1,mo,d)-T)/864e5); if(mo>=0 && mo<12 && d>0 && d<32) put(n); };
+    if(/ [ולבשמ]?ה(?:יום|ערב|לילה|בוקר|צהריים) /.test(t)) put(0); if(/ [ולשמ]?מחר /.test(t)) put(1); if(/ [ולשמ]?מחרתיים /.test(t)) put(2); if(/ [ומש]?אתמול /.test(t)) put(-1); if(/ [ומש]?שלשום /.test(t)) put(-2);
+    r=/ (?:[ושלמ]?ב?יום (ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)|ו?ב(רביעי|חמישי|שישי|שבת)|ו?(שבת))(?= )/g; while((m=r.exec(t))){ var w=(AB_DOW.indexOf(m[1]||m[2]||m[3])-T.getDay()+7)%7; put(w); if(!w || next) put(w+7); }
+    r=/[^0-9.\/](\d{1,2})[.\/](\d{1,2})(?![0-9])/g; while((m=r.exec(t))) date(+m[1], +m[2]-1); r=new RegExp(" [א-ת]?[א-ת]? ?(\\d{1,2}) [בל]?("+AB_MON.join("|")+")(?= |\\.)","g"); while((m=r.exec(t))) date(+m[1], AB_MON.indexOf(m[2])); return l.length ? l.sort(function(a, b){ return a-b; }) : null;
+  }
+  function abOff(at){ var a=new Date(at), n=new Date(); return Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5); }
+  // his word or the same with a letter before it: "לתמר", "ולדנה". A name of two letters only as it is
+  function abHas(w, W){ return W.some(function(v){ var n=v.length-w.length; return v===w || w.length>2 && n>0 && n<4 && v.slice(-w.length)===w && /^[ושהלבכמ]+$/.test(v.slice(0,n)); }); }
+  var AB_CAL=/^[ושהבלמכ]{0,3}(?:פגיש|שיח|אירוע|תור$|תורים|יומן|תזכורת|נפגש|נקבע)/, AB_STOP=/^(?:עם|אצל|של|על|את|אל|לי|לך|זה|או|גם|כל|יש|אין|לא|כן|מה|מי|היום|מחר|הערב|בוקר|ערב|בטלפון|טלפון|בזום|זום|אחת|אחד|שתי|שני|עד|מתי|איך|למה|היה|היתה|יהיה|תהיה|לו|לה|אתמול)$/;
+  function abSig(s){ var l=[]; lockWords(s).forEach(function(w){ if(w.length>1 && !AB_STOP.test(w) && !AB_CAL.test(w) && l.indexOf(w)<0) l.push(w); }); return l; }
+  function abLines(t){ return (String(t||"").match(/(?:[^.!?…\n]|[.](?=\S))+[.!?…\n]*/g)||[]).filter(function(x){ return /[א-ת0-9]/.test(x); }); }
+  // his meetings and reminders from an hour ago to eight days ahead, as the phone knows them
+  function abCal(){
+    var n=Date.now(), l=[]; if(calAllowed()) calRead(n-3600000, n+8*864e5).forEach(function(e){ if(!e.allDay && e.begin>n-3600000) l.push({ k:"e"+e.id+"-"+e.begin, id:e.id, at:e.begin, title:e.title||"", loc:e.location||"" }); });
+    reminders().forEach(function(r){ if(!r.fired && r.at>n && r.at<n+8*864e5) l.push({ k:"r"+(r.id||r.text)+"-"+r.at, at:r.at, title:r.text||"", loc:"", rem:true }); }); return l.filter(function(x){ return x.title; }).sort(function(a, b){ return a.at-b.at; });
+  }
+  function abFits(e, S){
+    var d=new Date(e.at), o=abOff(e.at), sig=abSig(e.title), hit=sig.filter(function(w){ return abHas(w, S.W); }).length, n=Date.now(), h= S.in ? Math.abs(e.at-n-S.in*60000)<=Math.max(4,S.in*.15)*60000 : S.H.indexOf((d.getHours()%12)*60+d.getMinutes())>=0 && (!S.P || S.P===(d.getHours()<12 ? 1 : 2));
+    if((S.in || S.H.length) && !h || !S.in && (S.D ? S.D.indexOf(o)<0 : o>1 && !hit)) return 0;
+    return (h ? 2 : 0)+hit+(hit && hit===sig.length && (h || S.D || hit>1) ? 1 : 0)+(S.cal ? 1 : 0)+(h && !hit && sig.some(function(w){ return abHas(w, S.Q); }) ? 1 : 0);
+  }
+  // the one that fits best. Two different things that fit equally: no guess
+  function abBest(l, fit){ var b=0, r=[]; l.forEach(function(x){ var n=fit(x); if(n>b){ b=n; r=[]; } if(n===b) r.push(x); }); return b>=3 && r.every(function(x){ return x.title===r[0].title; }) ? r[0] : null; }
+  // who waits for him, as his home card knows it, and what was read for this very answer
+  function abPeople(){
+    var l=[]; ready.forEach(function(x){ if(x.kind==="wait" && x.who) l.push({ k:"w"+(x.phone||x.who), kind:"wait", title:x.who, phone:x.phone||"", what:x.line||"" }); }); return l.concat(ab.got).filter(function(x){ return /[א-תa-z]/i.test(x.title); });
+  }
+  function abWho(x, S, all){
+    var N=lockWords(x.title), full=N.length>1 && N.every(function(w){ return abHas(w, S.W); }), first=!full && N[0] && N[0].length>1 && abHas(N[0], S.W) && all.every(function(y){ return y.title===x.title || lockWords(y.title)[0]!==N[0]; }); if(!full && !first) return 0;
+    return (full ? 3 : 1)+Math.min(2, abSig(x.what).filter(function(w){ return abHas(w, S.W); }).length)+(x.kind==="wait" ? S.W.some(function(w){ return /מחכ|מחכה|תשובה|לענות|ענית/.test(w); }) ? 2 : S.W.some(function(w){ return /כתב|שאל|הודע/.test(w); }) ? 1 : 0 : 0);
+  }
+  // what a look-up brought in this answer
+  function abGot(name, out){
+    if(!out || out.error || !nl.on) return; var put=function(l, kind, f){ (Array.isArray(l) ? l : []).slice(0,200).forEach(function(x){ var o=f(x); if(o.title){ o.kind=kind; ab.got.push(o); } }); }, due=function(d, late){ var p=String(d||"").split("-"), t=fxDay(d); return late || t && abOff(new Date(+p[0],p[1]-1,+p[2]).getTime())<0 ? "באיחור" : t ? "עד "+t : ""; };
+    if(name==="promises") put(out.items, "todo", function(x){ return { k:"p"+x.id, id:x.id, title:x.name||x.who||"", phone:x.phone||"", what:x.what||"", more:due(x.due, x.late) }; });
+    if(name==="leads_read") put(out.open_leads, "lead", function(x){ return { k:"l"+x.id, id:x.id, title:x.name||"", phone:x.phone||"", what:x.task||x.status||"", more:x.task ? due(x.deadline, x.late) : "" }; });
+    if(name==="work_queue") put(out.waiting_for_his_answer, "wait", function(x){ return { k:"w"+(x.phone||x.name), title:x.name||"", phone:x.phone||"", what:"מחכה לתשובה"+(x.waiting_since ? " מ"+x.waiting_since : "") }; });
+    if(name==="my_clients") put(out.clients, "client", function(x){ return { k:"b"+x.id, id:x.id, title:x.name||"", phone:"", what:x.what||"" }; });
+  }
+  function abSub(x){
+    if(!x.at) return [x.what,x.more].filter(Boolean).join(", "); var o=abOff(x.at), n=Date.now(); return [x.rem ? "תזכורת" : "", o===0 ? x.at<n-5*60000 ? "התחיל" : nextLeft(x.at, n) : o===1 ? "מחר" : o<7 ? "יום "+AB_DOW[new Date(x.at).getDay()] : (new Date(x.at).getDate())+"."+(new Date(x.at).getMonth()+1), x.loc].filter(Boolean).join(", ");
+  }
+  // a touch opens the thing itself: its day, its row, its page
+  function abOpen(x){
+    var k= x.at ? "day" : x.kind==="wait" ? "msg" : x.kind==="todo" ? "prom" : "cli", t0=Date.now(); dbg("about","opened "+k); fxPhOn(k); if(k==="msg") return;
+    if(k==="day"){ if(abOff(x.at)) nb.day=evDay({ begin:x.at }); else nb.open="e:"+x.id; } else { if(k==="cli") fx.cliTab= x.kind==="lead" ? "open" : "mine"; if(x.kind!=="lead") fx.row=x.id; } fxFocus(true);
+    var go=function(){
+      if(!fx.ph || fx.open!==k || nb.who || Date.now()-t0>9000) return; if(x.kind==="lead" && (fx.cli||[]).some(function(y){ return y.id===x.id; })){ nbGo(x.id); return; }
+      var r=document.querySelector(k==="day" ? "#fxBody .nbsub,#fxBody .nbtap" : "#fxBody .fpr.on"); if(r && r.scrollIntoView){ r.scrollIntoView({ block:"nearest" }); return; } setTimeout(go, 200);
+    }; setTimeout(go, 60);
+  }
+  // a reminder has no screen of its own, so its card is only read
+  function abCard(x){
+    var c=document.createElement("div"), b=document.createElement(x.rem ? "div" : "button"), w=document.createElement("span"), t=document.createElement("bdi"), s=document.createElement("small"), h; c.className="msg ab"; c.dir="rtl"; c._abx=x; c._abs=s; if(!x.rem) b.type="button"; b.className="abgo"+(x.at ? " num" : "");
+    if(x.at){ h=document.createElement("b"); h.textContent=hm(new Date(x.at)); b.appendChild(h); } else b.appendChild(faceEl(x.phone, x.title)); t.textContent=x.title; s.textContent=abSub(x); w.appendChild(t); w.appendChild(s); b.appendChild(w); if(!x.rem) b.onclick=function(){ abOpen(x); }; c.appendChild(b); return c;
+  }
+  // under the answer, in the order he said them
+  function abPlace(){ var p=ab.ans, low=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<90; ab.cards.forEach(function(c){ if(p.nextSibling!==c) logEl.insertBefore(c, p.nextSibling); p=c; }); if(low) logEl.scrollTop=logEl.scrollHeight; }
+  function abPut(x){
+    if(ab.cards.length>1 || ab.keys[x.k]) return; ab.keys[x.k]=true; [].forEach.call(logEl.querySelectorAll(".msg.ab"), function(c){ if(c._abx.k===x.k) c.remove(); }); var c=abCard(x), sea=document.body.classList.contains("glass") && !(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches);
+    if(sea){ c._ab=performance.now(); setTimeout(function(){ c.classList.add("in"); }, 850); } else c.classList.add("in"); ab.cards.push(c); abPlace(); dbg("about", (x.at ? x.rem ? "reminder" : "meeting" : x.kind)+" "+ab.cards.length);
+  }
+  function abMatch(s, D){
+    var S={ W:lockWords(s), H:abHours(s), D:D, Q:lockWords(ab.q), in:abIn(s) }, C=ab.cal||(ab.cal=abCal()), P=abPeople(), hits=[]; S.cal=S.W.some(function(w){ return AB_CAL.test(w); });
+    if(S.H.length) S.H.forEach(function(h, i){ var one={ W:S.W, H:[h], P:S.H.half[i], D:S.D, Q:S.Q, cal:S.cal }; hits.push(abBest(C, function(e){ return abFits(e, one); })); }); else hits.push(abBest(C, function(e){ return abFits(e, S); })); hits.filter(Boolean).forEach(abPut);
+    var best={}; P.forEach(function(x){ var n=abWho(x, S, P); if(n>=3 && !(best[x.title] && best[x.title].n>=n)) best[x.title]={ n:n, x:x }; }); Object.keys(best).map(function(k){ return [s.indexOf(k.split(/\s+/)[0]), best[k].x]; }).sort(function(a, b){ return a[0]-b[0]; }).forEach(function(q){ abPut(q[1]); });
+  }
+  function abSee(end){
+    var C=logEl.children, i, e, his=null, ans=null, act=false; if(!nl.on || cfg.aboutCard===false || !isHe()) return;
+    for(i=C.length-1;i>=0;i--){ e=C[i]; if(!e.classList.contains("msg") || e.classList.contains("side") || e.classList.contains("ab")) continue; if(e.classList.contains("you")){ his=e; break; } if(e.classList.contains("act")) act=true; if(e.classList.contains("jervis")) ans=e; }      // the first line after his words is the answer. What Atlas adds later is not
+    if(!his) return; if(his!==ab.his){ ab={ his:his, ans:null, txt:"", q:his.lastElementChild ? his.lastElementChild.textContent : "", done:{}, keys:{}, cards:[], got:[], off:false, t:ab.t }; }
+    if(!ans || ans===greetEl) return; var t=ans.lastElementChild ? ans.lastElementChild.textContent : ""; if(ans!==ab.ans){ ab.ans=ans; ab.cards=ab.cards.filter(function(c){ return c.isConnected; }); if(ab.cards.length) abPlace(); } else if(t===ab.txt && !end) return; ab.txt=t; clearTimeout(ab.t); if(!end) ab.t=setTimeout(function(){ abTry(true); }, 1100);
+    if(act || turnTrace.some(function(x){ return x.k==="yes" || x.k==="no" && !onlyLook(x); })) ab.off=true; if(ab.off && ab.cards.length){ ab.cards.forEach(function(c){ c.remove(); }); ab.cards=[]; dbg("about","gave way"); } if(ab.off || ab.cards.length>1) return; var L=abLines(t), D=abDays(ab.q);
+    L.forEach(function(s, n){ var own=abDays(s); if(own) D= D && own.length===1 && !own[0] ? D.concat(D.indexOf(0)<0 ? [0] : []) : own; if(ab.done[s] || !end && n===L.length-1 && !/[.!?…\n]\s*$/.test(s)) return; ab.done[s]=true; abMatch(s, D); });
+  }
+  // an answer that was taken away and none came in its place (he cut in, a fault): its cards go with it
+  function abSweep(){ [].forEach.call(logEl.querySelectorAll(".msg.ab"), function(c){ var p=c.previousElementSibling; while(p && p.classList.contains("ab")) p=p.previousElementSibling; if(!p || !p.classList.contains("jervis")) c.remove(); }); }
+  // it may never stand in the way of an answer
+  function abTry(end){ try{ if(Array.isArray(end) && end.some(function(m){ return [].some.call(m.removedNodes, function(n){ return n.nodeType===1 && n.classList.contains("jervis"); }); })) setTimeout(abSweep, 1500); abSee(end===true); }catch(e){ if(!ab.err) dbg("about","error "+String(e && e.message).slice(0,90)); ab.err=true; } }
+  function abTick(){ [].forEach.call(logEl.querySelectorAll(".msg.ab"), function(c){ var t=abSub(c._abx); if(c._abs.textContent!==t) c._abs.textContent=t; }); }
+  function abDim(){ [].forEach.call(logEl.querySelectorAll(".msg.ab"), function(c){ var p=c.previousElementSibling; while(p && p.classList.contains("ab")) p=p.previousElementSibling; ["old1","old2"].forEach(function(k){ c.classList.toggle(k, !!p && p.classList.contains(k)); }); }); }
+  setTimeout(function(){ new MutationObserver(abTry).observe(logEl, { childList:true, subtree:true, characterData:true }); }, 0); setInterval(function(){ if(!document.hidden) try{ abTick(); }catch(e){} }, 20000);
   // ---------- the same design, stage 2: the board and its screens on the phone (24 December) ----------
   // The same functions, boxes and buttons in new places, all of it under body.nl.fxph. The ball stays above the water, the title stands under it, and what matters is on glass.
   // A screen that breaks is drawn the way it was before. cfg.newLook=false brings the earlier board back, points and all.
