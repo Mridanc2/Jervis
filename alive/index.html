@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v348" />
+<meta name="jervis-build" content="v349" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -805,6 +805,15 @@
   body.nl .abgo b{font:400 30px/1.1 "Secular One",Arial,sans-serif;font-variant-numeric:tabular-nums;flex:none} body.nl .abgo.num{align-items:baseline} body.nl .abgo .face{--fs:42px} body.nl .abgo>span:last-child{min-width:0;flex:1;display:block} body.nl .abgo bdi{display:block;font:400 19px/1.3 "Secular One",Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   body.nl .abgo small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 14px/1.4 "Varela Round",Arial,sans-serif;color:rgb(222 236 250/.84);margin-top:2px}
   :is(body.nl,body.nd) #muteBtn#muteBtn{transition:opacity .3s,background-color .2s,transform .12s;-webkit-tap-highlight-color:transparent} :is(body.nl,body.nd) #muteBtn#muteBtn:active{transform:scale(.88)} :is(body.nl,body.nd) #muteBtn#muteBtn:not(.on){background:rgb(240 247 255/.95)!important;color:#06131f!important}
+  /* ---- out of the way: a message, a quiet lead, a follow up of today or a card of the drawer is slid aside, or closed with its small button (24 December). The word stands beside the finger, in the place that opened ---- */
+  .shcan{position:relative;touch-action:pan-y} .shgo::after{content:"בוצע";position:absolute;top:var(--shy,50%);left:calc(100% + 16px);transform:translateY(-50%);white-space:nowrap;pointer-events:none;font:400 17px/1 "Secular One",Arial,sans-serif;color:rgb(var(--nl,120 226 255));text-shadow:0 1px 8px rgb(2 9 20/.8);opacity:.6} .shgo.shr::after{left:auto;right:calc(100% + 16px)} .shgo.shok::after{opacity:1}
+  .shrow{display:flex;align-items:center} .shrow[hidden]{display:none!important} :is(body.nl.fxph,body.nd) .shrow>.nbtwo{flex:1;width:auto;min-width:0;padding-inline-end:4px} :is(body.nl.fxph,body.nd) #fxFocus .shrow>.fp{flex:none;padding:0 10px 0 18px;font-size:15px;color:rgb(var(--nl))}
+  body.nd .ndc .fp.ndend{margin-inline-start:auto} #log.drawer{overflow-x:hidden} #log.drawer .sidebar{flex-wrap:wrap} #log .sidebar button{min-height:40px} #log .sidebar>.sidetitle{flex:1} #log .sidebar>.sideall{order:1} #log .sidebar>button:not(.sideall){order:2} #log .sideundo{order:3;flex:1 0 100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 12px;background:#0a1828;color:var(--txt);font-size:15px}
+  #log .msg.side.shcan{min-height:44px;flex-shrink:0} #log .msg.side.shcan>.actprev{padding-left:58px} #log .sideok{position:absolute;left:0;top:0;min-width:48px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--cyan);font-family:inherit;font-size:15px;cursor:pointer}
+  :is(body.nl,body.nd) #log .sideok{left:8px;top:7px;border-radius:22px;color:rgb(var(--nl))} :is(body.nl,body.nd) #log .sideundo{min-height:50px;padding:0 18px;border-radius:22px;background:rgb(9 24 44/.96);box-shadow:inset 0 0 0 1px rgb(200 228 255/.16);color:#fff;font-size:17px} :is(body.nl,body.nd) #log .sidebar .sideundo button{padding:0 8px;background:none;color:rgb(var(--nl));font:400 17px/1.2 "Secular One",Arial,sans-serif}
+  /* where the messages pile up: each line goes by its own language, and the cards do not show through the title */
+  #log .msg.side>.actprev{unicode-bidi:plaintext}
+  :is(body.nl,body.nd) #log.drawer .sidebar{margin:-8px -16px 0;padding:16px 16px 14px;background:linear-gradient(rgb(3 11 22) calc(100% - 14px),rgb(3 11 22/0))} body.nd #log.drawer .sidebar{margin:-6px 0 0;padding:6px 2px 14px}
 </style>
 </head>
 <body>
@@ -1944,7 +1953,7 @@
       if(E.length) add("evening", "e:"+today(), (E.length===1 ? "נשארה לך הבטחה אחת פתוחה מהיום: " : "נשארו לך "+E.length+" הבטחות פתוחות מהיום: ")+E.slice(0,2).map(function(x){ return "ל"+nm(x)+" "+x.what; }).join(", ו")+(E.length>2 ? ", ועוד." : "."));
     }
     if(cfg.quietCard===false && h>=9 && h<12) LD.forEach(function(x){      // the morning: an open lead he has not been in touch with for a week (in the card now, readyQuiet)
-      var c=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(x.contact||"")); if(!c || !nm(x) || /סגור|נסגר|בוטל|לא רלוונטי|הפסד/.test(String(x.status||""))) return;
+      var c=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(x.contact||"")); if(!c || x.let_be || !nm(x) || /סגור|נסגר|בוטל|לא רלוונטי|הפסד/.test(String(x.status||""))) return;
       var days=Math.floor((now-new Date(+c[1], +c[2]-1, +c[3]).getTime())/864e5); if(days<7 || days>45) return;
       var nd=new Date(now), iso=nd.getFullYear()+"-"+("0"+(nd.getMonth()+1)).slice(-2)+"-"+("0"+nd.getDate()).slice(-2), dl=String(x.deadline||x.due||"").slice(0,10);
       if(/^\d{4}-\d\d-\d\d$/.test(dl) && dl>=iso) return;      // a next step is already set for today or later: it has not been forgotten
@@ -2984,7 +2993,8 @@
     if(mem.tasks.some(function(x){ return !x.done && sameTask(x.text, text); }) || mem.sug.some(function(x){ return sameTask(x.text, text); })) return false;
     var g={ text:text, due:String(due||"").slice(0,60), src:String(src||"").slice(0,80), d:today() };
     mem.sug.push(g); if(mem.sug.length>20) mem.sug=mem.sug.slice(-20); memSave();
-    var card=document.createElement("div"); card.className="msg act sug"; toSide(card);
+    var card=document.createElement("div"), at=-1; card.className="msg act sug"; toSide(card);
+    card._did=function(yes){ var i=mem.sug.indexOf(g); if(yes){ at=i; if(i>=0) dropSug(g); } else if(at>=0 && i<0){ mem.sug.splice(at,0,g); memSave(); } };
     var p=document.createElement("div"); p.className="actprev"; p.dir="auto";
     p.textContent="➕ "+L("Suggested task","הצעה למשימה")+": "+text+(g.due ? " · "+g.due : "")+(g.src ? "\n"+g.src : "");
     var row=document.createElement("div"); row.className="msgmenu"; row.dir=isHe() ? "rtl" : "ltr";
@@ -3006,21 +3016,24 @@
       var b=document.createElement("button"); b.type="button"; b.textContent=L("Back to the conversation","חזרה לשיחה"); b.onclick=function(){ showSide(false); };
       bar.appendChild(t); bar.appendChild(b); box.insertBefore(bar, box.firstChild);
     }
-    var n=box.querySelectorAll(".msg.side").length;
+    var n=box.querySelectorAll(".msg.side").length, a=bar.querySelector(".sideall");
+    if(!a && typeof shutOn==="function" && shutOn()){ a=document.createElement("button"); a.type="button"; a.className="sideall"; a.textContent=L("Clear all","לנקות הכול"); a.onclick=function(){ sideShut([].slice.call(box.querySelectorAll(".msg.side")),"button"); }; bar.appendChild(a); }
+    if(a) a.hidden=!n;
     bar.querySelector(".sidetitle").textContent= n ? L("What piled up · ","מה שהצטבר · ")+n : L("Nothing is waiting.","שום דבר לא מחכה.");
     return bar;
   }
   function showSide(on){
     var box=logBox(); sideBar();
     box.classList.toggle("drawer", !!on);
-    if(on){ sideNew=0; }
+    if(on){ sideNew=0; var l=box.querySelectorAll(".msg.side"); [].forEach.call(l, function(e){ e._new=false; }); if(typeof dbg==="function") dbg("board", "drawer "+l.length); }
     box.scrollTop=box.scrollHeight;
     try{ renderHud(); }catch(e){}
   }
   // something that is not part of the conversation: it goes to the drawer and is counted
   function toSide(el){
     try{ el.classList.add("side"); }catch(e){}
-    if(!logBox().classList.contains("drawer")) sideNew++;
+    if(!logBox().classList.contains("drawer")){ sideNew++; el._new=true; }
+    if(typeof sideOut==="function") setTimeout(function(){ sideOut(el); }, 0);      // when its words are in it
     try{ sideBar(); renderHud(); }catch(e){}
   }
   function noteLine(icon, line){
@@ -4456,6 +4469,7 @@
     n=saidMinutes(s); return n>=1 && n<=720 ? n : 0;
   }
   function wakeIn(s){ var m=/^(?:תעיר|תעירי) אותי (?:עוד|בעוד) (.+)$/.exec(s), n; if(!m) return 0; if(MINW[m[1]]) return MINW[m[1]]; n=/^(\d{1,3}) דק(?:ות|ה)$/.exec(m[1]); return n && +n[1]>0 && +n[1]<=600 ? +n[1] : 0; }
+  var hisSaid="";       // his last sentence as it was heard. hisNow is for the locks: there a word that Atlas was saying at that moment is taken out
   var hisNow="", hisPrev="", hisAt=0, heardNow="", typedNow={ t:0, text:"" }, talkLog=[];
   var calledNow=false, hisCalled=false;        // these words came right after his name or a touch on the core, not from a microphone that opened by itself
   function hisTurn(text, hidden){
@@ -4466,6 +4480,7 @@
     hisPrev= !hidden && fresh ? hisNow : "";
     if(!hidden && /«/.test(String(text||""))) outMark("quoted");
     hisNow= hidden ? "" : String(text||"").replace(/«[\s\S]*?»/g," ");      // what is quoted to him was written by someone else
+    if(typeof hisSaid==="string") hisSaid=hisNow; if(!hidden && typeof talkHis==="function") hisNow=talkHis(hisNow, true);
     if(!hidden) try{ offerNo(hisNow); }catch(e){}
     hisAt=Date.now(); if(!hidden) hisTurns++;
     if(!hidden){ if(heardNow) talkLog.push({ a:true, t:heardNow, at:hisAt }); talkLog.push({ a:false, t:hisNow, at:hisAt }); talkLog=talkLog.filter(function(x){ return hisAt-x.at<10*60000; }).slice(-12); }
@@ -5801,6 +5816,124 @@
     var norm=function(s){ return voiceKey(s).split(" ").filter(Boolean); }, his=norm(f), said=norm(cutSaid.t); if(his.length<3) return false;
     return his.filter(function(w){ return said.indexOf(w)>=0; }).length/his.length>=0.8;
   }
+  // 24 December 2026: over an outside speaker the sound that is handed on begins with Atlas's own words, and once his "stop" was thrown away among them.
+  // talkHome: who says that it was him. "" the phone's own speaker, "-" an outside speaker and no word from home, otherwise home's reason (him, halt, name, words).
+  // "+": his name alone came before, the microphone was opened anew, and nothing of Atlas is in the sound
+  // talkMiss: when a stop was last for nothing. talkNote: what the brain is told beside his next words. talkSaid: the last sentences that came out of the loudspeaker, and when each began
+  var talkHome="", talkMiss=0, talkNote=null, talkSaid=[];
+  function talkYes(){ return talkHome.length>1; }
+  function talkWords(s){ return voiceKey(s).split(" ").filter(Boolean); }
+  // the same word, or one letter apart in a word of six letters and more: the hearing writes Atlas's words almost right
+  function talkSame(a, b){
+    if(a===b) return true; var n=a.length, m=b.length; if(n<6 || m<6 || Math.abs(n-m)>1) return false;
+    var i=0, j=0; while(i<n && i<m && a.charAt(i)===b.charAt(i)) i++; while(j<n-i && j<m-i && a.charAt(n-1-j)===b.charAt(m-1-j)) j++;
+    return Math.max(n,m)-i-j<=1;
+  }
+  // the sound may begin in the middle of a word: then the first word heard is the end of one of Atlas's ("עצור" of "לעצור")
+  function talkEnd(k, x){ return k.length>1 && x.slice(-k.length)===k; }
+  // the places of the words that Atlas was not saying. stops: "תגיד עצור אם התחרטת", and he says it at once. A word to stop him that Atlas used as well is his when it stands where Atlas did not say it:
+  // neither of its neighbours is its neighbour there, and one of them is a word of Atlas's, or his name. Or it is heard twice in a row
+  function talkOdd(ws, said, stops){
+    var s=talkWords(said), k=ws.map(function(w){ return voiceKey(w).replace(/ /g,""); }), at=[];
+    var like=function(j, x){ return talkSame(k[j], x) || !j && ws.length>1 && talkEnd(k[0], x); }, his=function(j){ return s.some(function(x){ return like(j, x); }); };
+    var pair=function(j){ return j>=0 && j+1<k.length && s.some(function(x, p){ return p+1<s.length && like(j, x) && talkSame(k[j+1], s[p+1]); }); };
+    k.forEach(function(w, j){
+      if(!w) return; var own=his(j);
+      if(own && stops && (STOP_WORDS.test(ws[j]) || w==="התחרטתי")) own= pair(j-1) && k[j-1]!==w || k[j-1]!==w && pair(j) || k[j-1]===w && pair(j-1) || k.length>1 && ![j-1,j+1].some(function(i){ return k[i] && (WAKE.test(ws[i]) || his(i)); });
+      if(!own) at.push(j);
+    });
+    return at;
+  }
+  // All that Atlas said in the sound that is handed on. That begins with the suspicion, and as long as home is not sure, or its answers come late, it stays there: up to eight seconds
+  // back, and then the last two sentences are not all of it. The rest stood before his words as if it were his, and a "לשלוח" of Atlas's own among it opened the lock on what goes out.
+  // n: how many words were heard, his among them. Atlas cannot have said more, and what he said before that is not in the sound: then those words are his
+  function talkPast(f){
+    var a=talkSaid, t=cutSaid.t, n=talkWords(f).length, i;
+    for(i=a.length-2;talkYes() && i>=0 && n>0 && cutSaid.at-a[i+1].at<9500;i--){ n-=talkWords(a[i].t).length; if(t.indexOf(a[i].t)<0) t=a[i].t+" "+t; }
+    return t;
+  }
+  // Is this a piece of what Atlas was saying? 2: yes, two words or more, one after another, and at most this part of them written wrong (a third; more after "עצור", none after his name).
+  // 1: one word that he used as well, which proves nothing by itself. 0: no word at all. -1: no. edge: the place of the word that has to be right
+  function talkRun(k, s, edge, part){
+    var n=k.length, p, j, hit; if(!n) return 0;
+    for(p=0;p<s.length;p++){
+      for(hit=j=0;j<n;j++) if(s[p+j]!==undefined && (talkSame(k[j], s[p+j]) || !j && talkEnd(k[0], s[p]))) hit++; else if(j===edge) hit=-n;
+      if(n-hit<=n*(part===undefined ? .34 : part)) return n>1 ? 2 : 1;
+    }
+    return -1;
+  }
+  // What he said, out of what was heard over Atlas's voice. A word to stop him, or his name: that alone, and only when nothing else of his stands beside it.
+  // Otherwise the sentence, without the words of Atlas's at its head, two in a row or more. In doubt all of it goes to the brain, which is told what Atlas was saying: he is silent already,
+  // and a sentence of his that was thrown away is gone. 25 December 2026: "תשים משהו שקט" and "תכתוב לו הבנתי" had become "שקט" and "הבנתי"
+  function talkMine(f, said){
+    var s=talkWords(said), ws=String(f).split(/\s+/), k=ws.map(function(w){ return voiceKey(w).replace(/ /g,""); }), at=talkOdd(ws, said, talkYes()), few=at.length, left=at.map(function(j){ return ws[j]; }).join(" "), last=at[few-1], b=last, top=0, a, i, j, n, z, end;
+    // "תפסיק את המוזיקה", "אל תפסיק", "למצב שקט", "די יקר": the words from a to b belong to what stands beside them, that is an order or an answer like any other
+    var tied=function(a, b){ var n=k[b+1]||""; return /^(?:אל|לא|על|ל?מצב)$/.test(k[a-1]||"") || !WAKE.test(ws[b]) && /^(?:את|עם|ה?כו?ל)$/.test(n) || at.indexOf(b+1)>=0 && !WAKE.test(ws[b+1]) && (/^[ולבמ]/.test(n) || /^(?:די|מספיק)$/.test(k[b])); };
+    // before a and after b there is nothing, or a piece of what Atlas was saying. The word right beside it has to be right. part: or the second one before it
+    var alone=function(a, b, part){ var h=k.slice(0, a), x=talkRun(h, s, a-1, part), y=talkRun(k.slice(b+1), s, 0, part); if(x<0 && part) x=talkRun(h, s, a-2, part); return x>=0 && y>=0 && (!(x+y) || x>1 || y>1); };
+    var halts=function(j){ return j>=0 && j<ws.length && (STOP_WORDS.test(ws[j]) || WAKE.test(ws[j])); };
+    if(talkHome==="+") return f;
+    // "עצור אטלס", "לא משנה אטלס", "תודה אטלס": his name after it changes nothing. The page takes what follows the name, and that is nothing: there was a beep, and then Atlas told the rest
+    while(at.indexOf(b-1)>=0) b--;
+    if(few>1 && few<4 && at[0]===b && WAKE.test(ws[last]) && (talkYes() ? alone(b, last) : ws.length===few)){ end=ws.slice(b, last).join(" "); if(STOP_WORDS.test(end) || CUT_DROP.test(end)) return end; }
+    // the phone's own speaker, whose echo canceller takes Atlas off, or an app before 3.75, that asks nobody: all the words count as his, also those that Atlas has just used
+    if(!talkYes()) return few && !tied(at[0], last) && (STOP_WORDS.test(left) || few===1 && WAKE.test(left)) && (cutEchoed(f) || isEcho(f)) ? left : f;
+    // "תעצור הכול". Not when "הכול" is what Atlas said next
+    for(i=0;i<few;i++) for(a=at[i], j=a+1;j<ws.length && j<a+6;j++) if(STOP_ALL.test(ws.slice(a, j+1).join(" ")) && talkRun(k.slice(j), s, 0)<2 && alone(a, j)) return ws.slice(a, j+1).join(" ");
+    for(i=0;i<few;i++) if(STOP_WORDS.test(ws[at[i]])){
+      a=z=at[i]; while(halts(a-1)) a--; while(halts(z+1)) z++;
+      // "עצור" is said to stop him and for nothing else: a strange word before it is Atlas's, written wrong. What follows it at once may be a request
+      if(!tied(a, z) && alone(a, z, /^(?:ת?עצור|סטופ|שתוק|stop)$/.test(k[at[i]]) ? .49 : undefined)) return ws[at[i]];
+    }
+    if(few && last-at[0]===few-1 && !tied(at[0], last) && (STOP_WORDS.test(left) || few<2 && CUT_DROP.test(left)) && alone(at[0], last)) return left;
+    // home heard the word, and the phone wrote it wrong or not at all
+    if(talkHome==="halt" && few<2 && !STOP_WORDS.test(left) && !CUT_DROP.test(left) && (!few || alone(last, last, .49))) return "עצור";
+    if(talkHome==="name" && !few) return "אטלס";
+    if(talkHome==="name" && few<2 && left.length<7 && HOME_NAME.test(left)) ws[last]="אטלס";
+    // he calls Atlas: from his name on, and his name alone only when all that follows it is what Atlas said next. "תוסיף משימה לשפר את אטלס ביום ראשון" speaks about him, and stays whole
+    for(i=0;i<few;i++) if(WAKE.test(ws[at[i]]) && (n=talkRun(k.slice(0, at[i]), s, at[i]-1, .49))>=0) return i+1<few || n<2 || talkRun(k.slice(at[i]+1), s, 0, 0)<0 ? ws.slice(at[i]).join(" ") : ws[at[i]];
+    if(!few && cutEchoed(f)) return f;
+    for(j=0;j<s.length;j++){ n=0; while(n<k.length && s[j+n]!==undefined && (talkSame(k[n], s[j+n]) || !n && talkEnd(k[0], s[j]))) n++; if(n>top) top=n; }
+    // "לא תשלח", "אני לא מאשר", and Atlas has just said "לא" too: a no stays with what follows it, whoever said it. In doubt he is asked once more
+    for(i=j=top;top<ws.length && j>0 && j>top-2;j--) if(talkNo(ws[j-1])) i=j-1;
+    top=i;
+    return top>1 && top<ws.length ? ws.slice(top).join(" ") : f;
+  }
+  function talkNo(w){ return SEND_NOT.test(w) || SEND_NOT.test(voiceKey(w)); }
+  // What the brain is told beside his words, for this one request: the microphone heard both, and no rule of words tells them apart for certain
+  function talkTold(){
+    var n=talkNote; if(!n || Date.now()-n.at>15000) return "";
+    var going=typeof nowGoing!=="undefined" && nowGoing && !nowGoing.off;
+    return "\n(For you, not said by him. He cut in while your voice came out of a loudspeaker, so the microphone heard you as well. You were just saying: «"+n.said+"»."+(n.all ? " All that was heard, before words of yours were taken off: «"+n.all+"»." : "")
+      +" Words of it that stand in his text, also written a little wrong, may be yours and not his: go by what he added to them. Never act on a day, an hour, a sum, a name or a yes that could be yours: ask him in one short question. "+(going ? "A message of his is on its way now: if he wants you to stop, or regrets it, stop that message first (message_now, action stop) and say what it tells you" : "If all he wanted is that you stop, answer «"+L("Stopped.","עצרתי.")+"» and nothing else, without any tool")+"; if he only called you by name, «"+L("Yes?","כן?")+"». Only when nothing in it is his, answer QUIET.)";
+  }
+  // His own words as the locks read them (a yes to "לשלוח?", an order, a sum): a word that Atlas was saying is not his yes and not his order. A no stays a no,
+  // and in "כן, זה דני" the word that tells who it is stays: without it a bare yes was left
+  function talkBlank(t, said, stops){
+    var ws=t.split(/\s+/), at=talkOdd(ws, said, stops), k=talkWords(t);
+    // "כן תשלח", and Atlas has just said "הנוסח מוכן", which ends the same: the word to send is his own, so the yes before it is too
+    var yes=k[0]==="כן" && /^ת?שלחי?$/.test(k[1]||"") && at.indexOf(1)>=0 && talkWords(said).indexOf("כן")<0;
+    return ws.map(function(w, j){ return at.indexOf(j)>=0 || yes && !j || talkNo(w) || SAYS_WHO.test(voiceKey(w)) ? w : /[?؟]/.test(w) ? "_?" : "_"; }).join(" ");
+  }
+  // last: the last one to ask in this request, after that the note is gone
+  function talkHis(t, last){ var n=talkNote; if(last) talkNote=null; return !n || Date.now()-n.at>15000 ? t : talkBlank(t, n.said); }
+  // A message of his is on its way: his word about it counts also when words of Atlas's stand beside it, read as while the microphone is open for that word alone.
+  // Atlas has just asked him something else: then only the word that he was taught
+  function talkHalt(f){
+    var past=talkPast(f), was=nowEar, h=""; nowEar=true; try{ h=nowHaltIn(talkBlank(f, past, true).replace(/^(?:_\?? )+|(?: _\??)+$/g, ""))||""; }catch(e){} nowEar=was;
+    // home heard him, and there is no word here that Atlas did not use, the taught one among them: in doubt the message stays with him, and he hears that it did
+    if(!h && nowGoing && !nowGoing.off && Date.now()-nowGoing.at<30000 && !talkOdd(f.split(/\s+/).filter(function(w){ return !WAKE.test(w); }), past, true).length) h=(/(?:^| )(ת?עצ(?:ור|רי)|סטופ|stop|התחרטתי)(?=[\s,.!]|$)/i.exec(f)||[])[1]||"";
+    return asksBack && !/(?:^| )(?:ת?עצ(?:ור|רי)|סטופ|stop)(?= |$)/i.test(h) ? "" : h.replace(/_\??/g," ").replace(/\s+/g," ").trim();
+  }
+  // the app from 3.75 on: over an outside speaker home says whether it was him, on the phone's own speaker only a voice near it counts.
+  // So one stop that was for nothing does not make Atlas deaf until the end of the answer. A second one within a minute does, as before: what fooled it once fools it again,
+  // and the same sentence was begun four times and the rest never told. Asked once for every such stop. Off: cfg.cutAgain=false
+  function talkFine(){ var N=window.NovaNative, last=talkMiss; talkMiss=Date.now(); return cfg.cutAgain!==false && !!(N && N.talkAsks) && talkMiss-last>60000; }
+  // a stop over the car's speakers that home did not confirm (" home="): an app before 3.75, which goes by loudness, and there that is Atlas himself. Off: cfg.carCalm=false
+  function talkLoud(h){
+    if(cfg.carCalm===false || !/comm-ext/.test(h) || / home=/.test(h) || !(driving() || typeof carWas!=="undefined" && carWas===2)) return false;
+    var N=window.NovaNative; try{ return !(N.voiceNativeOk && N.voiceNativeOk()); }catch(e){ return true; }
+  }
   // the talk was not for him: go on from the sentence that was cut. false when there is nothing to go on with
   function cutGoOn(why){
     if(cfg.cutResume===false) return false;
@@ -5828,7 +5961,7 @@
     if(at>=0){ if(cutTry.k!==key) cutTry={ k:key, n:0 }; if(++cutTry.n>3){ dbg("talk-cut", "the same sentence a fourth time, left"); return ""; } }
     var whole=String(c.piece).replace(/\s+/g," ").trim();
     if(at>=0 && c.over && flat.substr(at, whole.length)===whole) at+=whole.length;       // that piece was said already: from the next one
-    if(at<0 && (c.run || c.all && ackWord(whole))){ dbg("talk-cut", "the answer came after the cut"); return flat.trim(); }
+    if(at<0 && (c.run || c.all && (c.late || ackWord(whole)))){ dbg("talk-cut", "the answer came after the cut"); return flat.trim(); }
     if(at>=0 && c.read) reading={ text:c.read, at:Date.now() };      // the rest of a reading can be cut in on too
     return at<0 ? "" : flat.slice(at).trim();
   }
@@ -5846,6 +5979,7 @@
       if(still>=(last>0 ? 5 : 12)){ dbg("voice-stuck", "at="+last.toFixed(1)+" let go"); try{ a.pause(); }catch(e){} fin(); }
     }, 500);
     a.play().catch(fin);
+    if(typeof talkSaid!=="undefined"){ talkSaid.push({ t:voicingNow, at:Date.now() }); if(talkSaid.length>12) talkSaid.shift(); }
   }
   function speak(t){
     var text=cfg.speak ? (typeof sayFix==="function" ? sayFix(clean(t)) : clean(t)) : "";
@@ -6208,7 +6342,7 @@
       if(run!==speakRun || busy) return;
       if(i>=chunks.length){ if(ended) afterSpeak(); return; }
       busy=true; setState("speaking","SPEAKING");
-      if(!useEL){ markAudio(); try{ introCue(chunks[i]); }catch(e){} sayBrowser(chunks[i], function(){ if(run===speakRun) done(); }); return; }
+      if(!useEL){ voicedPrev=voicingNow; voicingNow=chunks[i]; voicedOut=false; markAudio(); try{ introCue(chunks[i]); }catch(e){} sayBrowser(chunks[i], function(){ if(run===speakRun) done(); }); return; }
       var cueText=chunks[i]; voicedPrev=voicingNow; voicingNow=cueText; voicedOut=false;
       job(i+1);
       job(i).then(function(blob){
@@ -6534,7 +6668,7 @@
     if(!text) return;
     text=heardOnce(text);
     // 18.12, his choice: while the card for the computer's mouse and keyboard waits, his spoken yes gives them
-    if(!hidden && handsLive && cfg.handsVoice!==false && Date.now()-handsLive.at<120000){ var hw=lockWords(text).join(" "); if(hw.split(" ").length<=4 && SEND_YES.test(hw) && !SEND_NOT.test(hw)){ addMsg("user", text); handsSaid=true; handsLive.give(); addMsg("jervis", "אושר."); closeMic(); setState("thinking","THINKING…"); return; } }
+    if(!hidden && handsLive && cfg.handsVoice!==false && Date.now()-handsLive.at<120000){ var hw=lockWords(typeof talkHis==="function" ? talkHis(text) : text).join(" "); if(hw.split(" ").length<=4 && SEND_YES.test(hw) && !SEND_NOT.test(hw)){ addMsg("user", text); handsSaid=true; handsLive.give(); addMsg("jervis", "אושר."); closeMic(); setState("thinking","THINKING…"); return; } }
     // the app's own quiet request never cuts into one that is running: it waits for Atlas to be idle (up to a minute)
     if(hidden && cfg.askOne!==false && (core.getAttribute("data-state")!=="idle" || cfg.muteSoon) && (waited||0)<40){ if(!waited) dbg("ask", "quiet waits"); setTimeout(function(){ ask(text, true, (waited||0)+1); }, 1500); return; }
     if(cfg.muteSoon && (hidden || Date.now()-Math.max(cfg.muteSoon.at, spokeEndAt, asksAt)>60000)) muteNow();      // a request of the app itself, or the page slept over the end of that answer
@@ -6556,7 +6690,7 @@
       trailerPlay().then(function(o){ if(o && o.error){ dbg("trailer", "fell back"); history.splice(-2, 2); ask(text, true); } });
       return;
     }
-    var forBrain= hidden ? text : saidLately()+laterNews()+text;
+    var forBrain= hidden ? text : saidLately()+laterNews()+text+(typeof talkTold==="function" ? talkTold() : "");
     if(!hidden) setTimeout(function(){ wokeAt=0; }, 45000);
     hisTurn(text, hidden);
     history.push({role:"user", content: att.length ? picsTold(att).concat([{ type:"text", text:forBrain }]) : forBrain });
@@ -6929,7 +7063,7 @@
           try{ var heard=logEl.querySelectorAll(".msg.you"); if(heard.length) heard[heard.length-1].remove(); }catch(e){}
           var kept=cutKept; cutKept=null;
           if(kept && Date.now()-kept.at<40000){
-            cutPoint=Object.assign({}, kept, { seq:askSeq, run:false, all:doneSeq===kept.seq && !CUT_DROP.test(hisNow) }); cutDeaf=askSeq;
+            cutPoint=Object.assign({}, kept, { seq:askSeq, run:false, all:doneSeq===kept.seq && !CUT_DROP.test(hisNow), late:!!kept.run }); if(!(typeof talkFine==="function" && talkFine())) cutDeaf=askSeq;
             var was=""; for(var hk=history.length-1;hk>=0;hk--) if(history[hk].role==="assistant" && typeof history[hk].content==="string"){ was=history[hk].content; break; }
             if(cutGoOn("not for him")){ asksBack=asking(was); return; }
           }
@@ -7310,7 +7444,10 @@
     if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
       var heardWhat=""; try{ if(wasCut) heardWhat=String(window.NovaNative.wakeHeard()||"").slice(0,160); }catch(e){}
       dbg("barge-in", heardWhat);
-      if(/^talk /.test(heardWhat)){ dbg("talk-cut", "stopped Atlas: "+heardWhat); cutPoint={ piece:voicingNow, over:voicedOut, run:askLive===askSeq, all:doneSeq===askSeq, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "" }; cutSaid={ t:voicedPrev+" "+voicingNow, at:Date.now() }; } else cutPoint=null;
+      if(typeof talkLoud==="function" && talkLoud(heardWhat)){      // he talks on, and in this answer he is not listened over again
+        dbg("talk-cut", "left alone: "+heardWhat); cutDeaf=askSeq; wakeCut=true; try{ window.NovaNative.wakeStop(); }catch(e){} return;
+      }
+      if(/^talk[ -]/.test(heardWhat)){ dbg("talk-cut", (/^talk /.test(heardWhat) ? "stopped Atlas: " : "his name: ")+heardWhat); talkHome=/comm-ext/.test(heardWhat) ? (/ home=([a-z]+)/.exec(heardWhat)||["","-"])[1] : ""; cutPoint={ piece:voicingNow, over:voicedOut, run:askLive===askSeq, all:doneSeq===askSeq, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "" }; cutSaid={ t:voicedPrev+" "+voicingNow, at:Date.now() }; } else cutPoint=null;
       reading=null;
       stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK");
       convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true; if(cfg.muteSoon) cfg.muteSoon.at=Date.now();
@@ -7720,12 +7857,21 @@
     var f=heard.trim(); heard=""; numWait=null; clearTimeout(quietT); clearTimeout(nowHT); nowHT=0;
     if(!f) return;
     var halt=nowHaltIn(f), other=nowEar && !halt && !!nowHaltIn(f, true), at= nowEar && !halt ? nowName(f) : -1;      // other: "תמחק את זה" about something newer than the message
-    if(cutPoint && !halt && (cutEchoed(f) || isEcho(f))){
-      dbg("self-echo", "after a cut words="+f.split(/\s+/).length+" dropped"); heard=""; inputEl.value=""; cutDeaf=askSeq;
+    var byHome=false, isHis=false, all=f;       // isHis: home knew his voice, or heard him by his words and one of them Atlas was not saying. Such a sentence is never thrown away as Atlas's own voice: "ביום רביעי בשתיים" is his answer also when Atlas has just offered it.
+    // Not while Atlas is still at work on what he asked (run): a new request would take its place, and the answer would never come
+    if(cutPoint && !halt && cfg.talkOwn!==false && typeof talkMine==="function"){
+      var mine=talkMine(f, talkPast(f)); byHome=talkYes();
+      if(mine!==f){ dbg("talk-cut", "his words "+mine.split(/\s+/).length+" of "+f.split(/\s+/).length); f=mine; if(at>0) at=nowName(f); }
+      isHis=talkHome==="+" || talkHome==="him" && !cutPoint.run || byHome && talkOdd(f.split(/\s+/), cutSaid.t, true).length>0;
+      // 25 December 2026: "עצור" said in the car over his voice made Atlas silent, and the message that was on its way went out
+      halt=nowHaltIn(f)||(byHome ? talkHalt(all) : "");
+    }
+    if(cutPoint && !halt && !isHis && (cutEchoed(f) || isEcho(f))){
+      dbg("self-echo", "after a cut words="+f.split(/\s+/).length+" dropped"); heard=""; inputEl.value=""; if(!(typeof talkFine==="function" && talkFine())) cutDeaf=askSeq;
       if(!cutGoOn("his own voice")){ cutPoint=null; endListening(); }
       return;
     }
-    if(!halt && isEcho(f)){ dbg("dropped-as-echo"); if(!passive){ nowClear(); if(listening) nowStay(7000); else if(!nowWait()) endListening(); } return; }   // she heard herself: nothing is sent
+    if(!halt && !isHis && isEcho(f)){ dbg("dropped-as-echo"); if(!passive){ nowClear(); if(listening) nowStay(7000); else if(!nowWait()) endListening(); } return; }   // she heard herself: nothing is sent
     askWord=wordAt; wordAt=0;
     if(at>0) f=f.slice(at);
     var m=WAKE.exec(f), named= nowEar ? at>=0 : !!(m && m.index<=12);
@@ -7766,15 +7912,15 @@
       if(inFlow() && listening){                 // the microphone is already open and carrying his words: just go on listening
         dbg("name-only", "flow"); afterName=true; heard=""; inputEl.value=""; blip(); convo=true;
         flowUntil=Date.now()+12000;
-        clearTimeout(waitT); waitT=setTimeout(function(){ if(listening && !heard.trim()){ dbg("nothing-said"); falseWake("silence"); endListening(); } }, 8000);
+        clearTimeout(waitT); waitT=setTimeout(function(){ if(listening && !heard.trim()){ dbg("nothing-said"); if(cutGoOn("only his name")) return; falseWake("silence"); endListening(); } }, 8000);
         return;
       }
-      dbg("name-only"); quickFails=0; beepOnOpen=true; closeMic(); setState("idle","TAP THE CORE TO SPEAK");
+      dbg("name-only"); talkHome="+"; quickFails=0; beepOnOpen=true; closeMic(); setState("idle","TAP THE CORE TO SPEAK");
       setTimeout(function(){ if(!listening && !starting && core.getAttribute("data-state")==="idle") startListening(false); }, 150);
       return;
     }
-    if(selfEcho(f)){ dbg("self-echo", "words="+f.split(/\s+/).length+" dropped"); heard=""; inputEl.value=""; endListening(); return; }
-    silent=0; quickFails=0; nowClear(); heSaid=f; cutKept=cutPoint; cutPoint=null; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false)+" breath="+Math.round(breath));
+    if(!isHis && selfEcho(f)){ dbg("self-echo", "words="+f.split(/\s+/).length+" dropped"); heard=""; inputEl.value=""; endListening(); return; }
+    silent=0; quickFails=0; nowClear(); heSaid=f; if(byHome) talkNote={ at:Date.now(), said:talkPast(all), all:all===f ? "" : all }; cutKept=cutPoint; cutPoint=null; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false)+" breath="+Math.round(breath));
     // the quiet comparison: the same sound goes to the hearing model on his own computer, with what the phone understood
     var gate=nameGate && !named && cfg.nameCheck!==false && stationOn() && window.NovaNative && window.NovaNative.earsCheck;
     nameGate=false;
@@ -7961,7 +8107,7 @@
     m.text=line; m.told=true; m.canReply=false; m.gotAt=Date.now();
     inbox.push(m); if(inbox.length>20) inbox.shift();                    // so she knows about it in conversation
     var st=missed[key]={ t:Date.now(), handled:false };
-    var d=document.createElement("div"); d.className="msg act inmsg"; toSide(d);
+    var d=document.createElement("div"); d.className="msg act inmsg"; toSide(d); d._m=m; var saw; d._did=function(yes){ if(yes) saw=st.handled; st.handled=yes||saw; };      // closed: he is not reminded to call back
     var p=document.createElement("div"); p.className="actprev"; p.dir="auto"; p.textContent="📞 "+line; faceIn(p,"",who); d.appendChild(p);
     var row=document.createElement("div"); row.className="msgmenu"; row.dir=isHe() ? "rtl" : "ltr";
     var add=function(label, act){ var b=document.createElement("button"); b.type="button"; b.textContent=label; b.onclick=function(){ st.handled=true; act(b); }; row.appendChild(b); };
@@ -8029,7 +8175,7 @@
     m.gotAt=Date.now(); inbox.push(m); if(inbox.length>20) inbox.shift();
     var readNow=aloudOk() && (sayOk("readAlways") || (sayOk("driveRead") && driving()));
     if(cfg.speak && readNow) m.told=true;
-    var d=document.createElement("div"); d.className="msg act inmsg"; if(!readNow) toSide(d);     // read out now: it is part of the conversation
+    var d=document.createElement("div"); d.className="msg act inmsg"; if(!readNow) toSide(d); d._m=m;     // read out now: it is part of the conversation
     var p=document.createElement("div"); p.className="actprev"; p.dir="auto"; p.textContent=(m.app==="Gmail" ? "✉️ " : "💬 ")+m.app+" · "+m.from+"\n"+m.text; d.appendChild(p);
     p.setAttribute("role","button"); p.onclick=function(){ msgMenu(d, m); };
     logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
@@ -8253,7 +8399,7 @@
     readyDraw(); if(typeof nbOn==="function" && nbOn() && fx.open==="msg") fxFocus(true);
   }
   // He says this chat needs no answer: it is closed at home too, and comes back only when the person writes again.
-  function waitDone(it, back){ return station("/work/queue", { handled:{ phone:it.phone||"", name:it.nm||it.who, back:back===true } }, 12000).then(function(d){ if(!d || !d.ok) throw new Error(String(d && d.error || "home")); dbg("waiting", back ? "put back" : "handled"); return d; }); }
+  function waitDone(it, back){ var n=/^n:/.test(it.hk||"") ? it.hk.slice(2) : ""; return station("/work/queue", { handled:{ phone:n ? "" : it.phone||"", name:n||it.nm||it.who, back:back===true } }, 12000).then(function(d){ if(!d || !d.ok) throw new Error(String(d && d.error || "home")); dbg("waiting", back ? "put back" : "handled"); return d; }); }
   // the card may be two hours old: who waits is asked again, and whoever he answered meanwhile leaves it
   function waitAnswered(){
     if(!ready.some(function(x){ return x.kind==="wait"; })) return;
@@ -8418,7 +8564,7 @@
     var nd=new Date(now), iso=nd.getFullYear()+"-"+("0"+(nd.getMonth()+1)).slice(-2)+"-"+("0"+nd.getDate()).slice(-2), out=[];
     var nm=function(x){ var n=String(x.name||"").replace(/[^\u05d0-\u05eaA-Za-z'"\u05f3\u05f4\- ]/g," ").replace(/\s+/g," ").trim(); return /[\u05d0-\u05eaA-Za-z]{2}/.test(n) ? n : ""; };
     (LD||[]).forEach(function(x){
-      var c=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(x && x.contact||"")); if(!c || !nm(x) || /סגור|נסגר|בוטל|לא רלוונטי|הפסד/.test(String(x.status||""))) return;
+      var c=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(x && x.contact||"")); if(!c || x.let_be || !nm(x) || /סגור|נסגר|בוטל|לא רלוונטי|הפסד/.test(String(x.status||""))) return;
       var days=Math.floor((now-new Date(+c[1], +c[2]-1, +c[3]).getTime())/864e5); if(days<7 || days>45) return;
       var dl=String(x.deadline||x.due||"").slice(0,10); if(/^\d{4}-\d\d-\d\d$/.test(dl) && dl>=iso) return;
       var k="q:"+(x.id||x.phone||x.name); if(readyOff(k)) return;
@@ -8462,9 +8608,9 @@
   function deskOn(){ return cfg.desk!==false && !window.NovaNative && isHe() && !!(deskQ && deskQ.matches); }
   function deskLoad(){
     if(!fxOn() || !stationOn() || desk.busy || document.hidden) return;
-    desk.busy=true; desk.at=Date.now();
+    desk.busy=true; var asked=desk.at=Date.now();
     station("/screen", {}, 60000).then(function(d){
-      desk.busy=false; desk.fail=!(d && d.ok); if(d && d.ok){ dayOwn(d); desk.d=d; desk.good=Date.now(); if(d.queue && !readyOpen && deskOn()) ready=readyPick(d.queue); }
+      desk.busy=false; desk.fail=!(d && d.ok); if(d && d.ok){ dayOwn(d); desk.d=d; desk.good=Date.now(); if(typeof shutAgain==="function") shutAgain(asked); if(d.queue && !readyOpen && deskOn()) ready=readyPick(d.queue); }
       dbg("desk", desk.fail ? "no answer" : "ok phone="+(d.phone ? 1 : 0)+" leads="+(d.leads ? 1 : 0)+" queue="+(d.queue ? 1 : 0)); deskDraw();
     }, function(){ desk.busy=false; desk.fail=true; dbg("desk", "no answer"); deskDraw(); });
   }
@@ -8503,7 +8649,7 @@
   }
   function fxCliLoad(){
     if(!stationOn() || Date.now()-fx.cliAt<60000) return; fx.cliAt=Date.now();
-    station("/leads/read", { query:"" }, 30000).then(function(d){ fx.cliFail=!(d && Array.isArray(d.open_leads)); if(!fx.cliFail){ fx.cli=d.open_leads.map(function(x){ return x.from_task ? Object.assign({}, x, { task:"", deadline:"", given:x.task, givenDue:(x.given_due===undefined ? x.deadline : x.given_due)||"" }) : x; }); fx.cliHow= d.joined ? 1 : d.inbox_missed ? 2 : 0; } else fx.cliAt=0; fxFocus(); fxBoards(); }, function(){ fx.cliFail=true; fx.cliAt=0; fxFocus(); });
+    station("/leads/read", { query:"" }, 30000).then(function(d){ fx.cliFail=!(d && Array.isArray(d.open_leads)); if(!fx.cliFail){ fx.cli=d.open_leads.map(function(x){ return x.from_task ? Object.assign({}, x, { task:"", deadline:"", given:x.task, givenDue:(x.given_due===undefined ? x.deadline : x.given_due)||"" }) : x; }); fx.cliHow= d.joined ? 1 : d.inbox_missed ? 2 : 0; if(typeof shutAgain==="function") shutAgain(); } else fx.cliAt=0; fxFocus(); fxBoards(); }, function(){ fx.cliFail=true; fx.cliAt=0; fxFocus(); });
   }
   function fxLate(l){ return l.filter(function(x){ return x.late; }).concat(l.filter(function(x){ return !x.late; })); }      // the number on the board counts the late ones, so they come first
   // the bot's whole list: who wrote and waits, his follow ups of today, leads that went quiet. The messages window holds only the first of the three (until v346 it held them all, and all were counted as messages)
@@ -8522,7 +8668,7 @@
     if(from && act==="done") fxFly(from,"prom");
     station("/promises", until ? { do:act, id:x.id, until:until } : { do:act, id:x.id }, 20000).then(function(d){
       if(!d || !d.ok){ fxToast("זה לא נשמר. המחשב בבית לא קיבל את הסימון."); return; }
-      dbg("promises", "screen "+act+(until ? " day" : "")+" "+(x.src||"promise")); fx.dt=""; if(fx.row===x.id) fx.row=""; if(act!=="back" && fx.p){ fx.p.items=fx.p.items.filter(function(y){ return y.id!==x.id; }); fx.p.open--; if(x.late) fx.p.late--; fxPut(); }
+      dbg("promises", "screen "+act+(until ? " day" : "")+" "+(x.src||"promise")); if(typeof shutStep==="function"){ if(/^l:/.test(x.id||"")) shutStep(x.id, act!=="back"); desk.at=Math.min(desk.at, Date.now()-9.5*60000); } fx.dt=""; if(fx.row===x.id) fx.row=""; if(act!=="back" && fx.p){ fx.p.items=fx.p.items.filter(function(y){ return y.id!==x.id; }); fx.p.open--; if(x.late) fx.p.late--; fxPut(); }
       deskDraw(); fxToast(T[act]+(act==="done" && d.she_hears ? " הודעה תצא אל "+d.she_hears+" בעוד כמה דקות." : ""), act==="back" ? null : function(){ fxMark(x,"back"); }); fx.pBusy=false; fxPromLoad();
     }, function(){ fxToast("זה לא נשמר. המחשב בבית לא ענה."); });
   }
@@ -8605,7 +8751,7 @@
       var who=!!(b.newName || b.newPhone || o.who || o.contact); if(!n && !who){ ok(""); return; }
       (n ? station("/leads/update", b, 30000) : Promise.resolve({ ok:true })).then(function(d){
         if(!d || d.error){ bad("גיליון הלידים לא קיבל את השינוי. שום דבר לא נשמר."); return; } if(n) dbg("desk","lead edited");
-        ["task","deadline","type"].forEach(function(k){ if(b[k]) x[k]=b[k]; }); var y={ name:x.name, phone:o.phone ? o.phone : x.phone }; if(b.newName) x.name=b.newName; if(b.newPhone) x.phone=fxTel(b.newPhone);
+        ["task","deadline","type"].forEach(function(k){ if(b[k]) x[k]=b[k]; }); if(b.task || b.deadline) x.step_marked=x.let_be=false; var y={ name:x.name, phone:o.phone ? o.phone : x.phone }; if(b.newName) x.name=b.newName; if(b.newPhone) x.phone=fxTel(b.newPhone);
         return (who && o.name && o.phone ? fxWhoSave(o,y) : Promise.resolve(null)).then(function(p){ fx.cliAt=0; deskSoon(); ok((d.lost ? fxLost(d) : n ? "נשמר. ייכנס לאפליקציית הלידים כשתפתח אותה." : "נשמר.")+fxSaved(p)); });
       }).catch(fxWhy(bad));
     });
@@ -8659,7 +8805,7 @@
   function fxLeadSet(x, b, text, bad, ok){
     var was={ task:x.task||"", deadline:x.deadline||"" }; station("/leads/update", Object.assign({ leadId:x.id, name:x.name, phone:x.phone, was:was }, b), 30000).then(function(d){
       if(!d || d.error){ var w="גיליון הלידים לא קיבל את השינוי. שום דבר לא נשמר."; if(bad) bad(w); else fxToast(w); return; }
-      dbg("desk","lead step"); ["task","deadline"].forEach(function(k){ if(b[k]) x[k]=b[k]; });
+      dbg("desk","lead step"); ["task","deadline"].forEach(function(k){ if(b[k]) x[k]=b[k]; }); x.step_marked=x.let_be=false;
       var back= was.deadline && (was.task || !b.task) ? function(){ var r={ deadline:was.deadline }; if(b.task) r.task=was.task; fxLeadSet(x, r, "הוחזר כמו שהיה."); } : null; if(d.lost){ text=fxLost(d); back=null; }
       if(ok) ok(text, back); else { fxPut(); fxFocus(true); fxBoards(); fxToast(text, /^הוחזר/.test(text) ? null : back); }
     }, function(){ if(bad) bad(FXNO); else fxToast(FXNO); });
@@ -8671,7 +8817,7 @@
       var b={ task:o.task, deadline:day }; if(o.note) b.note=o.note; fxLeadSet(x, b, "נרשם. ייכנס לאפליקציית הלידים כשתפתח אותה.", bad, ok);
     }); f.elements.date.parentNode.hidden= f.elements.when.value!=="d"; return f;
   }
-  function fxCliDue(x){ return (x.task ? x.deadline : x.given ? x.givenDue : "")||""; }      // the day of his next step, or of the task he gave about him
+  function fxCliDue(x){ var d=(x.task && !x.step_marked ? x.deadline : x.given ? x.givenDue : "")||""; return x.let_be && d && d<today() ? "" : d; }      // the day of his next step, or of the task he gave about him
   // a lead that went quiet: how many days nothing moved with him, by the list the bot at home makes each morning (the three that stood the longest). Whoever got a day ahead or a meeting since then moves, so 0. With the names hidden the numbers are compared by the real list, and only the days are shown
   function fxStill(x){
     var D=typeof ndS!=="undefined" && ndS.mask ? ndS.d : desk.d, l=D && D.queue && D.queue.cooled_leads, due=fxCliDue(x), real=function(v){ return typeof ndReal==="function" ? ndReal(v) : v; }, p=fxTel(real(x.phone)).slice(-9), n=String(real(x.name)||"").trim(), hit;
@@ -8682,13 +8828,13 @@
   function fxStillDays(x){ var n=fxStill(x); return n===1 ? "יום אחד" : n===2 ? "יומיים" : n+" ימים"; }
   function fxCliRow(x){
     var el=deskEl, due=fxCliDue(x), on=fx.row===x.id || /^[ln]/.test(fx.form) && fx.form.slice(1)===x.id, late=!!due && due<today(), r=el("article","fpr fcli"+(on ? " on" : "")+(late ? " late" : "")), h=el("div","fprh"), who=x.name||x.phone;
-    var m=fxBtn("","fprb",function(){ if(fx.form) fxFormEnd(fx.form); fx.row= on ? "" : x.id; fxFocus(true); var q=[].filter.call(document.querySelectorAll("#fxBody .fprb"),function(z){ return z.dataset.who===x.id; })[0]; if(q) q.focus({ preventScroll:true }); }), b=el("b","",who), w=el("span","",x.task || (x.given ? "משימה שנתת: "+x.given : "אין צעד הבא"));      // a task he gave is moved and closed in the one list
-    b.dir=w.dir="auto"; if(!x.task) w.className="none"; faceIn(b,x.phone,x.name); m.dataset.who=x.id; m.setAttribute("aria-expanded", on ? "true" : "false"); m.appendChild(b); m.appendChild(w); m.appendChild(el("small","",[due ? (late ? "באיחור "+(fxDay(due)==="מאתמול" ? "מאתמול" : "מ-"+fxDay(due)) : fxDay(due)) : "", fxStageOf(x), fxStill(x) ? "לא זז "+fxStillDays(x) : ""].filter(Boolean).join(" · "))); h.appendChild(m); r.appendChild(h); if(!on) return r;
+    var m=fxBtn("","fprb",function(){ if(fx.form) fxFormEnd(fx.form); fx.row= on ? "" : x.id; fxFocus(true); var q=[].filter.call(document.querySelectorAll("#fxBody .fprb"),function(z){ return z.dataset.who===x.id; })[0]; if(q) q.focus({ preventScroll:true }); }), b=el("b","",who), st=x.step_marked ? "" : x.task, w=el("span","",st || (x.given ? "משימה שנתת: "+x.given : x.task ? "בוצע: "+x.task : "אין צעד הבא"));      // a task he gave is moved and closed in the one list
+    b.dir=w.dir="auto"; if(!st) w.className="none"; faceIn(b,x.phone,x.name); m.dataset.who=x.id; m.setAttribute("aria-expanded", on ? "true" : "false"); m.appendChild(b); m.appendChild(w); m.appendChild(el("small","",[due ? (late ? "באיחור "+(fxDay(due)==="מאתמול" ? "מאתמול" : "מ-"+fxDay(due)) : fxDay(due)) : "", fxStageOf(x), fxStill(x) ? "לא זז "+fxStillDays(x) : ""].filter(Boolean).join(" · "))); h.appendChild(m); r.appendChild(h); if(!on && fxStill(x) && typeof shutOn==="function" && shutOn()){ var so=el("div","fpr2"), go=function(e, how){ shutStill(x, e, how); }; so.appendChild(shutBtn(r, who, go)); h.appendChild(so); shutCan(r, go); } if(!on) return r;
     var p=el("div","fprp"); r.appendChild(p); if(fx.form==="l"+x.id){ p.appendChild(fxLeadForm(x)); return r; } if(fx.form==="n"+x.id){ p.appendChild(fxStepForm(x)); return r; }
     var q=el("p","q",[x.type, x.phone].filter(Boolean).join(" · ")); p.appendChild(q);
     fxActs(p,[ x.phone && fx.ph ? fxBtn("התקשר","fp go",function(){ fxDial(x.phone); },"התקשר: "+who) : null, x.phone ? fxBtn("וואטסאפ","fp"+(fx.ph ? "" : " go"),function(){ fxWa(x.phone,""); },"וואטסאפ: "+who) : null,
-      fxBtn("הכן הודעה","fp",function(){ fxAsk("תכין לי הודעת וואטסאפ ל"+who+" שמקדמת את הטיפול, לפי מה שרשום בליד."); },"הכן הודעה: "+who), fxBtn(x.task ? "נעשה, מה הלאה" : "קבע צעד הבא","fp",function(){ fxFormGo("n"+x.id); },(x.task ? "נעשה, מה הלאה: " : "קבע צעד הבא: ")+who),
-      x.task ? fxBtn("דחה למחר","fp",function(){ fxLeadSet(x, { deadline:fxInDays(1) }, "נדחה למחר."); },"דחה למחר: "+who) : null, fxBtn("ערוך","fp",function(){ fxFormGo("l"+x.id); },"ערוך: "+who) ]);
+      fxBtn("הכן הודעה","fp",function(){ fxAsk("תכין לי הודעת וואטסאפ ל"+who+" שמקדמת את הטיפול, לפי מה שרשום בליד."); },"הכן הודעה: "+who), fxBtn(st ? "נעשה, מה הלאה" : "קבע צעד הבא","fp",function(){ fxFormGo("n"+x.id); },(st ? "נעשה, מה הלאה: " : "קבע צעד הבא: ")+who),
+      st ? fxBtn("דחה למחר","fp",function(){ fxLeadSet(x, { deadline:fxInDays(1) }, "נדחה למחר."); },"דחה למחר: "+who) : null, fxBtn("ערוך","fp",function(){ fxFormGo("l"+x.id); },"ערוך: "+who) ]);
     var l=el("label","fstep"), s=el("select"); l.appendChild(el("span","","שלב")); s.setAttribute("aria-label","שלב: "+who); CLI_ST.concat(CLI_END).forEach(function(v){ var o=el("option","",v); o.value=v; s.appendChild(o); }); s.value=fxStageOf(x); s.onchange=function(){ var to=s.value, was=fxStageOf(x); s.blur(); if(to!==was) fxMove(x, was, to, r); s.value=was; }; l.appendChild(s); p.appendChild(l); return r;
   }
   function fxCliPage(body, C){
@@ -8698,8 +8844,8 @@
     if(all.length>5){ var f=el("input","ffind"); f.type="search"; f.placeholder="חיפוש לקוח"; f.setAttribute("aria-label","חיפוש לקוח"); f.dir="auto"; f.autocomplete="off"; f.value=fx.cliQ||""; f.oninput=function(){ fx.cliQ=f.value.trim(); seek(); }; body.appendChild(f); } else fx.cliQ="";
     if(all.length && (all.length>5 || fx.cliS)){ var c=el("div","fchips"); [""].concat(CLI_ST).forEach(function(s){ var n=s ? all.filter(function(x){ return fxStageOf(x)===s; }).length : all.length; if(!n && s!==fx.cliS) return; var b=fxBtn((s||"הכול")+" "+n,"fchip",function(){ fx.cliS=s; fxFocus(true); }); b.setAttribute("aria-pressed",(fx.cliS||"")===s ? "true" : "false"); c.appendChild(b); }); body.appendChild(c); }
     var G=[["באיחור","late"],["להיום","now"],["בהמשך",""],["בלי צעד הבא",""]].map(function(x){ return { n:x[0], c:x[1], l:[] }; }), Z={ n:"", c:"", l:[] };
-    all.filter(function(x){ return !fx.cliS || fxStageOf(x)===fx.cliS; }).forEach(function(x){ var due=fxCliDue(x); (fxStill(x) ? Z : G[!x.task && !x.given ? 3 : !due ? 2 : due<T ? 0 : due===T ? 1 : 2]).l.push(x); }); if(Z.l.length){ Z.n=fxStillHead(Z.l.length); G.splice(1,0,Z); }
-    var P=[]; G.forEach(function(g){ if(!g.l.length) return; g.l.sort(function(p,q){ return g===Z ? fxStill(q)-fxStill(p) : (fxCliDue(p)||"9").localeCompare(fxCliDue(q)||"9"); }); var h=el("h3","fgrp "+g.c,g.n+" ("+g.l.length+")"), R=[]; body.appendChild(h); g.l.forEach(function(x){ var r=fxCliRow(x); R.push([r,x]); body.appendChild(r); }); P.push([h,R]); });
+    all.filter(function(x){ return !fx.cliS || fxStageOf(x)===fx.cliS; }).forEach(function(x){ var due=fxCliDue(x); (fxStill(x) ? Z : G[(!x.task || x.step_marked) && !x.given ? 3 : !due ? 2 : due<T ? 0 : due===T ? 1 : 2]).l.push(x); }); if(Z.l.length){ Z.n=fxStillHead(Z.l.length); G.splice(1,0,Z); }
+    var P=[]; G.forEach(function(g){ if(!g.l.length) return; g.l.sort(function(p,q){ return g===Z ? fxStill(q)-fxStill(p) : (fxCliDue(p)||(p.let_be ? "99" : "9")).localeCompare(fxCliDue(q)||(q.let_be ? "99" : "9")); }); var h=el("h3","fgrp "+g.c,g.n+" ("+g.l.length+")"), R=[]; body.appendChild(h); g.l.forEach(function(x){ var r=fxCliRow(x); R.push([r,x]); body.appendChild(r); }); P.push([h,R]); });
     var no=el("p","fnote","לא נמצא לקוח כזה."); no.hidden=true; body.appendChild(no);
     var seek=function(){ var q=(fx.cliQ||"").toLowerCase(), dg=q.replace(/\D/g,""), any=false; P.forEach(function(p){ var n=0; p[1].forEach(function(y){ var x=y[1], hit=!q || [x.name,x.task,x.given,x.type].join(" ").toLowerCase().indexOf(q)>=0 || (dg.length>2 && fxTel(x.phone).indexOf(dg)>=0); y[0].hidden=!hit; if(hit) n++; }); p[0].hidden=!n; if(n) any=true; }); no.hidden=any || !all.length; }; seek();
     if(!all.length) body.appendChild(el("p","fnote","אין לקוחות פתוחים."));
@@ -9026,7 +9172,7 @@
     if(k==="day"){
       var all=(Ph && Ph.events || []).filter(function(e){ return e.allDay; }), T=d.tasks||Ph && Ph.tasks||[], L=d.leads && d.leads.today||[], z=new Date(); z.setHours(0,0,0,0); var did=(Ph && Ph.did||[]).concat(deskDid()).filter(function(x){ return x.t>=z.getTime(); }).sort(function(p,q){ return q.t-p.t; });
 
-      if(L.length){ fxSec(b,"מעקבים להיום"); L.forEach(function(x){ var r=fxRow(b, open ? x.name||x.text||"מעקב" : "לקוח", open && x.name ? x.text : "", "", "cy"); if(x.name) fxFace(r,x.phone,x.name); }); }
+      if(L.length){ fxSec(b,"מעקבים להיום"); L.forEach(function(x){ var r=fxRow(b, open ? x.name||x.text||"מעקב" : "לקוח", open && x.name ? x.text : "", "", "cy", open && /^l:/.test(x.id||"") && typeof shutOn==="function" && shutOn() ? shutBtn(null, x.text||x.name, function(e, how){ shutToday(x, e, how); }, "orbt fact", "") : null); if(x.name) fxFace(r,x.phone,x.name); }); }
       if(all.length){ fxSec(b,"כל היום"); all.forEach(function(e){ fxRow(b, open ? e.title||"אירוע" : "אירוע", "", "", "cy"); }); }
       if(did.length && open){ fxSec(b,"מה אטלס עשה היום"); did.slice(0,12).forEach(function(x){ fxRow(b, x.h, x.d, hm(new Date(x.t)), "gr"); }); }
       if(!open && (T.length || did.length)) b.appendChild(deskEl("p","fnote","המשימות עצמן יופיעו אחרי ״הצג שמות״."));
@@ -9039,7 +9185,7 @@
     if(k==="cli"){
       if(stationOn() && Date.now()-(fx.cliTry||0)>(fx.cli && fx.cliAt ? 600000 : 60000)){ fx.cliTry=Date.now(); if(fx.cli) fx.cliAt=0; fxCliLoad(); } if(!fx.cli){ if(!fx.cliFail && stationOn()) b.appendChild(deskEl("p","fnote","טוען את הרשימה…")); return; }
       var of=function(x){ return fx.moved[x.id]||x.status; }, key=function(x){ return fxCliDue(x)||"9999"; }, l=fx.cli.slice().sort(function(p,q){ return key(p)<key(q) ? -1 : key(p)>key(q) ? 1 : 0; });
-      l.forEach(function(x){ var due=fxCliDue(x), late=!!due && due<today(); add(fxFace(fxRow(b, open ? x.name||x.phone : "לקוח", open ? x.task || (x.given ? "משימה שנתת: "+x.given : "אין צעד הבא רשום") : of(x), due ? (late ? "באיחור" : fxDay(due)) : "", late ? "rd" : "cy"),x.phone,x.name), open ? [of(x),x.type,x.name && x.phone].filter(Boolean).join(", ") : ""); });
+      l.forEach(function(x){ var due=fxCliDue(x), late=!!due && due<today(); add(fxFace(fxRow(b, open ? x.name||x.phone : "לקוח", open ? (x.step_marked ? "" : x.task) || (x.given ? "משימה שנתת: "+x.given : "אין צעד הבא רשום") : of(x), due ? (late ? "באיחור" : fxDay(due)) : "", late ? "rd" : "cy"),x.phone,x.name), open ? [of(x),x.type,x.name && x.phone].filter(Boolean).join(", ") : ""); });
     }
     var S=shops.d; if((k==="bot" || k==="shop") && (!S || shops.fail)) return;
     if(k==="bot" && S.starnet) S.rooms.forEach(function(r, i){
@@ -9628,7 +9774,7 @@
       l.forEach(function(e){ if(fx.form==="e"+e.id){ g.appendChild(evForm(e)); return; } var r=el("div","nbsub"), s=el("p","",e.title||"בלי שם"), sub=[evHours(e), e.loc, e.wait ? "עוד לא ביומן, מחכה לטלפון" : FXLOCK[e.lock]].filter(Boolean).join(". "); s.dir="auto"; r.appendChild(s); r.appendChild(el("small","",sub)); var a=evActs(e,P); if(a.length) fxActs(r,a); g.appendChild(r); });
     });
     if(P && P.calendar && !P.edit) body.appendChild(el("p","nbnote","כדי לשנות ולהסיר פגישות מכאן צריך להתקין בטלפון את אטלס 3.29."));
-    var Lt=d.leads && d.leads.today || []; if(Lt.length){ body.appendChild(el("h3","sec","מעקבים להיום")); g=nbGlass("nbrows",body); Lt.forEach(function(x){ var r=el("div","frow"), s=el("span","",x.text||"מעקב"); s.dir="auto"; if(x.name && String(x.text||"").indexOf(x.name)<0) s.appendChild(el("small","",x.name)); if(x.name) r.appendChild(faceEl(x.phone,x.name)); r.appendChild(s); g.appendChild(r); }); }
+    var Lt=d.leads && d.leads.today || []; if(Lt.length){ body.appendChild(el("h3","sec","מעקבים להיום")); g=nbGlass("nbrows",body); Lt.forEach(function(x){ var r=el("div","frow"), s=el("span","",x.text||"מעקב"); s.dir="auto"; if(x.name && String(x.text||"").indexOf(x.name)<0) s.appendChild(el("small","",x.name)); if(x.name) r.appendChild(faceEl(x.phone,x.name)); r.appendChild(s); if(typeof shutLine==="function") shutLine(r,x); g.appendChild(r); }); }
     var fr=new Date(); fr.setHours(0,0,0,0); var did=(P && P.did || []).concat(deskDid()).filter(function(x){ return x.t>=fr.getTime(); }).sort(function(p,q){ return q.t-p.t; }).slice(0,8); g=nbGlass("nbrows",body); g.appendChild(nbRow("מה אטלס עשה היום", did.length ? (nb.open==="did" ? "" : did.length===1 ? "דבר אחד" : did.length+" דברים") : "עוד לא נרשמה פעולה", function(){ if(did.length) tog("did")(); }, "did"));
     if(nb.open==="did") did.forEach(function(x){ var r=el("div","frow"); r.appendChild(el("i","",hm(new Date(x.t)))); var s=el("span","",x.h+(x.d ? ": "+x.d : "")); s.dir="auto"; r.appendChild(s); g.appendChild(r); });
   }
@@ -9708,10 +9854,10 @@
     if(!L){ nbSay(fx.cliFail ? "גיליון הלידים לא ענה." : fxWait("טוען…"), fx.cliFail); return; }
     var all=L.filter(function(y){ return CLI_END.indexOf(fxStageOf(y))<0; }), gone=L.length-all.length, T=today(), G=[["באיחור",[]],["להיום",[]],["בהמשך",[]],["בלי צעד הבא",[]]], Z=[], V=null, big=null, sum=all.filter(function(y){ var d=fxCliDue(y); return d && d<T; }).length;
     nbSay(!all.length ? "אין לקוחות פתוחים." : (all.length===1 ? "לקוח אחד פתוח" : nbN(all.length)+" פתוחים")+(sum ? sum===1 ? ", מעקב אחד שעבר זמנו." : ", "+nbN(sum)+" מעקבים שעבר זמנם." : ", בלי איחורים."));
-    all.filter(function(y){ return !fx.cliS || fxStageOf(y)===fx.cliS; }).forEach(function(y){ var due=fxCliDue(y); (fxStill(y) ? Z : G[!y.task && !y.given ? 3 : !due ? 2 : due<T ? 0 : due===T ? 1 : 2][1]).push(y); }); Z.sort(function(p,s){ return fxStill(s)-fxStill(p); }); G.forEach(function(q){ q[1].sort(function(p,s){ return (fxCliDue(p)||"9").localeCompare(fxCliDue(s)||"9"); }); });
-    var txt=function(y){ return [y.name,y.task,y.given,y.type,y.phone].join(" "); }, B=null; if(G[0][1].length){ big=G[0][1].shift(); B=nbCard("היה ל"+(nbWas(fxCliDue(big))==="אתמול" ? "אתמול" : "-"+nbWas(fxCliDue(big))), big.name||big.phone, big.task||big.given, true); evFace(B, big.name||""); fxActs(B,[ fxBtn("לפתוח","fp go",function(){ nbGo(big.id); },"לפתוח: "+(big.name||big.phone)), big.phone ? fxBtn("להתקשר","fp",function(){ fxDial(big.phone); },"התקשר: "+(big.name||big.phone)) : null, big.phone ? fxBtn("וואטסאפ","fp",function(){ fxWa(big.phone,""); },"וואטסאפ: "+(big.name||big.phone)) : null ]); R.push({ e:B, t:txt(big), d:fxTel(big.phone), big:true }); }
-    if(Z.length){ V=el("div","nbg nbrows"); V.appendChild(el("p","nbgrp",fxStillHead(Z.length))); Z.forEach(function(y){ var due=fxCliDue(y), r=nbTwo(faceEl(y.phone,y.name), y.name||y.phone, (due ? "היה ל"+(nbWas(due)==="אתמול" ? "אתמול" : "-"+nbWas(due))+": " : "")+(y.task||(y.given ? "משימה שנתת: "+y.given : "אין צעד הבא")), fxStillDays(y), !!due, function(){ nbGo(y.id); }, y.id); R.push({ e:r, t:txt(y), d:fxTel(y.phone) }); V.appendChild(r); }); }
-    var W=el("div","nbg nbrows"), many=G.filter(function(q){ return q[1].length; }).length>1; G.forEach(function(q, i){ if(!q[1].length) return; if(many && q[1].length>3) W.appendChild(el("p","nbgrp"+(i ? "" : " w"),q[0])); q[1].forEach(function(y){ var due=fxCliDue(y), r=nbTwo(faceEl(y.phone,y.name), y.name||y.phone, y.task||(y.given ? "משימה שנתת: "+y.given : "אין צעד הבא"), due ? (due<T ? "היה ל"+(nbWas(due)==="אתמול" ? "אתמול" : "-"+nbWas(due)) : fxDay(due)) : fxStageOf(y), due && due<T, function(){ nbGo(y.id); }, y.id); R.push({ e:r, t:txt(y), d:fxTel(y.phone) }); W.appendChild(r); }); });
+    all.filter(function(y){ return !fx.cliS || fxStageOf(y)===fx.cliS; }).forEach(function(y){ var due=fxCliDue(y); (fxStill(y) ? Z : G[(!y.task || y.step_marked) && !y.given ? 3 : !due ? 2 : due<T ? 0 : due===T ? 1 : 2][1]).push(y); }); Z.sort(function(p,s){ return fxStill(s)-fxStill(p); }); G.forEach(function(q){ q[1].sort(function(p,s){ return (fxCliDue(p)||(p.let_be ? "99" : "9")).localeCompare(fxCliDue(s)||(s.let_be ? "99" : "9")); }); });
+    var txt=function(y){ return [y.name,y.task,y.given,y.type,y.phone].join(" "); }, stp=function(y){ return (y.step_marked ? "" : y.task)||(y.given ? "משימה שנתת: "+y.given : y.task ? "בוצע: "+y.task : "אין צעד הבא"); }, B=null; if(G[0][1].length){ big=G[0][1].shift(); B=nbCard("היה ל"+(nbWas(fxCliDue(big))==="אתמול" ? "אתמול" : "-"+nbWas(fxCliDue(big))), big.name||big.phone, (big.step_marked ? "" : big.task)||big.given, true); evFace(B, big.name||""); fxActs(B,[ fxBtn("לפתוח","fp go",function(){ nbGo(big.id); },"לפתוח: "+(big.name||big.phone)), big.phone ? fxBtn("להתקשר","fp",function(){ fxDial(big.phone); },"התקשר: "+(big.name||big.phone)) : null, big.phone ? fxBtn("וואטסאפ","fp",function(){ fxWa(big.phone,""); },"וואטסאפ: "+(big.name||big.phone)) : null ]); R.push({ e:B, t:txt(big), d:fxTel(big.phone), big:true }); }
+    if(Z.length){ V=el("div","nbg nbrows"); V.appendChild(el("p","nbgrp",fxStillHead(Z.length))); Z.forEach(function(y){ var due=fxCliDue(y), r=nbTwo(faceEl(y.phone,y.name), y.name||y.phone, (due ? "היה ל"+(nbWas(due)==="אתמול" ? "אתמול" : "-"+nbWas(due))+": " : "")+stp(y), fxStillDays(y), !!due, function(){ nbGo(y.id); }, y.id); if(typeof shutRow==="function") r=shutRow(r,y); R.push({ e:r, t:txt(y), d:fxTel(y.phone) }); V.appendChild(r); }); }
+    var W=el("div","nbg nbrows"), many=G.filter(function(q){ return q[1].length; }).length>1; G.forEach(function(q, i){ if(!q[1].length) return; if(many && q[1].length>3) W.appendChild(el("p","nbgrp"+(i ? "" : " w"),q[0])); q[1].forEach(function(y){ var due=fxCliDue(y), r=nbTwo(faceEl(y.phone,y.name), y.name||y.phone, stp(y), due ? (due<T ? "היה ל"+(nbWas(due)==="אתמול" ? "אתמול" : "-"+nbWas(due)) : fxDay(due)) : fxStageOf(y), due && due<T, function(){ nbGo(y.id); }, y.id); R.push({ e:r, t:txt(y), d:fxTel(y.phone) }); W.appendChild(r); }); });
     F=nbFind(body, "cliQ", "חיפוש לקוח", R, no); if(F.box) body.appendChild(F.box);
     if(all.length && (all.length>5 || fx.cliS)){ var ch=el("div","fchips"); [""].concat(CLI_ST).forEach(function(s){ var n=s ? all.filter(function(y){ return fxStageOf(y)===s; }).length : all.length; if(!n && s!==fx.cliS) return; var b=fxBtn((s||"הכול")+" "+n,"fchip",function(){ fx.cliS=s; fxPut(); fxFocus(true); }); b.setAttribute("aria-pressed",(fx.cliS||"")===s ? "true" : "false"); ch.appendChild(b); }); body.appendChild(ch); }
     if(B) body.appendChild(B); if(V) body.appendChild(V); if(W.children.length) body.appendChild(W); body.appendChild(no); if(fx.form==="lead") body.appendChild(fxLeadNew()); else if(fx.form==="new") body.appendChild(fxNewPerson()); else { var nw=el("div","nbtwo2"); nw.appendChild(fxBtn("לקוח חדש","fp fnew nbg",function(){ fxFormGo("lead"); })); nw.appendChild(fxBtn("איש קשר חדש","fp fnew nbg",function(){ fxFormGo("new"); })); body.appendChild(nw); }
@@ -9719,10 +9865,10 @@
   }
   function nbCall(body, x, who){ if(!x.phone) return; var g=nbGlass("nbdoors nbcall",body); g.appendChild(fxBtn("להתקשר","nbdoor",function(){ fxDial(x.phone); },"התקשר: "+who)); g.appendChild(fxBtn("וואטסאפ","nbdoor",function(){ fxWa(x.phone,""); },"וואטסאפ: "+who)); }
   function nbLead(body, x){
-    var el=deskEl, who=x.name||x.phone, due=fxCliDue(x), late=!!due && due<today(), c, g, r, s, edit=function(){ fxFormGo("l"+x.id); }; fxId("fxTitle").textContent=who; nbSay([fxStageOf(x), x.type].filter(Boolean).join(", ")+".");
+    var el=deskEl, who=x.name||x.phone, due=fxCliDue(x), late=!!due && due<today(), st=x.step_marked ? "" : x.task, c, g, r, s, edit=function(){ fxFormGo("l"+x.id); }; fxId("fxTitle").textContent=who; nbSay([fxStageOf(x), x.type].filter(Boolean).join(", ")+".");
     if(fx.form==="n"+x.id) body.appendChild(fxStepForm(x)); else {
-      c=nbCard((x.task || !x.given ? "הצעד הבא" : "משימה שנתת")+(due ? late ? ", היה ל"+(nbWas(due)==="אתמול" ? "אתמול" : "-"+nbWas(due)) : ", "+fxDay(due) : ""), x.task||x.given||"עוד לא נקבע", "", late); var prep=fxBtn("הכן הודעה","fp"+(x.task ? " go" : ""),function(){ fxAsk("תכין לי הודעת וואטסאפ ל"+who+" שמקדמת את הטיפול, לפי מה שרשום בליד."); },"הכן הודעה: "+who);
-      fxActs(c, x.task ? [ prep, fxBtn("נעשה","fp",function(){ fxFormGo("n"+x.id); },"נעשה, מה הלאה: "+who), fxBtn("מחר","fp",function(){ fxLeadSet(x, { deadline:fxInDays(1) }, "נדחה למחר."); },"דחה למחר: "+who) ] : [ fxBtn("קבע צעד הבא","fp go",function(){ fxFormGo("n"+x.id); },"קבע צעד הבא: "+who), prep ]); body.appendChild(c);
+      c=nbCard((st || !x.given ? "הצעד הבא" : "משימה שנתת")+(due ? late ? ", היה ל"+(nbWas(due)==="אתמול" ? "אתמול" : "-"+nbWas(due)) : ", "+fxDay(due) : ""), st||x.given||(x.task ? "בוצע: "+x.task : "עוד לא נקבע"), "", late); var prep=fxBtn("הכן הודעה","fp"+(st ? " go" : ""),function(){ fxAsk("תכין לי הודעת וואטסאפ ל"+who+" שמקדמת את הטיפול, לפי מה שרשום בליד."); },"הכן הודעה: "+who);
+      fxActs(c, st ? [ prep, fxBtn("נעשה","fp",function(){ fxFormGo("n"+x.id); },"נעשה, מה הלאה: "+who), fxBtn("מחר","fp",function(){ fxLeadSet(x, { deadline:fxInDays(1) }, "נדחה למחר."); },"דחה למחר: "+who) ] : [ fxBtn("קבע צעד הבא","fp go",function(){ fxFormGo("n"+x.id); },"קבע צעד הבא: "+who), prep ]); body.appendChild(c);
     }
     nbCall(body, x, who); g=nbGlass("nbrows",body); r=el("label","frow nbstage"); r.appendChild(el("span","","שלב")); s=el("select"); s.setAttribute("aria-label","שלב: "+who); CLI_ST.concat(CLI_END).forEach(function(v){ var o=el("option","",v); o.value=v; s.appendChild(o); }); s.value=fxStageOf(x); s.onchange=function(){ var to=s.value, was=fxStageOf(x); s.blur(); if(to!==was) fxMove(x, was, to, r); s.value=was; }; r.appendChild(s); g.appendChild(r);
     if(fx.form==="l"+x.id) body.appendChild(fxLeadForm(x)); else { g.appendChild(nbRow("תחום", x.type||"לא נבחר", edit)); if(x.phone) g.appendChild(nbRow("טלפון", x.phone, edit)); r=nbRow("פרטים", "ערוך", edit); r.setAttribute("aria-label","ערוך: "+who); r.classList.add("lk"); g.appendChild(r); }
@@ -10043,7 +10189,7 @@
     if(signCards().length || ndS.left) add("talk",true,"talk",{ cap:"בשיחה", title: signCards().length ? "משהו בשיחה מחכה לתשובה שלך" : "משהו חדש בשיחה", acts:[["לפתוח",ndToCard,1]] });
     if(m<30) add("ev"+e.begin,true,"day",{ cap:fxIn(m), title:e.title||"אירוע", text:hm(new Date(e.begin)), acts:[["להכין אותי",function(){ fxAsk("תכין אותי לפגישה: "+(e.title||"אירוע")+", בשעה "+hm(new Date(e.begin))); },1]] });
     fxReqs().forEach(function(o){ var say=function(yes){ return function(ev){ fxOffer(o, yes, ev.currentTarget.parentNode); }; }; add("rq"+o.id,true,"prom",{ cap:"מחכה לכן או לא", title:o.text, acts:[["כן",say(true),1],["לא",say(false)]] }); });
-    (fxLive()||[]).forEach(function(x, i){ add("ms"+(x.key||i),true,"msg",{ cap:"הדבר הבא בשבילך", title:"לענות ל"+(fxIsName(x.who) ? "" : "-")+x.who, text: x.text ? "התשובה כבר מוכנה." : x.line, acts:[[x.text ? "לראות ולשלוח" : "לפתוח",to("msg"),1]] }); });
+    (fxLive()||[]).forEach(function(x, i){ add("ms"+(x.key||i),true,"msg",{ cap:"הדבר הבא בשבילך", title:"לענות ל"+(fxIsName(x.who) ? "" : "-")+x.who, text: x.text ? "התשובה כבר מוכנה." : x.line, acts:[[x.text ? "לראות ולשלוח" : "לפתוח",to("msg"),1]], done:typeof shutOn==="function" && shutOn() ? function(){ fxHandled(x); } : null }); });
     sure.concat(U.filter(function(x){ return x.unsure; })).forEach(function(x){ var d=x.due ? fxDay(x.due) : ""; add("pr"+x.id,true,"prom",{ cap: x.unsure ? "אולי כבר טופל" : x.late ? (d ? "היה "+(d==="מאתמול" ? "לאתמול" : "ל-"+d) : "באיחור") : "להיום", warm:x.late && !x.unsure, title:x.what, text: fxIsName(x.name) ? x.name : "", acts:[["בוצע",function(){ if(fx.heroBusy===x.id) return; fx.heroBusy=x.id; setTimeout(function(){ if(fx.heroBusy===x.id) fx.heroBusy=""; },4000); fxMark(x,"done"); },1]] }); });
     if(e && m>=30) add("nx"+e.begin,false,"day",{ cap:"הדבר הבא ביומן", title:e.title||"אירוע", text:hm(new Date(e.begin))+", "+fxIn(m)+".", acts:[["לפתוח את היום",to("day"),1]] }); return L;
   }
@@ -10058,7 +10204,7 @@
     if(k==="next"){
       var L=ndItems(), l=L.filter(function(x){ return !ndS.seen[x.k]; }), x, a, N; if(!l.length && L.length){ ndS.seen={}; l=L; } x=ndS.cur=l[0]||null; if(!x){ c.appendChild(el("p","nbcap","הדבר הבא")); c.appendChild(el("p","nbtx", !desk.d ? no : "שום דבר לא מחכה. "+(d.phone && d.phone.calendar ? "גם ביומן אין עוד משהו להיום." : ""))); }
       else {
-        c.appendChild(el("p","nbcap"+(x.warm ? " w" : ""),x.cap)); a=el("h3","",x.title); nbDir(a,x.title); c.appendChild(a); if(x.text){ a=el("p","nbtx",x.text); nbDir(a,x.text); c.appendChild(a); } a=el("div","facts"); x.acts.forEach(function(q, i){ var f=fxBtn(q[0],"fp"+(q[2] ? " go" : ""),q[1]); f.dataset.f="a"+i; a.appendChild(f); }); if(L.length>1){ var z=fxBtn("אחר כך","fp",function(){ ndS.seen[x.k]=1; ndS.down=false; fxBoards(); }); z.dataset.f="later"; a.appendChild(z); } c.appendChild(a);
+        c.appendChild(el("p","nbcap"+(x.warm ? " w" : ""),x.cap)); a=el("h3","",x.title); nbDir(a,x.title); c.appendChild(a); if(x.text){ a=el("p","nbtx",x.text); nbDir(a,x.text); c.appendChild(a); } a=el("div","facts"); x.acts.forEach(function(q, i){ var f=fxBtn(q[0],"fp"+(q[2] ? " go" : ""),q[1]); f.dataset.f="a"+i; a.appendChild(f); }); if(L.length>1){ var z=fxBtn("אחר כך","fp",function(){ ndS.seen[x.k]=1; ndS.down=false; fxBoards(); }); z.dataset.f="later"; a.appendChild(z); } if(x.done){ z=fxBtn("בוצע","fp ndend",x.done); z.dataset.f="done"; a.appendChild(z); } c.appendChild(a);
       }
       N=fxNext().filter(function(e){ return e.begin>Date.now() && !(x && (x.k==="ev"+e.begin || x.k==="nx"+e.begin)); })[0]; if(N){ a=nbRow(hm(new Date(N.begin)), N.title||"אירוע", function(){ fxShow("day"); }, "day"); a.classList.add("ndln"); a.dataset.f="line"; c.appendChild(a); }
     }
@@ -10185,6 +10331,110 @@
     };
     g.addEventListener("touchend", end); g.addEventListener("touchcancel", end); });
   })();
+  // ---------- out of the way (24 December 2026) ----------
+  // A message, a lead that went quiet, a follow up of today or a card of the drawer that he does not want to deal with: slid aside, or its small "בוצע", and it leaves. For twelve seconds "בטל" brings it back.
+  // Nothing is sent to anybody, and nothing is written on a lead: its status and its step stay as they are. cfg.slideShut=false: no slide and no new buttons.
+  function shutOn(){ return cfg.slideShut!==false; }
+  function shutWho(x){ var p=fxTel(x.phone).slice(-9); return p.length===9 ? p : "n:"+String(x.name||"").trim(); }
+  function shutMark(k, yes){ var m=fx.shut||(fx.shut={}); if(yes) m[k]=Date.now(); else delete m[k]; }
+  // What he closes leaves at once, and the next one comes to lie under his finger: a second quick press at the same spot belongs to the first, and does nothing. At another spot, or a moment later, a press is a press
+  var shutTap={ at:0, x:-999, y:-999 };
+  function shutHold(){ shutTap.at=Date.now(); }
+  document.addEventListener("click", function(e){
+    if(Math.abs(Date.now()-shutTap.at)<600 && Math.abs(e.clientX-shutTap.x)<40 && Math.abs(e.clientY-shutTap.y)<40){ e.stopPropagation(); e.preventDefault(); return; } shutTap.x=e.detail ? e.clientX : -999; shutTap.y=e.clientY;      // detail 0: from the keyboard, at no spot
+  }, true);
+  // an answer that was already on its way when he closed something does not bring it back. asked: when the screen was asked for. Who wrote can write again at any moment, so only what was asked for before he was closed is without him
+  function shutAgain(asked){
+    if(!fx.shut) return; var Q=desk.d && desk.d.queue, D=desk.d && desk.d.leads, off=function(k){ return Date.now()-(fx.shut[k]||0)<600000; };
+    if(Q && Array.isArray(Q.waiting_for_his_answer)) Q.waiting_for_his_answer=Q.waiting_for_his_answer.filter(function(y){ var k=waitKey(y); return !((fx.shutIn||{})["msg:"+k] || fx.shut["w:"+k]>=asked); });
+    if(Q && Array.isArray(Q.cooled_leads)) Q.cooled_leads=Q.cooled_leads.filter(function(y){ return !off("q:"+shutWho(y)); }); if(D && Array.isArray(D.today)) D.today=D.today.filter(function(y){ return !off("s:"+y.id); });
+    (fx.cli||[]).forEach(function(y){ if(off("q:"+shutWho(y))) y.let_be=true; });
+  }
+  // out of a list, and back into it at the same place. Says whether something changed
+  function shutPluck(get, set, same){
+    var it=null, at=0;
+    return function(yes){
+      var l=get(), n; if(!Array.isArray(l)) return false; if(yes){ l.forEach(function(y, i){ if(same(y)){ it=y; at=i; } }); n=l.filter(function(y){ return !same(y); }); if(n.length===l.length) return false; set(n); return true; }
+      if(!it || l.some(same)) return false; n=l.slice(); n.splice(Math.min(at,n.length),0,it); set(n); return true;
+    };
+  }
+  // It leaves at once. When the computer at home is silent, or did not take it, it comes back with one plain sentence. send may answer 0: there is nothing to take back
+  function shutDo(kind, key, how, e, send, gone, say){
+    var busy=fx.shutIn||(fx.shutIn={}), k=kind+":"+key, draw=function(){ fxPut(); deskDraw(); }; if(busy[k]) return; busy[k]=1; if(how!=="slide"){ shutHold(); if(e) fxFly(e, fx.open); } gone(true); if(how==="slide") setTimeout(draw, 210); else draw();
+    send(false).then(function(r){
+      delete busy[k]; if(gone(true)) draw(); dbg("board","shut "+kind+" "+how);
+      fxToast(say, r===0 ? null : function(){ shutHold(); send(true).then(function(){ dbg("board","back "+kind); gone(false); draw(); }, function(){ fxToast("זה לא הוחזר. המחשב בבית לא ענה."); }); });
+    }, function(err){ delete busy[k]; gone(false); if(e && e.isConnected) shutBack(e); draw(); fxToast(err && err.name==="Error" ? "זה לא נשמר. המחשב בבית לא קיבל את הסימון." : "זה לא נשמר. המחשב בבית לא ענה."); });      // our own Error: home answered, and did not take it
+  }
+  function shutTold(b, ms){ return station("/work/queue", b, ms).then(function(d){ if(!d || d.still!==true) throw new Error("no"); }); }      // an older station answers a request it does not know with ok, so still:true is what counts
+  // the strip of the home card, "מחכים לך": whoever he closed is not asked for there either
+  function shutStrip(is){ return shutPluck(function(){ return waiting; }, function(l){ waiting=l; waitDraw(); }, is); }
+  // who wrote and needs no answer: closed at home too, until that person writes again
+  function fxHandled(x, c, how){
+    var strip=shutStrip(function(w){ return sameWho(w.who, x.who); }), out=shutPluck(function(){ return desk.d && desk.d.queue && desk.d.queue.waiting_for_his_answer; }, function(l){ desk.d.queue.waiting_for_his_answer=l; }, function(y){ return waitKey(y)===x.key; });
+    shutDo("msg", x.key, how||"button", c, function(back){ return waitDone(x, back).catch(function(e){ if(!back && /not waiting/.test(String(e && e.message))) return 0; throw e; }); },
+      function(yes){ shutMark("w:"+x.key, yes); strip(yes); if(yes) waitDrop(x.who); return out(yes); }, "סומן בוצע. יחזור רק אם תגיע הודעה חדשה.");
+  }
+  // a lead that went quiet: remembered at home, so the phone, the computer, the voice and the bot's morning list agree. It stays an open lead, in its ordinary place
+  function shutStill(x, e, how){
+    var w=shutWho(x), out=shutPluck(function(){ return desk.d && desk.d.queue && desk.d.queue.cooled_leads; }, function(l){ desk.d.queue.cooled_leads=l; }, function(y){ return shutWho(y)===w; });
+    shutDo("still", w, how, e, function(back){ return shutTold({ still:back ? { phone:x.phone||"", name:x.name||"", back:true } : { phone:x.phone||"", name:x.name||"" } }, 12000); },
+      function(yes){ shutMark("q:"+w, yes); (fx.cli||[]).forEach(function(y){ if(y.id===x.id) y.let_be=yes; }); return out(yes); }, "ירד מהרשימה. הליד עצמו לא השתנה.");
+  }
+  // a follow up of today: the very mark of the one list, so done in one place is done in all
+  function shutStep(id, yes){
+    var M=fx.steps||(fx.steps={}), f=M[id]||(M[id]=shutPluck(function(){ return desk.d && desk.d.leads && desk.d.leads.today; }, function(l){ desk.d.leads.today=l; }, function(y){ return y.id===id; })); shutMark("s:"+id, yes); fx.cliAt=0; return f(yes);
+  }
+  function shutToday(x, e, how){
+    shutDo("step", x.id, how, e, function(back){ return station("/promises", { do:back ? "back" : "done", id:x.id }, 20000).then(function(d){ if(!d || !d.ok) throw new Error("no"); fx.pBusy=false; fxPromLoad(); }); }, function(yes){ return shutStep(x.id, yes); }, "סומן בוצע. הליד עצמו לא השתנה.");
+  }
+  // ---- the pieces a screen puts on its rows ----
+  function shutCan(e, go){ if(shutOn()){ e._sh=go; e.classList.add("shcan"); } return e; }
+  function shutBtn(e, name, go, cls, label){ return fxBtn(label===undefined ? "בוצע" : label, cls||"fp", function(ev){ go(e||ev.currentTarget, "button"); }, "בוצע: "+name); }
+  function shutRow(r, x){ if(!shutOn()) return r; var w=deskEl("div","fpr shrow"), go=function(e, how){ shutStill(x, e, how); }; w.appendChild(r); w.appendChild(shutBtn(w, x.name||x.phone, go)); return shutCan(w, go); }
+  function shutLine(r, x){ if(!shutOn() || !/^l:/.test(x.id||"")) return r; var go=function(e, how){ shutToday(x, e, how); }; r.appendChild(shutBtn(r, x.text||x.name||"מעקב", go)); return shutCan(r, go); }      // only a step that home gave a mark for
+  // ---- the finger ----
+  // To the left or to the right. A scroll, the pull that closes the board, a box he writes in and the phone's own way back from the edge of the screen are left alone. It listens before the pull does, so one touch is never both
+  function shutBack(e){ clearTimeout(e._sht); e.style.transition="transform .2s ease-out,opacity .2s"; e.style.transform=e.style.opacity=""; e._sht=setTimeout(function(){ e.style.transition=""; e.classList.remove("shgo","shr","shok"); }, 220); }
+  function shutSlide(f){
+    var r=null, x0=0, y0=0, dx=0, on=false, back=function(){ if(r && on) shutBack(r); r=null; on=false; };
+    f.addEventListener("touchstart", function(e){
+      back(); dx=0; var t=e.touches[0], q=e.target, W=window.innerWidth; if(!shutOn() || deskOn() || e.touches.length!==1 || t.clientX<28 || t.clientX>W-28 || /^(INPUT|TEXTAREA|SELECT)$/.test(q.tagName)) return;
+      while(q && q!==f && !q._sh) q=q.parentNode; if(!q || q===f) return; r=q; x0=t.clientX; y0=t.clientY;
+    }, { capture:true, passive:true });
+    f.addEventListener("touchmove", function(e){
+      if(!r) return; if(e.touches.length!==1 || !r.isConnected){ back(); return; } var t=e.touches[0], dy=t.clientY-y0, b; dx=t.clientX-x0;
+      if(!on){ if(f.style.transform || Math.abs(dy)>12 && Math.abs(dy)>=Math.abs(dx)){ r=null; return; } if(Math.abs(dx)<14 || Math.abs(dx)<Math.abs(dy)*1.4) return; on=true; clearTimeout(r._sht); b=r.getBoundingClientRect(); r.style.transition="none"; r.style.setProperty("--shy", Math.round(Math.max(18,Math.min(b.height-18,y0-b.top)))+"px"); r.classList.add("shgo"); }
+      e.stopPropagation(); if(e.cancelable) e.preventDefault(); r.style.transform="translateX("+Math.round(dx)+"px)"; r.classList.toggle("shr", dx>0); r.classList.toggle("shok", Math.abs(dx)>100);
+    }, { capture:true, passive:false });
+    f.addEventListener("touchend", function(){ if(!r || !on || Math.abs(dx)<=100){ back(); return; } var q=r; r=null; on=false; q.style.transition="transform .2s ease-in,opacity .2s"; q.style.transform="translateX("+(dx>0 ? 110 : -110)+"%)"; q.style.opacity="0"; q._sh(q, "slide"); }, { capture:true, passive:true });
+    f.addEventListener("touchcancel", back, { capture:true, passive:true });
+  }
+  shutSlide(fxId("fxFocus")); shutSlide(logEl);
+  // ---- the drawer of what piled up. Every card there is a copy of a notice of the phone, so closing one is only here ----
+  var sideT=0;
+  // Atlas is told that he saw it and put it away, as when a notice is cleared on the phone, and does not bring it up
+  function sideSeen(m){ var told, strip=shutStrip(function(w){ return w.m===m; }); return function(yes){ strip(yes); if(yes && !m.answered && !m.self){ told=m.told; m.self="dismissed"; m.told=true; } else if(!yes && m.self==="dismissed"){ m.self=""; m.told=told; } }; }
+  function sideOut(d){
+    if(!shutOn() || !d.isConnected || d._sh) return; var p=d.querySelector(".actprev"), go=function(e, how){ sideShut([d], how); }, b=shutBtn(d, d._m ? String(d._m.from||"") : p ? p.textContent.trim().slice(0,40) : "", go, "sideok", L("Done","בוצע")); d.appendChild(b); shutCan(d, go); if(d._m && !d._did) d._did=sideSeen(d._m); sideBar();
+  }
+  function sideNote(undo){
+    var bar=sideBar(), u=bar.querySelector(".sideundo"); clearTimeout(sideT); if(u) u.remove(); if(!undo) return; u=deskEl("div","sideundo"); u.setAttribute("role","status"); u.appendChild(deskEl("span","",L("Gone from here.","ירד מכאן."))); u.appendChild(fxBtn(L("Undo","בטל"),"",function(){ shutHold(); sideNote(); undo(); })); bar.appendChild(u); sideT=setTimeout(function(){ sideNote(); }, 12000);
+  }
+  function sideShut(l, how){
+    if(document.body.classList.contains("deskhide")){ fxToast("כדי לעשות את זה צריך לראות על מי מדובר."); fxId("fxToast").appendChild(fxBtn("להציג שמות","fp go",function(){ fxToast(""); if(!desk.show) deskNames(); })); return; }      // nobody was at the computer for a while, and the drawer is blurred
+    if(how!=="slide") shutHold(); var was=[], box=logBox(); setTimeout(function(){
+      l.forEach(function(d){ if(!d.isConnected) return; was.push([d, d.previousSibling, d.nextSibling]); d.remove(); if(d._did) d._did(true); }); if(!was.length) return; dbg("board","shut side "+how+(l.length>1 ? " "+was.length : "")); try{ renderHud(); }catch(e){}
+      sideNote(function(){
+        was.slice().reverse().forEach(function(w){ var d=w[0], a=w[1], z=w[2]; d.style.transform=d.style.opacity=d.style.transition=""; d.classList.remove("shgo","shr","shok"); box.insertBefore(d, z && z.parentNode===box ? z : a && a.parentNode===box ? a.nextSibling : null); if(d._did) d._did(false); });
+        dbg("board","back side"); sideBar(); try{ renderHud(); }catch(e){}
+      });
+    }, how==="slide" ? 210 : 0);
+  }
+  // what he opened, cleared or answered on the phone itself needs no copy here
+  function sideGone(hit){
+    var n=0; if(shutOn()) [].forEach.call(logBox().querySelectorAll(".msg.side"), function(d){ if(!d._m || !hit(d._m)) return; if(d._new) sideNew=Math.max(0,sideNew-1); d.remove(); n++; }); if(!n) return; dbg("board","side left by itself "+n); sideBar(); try{ renderHud(); }catch(e){}
+  }
   // an agent waits two minutes for his answer and then it is a no. On the phone nothing said so, and a whole job died of it.
   function phAsk(){
     var d=shops.d, q=d && d.requests && d.requests[0], e=fxId("phAsk"); q=null; if(deskOn() || !q || showOn() || fx.ph){ if(e) e.remove(); return; }
@@ -10360,7 +10610,7 @@
       var msgCard=function(x){
         if(fx.form==="m"+x.key){ g.appendChild(fxMsgForm(x)); return; }
         var c=fxCard(false, x.line, x.who, [[x.phone && fxIsName(x.who) ? x.phone : "","q"],[x.miss ? "חסר: "+x.miss : "","fwarn"]]), t=x.text || fx.edit["m"+x.key] ? fxText(c,"m"+x.key,x.text,"תשובה ל"+x.who) : { value:"" }; faceIn(c.querySelector("h3"),x.phone,x.who,x.hk);
-        fxActs(c,[ x.phone ? fxBtn("פתח בוואטסאפ","fp go",function(){ if(!fxWa(x.phone,t.value)) return; fxPut(); fxFly(c,"msg"); readyDrop(x,"opened"); fxToast(t.value ? "ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח." : "השיחה פתוחה בוואטסאפ.", function(){ fxUnhide(x); }); }) : null, fxBtn("שם וטלפון","fp",function(){ fxFormGo("m"+x.key); },"שם וטלפון: "+x.who), x.kind==="wait" ? fxBtn("טופל","fp",function(){ fxHandled(x, c); },"טופל: "+x.who) : null, x.old ? null : fxBtn("לא עכשיו","fp",function(){ fxPut(); readyDrop(x,"later"); fxToast("נדחה עד מחר.", function(){ fxUnhide(x); }); }) ]); g.appendChild(c);
+        fxActs(c,[ x.phone ? fxBtn("פתח בוואטסאפ","fp go",function(){ if(!fxWa(x.phone,t.value)) return; fxPut(); fxFly(c,"msg"); readyDrop(x,"opened"); fxToast(t.value ? "ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח." : "השיחה פתוחה בוואטסאפ.", function(){ fxUnhide(x); }); }) : null, fxBtn("שם וטלפון","fp",function(){ fxFormGo("m"+x.key); },"שם וטלפון: "+x.who), x.kind==="wait" ? fxBtn("בוצע","fp",function(){ fxHandled(x, c); },"בוצע: "+x.who) : null, x.old ? null : fxBtn("לא עכשיו","fp",function(){ fxPut(); readyDrop(x,"later"); fxToast("נדחה עד מחר.", function(){ fxUnhide(x); }); }) ]); if(x.kind==="wait" && typeof shutCan==="function") shutCan(c, function(e, how){ fxHandled(x, e, how); }); g.appendChild(c);
       };
       live.forEach(msgCard);
       if(old.length){ sec("מחכות יותר משלושה ימים"); g=grid(); old.forEach(msgCard); }
@@ -10389,20 +10639,13 @@
       var Ph=d.phone, two=el("div","ftwo"), A=el("div"), B=el("div"), n0=Date.now(), line=function(to, a1, text){ var r=el("div","frow"); if(a1) r.appendChild(el("i","",a1)); var s=el("span","",text); s.dir="auto"; s.style.textAlign="right"; r.appendChild(s); to.appendChild(r); }; two.appendChild(A); two.appendChild(B); body.appendChild(two);
       if(fxLd() && Ph && Ph.calendar) fxHours(A, Ph); evToday(A, Ph);
 
-      var Lt=d.leads && d.leads.today || []; if(Lt.length){ B.appendChild(el("h3","sec","מעקבים להיום")); Lt.forEach(function(x){ line(B,"",(x.name && x.text.indexOf(x.name)<0 ? x.name+": " : "")+(x.text||"מעקב")); if(x.name) B.lastChild.insertBefore(faceEl(x.phone,x.name), B.lastChild.firstChild); }); }
+      var Lt=d.leads && d.leads.today || []; if(Lt.length){ B.appendChild(el("h3","sec","מעקבים להיום")); Lt.forEach(function(x){ line(B,"",(x.name && x.text.indexOf(x.name)<0 ? x.name+": " : "")+(x.text||"מעקב")); if(x.name) B.lastChild.insertBefore(faceEl(x.phone,x.name), B.lastChild.firstChild); if(typeof shutLine==="function") shutLine(B.lastChild,x); }); }
       var fr=new Date(); fr.setHours(0,0,0,0); var did=(Ph && Ph.did || []).concat(deskDid()).filter(function(x){ return x.t>=fr.getTime(); }).sort(function(p,q2){ return q2.t-p.t; }).slice(0,8); B.appendChild(el("h3","sec","מה אטלס עשה היום")); did.forEach(function(x){ line(B, hm(new Date(x.t)), x.h+(x.d ? ": "+x.d : "")); }); if(!did.length) B.appendChild(el("p","fnote","עוד לא נרשמה פעולה היום."));
     }
     if(k==="home"){ g=grid(); fxHouse().forEach(function(x){ g.appendChild(fxCard(!x[1],"",x[0],[[x[1] ? "עובד" : "לא עובד", x[1] ? "fok" : "fwarn"]])); }); if(desk.good){ var y=say("נבדק ב-"+hm(new Date(desk.good))+"."); y.style.marginTop="20px"; }
       if(d.mood==="tough" || d.mood==="calm"){ var mr=el("div","frow"); mr.appendChild(el("span","","אטלס איתך עכשיו: "+(d.mood==="tough" ? "קשוח" : "רגוע"))); mr.appendChild(fxBtn("חזור לרגיל","fp",function(){ station("/mood",{ how:"usual" },15000).then(function(r){ if(r && r.ok){ desk.d.mood="usual"; fxFocus(true); } else fxToast("זה לא נשמר. נסה שוב."); }, function(){ fxToast("המחשב בבית לא ענה."); }); })); body.appendChild(mr); }
       fxLessons(body); }
     if(back>=0){ f.scrollTop=back; if(!force && document.activeElement===document.body) fxId("fxBack").focus({ preventScroll:true }); }
-  }
-  function fxHandled(x, c){
-    var q=function(){ return desk.d && desk.d.queue || {}; }, was=q().waiting_for_his_answer||[];
-    waitDone(x).then(function(){
-      fxPut(); if(c) fxFly(c,"msg"); q().waiting_for_his_answer=was.filter(function(y){ return waitKey(y)!==x.key; }); deskDraw(); fxFocus(true);
-      fxToast("סומן טופל. יחזור רק אם תגיע הודעה חדשה.", function(){ waitDone(x, true).then(function(){ q().waiting_for_his_answer=was; deskDraw(); fxFocus(true); }, function(){ fxToast("זה לא הוחזר. המחשב בבית לא ענה."); }); });
-    }, function(){ fxToast("זה לא נשמר. נסה שוב בעוד רגע."); });
   }
   // the short list of who waits right now, from home: whoever he answered leaves the screen; somebody new brings the whole list
   function waitTake(w){
@@ -10834,7 +11077,7 @@
       var hit=function(m){ return ids.indexOf(m.id)>=0; }, n=0;
       msgQueue=msgQueue.filter(function(m){ if(hit(m)){ n++; return false; } return true; });      // not yet read out: never will be
       inbox.forEach(function(m){ if(hit(m) && !m.answered){ m.self=how; m.told=true; n++; } });
-      inbox.forEach(function(m){ if(hit(m)) waitDrop(m.from); });
+      inbox.forEach(function(m){ if(hit(m)) waitDrop(m.from); }); if(typeof sideGone==="function") sideGone(hit);
       dbg("msg-self", how+" "+ids.length+"/"+n);
     };
     // ---- chats he answered himself ----
@@ -10851,7 +11094,7 @@
       // the messages from this person are answered: he answered them himself
       inbox.forEach(function(m){ if(!m.answered && who && String(m.from||"").trim()===who){ m.self="opened"; m.told=true; } });
       msgQueue=msgQueue.filter(function(m){ return !(who && String(m.from||"").trim()===who); });
-      if(who) waitDrop(who);
+      if(who) waitDrop(who); if(who && typeof sideGone==="function") sideGone(function(m){ return !m.call && String(m.from||"").trim()===who; });
       var key=who+"|"+body.slice(-200); if(sentSeen[key]) return; sentSeen[key]=1;
       if(sentDay!==today()){ sentDay=today(); sentCount=0; }
       if(++sentCount>40){ dbg("sent-chat", "over the day's count"); return; }
@@ -12178,7 +12421,7 @@
     nowOffer={ key:key, to:p.name, at:Date.now() };
     var r=lockHold("message_now", { action:"send", to:p.name, number:p.number, text:text }, p.name, text, why);
     r.error="NOT SENT. A card with the exact words and a send button is on his screen. "+(why==="this person waits for a touch" ? "For "+p.name+" a spoken yes is not enough, because he has not chosen "+p.name+" for it: tell him in one short sentence to touch the button." :
-      (why==="first" || why==="too late" ? "" : "Reason: "+why+". ")+"Read him aloud, word for word, the name "+p.name+" and the message, and "+(may ? "ask: לשלוח? When he answers כן, תשלח call this again with the very same words. A bare כן is not enough." : "tell him to touch the button to send."))+" Do not look for another way, and do not say that it was sent.";
+      (why==="first" || why==="too late" ? "" : "Reason: "+why+". ")+"Read him aloud, word for word, the name "+p.name+" and the message, and "+(may ? "ask: לשלוח? The question is the last thing you say. Never tell him which words to answer with: the microphone would take his answer for your own voice. When he answers כן, תשלח call this again with the very same words. A bare כן is not enough." : "tell him to touch the button to send."))+" Do not look for another way, and do not say that it was sent.";
     return r;
   }
   // What became of it, in the same words for his word, the button, "stop everything" and the brain (22.12). App 3.72 answers exactly: stopped, sent, or gone (nothing by
@@ -12346,7 +12589,7 @@
     if(name!=="idea") return null;
     if(!stationOn()) return { error:"The home station is not paired on this device." };
     var add=inp["do"]==="add"; if(add && onlyAsking(hisNow)===1 && !/רעיון|מה אם|אולי|חשבתי/.test(hisNow)) return { asking:true, error:"NOT KEPT: he asked a question, he did not throw an idea. Answer him." };
-    return station("/ideas", { do:inp["do"], title:inp.title, what:inp.what, next:inp.next, area:inp.area, query:inp.query, said:add ? hisNow : "" }, 9000).then(function(d){
+    return station("/ideas", { do:inp["do"], title:inp.title, what:inp.what, next:inp.next, area:inp.area, query:inp.query, said:add ? typeof hisSaid==="string" && hisSaid || hisNow : "" }, 9000).then(function(d){
       if(add && d && d.ok){ dbg("idea", d.joined ? "joined" : "kept");
         meetNote("💡 "+d.idea.title+(d.idea.what ? "\n"+d.idea.what : "")+(d.idea.next_step ? "\n"+L("Next: ","הצעד הבא: ")+d.idea.next_step : ""), d.joined ? "" : L("Do not keep it","לא לשמור"), function(){ station("/ideas", { do:"undo", title:d.idea.title }).then(function(u){ meetNote(u && u.ok ? L("Not kept.","לא נשמר.") : L("It did not come off.","לא הצלחתי להוריד."), "", null); }, clFail); }); }
       return d;
