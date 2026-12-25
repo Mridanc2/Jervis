@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v351" />
+<meta name="jervis-build" content="v352" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -668,6 +668,8 @@
   #opSay,#opCap{position:absolute;margin:0 auto!important;text-align:center;font-family:"Secular One",Arial,sans-serif;font-weight:400;pointer-events:none;opacity:0;text-wrap:balance} #opSay{inset:var(--opsay,60%) 0 auto;width:min(100%,480px);padding:0 22px;font-size:27px;line-height:1.3;text-shadow:0 1px 16px rgb(2 9 20/.85);transition:opacity .3s}
   #opCap{inset:auto 0 calc(7vh + env(safe-area-inset-bottom));padding:0 24px;font-size:25px;line-height:1.3;text-shadow:0 0 3px rgb(1 5 14/.9),0 2px 18px rgb(1 5 14/.95),0 0 34px rgb(1 5 14/.7);transition:opacity .16s} :is(#opSay,#opCap).on{opacity:1}
   #opFx,#opHands{position:absolute;inset:0;width:100%;height:100%} #opFx{pointer-events:none} #opHands{touch-action:none}
+  /* the show itself (256): the home screen goes dark around him, and comes back around him. After it his next card stays hidden until the screen is touched */
+  #opLay.hush #opApp{opacity:0;transition:opacity .5s} #opLay.home2 #opHi{animation:opIn .9s .9s both} @keyframes opIn{from{opacity:0}} body.opcalm :is(#nlCard,#next,#waiting,#ready){visibility:hidden!important}
   #opStop{position:absolute;top:calc(64px + env(safe-area-inset-top));left:10px;min-width:64px;height:46px;padding:0 16px;border:0;border-radius:23px;background:rgb(3 9 20/.28);color:#fff;font:400 17px/1 "Varela Round",Arial,sans-serif;text-shadow:0 0 8px #000a;opacity:.6;transition:opacity .5s;cursor:pointer;touch-action:manipulation} #opLay.fell #opStop{top:calc(10px + env(safe-area-inset-top))} #opLay.awake #opStop,#opStop:focus-visible{opacity:1}
   @media(max-height:760px){#opLow{gap:12px} #opHi{font-size:25px}} @media(max-height:640px){#opNext .t{display:none} #opHi{font-size:23px}}
   /* the line he writes in, and what may stand right above it */
@@ -1944,7 +1946,7 @@
     if(cfg.pulse===false) return "off"; if(!window.NovaNative || !isHe() || !stationOn()) return "not here";
     if(m.mute) return "not now until tomorrow"; if((m.said||0)>=ownMost()) return "enough today"; if(now-(m.at||0)<2*3600000) return "too soon";
     if(h<9 || h>=20.5 || nightOn()) return "hour"; if(d.getDay()===6 || (d.getDay()===5 && h>=14)) return "weekend";
-    if(showOn()) return "guests"; if(onCall()) return "call"; if(meet && meet.on) return "meeting";
+    if(showOn() || (typeof stageRests==="function" && stageRests())) return "guests"; if(onCall()) return "call"; if(meet && meet.on) return "meeting";
     if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking"; if(now-askedAt<(ownLoud() ? 10 : 2)*60000) return "just talked";
     if(!ownLoud() && !ownSeen()) return "screen off";
     if(calAllowed() && calRead(now-60000, now+60000).some(function(e){ return !e.allDay && e.begin<=now && (e.end||0)>now; })) return "in a meeting";
@@ -2051,7 +2053,7 @@
   function m30Block(now){
     var h=new Date(now).getHours();
     if(cfg.meetLine===false || cfg.pulse===false) return "off"; if(!window.NovaNative || !isHe() || !stationOn() || !calAllowed()) return "not here";
-    if(h<6 || h>=23 || nightOn()) return "hour"; if(showOn()) return "guests"; if(onCall()) return "call";
+    if(h<6 || h>=23 || nightOn()) return "hour"; if(showOn() || (typeof stageRests==="function" && stageRests())) return "guests"; if(onCall()) return "call";
     if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking";
     return "";
   }
@@ -2078,7 +2080,7 @@
   function mnBlock(now){
     var d=new Date(now), h=d.getHours()+d.getMinutes()/60;
     if(cfg.moneyLine===false || cfg.budget===false || cfg.pulse===false) return "off"; if(!window.NovaNative || !isHe() || !stationOn()) return "not here";
-    if(h<7 || h>=20.5 || nightOn()) return "hour"; if(showOn()) return "guests"; if(onCall()) return "call"; if(meet && meet.on) return "meeting";
+    if(h<7 || h>=20.5 || nightOn()) return "hour"; if(showOn() || (typeof stageRests==="function" && stageRests())) return "guests"; if(onCall()) return "call"; if(meet && meet.on) return "meeting";
     if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking";
     return "";
   }
@@ -2133,7 +2135,7 @@
     var d=new Date(now), h=d.getHours()+d.getMinutes()/60, m=ownMem();
     if(cfg.promiseEve===false || cfg.pulse===false) return "off"; if(!window.NovaNative || !isHe() || !stationOn()) return "not here";
     if(m.pe===today()) return "done today"; if(h<14 || h>=18.5) return "hour"; if(d.getDay()===6 || d.getDay()===5) return "weekend";
-    if(showOn()) return "guests"; if(onCall()) return "call"; if(meet && meet.on) return "meeting";
+    if(showOn() || (typeof stageRests==="function" && stageRests())) return "guests"; if(onCall()) return "call"; if(meet && meet.on) return "meeting";
     if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking";
     return "";
   }
@@ -4913,7 +4915,8 @@
       return out;
     };
     try{
-      r=sendLock(name, input||{});
+      r=stagePhase() ? opening.tool(name, input||{}) : null;
+      if(r===null) r=sendLock(name, input||{});
       if(r===null) r=guardLock(name, input||{});
       if(r===null) r=askHold(name, input||{});
       if(r===null) r=callHold(name, input||{});
@@ -6695,7 +6698,7 @@
     // 18.12, his choice: while the card for the computer's mouse and keyboard waits, his spoken yes gives them
     if(!hidden && handsLive && cfg.handsVoice!==false && Date.now()-handsLive.at<120000){ var hw=lockWords(typeof talkHis==="function" ? talkHis(text) : text).join(" "); if(hw.split(" ").length<=4 && SEND_YES.test(hw) && !SEND_NOT.test(hw)){ addMsg("user", text); handsSaid=true; handsLive.give(); addMsg("jervis", "אושר."); closeMic(); setState("thinking","THINKING…"); return; } }
     // the app's own quiet request never cuts into one that is running: it waits for Atlas to be idle (up to a minute)
-    if(hidden && cfg.askOne!==false && (core.getAttribute("data-state")!=="idle" || cfg.muteSoon) && (waited||0)<40){ if(!waited) dbg("ask", "quiet waits"); setTimeout(function(){ ask(text, true, (waited||0)+1); }, 1500); return; }
+    if(hidden && cfg.askOne!==false && (core.getAttribute("data-state")!=="idle" || cfg.muteSoon) && ((waited||0)<40 || typeof opening!=="undefined" && opening && opening.on())){ if(!waited) dbg("ask", "quiet waits"); setTimeout(function(){ ask(text, true, (waited||0)+1); }, 1500); return; }
     if(cfg.muteSoon && (hidden || Date.now()-Math.max(cfg.muteSoon.at, spokeEndAt, asksAt)>60000)) muteNow();      // a request of the app itself, or the page slept over the end of that answer
     askOver=!hidden && !!askLive; var mySeq=++askSeq; askLive=mySeq;
     if(core.getAttribute("data-state")==="thinking") dbg("ask", (hidden ? "quiet" : "his")+" over a running one");
@@ -6798,7 +6801,7 @@
       var m=null; try{ m=/^\s*((?:\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f)+)\s*/u.exec(txt); }catch(e){}
       if(!m || !/\p{Extended_Pictographic}/u.test(m[1])) return txt;
       var fe= /^🙅/u.test(m[1]) ? "no" : /^🤩/u.test(m[1]) ? "yes" : "";
-      if(!faced && cfg.face!==false){ faced=true; try{ if(fe) window.coreFeel && window.coreFeel(fe); else window.coreShow && window.coreShow(m[1]); }catch(e){} }
+      if(!faced && cfg.face!==false && !stagePhase()){ faced=true; try{ if(fe) window.coreFeel && window.coreFeel(fe); else window.coreShow && window.coreShow(m[1]); }catch(e){} }
       return txt.slice(m[0].length);
     }
     if(!hidden && lvNow){ var spT=spendToday(); if(spT.told<lvNow){ spT.told=lvNow; memSave(); } }
@@ -7017,13 +7020,14 @@
             return;
           }
         }
+        if(stagePhase() && data.stop_reason!=="tool_use" && (quietIn(data) || !/[\u05d0-\u05ea]/.test(rawHops+hopSaid+(data.content||[]).map(function(b){ return b.type==="text" ? b.text : ""; }).join("")))){ opening.goOn("nothing to say"); return; }
         if(foreignText && !translated && data.stop_reason==="end_turn" && !clean(hopSaid).trim()){
           translated=true; dbg("english", "asked for Hebrew");
           turn.push({role:"assistant", content:foreignText});
           turn.push({role:"user", content:"[From the app, not his words.] Your last reply was in English and he did not hear it. Say the same thing now in Hebrew, in your usual short way, without mentioning this. Only if he himself asked for English words, give the same reply again."});
           send(); return;
         }
-        if(!twice && !proving && data.stop_reason!=="tool_use" && quietIn(data) && (hushDone() ? untold.length>0 : owed())){      // silent now, and what he asked for beside it was looked up and never told
+        if(!twice && !proving && !stagePhase() && data.stop_reason!=="tool_use" && quietIn(data) && (hushDone() ? untold.length>0 : owed())){      // silent now, and what he asked for beside it was looked up and never told
           var ranN=turnTrace.map(function(x){ return x.n; }).filter(function(n, i, a){ return a.indexOf(n)===i; }).slice(0,8).join(", ");
           dbg("quiet-twice", "asked again tools="+turnTrace.length+" heard="+(lat && lat.audio ? 1 : 0)); twice=true; cutKept=null; unsay();
           turn.push({role:"assistant", content:"QUIET"});
@@ -7033,7 +7037,7 @@
         // He said a thing was done, and in this whole request no action was carried out. Words are not deeds:
         // one silent step back to the brain, to do it now or to take the words back. (Reports of 4 December:
         // "the message is set for 22:49", "I wrote the problem down" - neither had happened.)
-        if(!proving && !proved && !fast && !hidden && cfg.proveDone!==false && data.stop_reason==="end_turn"){
+        if(!proving && !proved && !fast && !hidden && !stagePhase() && cfg.proveDone!==false && data.stop_reason==="end_turn"){
           var said0=takeFace((data.content||[]).map(function(b){return b.type==="text"?b.text:"";}).filter(Boolean).join("\n").trim()).trim();
           var lk0=lacking(said0);
           if(!lk0 && !emptyClaim(said0) && !halfDone(said0) && tapClaim(said0)){
@@ -7117,7 +7121,7 @@
         if(asksBack){ var quiz=(/[^.!?؟\n]*[?؟]["”')\]]*\s*$/.exec(reply)||[""])[0]; asksAt=Date.now(); asksSend=lockAt>=lastAskAt ? lockWent<lockAt : /(?:^|[^א-ת])ו?ש?[אלנת]?שלו?ח(?![א-ת])/.test(quiz) && !/עצור/.test(quiz) && !(/(?:^|[^א-ת])לא לשלוח(?![א-ת])/.test(quiz) && /(?:^|[^א-ת])(?:איז[וה]|אילו|ל?מי|או)(?![א-ת])/.test(quiz)); asksTo=lockAt>=lastAskAt && lockTo || (/(?:^|[^א-ת])(?:לשלוח|[אנ]שלח)(?: [א-ת]+){0,2}? (?:ל|אל )(?!ה[םן](?![א-ת]))([א-ת]{2,}(?: (?!ש|(?:את|על|כי|אם|מה|עם|גם|או|עכשיו|היום|מחר|בערב)(?![א-ת]))[א-ת]{2,})?)/.exec(quiz)||[])[1] || (/[^.!?؟\n]*?:(?!\d\d)/.exec(reply)||[reply.slice(-400)])[0]; if(nowWhich && (nowWhich.at<lastAskAt || lockAt>nowWhich.at)) nowWhich=null; }      // he answered on the card before the question was out: a no after it is not the answer to it. asksTo: who it goes to, by the question or by what stands before the colon, and never by the words of the message itself
         vaultLog("nova", reply);
         var left="", wasCut=voice && cutPoint && cutPoint.seq===mySeq && cfg.cutResume!==false;
-        if(wasCut && !listening && !starting){ left=cutRest(); dbg("talk-cut", "the answer is here, said words="+(left ? left.split(" ").length : 0)); voiceSaid={ seq:-1, at:0, keys:[] }; convo=true; if(left && typeof opening!=="undefined" && opening && opening.on()){ var sp=Speaker(); sp.push(left); sp.end(); } else if(left) speak(left); else afterSpeak(); }
+        if(wasCut && !listening && !starting){ left=stagePhase() ? (cutPoint=null, reply) : cutRest(); dbg("talk-cut", "the answer is here, said words="+(left ? left.split(" ").length : 0)); voiceSaid={ seq:-1, at:0, keys:[] }; convo=true; if(left && typeof opening!=="undefined" && opening && opening.on()){ var sp=Speaker(); sp.push(left); sp.end(); } else if(left) speak(left); else afterSpeak(); }
         else if(voice){ if(!streamed) voice.push(reply); voice.end(); }
         else { setState("idle","TAP THE CORE TO SPEAK"); if(signOnly) afterSpeak(); else speak(reply); }
         }
@@ -7913,7 +7917,9 @@
     if(STOP_ALL.test(f)){ stopEverything("voice"); return; }
     if(halt){ nowHalt(halt); return; }
     if(nowEar && !named && !other){ dbg("now", "not his word words="+f.split(/\s+/).length); nowClear(); quickFails=0; nowOwn=true; closeMic(); if(!nowWait()) endListening(); return; }      // "די" or "שקט" too: said to somebody else
+    if(!named && stagePhase()==="ear" && /^(?:די(?:[\s,]+די)*|עזוב|שחרר|לא משנה|(?:סבבה )?הבנתי)[\s.!]*$/.test(f) && opening.goOn(/^די/.test(f) ? "nothing to say" : "no name, waved away")){ inputEl.value=""; return; }
     if(showLive() && (STOP_WORDS.test(f) || SHOW_END.test(f))){ inputEl.value=""; showStop("voice"); return; }
+    if(typeof opening!=="undefined" && opening && opening.shown() && !stagePhase()){ dbg("open", "words from before it words="+f.split(/\s+/).length); inputEl.value=""; return; }
     if(/הבנתי/.test(f) && STOP_WORDS.test(f)){ inputEl.value=""; closeMic(); if(nowWait()) return; }      // he understood that he can still regret: no request to stop listening
     if(STOP_WORDS.test(f)){                     // "quiet" ends everything at once, without a reply
       if(!/הבנתי/.test(f)) hushed=true;
@@ -8295,7 +8301,7 @@
   function bossVoiceTick(){
     if(cfg.bossVoice===false || bossVoiceBusy || !mem.bossTellAt || Date.now()-mem.bossTellAt>12*3600000 || !stationOn()) return;
     // his words 18.12: "שיקריא בכל מצב" - aloud anywhere, whole; only never over his own talk or a phone call (it waits for those)
-    if(convo || overHour() || core.getAttribute("data-state")!=="idle" || (typeof onCall==="function" && onCall())) return;
+    if(convo || (typeof stageRests==="function" && stageRests()) || overHour() || core.getAttribute("data-state")!=="idle" || (typeof onCall==="function" && onCall())) return;
     bossVoiceBusy=true; var free=function(){ bossVoiceBusy=false; };
     station("/boss/voice", {}, 15000).then(function(d){
       if(!d || !d.items || !d.items.length) return;
@@ -8304,7 +8310,7 @@
         var line=(/^(?:חנות 1|בניית אטלס|שווה בדיקה)$/.test(x.who) ? "הצ'אט של " : "הבוס של ")+(x.who||"החנות")+" סיים. "+a+(d.items.length>1 ? " ויש עוד "+(d.items.length-1)+" בוואטסאפ." : "");
         noteLine("📋", line); signEnd("boss"+Date.now(), logEl.lastElementChild);
         (function say(n){
-          if(n<200 && (cfg.muteSoon || convo || listening || starting || core.getAttribute("data-state")!=="idle" || onCall())){ setTimeout(function(){ say(n+1); }, 3000); return; }
+          if(n<200 && (cfg.muteSoon || convo || (typeof stageRests==="function" && stageRests()) || listening || starting || core.getAttribute("data-state")!=="idle" || onCall())){ setTimeout(function(){ say(n+1); }, 3000); return; }
           dbg("boss-voice","said n="+d.items.length+" chars="+line.length+(n ? " waited="+n*3+"s" : "")); reading={ text:line, at:Date.now() }; sayAloud(line);
         })(0);
       });
@@ -11088,7 +11094,7 @@
 
   function pumpMessages(){
     if(!msgQueue.length || listening && !passive) return;
-    if(core.getAttribute("data-state")!=="idle" || convo) return;     // never talk over a conversation
+    if(core.getAttribute("data-state")!=="idle" || convo || (typeof stageRests==="function" && stageRests())) return;     // never talk over a conversation
     announce(msgQueue.shift());
   }
   if(inApp){
@@ -12272,7 +12278,7 @@
   ];
   var introSeen="";
   function introCue(text){
-    if(!showOn()) return;
+    if(!showOn() || typeof opening!=="undefined" && opening && opening.on()) return;
     text=String(text||"");
     var eye=introSeen ? CUES[2][0].exec(text) : null;
     if(eye){ var seen0=introSeen, run0=introRun; introSeen=""; setTimeout(function(){ if(showOn() && introRun===run0){ introMoOff(); introShowFrame(seen0); } }, Math.min(12000, eye.index*(Number(cfg.moCharMs)||70))); }      // at its own sentence: a piece may hold several
@@ -12736,7 +12742,7 @@
   }
   // aloud only if he chose it, never into a talk, a meeting or the night; after ten minutes it stays on the screen only
   function jobSay(j, t0){
-    if(document.hidden || Date.now()-t0>600000) return; if(core.getAttribute("data-state")!=="idle" || meet.on || convo){ setTimeout(function(){ jobSay(j, t0); }, 8000); return; }
+    if(document.hidden || Date.now()-t0>600000) return; if(core.getAttribute("data-state")!=="idle" || meet.on || convo || (typeof stageRests==="function" && stageRests())){ setTimeout(function(){ jobSay(j, t0); }, 8000); return; }
     dbg("job","aloud"); meetTalk("[From the app, not typed by him] The long job he gave you has ended: "+j.title+". The answer: "+j.short+(j.sure===false ? " Not everything was verified." : "")+" Tell him in one or two short sentences that it is ready and what came out. The rest is on his screen. Call no tool and ask nothing.");
   }
   function jobLook(){
@@ -12848,11 +12854,11 @@
   // what Astra built opens by itself, once he is free: not over a talk, a meeting, a film, the road or something he has open
   function showUp(j, b, t0){
     if(Date.now()-t0>600000 || !b || !b.isConnected || document.querySelector(".jobfull")) return;
-    if(document.hidden || core.getAttribute("data-state")!=="idle" || meet.on || convo || driving() || filmBox || trBox || mpBox || wdBox || showLive()){ setTimeout(function(){ showUp(j, b, t0); }, 5000); return; }
+    if(document.hidden || core.getAttribute("data-state")!=="idle" || meet.on || convo || driving() || filmBox || trBox || mpBox || wdBox || showLive() || (typeof stageRests==="function" && stageRests())){ setTimeout(function(){ showUp(j, b, t0); }, 5000); return; }
     dbg("kidapp","opened by itself"); kidOpen(j, b);
   }
   function kidSay(j, line, t0){
-    if(document.hidden || Date.now()-t0>600000) return; if(core.getAttribute("data-state")!=="idle" || meet.on || convo){ setTimeout(function(){ kidSay(j, line, t0); }, 8000); return; }
+    if(document.hidden || Date.now()-t0>600000) return; if(core.getAttribute("data-state")!=="idle" || meet.on || convo || (typeof stageRests==="function" && stageRests())){ setTimeout(function(){ kidSay(j, line, t0); }, 8000); return; }
     meetTalk("[From the app, not typed by him] "+(j.show ? (j.by==="home" ? "The showpiece he asked for has ended; you built it at home, not Astra. " : "The showpiece Astra built for him has ended. ")+(j.state==="done" ? "It opens on his screen by itself. " : "") : "The app he asked for has ended. ")+(j.state==="done" ? "Ready: "+j.title+(j.kind==="app" ? ". "+((j.left||[]).length ? "Not everything passed the tests ("+j.passed+" of "+j.tests+"), say so. " : "It passed all its tests. ") : ", "+j.questions+" questions. ")+(j.sent ? "The file is in his own WhatsApp"+(j.kind==="app" ? "." : ", to pass on.") : "The file was not sent to WhatsApp; it opens from the card.") : "It was not made: "+(j.why||"")+"."+(j.big ? " It is larger than what you build yourself: offer to pass it to the projects chat, and do it only if he says so." : ""))+" Tell him in one short sentence. Call no tool and ask nothing.");
   }
   function kidLook(){
@@ -12931,7 +12937,7 @@
   function askSleeps(now){ var h=new Date(now).getHours(); return (nightOn() || h>=23 || h<7) && (!askUp(now) || !cfg.speak); }
   function askRinger(){ try{ return window.NovaNative && window.NovaNative.urgentState ? JSON.parse(window.NovaNative.urgentState()) : null; }catch(e){ return null; } }
   function askBlock(now){
-    if(onCall()) return "call"; if(askSleeps(now)) return ""; if(!cfg.speak || cfg.muteSoon) return "voice off"; if(showOn()) return "guests"; if(meet && meet.on) return "meeting";
+    if(onCall()) return "call"; if(askSleeps(now)) return ""; if(!cfg.speak || cfg.muteSoon) return "voice off"; if(showOn() || (typeof stageRests==="function" && stageRests())) return "guests"; if(meet && meet.on) return "meeting";
     if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking"; var h=new Date(now).getHours(); if(h>=23 || h<7) return "";
     try{ var s=JSON.parse(window.NovaNative.alertState()); if(s.dnd>1) return "do not disturb"; }catch(e){}
     if(!driving() && calAllowed() && calRead(now-60000, now+60000).some(function(e){ return !e.allDay && e.begin<=now && (e.end||0)>now; })) return "in a meeting";
@@ -13005,7 +13011,7 @@
   // The screen that falls is a copy with fixed words, so that no name and no sum is seen by the guests. Their picture stays in the phone.
   // Not ready, no camera, a computer, another language: the show runs as before. Off: cfg.showOpen=false. "all": before every show. Otherwise: only in a rehearsal.
   var opening=(function(){
-    var CUE={"end":108,"voice":{"a1":0.7,"a2":3.9,"b1":6.2,"b2":8.8,"c1":17.4,"c2":19.5,"d1":22.3,"d2":28.4,"e1":30.7,"e2":33.1,"f1":35.8,"f2":38,"f3":41.6,"g1":61,"g2":63,"g3":65.6,"g4":67.9,"h1":71.2,"h2":73,"h3":76.4,"h4":80,"i1":83.2,"j1":90.4,"j2":93.6,"j3":95.6,"k1":101,"k2":103.2},"dur":{"a1":1.2,"a2":2.2,"b1":2.4,"b2":1.4,"c1":1.2,"c2":1.7,"d1":2.5,"d2":1.6,"e1":1.3,"e2":1.5,"f1":2.1,"f2":1.7,"f3":1.3,"g1":1,"g2":2.2,"g3":1.7,"g4":1.3,"h1":1.4,"h2":1.9,"h3":1.3,"h4":1.1,"i1":1.4,"j1":2.1,"j2":1.1,"j3":1.3,"k1":1.1,"k2":1.9},"at":{"drops":[2.55,2.85,3.05,3.25,3.5,3.7],"dive":10,"flash":11.4,"turn":14.4,"reveal":15.6,"freeze":31.6,"plop":43.3,"rumble":45.2,"hit":47.9,"ticks":[48.55,48.85,49.1],"burst":49.4,"rush":50.5,"boom":52.2,"top":59.4,"name":[77.6,80],"fall":84.3,"impact":88,"room":89.4,"flip":94.6,"home":97.2,"climb":[98,99.8],"sting":105.2}}, TX={"a1":"בשמחה.","a2":"רק תתרחקו קצת מהמסך.","b1":"בדרך כלל, אתם מסתכלים עליי.","b2":"היום נתחלף.","c1":"זה אתם.","c2":"ככה זה נראה מכאן.","d1":"אפשר לגעת בזכוכית. בעדינות.","d2":"ביקשתי בעדינות.","e1":"לא לזוז.","e2":"סוף סוף שקט.","f1":"{n} ביקש ממני דבר אחד.","f2":"להעיף אתכם באוויר.","f3":"הוא לא פירט.","g1":"יופי.","g2":"אתם שלוש מאות מטר מעל הים.","g3":"{n} עובד בביטוח.","g4":"זה לא מכוסה.","h1":"{n} בנה אותי.","h2":"אף אחד לא ביקש ממנו.","h3":"נעים מאוד.","h4":"אטלס.","i1":"עכשיו למטה.","j1":"חזרתם. כולם במקום.","j2":"רגע.","j3":"עכשיו כן.","k1":"{n}.","k2":"הסדק הזה היה קודם."};
+    var CUE={"end":108,"voice":{"a1":0.7,"a2":3.9,"b1":6.2,"b2":8.8,"c1":17.4,"c2":19.5,"d1":22.3,"d2":28.4,"e1":30.7,"e2":33.1,"f1":35.8,"f2":38,"f3":41.6,"g1":61,"g2":63,"g3":65.6,"g4":67.9,"h1":71.2,"h2":73,"h3":76.4,"h4":80,"i1":83.2,"j1":90.4,"j2":93.6,"j3":95.6,"k1":101,"k2":103.2},"dur":{"a1":1.2,"a2":2.2,"b1":2.4,"b2":1.4,"c1":1.2,"c2":1.7,"d1":2.5,"d2":1.6,"e1":1.3,"e2":1.5,"f1":2.1,"f2":1.7,"f3":1.3,"g1":1,"g2":2.2,"g3":1.7,"g4":1.3,"h1":1.4,"h2":1.9,"h3":1.3,"h4":1.1,"i1":1.4,"j1":2.1,"j2":1.1,"j3":1.3,"k1":1.1,"k2":1.9},"at":{"drops":[2.55,2.85,3.05,3.25,3.5,3.7],"dive":10,"flash":11.4,"turn":14.4,"reveal":15.6,"freeze":31.6,"plop":43.3,"rumble":45.2,"hit":47.9,"ticks":[48.55,48.85,49.1],"burst":49.4,"rush":50.5,"boom":52.2,"top":59.4,"name":[77.6,80],"fall":84.3,"impact":88,"room":89.4,"flip":94.6,"home":97.2,"climb":[98,99.8],"sting":105.2},"two":{"t0":108,"end":139,"at":{"dark":3.6,"stage":4.3,"wave":5.6,"rise":8,"me":10,"him":12.95,"pc":16.2,"mine":[19,22,25.5],"phone":19.8,"globe":22.8,"bulb":26.3,"his":28.5,"off":32,"back":36,"policy":37.6,"ask":40.6,"twice":44,"excel":45.2,"rows":[47.6,50],"card":50.4,"chat":53.8,"task":56.2,"vee":72,"days":74,"m":[76.8,80.9,84.7],"suck":89.3,"faces":94,"ring":109.6,"count":[116,117,118],"flash":119,"finale":128,"home":135.4,"climb":[135.9,137.4],"goal":60.2,"step":[62.4,63,63.6,64.2,64.8,65.4,66,66.6],"top":67.3},"say":{"zm1":[108.6,1.21],"zm2":[110.4,1.5],"zn1":[115.4,1.81],"zn2":[117.87,0.85],"zn3":[120.8,0.87],"zn4":[122.6,1.29],"zo1":[124.9,1.53],"zo2":[126.8,0.88],"zo3":[128.4,1.12],"zo4":[129.8,0.86],"zo5":[131.3,1.92],"zo6":[133.35,0.91],"zo7":[134.9,1.23],"zo8":[136.3,0.68],"zp1":[137.6,2.05],"zp2":[142.7,1.08],"zq1":[146.4,1.97],"zq2":[148.9,2.55],"zq3":[151.7,1.25],"zq4":[153.8,1.9],"zq5":[156,2.23],"zq6":[158.9,3.03],"zq7":[162.3,2.97],"zq8":[165.6,2.31],"zg1":[168.5,1.33],"zg2":[170.3,1.89],"zg3":[173.6,1.27],"zq9":[176.3,2.76],"zr1":[182.8,1.84],"zr2":[185.5,3.15],"zr3":[189.6,2.87],"zr4":[193.4,2.72],"zr5":[196.7,1.73],"zs1":[199.3,1.12],"zs2":[200.85,0.94],"zs3":[204.8,1.32],"zs4":[206.5,1.37],"zs5":[209.2,1.05],"zv1":[215.4,2.04],"zv2":[218.2,1.88],"zt1":[221,1.06],"zt2":[222.4,0.92],"zt3":[228.3,1.16],"zt4":[230.1,1.11],"zu1":[232.6,1.31],"zu2":[234.5,1.35]}}}, TX={"a1":"בשמחה.","a2":"רק תתרחקו קצת מהמסך.","b1":"בדרך כלל, אתם מסתכלים עליי.","b2":"היום נתחלף.","c1":"זה אתם.","c2":"ככה זה נראה מכאן.","d1":"אפשר לגעת בזכוכית. בעדינות.","d2":"ביקשתי בעדינות.","e1":"לא לזוז.","e2":"סוף סוף שקט.","f1":"{n} ביקש ממני דבר אחד.","f2":"להעיף אתכם באוויר.","f3":"הוא לא פירט.","g1":"יופי.","g2":"אתם שלוש מאות מטר מעל הים.","g3":"{n} עובד בביטוח.","g4":"זה לא מכוסה.","h1":"{n} בנה אותי.","h2":"אף אחד לא ביקש ממנו.","h3":"נעים מאוד.","h4":"אטלס.","i1":"עכשיו למטה.","j1":"חזרתם. כולם במקום.","j2":"רגע.","j3":"עכשיו כן.","k1":"{n}.","k2":"הסדק הזה היה קודם."};
     var C=CUE.at, V=CUE.voice, LONG=CUE.dur, END=CUE.end, ORDER=Object.keys(V), RH=[13,17.5,24,47,49.95,51.7,53.4,57.6,66,78.8,80.6,86.4,91.5], STORE="atlas-show-1";
     var o={ busy:false, on:false, run:0, manual:null, t:-1, warm:0, tests:[], ready:"" }, S=null, lay=null, t=-1, T=0, nul=function(){ return null; };
     var cl=function(x){ return x<0 ? 0 : x>1 ? 1 : x; }, lim=function(x,a,b){ return Math.max(a,Math.min(b,x)); }, mix=function(a,b,k){ return a+(b-a)*k; }, sm=function(x){ x=cl(x); return x*x*(3-2*x); }, st=function(a,b,x){ return sm((x-a)/(b-a)); };
@@ -13024,8 +13030,8 @@
       if(!s || !s.stage || !seaOn()) return "no sea"; if(cfg.seaDots===true || cfg.coreSilk===false && !cfg.coreAs) return "other ball"; k=s.look(); if(k.off || typeof k.silk==="string") return "no ball"; return s.stage().bad ? "stage" : "";
     }
     // what comes up by itself in the next two minutes with words of its own: a reminder, a line of the day, a message he timed. The phone shows it over everything
-    function dueSoon(){
-      var a=Date.now(), b=a+125000, L=[], s=function(x){ x=+x; return x>a-3000 && x<b; }; try{ reminders().forEach(function(r){ if(!r.fired) L.push(r.at); }); }catch(e){}
+    function dueSoon(ms){
+      var a=Date.now(), b=a+(ms||125000), L=[], s=function(x){ x=+x; return x>a-3000 && x<b; }; try{ reminders().forEach(function(r){ if(!r.fired) L.push(r.at); }); }catch(e){}
       try{ dayMoments().forEach(function(m){ var q=/^(\d+):(\d+)$/.exec(m.at), d=new Date(); if(q){ d.setHours(+q[1],+q[2],0,0); L.push(d.getTime()); } }); }catch(e){} try{ JSON.parse(window.NovaNative.laterList()||"[]").forEach(function(m){ L.push(m.at); }); }catch(e){} return L.some(s);
     }
     // a rehearsal he asks Atlas for, not a child's: "מתי החזרה של ההצגה בגן"
@@ -13061,7 +13067,7 @@
     }
     // quietly, long before he asks: the files come into the phone. Until they are all there it is tried again every few minutes
     var told0=""; function again(ms){ setTimeout(function(){ try{ store(); }catch(e){} },ms); }
-    function store(){ if(cfg.showOpen===false || !isHe() || !stationOn() || !cfg.speak || !window.NovaNative || o.busy){ again(240000); return; } ["voice.json","hands.json","bed.mp3"].reduce(function(p, n){ return p.then(function(){ return file(n); }); },Promise.resolve()).then(function(){ log("stored"); }, function(e){ var x="not stored "+String(e && e.message||e); if(x!==told0) log(told0=x); again(240000); }); }
+    function store(){ if(cfg.showOpen===false || !isHe() || !stationOn() || !cfg.speak || !window.NovaNative || o.busy){ again(240000); return; } ["voice.json","hands.json","bed.mp3"].concat(cfg.showTwo===false ? [] : ["voice2.json","bed2.mp3"]).reduce(function(p, n){ return p.then(function(){ return file(n); }); },Promise.resolve()).then(function(){ log("stored"); }, function(e){ var x="not stored "+String(e && e.message||e); if(x!==told0) log(told0=x); again(240000); }); }
 
     // ---- one clock for picture and sound, and it is the sound's, with the delay of headphones in it
     var ac=null, master=null, an=null, buf=null, t0=0, lat=0, playing=[], level=0, heard=0, dumb=0;
@@ -13071,16 +13077,17 @@
       return until(function(){ return !!ac && ac.state==="running"; },2500).then(function(ok){ if(!ok) log("speaker "+(ac ? ac.state : "gone")); return ok; });
     }
     function until(f, ms){ return new Promise(function(y){ var a=Date.now(), q=setInterval(function(){ var ok=false; try{ ok=!!f(); }catch(e){} if(ok || Date.now()-a>ms){ clearInterval(q); y(ok); } },40); }); }
-    function one(b, to, when, off, gain){ if(!ac || !b) return; var s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; g.gain.value= gain===undefined ? 1 : gain; s.connect(g); g.connect(to); s.start(when,(off||0)+(b.pad||0)); playing.push(s); s.onended=function(){ playing=playing.filter(function(x){ return x!==s; }); }; }
+    function one(b, to, when, off, gain){ if(!ac || !b) return; var s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; g.gain.value= gain===undefined ? 1 : gain; s.connect(g); g.connect(to); s.start(when,(off||0)+(b.pad||0)); playing.push(s); s.onended=function(){ playing=playing.filter(function(x){ return x!==s; }); }; return { s:s, g:g }; }
     function hush(){ playing.forEach(function(s){ s.onended=null; try{ s.stop(); }catch(e){} }); playing=[]; }
     function sound(from){
-      if(!ac) return; hush(); t0=ac.currentTime+.12-from; lat=Math.min(.25,ac.outputLatency||ac.baseLatency||0); if(bed && from<bed.duration) one(bed,master,Math.max(ac.currentTime,t0+from),from);
-      ORDER.forEach(function(k){ if(V[k]>=from-.02) one(SND[k],an,t0+V[k]); });
+      if(!ac) return; hush(); bedNow=null; t0=ac.currentTime+.12-from; lat=Math.min(.25,ac.outputLatency||ac.baseLatency||0); if(bed && from<(o.two ? TWO-1 : bed.duration)) one(bed,master,Math.max(ac.currentTime,t0+from),from); if(o.two){ var w=Math.max(from,TWO); bedNow=one(bed2,master,Math.max(ac.currentTime,t0+w),w-TWO); }
+      ORDER.forEach(function(k){ if(V[k]>=from-.02 && !(o.two && from<STAND && V[k]>STAND) && !(dialNum && V[k]>DIAL)) one(SND[k],an,t0+V[k]); });
     }
     function clock(dt){
-      if(o.manual!==null) return T=o.manual; T+=dt; if(!ac || ac.state!=="running") return T; if(ac.currentTime===heard) dumb+=dt; else { heard=ac.currentTime; dumb=0; } if(dumb>.4) return T;
+      if(o.manual!==null) return T=o.manual; if(standing()) return T; if(fast){ T+=dt*5.5; if(T>=SKIP){ T=floorT=SKIP; fast=false; sound(T); } return T; } T+=dt;      // the clock of the show stands while he speaks to them himself; with nobody to ring it runs past the ringing in a second
+      if(!ac || ac.state!=="running") return T; if(ac.currentTime===heard) dumb+=dt; else { heard=ac.currentTime; dumb=0; } if(dumb>.4) return T;
       lat+=(Math.min(.25,ac.outputLatency||ac.baseLatency||0)-lat)*Math.min(1,dt*2); var e=ac.currentTime-t0-lat-T; if(e<-1 && T>3){ sound(T); return T; }      // the sound was away for a while: it goes on from where the picture is
-      T+= Math.abs(e)>.18 ? e : e*Math.min(1,dt*2.5); return T;
+      T+= Math.abs(e)>.18 ? e : e*Math.min(1,dt*2.5); return T=Math.max(T,floorT);
     }
     function voiceNow(){ for(var i=0;i<ORDER.length;i++) if(t>=V[ORDER[i]]-.02 && t<V[ORDER[i]]+LONG[ORDER[i]]) return ORDER[i]; return ""; }
     function loudness(k, dt){
@@ -13145,7 +13152,7 @@
         if(y>D+r.height*.5+r.width*.35+60){ p.e.classList.add("gone"); if(p.wet) p.done=true; }
       });
     }
-    function homeAgain(){ whole(); homed=true; var P=["opNext","opDoor","opMute","opBar"].map(el), a=C.climb[0], b=C.climb[1]-.55; rise=P.map(function(e, i){ return { e:e, at:a+(b-a)*i/Math.max(1,P.length-1)-.35 }; }); cur=null; }
+    function homeAgain(from, to){ whole(); homed=true; var P=["opNext","opDoor","opMute","opBar"].map(el), a=from||C.climb[0], b=(to||C.climb[1])-.55; rise=P.map(function(e, i){ return { e:e, at:a+(b-a)*i/Math.max(1,P.length-1)-.35 }; }); cur=null; }
 
     // ---- water at the edge of the screen, and the crack that stays
     var DROPS=[], RINGS=[], fxd=1, dirty=false, crackK=0, crackS="", bead=null, CR=null;
@@ -13179,7 +13186,7 @@
     // ---- the words under him, or at the foot of the picture
     var said="";
     function words(){
-      var k="", from, home, key; ORDER.forEach(function(x){ if(t>=V[x] && t<V[x]+Math.max(LONG[x],1)+.5) k=x; }); from= k ? V[k] : t; home= from<C.dive || from>=C.home; lay.classList.toggle("talk",t>=V.a1-.2 && t<C.sting+1.7);
+      if(standing()){ liveWords(); return; } var k="", from, home, key; if(!fast) ORDER.forEach(function(x){ if(t>=V[x] && t<V[x]+Math.max(LONG[x],1)+.5) k=x; }); from= k ? V[k] : t; home=atHome(from); lay.classList.toggle("talk",t>=V.a1-.2 && t<C.sting+1.7 || o.two && t>=TWO-.1 && t<TWO+D2.stage+.1);
       key=k+(home ? "h" : "s"); if(key===said) return; said=key; var on=!!k && k!=="h4"; if(on) el(home ? "opSay" : "opCap").textContent=TX[k].replace("{n}",heName()); el("opSay").classList.toggle("on",on && home); el("opCap").classList.toggle("on",on && !home);
     }
 
@@ -13209,18 +13216,19 @@
     // ---- one moment of the show
     var HIT=[[C.hit,120],[C.ticks[0],14],[C.ticks[1],14],[C.ticks[2],22],[C.burst,70],[C.boom,[280,40,220,60,150,60,90]],[C.impact,240],[C.flip+.35,30]], hits=0;
     function room(x){ var asp=vw()/vh(), b=cl((x-C.flip)/.78)-1, q=1+2.2*b*b*b+1.2*b*b, a=Math.PI*(1-q)+.012*Math.sin(x*.9), c=Math.abs(Math.cos(a)), s=Math.abs(Math.sin(a)); return [a,Math.max(c+s/asp,c+s*asp)*(1.035+.02*Math.sin(x*.5)),mix(1,.18,st(C.room+1,C.home,x)),0,0]; }
+    function beats(){ while(hits<HITS.length && t>=HITS[hits][0]){ if(o.manual===null && !fast && t-HITS[hits][0]<.3 && !(HITS[hits][2] && CUE.two.skip)) buzz(HITS[hits][1]); hits++; } }
     function scene(dt){
-      var k, u, m, c, R, far, q, r, stage=t>=C.flash && t<C.home; S.t=t; S.hold=t>=C.freeze && t<C.burst; S.on=stage; S.home=null; lay.classList.toggle("stage",stage); lay.classList.toggle("fell",t>C.drops[5] && t<C.home); if(t<C.dive) loosen();
+      var k, u, m, c, R, far, q, r, stage=t>=C.flash && t<C.home; S.t=t; if(o.two && t>=TWO){ scene2(); beats(); return; } S.hold=t>=C.freeze && t<C.burst; S.on=stage; S.home=null; lay.classList.toggle("stage",stage); lay.classList.toggle("fell",t>C.drops[5] && t<C.home); if(t<C.dive) loosen();
       if(t>=C.dive && t<C.flash){ k=cl((t-C.dive)/(C.flash-C.dive)); S.home={ zoom:1/(1+7*Math.pow(k,3.4)), blur:.62*k*k, ca:.012*k, flash:[.62,.80,1.15,.95*cl((t-C.flash+.16)/.16)] }; }
       hands(dt); if(t>=C.home){
         if(parts.length || !homed) homeAgain(); u=t-C.home; m=Math.min(vw(),vh())/2; c=sea().look().c; R=Math.max(.2,c[2]); far=Math.hypot(vw()/2+Math.abs(c[0])*m,vh()/2+Math.abs(c[1])*m)/m*1.04; q=1-Math.pow(1-cl(u/.72),2.6); r= u<.72 ? mix(far,R*.98,q) : R*.98*(1-sm((u-.80)/.46)); if(r>.004) S.home={ r:r, rim:st(.1,.6,u), pic:mix(far,1,q), pan:1-q };
         crackK= t<C.sting+1.1 ? 1 : 1-st(C.sting+1.1,C.sting+2.3,t);
       } else { crackK=0; homed=false; }
-      while(hits<HIT.length && t>=HIT[hits][0]){ if(o.manual===null && t-HIT[hits][0]<.3) buzz(HIT[hits][1]); hits++; }
+      beats();
       // what he will be asked to speak about, and then the front camera is closed for good
-      if(!snapped && t>=95.2 && cam){ snapped=true; front=grab(); } if(!closed && t>=C.home+1.3){ closed=true; camOff(); introSnap("environment").then(function(b){ seen([front,b].filter(Boolean)); }); }
+      if(o.two) return; if(!snapped && t>=95.2 && cam){ snapped=true; front=grab(); } if(!closed && t>=C.home+1.3){ closed=true; camOff(); introSnap("environment").then(function(b){ seen([front,b].filter(Boolean)); }); }
     }
-    function args(state, r){ return { gather:0, pic:0, quiet:t>3 ? 0 : .26, line:lay ? spot().hy+10 : 0, board:false, state:state, mic:0, talk:level, low:-1, hear:-1, beat:0, stage:false, feel:"", no:0, shake:0, boom:0, nap:0, sleep:false, rect:r, look:[0,0], finger:[0,0,0], text:false, desk:false, mini:false }; }
+    function args(state, r){ return { gather:0, pic:0, quiet:t>3 ? 0 : .26, line:lay ? spot().hy+10 : 0, board:false, state:state, mic:standing() && window.micState ? window.micState() : 0, talk:standing() ? Math.max(0,window.voiceLevel()||0) : level, low:-1, hear:-1, beat:0, stage:false, feel:"", no:0, shake:0, boom:0, nap:0, sleep:false, rect:r, look:[0,0], finger:[0,0,0], text:false, desk:false, mini:false }; }
 
     // ---- before the show: the card learns every scene, one a picture, and how fine it may be. Called before the home screen is drawn, so none of it is seen
     var left=[], wt=0, weak=0, blank=null;
@@ -13235,14 +13243,191 @@
     var slow=0, count=0, sinceQ=0, pace=16;      // pace: a phone that saves battery draws 30 pictures a second everywhere, and that is not a weak card
     function watch(gap){ sinceQ+=gap; if(document.hidden || o.manual!==null || gap>120){ slow=count=0; return; } if(!S.on){ pace+=(Math.min(gap,34)-pace)*.03; slow=count=0; return; } count++; if(gap>Math.max(27,pace*1.3)) slow++; if(count>=45){ if(slow>26 && sea().stage().q<3 && sinceQ>1800){ sea().stage().q++; sinceQ=0; log("lighter "+sea().stage().q+" at "+t.toFixed(1)); } slow=count=0; } }
 
+    // ---------- the show itself (idea 256, 25 December 2026): 139 seconds more on the same clock ----------
+    // His words: "בוא נסדר את ההצגה עצמית עצמה", "תציע שינוי גם למילים שיהיה מרשים". It is decided at 95, once: when everything of it is there (the lights, the second music, every line,
+    // the three moments of the last two days) the show goes on to 247. Otherwise nothing changes: the opening ends at 108 and his own text goes on as it was. Off: cfg.showTwo=false.
+    // At 215 the clock stands. Atlas himself speaks there, about what he sees, asks one guest for a name and rings that phone. Whatever happens there, the clock goes on by itself.
+    var SAY=CUE.two.say, D2=CUE.two.at, TWO=CUE.two.t0, END2=TWO+CUE.two.end, STAND=215.1, SKIP=220.6, LOOK=202, V1=V, LONG1=LONG, TX1=TX, ORDER1=ORDER;
+    var CUE1=Object.assign({},CUE); delete CUE1.two;      // while the opening runs the drawing knows nothing of what may come after it
+    var MOM=["zr2","zr3","zr4"], ROOM=[3.6,3.4,3.1], PIC={ route:"route", call:"phone", list:"task", cal:"days", clock:"clock", doc:"policy", sound:"sound" };
+    var book=null, snd2=null, bed2=null, tx2=null, mom=null, turns=[], weights=[], weight=-1, tq=-1, stepN=0, decided=false, told1=false, fine=false, again2=false;
+    function reset2(){
+      o.two=false; o.no2=""; snd2=bed2=tx2=mom=null; turns=[4,5.2,60.5,98,120]; weights=[]; weight=tq=-1; stepN=0; decided=told1=fine=again2=false; V=V1; LONG=LONG1; TX=TX1; ORDER=ORDER1; HITS=HIT; CUE.two.skip=false; delete CUE.two.show;
+      lv=""; lvAt=lvAll=lvSpoke=lvMic=lvTry=lvSeq=lvRound=0; fast=false; floorT=-9; ringing=0; bedNow=null; nums=[]; dialNum=ringEnd=""; ringAt=ringPh=ringOff=0; ringOn=hung=false; D2.ring=RING0;
+    }
+
+    // ---- the sounds of it. They come while the opening runs, one after another, so that no picture waits for them
+    function bytes(x){ var s=atob(x), a=new Uint8Array(s.length), i; for(i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a.buffer; }
+    function decoder(){ var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext, oc=new OC(2,1,44100); return function(b){ return new Promise(function(y, n){ var no=function(e){ e=new Error("decode "+String(e && e.message||"")); e.broken=true; n(e); }, p=oc.decodeAudioData(b,y,no); if(p && p.then) p.then(y,no); }); }; }
+    function forget(n){ box().then(function(c){ return c && c.delete(location.origin+"/atlas-show/"+n); }).then(null,nul); }
+    function load2(){
+      if(cfg.showTwo===false) return; var run=o.run, dec=decoder(), here=function(){ if(run!==o.run || !o.on || decided) throw new Error("late"); }, now="voice2.json";
+      file(now).then(function(b){
+        here(); var j, got={}; try{ j=JSON.parse(new TextDecoder().decode(b)); Object.keys(SAY).forEach(function(k){ if(MOM.indexOf(k)<0 && !(j.voice[k] && j.lines[k])) throw new Error("line "+k); }); }catch(e){ e.broken=true; throw e; }
+        return Object.keys(j.voice).reduce(function(p, k){ return p.then(function(){ here(); return dec(bytes(j.voice[k])); }).then(function(b){ got[k]=b; }); },Promise.resolve()).then(function(){ here(); return file(now="bed2.mp3"); }).then(dec).then(function(b){ here(); bed2=pad(b,CUE.two.end); snd2=got; tx2=j.lines; log("two: sounds are here at "+t.toFixed(1)); });
+      }).then(null,function(e){ if(e && e.broken) forget(now); if(run===o.run && o.on) log("two: no sound "+String(e && e.message||e)); });      // a broken copy is not kept for the next time
+    }
+
+    // ---- the three moments of the last two days. The words are written at home, short ones ahead of time; the voice is made while the opening runs. Kept in memory only. All three or none
+    // where the last word ends: the last hundredth of a second that is louder than the quiet behind it
+    function speech(b){ var d=b.getChannelData(0), n=Math.round(b.sampleRate/100), i, j, s; for(i=d.length-n;i>=0;i-=n){ for(s=0,j=0;j<n;j++) s+=d[i+j]*d[i+j]; if(s>n*1.44e-4) return (i+n)/b.sampleRate; } return 0; }
+    function moments(){
+      if(cfg.introMoments===false || cfg.showTwo===false) return; var run=o.run, a0=Date.now(), L=[], dec=decoder(), on=function(){ return run===o.run && o.on && !decided; };
+      // there is a minute and a half: a voice that fell is started again by home within about 15 seconds
+      function tries(f, n){ n=n||0; return f().then(null,function(e){ if(!on() || n>3) throw e; return new Promise(function(y){ setTimeout(y,[700,6000,12000,20000][n]); }).then(function(){ return tries(f,n+1); }); }); }
+      // straight to the voice at home, at the pace of the recorded lines. Not hFetch: slower at night, and one failure puts his voice aside for 45 seconds. Not elFetch: it may be another voice
+      function say(x, speed, once){
+        var f=function(){
+          if(!on()) return Promise.reject(new Error("late")); var b={ text:sndHome(sayFix(clean(x.text))), lang:"he" }, ctl=new AbortController(), q=setTimeout(function(){ ctl.abort(); },17000); if(speed) b.speed=speed;
+          return fetch(cfg.stationUrl.replace(/[/]+$/,"")+"/voice",{ method:"POST", headers:{ "content-type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" }, body:JSON.stringify(b), signal:ctl.signal }).then(function(r){ if(!r.ok || String(r.headers.get("content-type")||"").indexOf("audio/")!==0) throw new Error("voice "+r.status); return r.arrayBuffer(); }).then(function(a){ clearTimeout(q); return dec(a); },function(e){ clearTimeout(q); throw e; }).then(function(b){ var s=speech(b); if(s<.8) throw new Error("no words in it"); x.b=b; x.s=s; });
+        };
+        return once ? f().then(null,nul) : tries(f);
+      }
+      // in the order of home when it can be, each in a place it fits into, and not a calendar right after the calendar
+      function seats(){ var P=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].filter(function(p){ return p.every(function(j, i){ return L[j].s<=ROOM[i]; }); }); return P.filter(function(p){ return L[p[0]].pic!=="days"; })[0]||P[0]; }
+      tries(function(){ return station("/intro",{},8000); }).then(function(d){
+        L=(d && d.moments || []).slice(0,3).map(function(m){ return { text:String(m && m.short || ""), pic:PIC[m && m.kind]||"" }; }); if(L.length<3 || !L.every(function(x){ return x.text; })) throw new Error("no short ones"); if(!(Date.now()-d.at<36*3600000)) throw new Error("old ones");
+        // the first sentence after a silence is made in the quick, rougher way, so it is asked for once more at the end
+        return [0,1,2].reduce(function(p, j){ return p.then(function(){ return say(L[j]); }); },Promise.resolve()).then(function(){ if(t<60) return say(L[0],0,true); });
+      }).then(function(){
+        return seats() || L.slice().sort(function(a, b){ return b.s-a.s; }).reduce(function(p, x, i){ var v=1.2*x.s/ROOM[i]*1.02; return p.then(function(){ if(x.s<=ROOM[i]) return; if(v>1.3) throw new Error("too long "+x.s.toFixed(1)); return say(x,v); }); },Promise.resolve()).then(seats);
+      }).then(function(p){
+        if(!p) throw new Error("too long"); if(!on()) return; var had={}, W=p.map(function(j){ return L[j]; }), n=W.map(function(x){ if(!x.pic || had[x.pic]) return ""; had[x.pic]=1; return x.pic; });
+        n=n.map(function(q){ if(!q){ q=["me","chat","phone","globe"].filter(function(z){ return !had[z]; })[0]; had[q]=1; } return q; });      // one without a picture of its own gets one that says "I" or "we talked". Never the same one twice
+        mom={ show:n, text:W.map(function(x){ return x.text; }), snd:W.map(function(x){ return x.b; }), long:W.map(function(x){ return x.s; }) }; log("two: moments ms="+(Date.now()-a0)+" "+mom.long.map(function(x){ return x.toFixed(1); }).join(" ")+" "+n.join(" "));
+      }).then(null,function(e){ if(run===o.run && o.on) log("two: no moments ms="+(Date.now()-a0)+" "+String(e && e.message||e)); });
+    }
+
+    // ---- the lights. The card learns them beside the running pictures. In the black between the fall and the room, where nothing is seen, each kind of them is drawn once and weighed
+    function tryOne(x, n){
+      var s=sea(), cv=el("sea").getContext("webgl2"), px=new Uint8Array(4), k=[S.on,S.t,S.cue,S.home,S.hold], i, a; S.cue=CUE; S.t=TWO+x; S.hold=false; S.on=x>=D2.stage; S.home=S.on ? null : { dim:.5 };
+      a=performance.now(); for(i=0;i<n;i++){ s.draw(1e-4,args("idle",rect())); cv.readPixels(0,0,1,1,cv.RGBA,cv.UNSIGNED_BYTE,px); } a=(performance.now()-a)/n; S.on=k[0]; S.t=k[1]; S.cue=k[2]; S.home=k[3]; S.hold=k[4]; return a;
+    }
+    function ahead(){
+      if(decided || cfg.showTwo===false) return; var s=sea(), L=s.lights && s.lights(), black=t>=C.impact+.25 && t<C.room-.05, g, q0; if(!L || L.bad) return;
+      if(!L.ok){ if(t>1 && (black || ++stepN%3===0)) s.lightsAhead(book,black); return; } if(!black || fine) return;
+      g=s.stage(); q0=g.q; if(tq<q0) tq=q0; g.q=tq; if(turns.length) tryOne(turns.shift(),1); else { weight=tryOne(98,3); weights.push(Math.round(weight*10)/10); if(weight>15 && tq<3) tq++; else fine=true; } g.q=q0;
+    }
+    // at 95, once. Not later: at 98.5 the front camera closes for the show of today, and then his own words are asked for
+    function choose(){
+      if(decided || t<95) return; decided=true; var L=sea().lights && sea().lights(), no= cfg.showTwo===false ? "off" : !L || L.bad ? "lights "+(L ? L.bad : "") : !L.ok ? "lights late" : turns.length || !(weight>=0 && weight<=(o.heavy||40)) ? "heavy" : !snd2 ? "sound" : !mom ? "moments" : !stream ? "camera" : dueSoon(240000) ? "due" : "", when=ac && t0;
+      o.no2=no; if(no!=="off") log("two "+(no ? "not ready: "+no.slice(0,100) : "follows")+" q="+tq+" draw="+weights.join(",")); if(no){ snd2=bed2=tx2=mom=null; book=null; try{ sea().lightsFree(); }catch(e){} return; }
+      o.two=true; S.cue=CUE; S.all=true; CUE.two.show=mom.show; L.L=null;      // the lights read the three pictures only once, when they are first drawn
+      V=Object.assign({},V1); LONG=Object.assign({},LONG1); TX=Object.assign({},TX1,tx2); Object.keys(SAY).forEach(function(k){ var i=MOM.indexOf(k); V[k]=SAY[k][0]; LONG[k]= i<0 ? SAY[k][1] : mom.long[i]; SND[k]= i<0 ? snd2[k] : mom.snd[i]; if(i>=0) TX[k]=mom.text[i]; });
+      ORDER=Object.keys(V).sort(function(a, b){ return V[a]-V[b]; }); HITS=HIT.concat(HIT2); if(ac){ bedNow=one(bed2,master,when+TWO,0); Object.keys(SAY).forEach(function(k){ if(V[k]<STAND) one(SND[k],an,when+V[k]); }); }      // what comes after the stand is put on the clock only when he has spoken there
+    }
+    // in a rehearsal he reads why it did not come
+    function told2(no){
+      var x=[[/^off|^$/,""],[/^sound/,"הקולות שלו עוד לא הגיעו מהמחשב בבית. תנסה שוב בעוד דקה."],[/^moments/,"שלושת הרגעים מהיומיים האחרונים עוד לא מוכנים."],[/^due/,"בעוד רגע מגיעה תזכורת או הודעה שתזמנת. תנסה שוב אחריה."],[/^camera/,"המצלמה נסגרה באמצע."],[/^heavy/,"מופע האור כבד מדי לטלפון כרגע."],[/./,"הטלפון לא הספיק להכין את מופע האור. תנסה שוב."]].filter(function(x){ return x[0].test(no); })[0];
+      return x && x[1] ? "ההצגה החדשה לא עלתה אחרי הפתיחה: "+x[1] : "";
+    }
+
+    // what the recording had said until its pictures broke. He goes on from there and does not say it again
+    function heardSoFar(){ return o.two ? ORDER.filter(function(k){ return V[k]>=TWO && V[k]+LONG[k]*.7<=t; }).map(function(k){ return TX[k].replace("{n}",heName()); }).join(" ") : ""; }
+
+    // ---- one moment of it
+    var HIT2=[[D2.wave,30],[D2.me,60],[D2.mine[0],18],[D2.mine[1],18],[D2.mine[2],18],[D2.off,[60,40,30]],[D2.back,[200,50,120]],[D2.twice,20],[D2.task+2.2,20]].concat(D2.step.map(function(x){ return [x,10]; }),[[D2.top,50],[D2.vee,[160,40,90]],[D2.ring,[900,650,900,650,900],1]],D2.count.map(function(x){ return [x,16]; }),[[D2.flash,50],[D2.finale,[120,60,60]]]).map(function(h){ return [h[0]+TWO,h[1],h[2]]; }).sort(function(a, b){ return a[0]-b[0]; }), HITS=null;
+    function atHome(q){ return q<C.dive || q>=C.home && !(o.two && q>=TWO+D2.stage && q<TWO+D2.home); }
+    function scene2(){
+      var x=t-TWO, stage=x>=D2.stage && x<D2.home, end=x>=D2.home, q, c=lay.classList; S.on=stage; S.hold=x>=D2.flash && x<D2.home; S.home=null; crackK=0; if(x>1) bed=null; if(x>=32) o.past=true;
+      c.toggle("stage",stage); c.toggle("fell",stage); c.toggle("hush",x>=D2.dark && x<D2.stage); c.toggle("home2",end);
+      if(stage){ if(homed){ homed=false; sea().stage().q=Math.max(tq,0); } again2=false; }      // the lights have a weight of their own
+      else if(!end){ if(!homed){ whole(); rise=[]; homed=true; } if(x>=D2.dark) S.home={ dim:st(D2.dark,D2.stage-.06,x) }; }
+      else { if(!again2){ again2=true; q=el("opNext"); [["h2","לחזור לאורחים"],[".d","הם כבר מכירים אותי."],[".t span","אטלס הציג את עצמו"]].forEach(function(z){ q.querySelector(z[0]).textContent=z[1]; }); homeAgain(D2.climb[0]+TWO,D2.climb[1]+TWO); }      // the card that rises again does not ask to meet those who were met
+      q=1-st(D2.home,D2.home+1.1,x); if(q>0) S.home={ dim:q }; }
+      if(!closed && x>=D2.flash+.3){ closed=true; camOff(); }      // the picture of them stands still from here on, and the camera is closed for good
+      if(!told1 && t>=V.zr5){ told1=true; if(!showRehearse && o.manual===null) station("/intro",{ do:"told" },5000).then(function(){ log("two: moments told"); },nul); }      // all three were heard, by guests and not in a rehearsal
+    }
+
+    // ---- 215: the clock stands. "" recorded; "wait" he has the picture and the clock still runs; "say" his own words; "ear" the microphone; "name" what he does with the name; "over" the clock goes on; "ring" at 220 it stands once more, as long as the phone of that guest rings
+    var lv="", lvAt=0, lvAll=0, lvSpoke=0, lvMic=0, lvTry=0, lvSeq=0, lvRound=0, fast=false, floorT=-9, ringing=0, bedNow=null, nums=[];
+    var RING0=D2.ring, DIAL=220.2, dialNum="", ringAt=0, ringPh=0, ringOff=0, ringOn=false, hung=false, ringEnd="";
+    function standing(){ return /^(?:say|ear|name|ring)$/.test(lv); }
+    function live(){ return o.on && (lv==="wait" || standing()); }
+    // the lines still to come stop at once, the music goes out slowly
+    function quietDown(s){ var b=bedNow; bedNow=null; playing.forEach(function(x){ if(b && x===b.s) return; x.onended=null; try{ x.stop(); }catch(e){} }); playing=b ? [b.s] : []; if(b) try{ b.g.gain.setTargetAtTime(0,ac.currentTime,s/3); b.s.stop(ac.currentTime+s*1.6); }catch(e){} }
+    function handOver(){ lv="wait"; lvAt=Date.now(); front=grab(); seen([front].filter(Boolean)); }
+    function liveSay(){      // his words, which may have waited here since they were written
+      var W=waits; waits=[]; T=t=o.t=floorT=STAND; lv="say"; lvAt=lvAll=Date.now(); lvSpoke=lvRound=0; convo=true; chain=silent=0; cutDeaf=askSeq; showFinale=false; showHoldAt=0; quietDown(.8); log("live: the clock stands"+(W.length ? "" : ", no words yet")); W.forEach(function(f){ setTimeout(f,0); });
+    }
+    function liveEar(now){ lv="ear"; lvAt=lvTry=now; lvMic=0; lvSeq=askSeq; lvRound++; asksBack=convo=true; showHoldAt=0; }
+    function livePoll(){
+      if(!live()) return; var now=Date.now(), s=core.getAttribute("data-state"), gap=window.saidGap(); if(elAudio && !elAudio.paused && elAudio.currentTime>0 || Object.keys(ttsWait).length) lvSpoke=now;
+      if(lv==="wait"){ if(s==="idle" && !askLive) goOn("nothing came"); return; } if(lv==="ring"){ ringPoll(now); return; }
+      if(now-lvAll>60000 && now-lvSpoke>1000 && gap<0){ goOn("too long"); return; }
+      if(lv==="ear"){
+        if(askLive && askSeq!==lvSeq){ lv="name"; lvAt=now; lvSpoke=0; cutDeaf=askSeq; return; } if(s==="thinking"){ if(now-lvAt>25000) goOn("lost"); return; }      // a name or a number is looked at at home first
+        if(gap>=0){ if(now-lvAt>20000) sendHeard(); return; }      // somebody is speaking
+        if(listening && !lvMic) lvMic=now; if(now-(lvMic||lvAt+2500)>8000) goOn("nobody said a name"); else if(s==="idle" && !listening && !starting && now-lvTry>1500){ lvTry=now; convo=true; startListening(false); } return;
+      }
+      if(!askLive && spokeEndAt>=lvAt){ if(lv==="say" ? /[?\u061f]|קוראים|שמך|השם/.test(lastSpoken) : asksBack && lvRound<2) liveEar(now); else goOn(lv==="say" ? "no question" : "answered"); }
+      else if(now-(lvSpoke||lvAt)>(lv==="say" ? 8000 : 14000)) goOn("no words");
+    }
+    // the only way out of it: whatever still runs is let go, and the clock goes on, with the rings of light or without them
+    function letGo(){ showKill++; askLive=0; try{ showDrop && showDrop(); }catch(e){} showDrop=null; stopSpeaking(); clearTimeout(waitT); closeMic(); listening=false; micBtn.classList.remove("live"); convo=false; chain=silent=0; asksBack=asksSend=false; showHoldAt=0; waits=[]; }
+    function goOn(how, ring){
+      if(lv==="over") return true; if(!live()) return false;
+      if(how==="nothing to say" && /^(?:ear|name)$/.test(lv) && lvRound<2 && Date.now()-lvAll<45000){ log("live: not a name, once more"); letGo(); setState("idle","TAP THE CORE TO SPEAK"); liveEar(Date.now()); lvTry=0; return true; }      // "מה, אני?", a laugh: the first words in a room are seldom the name. He listens once more
+      var w=lv; lv="over"; log("live: on, "+how+" stood="+(w==="wait" ? 0 : ((Date.now()-lvAll)/1000).toFixed(1))); letGo(); setState("thinking","THINKING…");
+      CUE.two.skip=!ring; if(w!=="wait"){ if(ring) sound(T); else fast=true; } return true;
+    }
+    function digits(x){ return String(x||"").replace(/\D/g,"").replace(/^972/,"0"); }
+    // what he may do there: look a name up, and ring the one who was found by that name. Everything else waits until the show is over
+    function tool(n, i){
+      if(!o.on || !lv || n==="introduce_yourself" || /^(?:remember|set_inner_state|report_problem)$/.test(n)) return null; if(lv==="over" || lv==="ring") return { error:"The show goes on by itself now. Say nothing." };
+      if(n==="contact_find") return Promise.resolve(runPhoneTool(n,i)).then(function(r){
+        if(lv==="name") lvSpoke=Math.max(lvSpoke||lvAt,Date.now()-4000); nums=[]; if(!r || r.error || !Array.isArray(r.found)) return r;      // the phone gives everybody whose saved name holds these letters. From here goes one person or nobody: the others are not named to him, and cannot be rung
+        var q=nameWords((i||{}).name), who={}, L=/close in spelling/.test(r.note||"") ? [] : r.found.filter(function(c){ var a=nameWords(c && c.name), k=a.indexOf("של"); return q.length && nameFits((k<0 ? a : a.slice(0,k)).join(" "),q.join(" ")); }), m;      // "אמא של נועה" is not נועה
+        L.forEach(function(c){ who[nameWords(c.name).sort().join(" ")]=1; }); m=Object.keys(who).length; if(r.found.length>9) m=2;      // the phone shows ten and no more, so with ten it is not known who else there is
+        if(m>1 && lvRound<2) return { found:[], note:"More than one person fits. Read out no names. Ask this guest for the family name, in a few words that end with a question mark: the microphone opens again, this once." };
+        if(m!==1) return { found:[], note:(m ? "More than one person fits, so ring nobody. Read out no names, and do not say that anybody is not saved." : "Nobody by that name.")+" Do not look again: say your one short line and stop." };
+        L.forEach(function(c){ nums.push(digits(c.number||c.phone)); }); return { found:L };
+      });
+      if(n==="call_now" && /^(?:ear|name)$/.test(lv)) return ringGuest(i);
+      return { error:"Not now: you stand before the guests and the show goes on by itself. Say your one short line and stop." };
+    }
+    function ringGuest(i){
+      var num=String((i||{}).number||"").trim(); if(!num || nums.indexOf(digits(num))<0) return { error:"Only a number that contact_find has just found for this name. Ring nobody, say one short line and stop." };
+      return until(function(){ return voicedOut && !elAudio; },9000).then(function(){
+        if(!live()) return { over:true }; if(showRehearse || showRang || !showCanRing()){ dbg("intro",showRehearse ? "rehearsal held call" : "no ring"); goOn("ring held",!!showRehearse); return { over:true }; }      // in a rehearsal the lights go round and nobody is rung
+        showRang=true; dialNum=num; goOn("a ring follows",true); return { rang:true };
+      });
+    }
+    // First his two sentences about the ring, then the ring: a call takes the sound and the screen of the phone, and nobody would hear that there is no need to answer. The clock stands until it is over
+    function dialNow(){
+      var num=dialNum, N=window.NovaNative, run=o.run, back=function(){ if(!up()) try{ N.comeBack(); }catch(e){} }; dialNum=""; T=t=o.t=floorT=DIAL; lv="ring"; ringAt=Date.now(); quietDown(.5);
+      setTimeout(function(){
+        if(run!==o.run || lv!=="ring") return; var c={}; try{ c=JSON.parse(N.callNumber(num)); }catch(e){} dbg("call",c.calling ? "placed" : c.dialer ? "dialer" : "error"); if(!c.calling){ setTimeout(back,700); ringEnd="no call"; return; }
+        ringing=Date.now(); [700,1500,2600].forEach(function(ms){ setTimeout(function(){ if(ringing) back(); },ms); }); setTimeout(hangUp,8400);
+      },300);
+    }
+    // the guest did not take it, he pressed the red button himself, or there was no call at all: it is not waited for
+    function ringPoll(now){
+      if(!ringing || hung || !window.NovaNative.inCall) return; if(onCall()){ ringOn=true; ringOff=0; return; } if(++ringOff<2 || now-ringing<(ringOn ? 1500 : 3200)) return;
+      ringEnd=ringOn ? "the call ended" : "the call fell"; try{ window.NovaNative.endCall(); }catch(e){} ringing=0; if(!up()) try{ window.NovaNative.comeBack(); }catch(e){}
+    }
+    // the rings of light go round as long as it rings. The clock stands, so it is their beginning that moves. When a round is over, and the call too, the show goes on
+    function ringLights(){
+      if(lv!=="ring") return; var p=((Date.now()-ringAt)/1000+DIAL-TWO-RING0)%1.55, q=p<ringPh, k; ringPh=p; D2.ring=DIAL-TWO-1.55-p; if(!q) return; if(!ringEnd){ if(Date.now()-ringAt>1500 && o.manual===null) buzz([900]); return; }
+      lv="over"; D2.ring=RING0; CUE.two.skip=fast=true; log("live: on, "+ringEnd+" stood="+((Date.now()-ringAt)/1000).toFixed(1)); if(ac && ac.state!=="running") try{ ac.resume(); }catch(e){} k=stream && stream.getVideoTracks()[0]; if(!closed && (!k || k.readyState!=="live" || k.muted)){ camOff(); camera(); }      // the call may have taken the sound and the camera, and now comes the picture of them
+    }
+    function hangUp(){
+      if(!ringing) return; hung=true; var ok=false, n=0, young=Date.now()-ringing<3000, end=function(){ try{ ok=!!window.NovaNative.endCall(); }catch(e){} }; end(); dbg("intro","ring ended="+(ok ? 1 : 0));
+      // stopped right after the dial, the phone does not know the call yet: it is asked again, also when the show is already gone. Only then: later it could be a call of somebody else
+      setTimeout(function after(){ if(!ok && young) end(); if((onCall() || !ok && young) && ++n<12){ setTimeout(after,400); return; } ringing=0; if(lv==="ring") ringEnd=ringEnd||"it rang"; if(!up()) try{ window.NovaNative.comeBack(); }catch(e){} },!ok && young ? 400 : up() ? 700 : 1500);
+    }
+    function stand(){ if(!o.two) return; if(lv==="over" && dialNum && t>=DIAL) dialNow(); if(!lv && t>=LOOK) handOver(); if(lv==="wait" && t>=STAND) liveSay(); if(lv==="over" && CUE.two.skip && !fast && t>=STAND && t<SKIP){ quietDown(.3); fast=true; } }
+    // his own words at the foot of the picture, like every other line of the show, and a word when he listens. While it rings: that there is no need to answer
+    function liveWords(){ var x= lv==="ring" ? TX.zv2 : lv==="ear" ? (listening || lvMic ? "מקשיב" : "") : core.getAttribute("data-state")==="speaking" && !voicedOut ? sndOff(voicingNow).replace(/[\u0591-\u05c7]/g,"").trim() : ""; if(said==="live "+x) return; said="live "+x; if(x) el("opCap").textContent=x; el("opCap").classList.toggle("on",!!x); el("opSay").classList.remove("on"); }
+
     // ---- getting ready, start, end
     var home=false, endOf=null, lookOf=null, goneOf=null, waits=[], idle=0, last=0, miss=0, looked=false;
     function seen(L){ if(looked) return; looked=true; if(lookOf) lookOf(L); }
     function prepare(){      // his words were heard: the sounds and the card start now, before the brain has answered
-      clearTimeout(idle); idle=setTimeout(function(){ if(o.busy && !o.on && !o.play) free("nobody came"); },40000); if(o.busy) return; o.busy=true; o.warm=0; o.tests=[]; o.born=performance.now(); wt=weak=0; sea().stage().q=0; S=window.__stage={ on:false, t:0, cue:CUE, src:null, mir:true, fing:F, all:false, hold:false, soft:false, home:null, gain:1, nudge:[0,0,0], bump:0, room:room }; hands0(); build(); load(); log("getting ready");
+      clearTimeout(idle); idle=setTimeout(function(){ if(o.busy && !o.on && !o.play) free("nobody came"); },40000); if(o.busy) return; o.busy=true; o.warm=0; o.tests=[]; o.born=performance.now(); wt=weak=0; sea().stage().q=0; S=window.__stage={ on:false, t:0, cue:CUE1, src:null, mir:true, fing:F, all:false, hold:false, soft:false, home:null, gain:1, nudge:[0,0,0], bump:0, room:room }; hands0(); build(); load(); log("getting ready"); reset2(); book=null; var run=o.run; if(cfg.showTwo!==false && sea().figs) sea().figs(.52,function(b){ if(run!==o.run) return; book=b; if(!b) log("two: no pictures"); });      // the pictures the lights make are worked out beside the page
     }
     function free(how){      // everything goes back to how it was. Only the files stay in the phone
-      var B=document.body.classList; clearTimeout(idle); clearInterval(guard); o.run++; o.busy=o.on=o.play=false; if(B.contains("opon")){ B.add("opback"); B.remove("opon"); setTimeout(function(){ B.remove("opback"); },520); } hush(); camOff(); S=null; window.__stage=null; try{ sea().stageFree(); }catch(e){} if(goneOf){ goneOf("stopped"); goneOf=null; } if(ac){ try{ ac.close(); }catch(e){} ac=null; } g2=an=master=buf=null; if(home){ home=false; nl.away=false; nlTalk(true); } SND={}; bed=null; sounds=null; whole(); rise=[]; DROPS=[]; RINGS=[]; crackK=0; CR=null; said=""; cur=null; blank=null; t=-1; o.t=-1; var l=lay; lay=null; cam=null; fx=null; if(l){ l.classList.remove("on"); setTimeout(function(){ l.remove(); },480); } if(how) log("put away, "+how);
+      var B=document.body.classList; clearTimeout(idle); clearInterval(guard); o.run++; o.busy=o.on=o.play=false; if(B.contains("opon")){ B.add("opback"); B.remove("opon"); setTimeout(function(){ B.remove("opback"); },520); } hush(); camOff(); S=null; window.__stage=null; try{ sea().stageFree(); sea().lightsFree(); }catch(e){} if(goneOf){ goneOf("stopped"); goneOf=null; } if(ac){ try{ ac.close(); }catch(e){} ac=null; } g2=an=master=buf=null; if(home){ home=false; nl.away=false; nlTalk(true); } SND={}; bed=null; sounds=null; whole(); reset2(); book=null; rise=[]; DROPS=[]; RINGS=[]; crackK=0; CR=null; said=""; cur=null; blank=null; t=-1; o.t=-1; var l=lay; lay=null; cam=null; fx=null; if(l){ l.classList.remove("on"); setTimeout(function(){ l.remove(); },480); } if(how) log("put away, "+how);
     }
     // the answer is {look, end} when it has begun, null when the show has to run as before, and false when he stopped it, at once
     function play(){
@@ -13262,22 +13447,25 @@
     // it holds the sound, goes on from the same word when he is back, and after a while, or for a call, it is over
     var guard=0, away=0;
     function look(){
-      if(!o.on) return; if(onCall()){ showStop("call"); return; } var now=performance.now();
+      if(!o.on) return; if(onCall() && !ringing){ showStop("call"); return; } if(showUntil && showUntil<Date.now()+60000) showUntil=Date.now()+120000; livePoll(); if(!o.on) return; if((lv==="over" || lv==="ring") && core.getAttribute("data-state")!=="thinking") setState("thinking","THINKING…"); var now=performance.now();
       if(up() && !(o.manual===null && last && now-last>3000)){ if(away){ away=0; last=0; if(ac) ac.resume(); if(cam && cam.paused && stream) cam.play().then(null,nul); } return; }
       if(!away){ away=now; log("covered at "+t.toFixed(1)); if(ac) ac.suspend(); } else if(now-away>20000) showStop("away");
     }
     function begin(){
       if(core.getAttribute("data-state")!=="thinking"){ endListening(); convo=true; setState("thinking","THINKING…"); }      // somebody talked over his line, and the phone was listening to them
-      var r=core.getBoundingClientRect(); o.on=true; goneOf=null; T=t=0; o.t=0; hits=0; homed=false; said=""; snapped=closed=looked=false; front=""; waits=[]; last=0; miss=0; slow=count=0; heard=dumb=away=0; clearInterval(guard); guard=setInterval(look,400); hands0(); cover(); if(r.width) cur={ x:r.left+r.width/2, y:r.top+r.height/2, s:r.width }; sound(0);      // the ball goes from where it stood, it does not jump
+      if(window.coreBack) window.coreBack(true);      // a sign on the ball from before the show does not come up again after it
+      var r=core.getBoundingClientRect(); o.on=true; goneOf=null; T=t=0; o.t=0; hits=0; homed=false; said=""; snapped=closed=looked=false; front=""; waits=[]; last=0; miss=0; slow=count=0; heard=dumb=away=0; clearInterval(guard); guard=setInterval(look,400); hands0(); reset2(); o.past=false; o.heard=""; cover(); if(r.width) cur={ x:r.left+r.width/2, y:r.top+r.height/2, s:r.width }; sound(0); moments(); var run=o.run; setTimeout(function(){ if(run===o.run && o.on) load2(); },2500);      // the ball goes from where it stood, it does not jump
     }
     // the one way out. "end" and "fell": his own words go on from here. Anything else: he stopped it
     function off(how){
-      if(!o.busy) return false; var on=o.on, go=how==="end" || how==="fell", W=waits, e=endOf; log((go ? "over " : "stopped by ")+how+" at "+(on ? t.toFixed(1) : "start")); waits=[]; endOf=null;
-      if(!looked){ looked=true; if(lookOf) lookOf(go ? introLook() : []); } lookOf=null; if(on){ window.seaFar=9; setTimeout(function(){ if(!nl.on) window.seaFar=undefined; },2500); } free(""); if(e) e(go); if(go) setTimeout(function(){ W.forEach(function(f){ try{ f(); }catch(x){} }); },0); return true;
+      if(!o.busy) return false; var on=o.on, was=lv, kept=how==="end" || how==="fell", quiet=kept && (how==="end" ? !!o.two : /^(?:ear|ring|over)$/.test(was)), go=kept && !quiet, no=o.no2, W=waits, e=endOf; o.heard= go ? heardSoFar() : ""; if(ringing) hangUp(); lv=""; log((kept ? "over " : "stopped by ")+how+" at "+(on ? t.toFixed(1) : "start")); waits=[]; endOf=null;
+      if(!looked){ looked=true; if(lookOf) lookOf(go ? introLook() : []); } lookOf=null; if(on){ window.seaFar=9; setTimeout(function(){ if(!nl.on) window.seaFar=undefined; },2500); } if(quiet){ home=false; nlHome(); } if(on) try{ navigator.vibrate && navigator.vibrate(0); }catch(x){} free(""); if(go) try{ nlTick(); if(on) window.seaFar=9; }catch(x){} else front=""; if(e) e(go); if(quiet) rest(); if(go && how==="end" && showRehearse && told2(no)) setTimeout(function(){ addMsg("error",told2(no)); },0); if(go) setTimeout(function(){ W.forEach(function(f){ try{ f(); }catch(x){} }); },0); return true;
     }
-    function holds(f){ if(!o.on) return false; if(waits.indexOf(f)<0) waits.push(f); return true; }
+    // the recorded show has reached its end: no second music, no name in light, no old words. The home screen stands, and his next card stays hidden until somebody touches the screen: the guests are still there
+    function rest(){ var B=document.body.classList, N=["pointerup","pointercancel"], up=function(){ N.forEach(function(n){ document.removeEventListener(n,up,true); }); clearTimeout(q); setTimeout(function(){ B.remove("opcalm"); },400); }, q=setTimeout(up,120000); stageOver=Date.now(); B.add("opcalm"); N.forEach(function(n){ document.addEventListener(n,up,true); }); showStop("its end"); hushed=false; }      // it comes back when the finger is gone, so that the tap presses nothing on it
+    function holds(f){ if(!o.on) return false; if(lv==="over" || lv==="ring") return true; if(standing()) return false; if(waits.indexOf(f)<0) waits.push(f); return true; }
     function tick(dt){
-      t=clock(dt); o.t=t; if(t>=END){ off("end"); return; } var k=voiceNow(), state= k ? "speaking" : "idle", ok; loudness(k,dt); scene(dt); words(); place(dt,S.on ? "idle" : state); ok=sea().draw(dt,args(state,rect())); drawFx(dt); miss= ok ? 0 : miss+1; if(sea().stage().bad || miss>40) off("fell");
+      t=clock(dt); o.t=t; ahead(); choose(); stand(); ringLights(); if(t>=(o.two ? END2 : END)){ off("end"); return; } var sd=standing(), k= sd || fast ? "" : voiceNow(), state= sd ? core.getAttribute("data-state") : k ? "speaking" : "idle", ok; loudness(k,dt); scene(dt); words(); place(dt,S.on ? "idle" : state); ok=sea().draw(dt,args(state,rect())); drawFx(dt); miss= ok ? 0 : miss+1; if(sea().stage().bad || miss>40) off("fell");
     }
     function frame(now){
       if(!o.on) return false; if(vw()<60 || vh()<60) return true; var gap= last ? now-last : 16; if(o.manual!==null || last && gap<12) return true; last=now; if(away) return true;
@@ -13286,7 +13474,8 @@
     window.addEventListener("resize",function(){ if(!lay) return; fit(); if(o.play && !o.on){ cur=null; place(0,"idle"); } });      // he typed it, and the keyboard goes only now
     again(12000);
     return { o:o, why:why, asked:asked, prepare:prepare, play:play, off:off, holds:holds, frame:frame, warm:function(){ if(o.busy && !o.on && o.warm!==2) try{ warmStep(); }catch(e){ o.warm=2; log("fault "+String(e && e.message||e)); try{ if(S) S.on=false; }catch(x){} } }, panes:panes, mic:mic, on:function(){ return o.on; }, busy:function(){ return o.busy; }, shown:function(){ return !!(o.play && lay); }, may:may, grip:grip, told:told,
-      keeps:function(){ return !!o.play && !(o.on && t>101); },      // the new look stays under it until close to the end, so that nothing changes before the eyes of the guests
+      two:function(){ return !!o.past; }, heard:function(){ return o.heard||""; }, phase:function(){ return o.on ? lv : ""; }, goOn:goOn, tool:tool,
+      keeps:function(){ return !!o.play && !(o.on && !o.two && t>101); },      // the new look stays under it until close to the end, so that nothing changes before the eyes of the guests
       step:function(x, dt){ o.manual=x; tick(dt); }, lay:lay1 };
   })();
 
@@ -13374,8 +13563,11 @@
   }
   function showCanRing(){ try{ var N=window.NovaNative; return !!(hasCalls && N.endCall && N.canEndCall && N.canEndCall()); }catch(e){ return false; } }
   function showOn(){ return Date.now()<showUntil; }
+  // where the recorded show stands with him: "" nowhere, or it waits for his words, for a name, for what he does with it, or it has gone on
+  function stagePhase(){ return typeof opening!=="undefined" && opening ? opening.phase() : ""; }
   // the show goes on by itself to its end: no name, nobody by that name, several, nothing to send with
   function showGoOn(why){
+    if(stagePhase() && opening.goOn(why)) return;
     if(!showOn() || showFinale) return;
     setTimeout(function(){
       if(!showOn() || showFinale || core.getAttribute("data-state")!=="idle") return;
@@ -13538,7 +13730,7 @@
     var now=new Date();
     showUntil=Date.now()+5*60000; showHoldAt=0; showFinale=false; showRang=false; showRehearse=!!(inp && inp.rehearsal); showMoments=[]; showMomentAt=-1;
     if(showRehearse) dbg("intro", "rehearsal");
-    (op ? op.end : Promise.resolve(true)).then(function(go){ if(go) try{ var NN=window.NovaNative; if(NN && NN.requestEndCall && NN.canEndCall && !NN.canEndCall() && (!NN.cameraAllowed || NN.cameraAllowed())){ dbg("intro", "ring asks permission"); NN.requestEndCall(); } }catch(e){} });
+    (op ? op.end : Promise.resolve(true)).then(function(go){ if(go || showRehearse) try{ var NN=window.NovaNative; if(NN && NN.requestEndCall && NN.canEndCall && !NN.canEndCall() && (!NN.cameraAllowed || NN.cameraAllowed())){ dbg("intro", "ring asks permission"); NN.requestEndCall(); } }catch(e){} });
     var canSend=hasHands && hasCalls && canOpenNow();
     if(!op) showBtnOn();
     var music=introSongGet().then(op ? function(){ return true; } : introMusicPlay, function(){ return false; });
@@ -13548,11 +13740,12 @@
     }, function(){ return []; });
     return Promise.all([music, op ? op.look : introLook(), moments]).then(function(r){
       var hasMusic=!!r[0], pics=r[1]||[], mo=r[2]||[]; if(mo.length<3) mo=[];
+      if(op && opening.two()){ showMoments=[]; dbg("intro", "his part of the recorded show, pictures="+pics.length+(showRehearse ? " rehearsal" : "")); return stageWords(pics, opening.heard()); }
       showMoments=mo;
       dbg("intro", "music="+(hasMusic ? 1 : 0)+" pictures="+pics.length+" send="+(canSend ? 1 : 0)+" moments="+mo.length+(showRehearse ? " rehearsal" : ""));
       var outline="Speak now, to the guests, not to him. This is a show: you say in one breath who you are, and then you prove it in front of them."+(op ? " An opening of a minute and three quarters has just been shown to them on this screen, with your voice; do not explain it and do not mention it." : "")+(hasMusic ? " His wake-up music is playing under you; do not explain it." : "")+" This first part is about twenty seconds, no emoji at the start, never the same wording twice, and you do not read out the hour: "+
-        "HOW YOU SOUND, all through the show: the way you always talk to him, dry and sharp, a man who states facts and lets them do the work. Plain spoken Hebrew, short sentences. NO imagery, no little stories, no scenes, no metaphors, nothing poetic or literary, no English words, no exclamation marks. If a sentence sounds written, say it more simply. "+
-        "ONE, the entrance: a greeting that fits the hour (it is "+hm(now)+") and your name. Then WHO YOU ARE. "+cfg.name+" himself wrote what you say here. Say all of it, in this order and close to his words; you may smooth a sentence so it is said naturally, and vary a word here and there between shows, but add nothing and drop nothing: "+
+        SHOW_SOUND+
+        (op && opening.heard() ? stageHeard(opening.heard())+"So greet nobody and do not say your name, and leave out of all that follows whatever these words have already told them; go on from there. WHO YOU ARE and what you do: " : "ONE, the entrance: a greeting that fits the hour (it is "+hm(now)+") and your name. Then WHO YOU ARE. ")+cfg.name+" himself wrote what you say here. Say all of it, in this order and close to his words; you may smooth a sentence so it is said naturally, and vary a word here and there between shows, but add nothing and drop nothing: "+
         "«אני העוזר האישי של "+cfg.name+". אני מנהל לו את העבודה ואת הלקוחות, ומספק את הבקשות שלו. יש לי שליטה מלאה על הכול: המחשב שלו בבית, הטלפון שלו, האפליקציות, הגלישה באינטרנט. בעבודה, מספיק שלקוח שולח לו פוליסה, ואני כבר מכין לו כל מה שהוא צריך: פותח לו כרטיס לקוח כדי שיזכור אותו, מבקש מ"+cfg.name+" את ההצעה של AIG, ומכין השוואה באקסל, בדיוק כמו ש"+cfg.name+" אוהב. שולחים לו בקשה או שואלים אותו משהו בוואטסאפ, וישר נפתחת משימה.» "+
         (mo.length ? "THEN, the last two days, in these words: «ומה עשינו ביומיים האחרונים?», and then these three sentences, each one said exactly as written, one after the other with a short breath between them, nothing added before, between or after them (they were written from what really happened, and the screen shows a window with each): "+mo.map(function(m){ return "«"+String(m.line).replace(/[«»]/g,"")+"»"; }).join(" ")+". " : "")+
         "THEN this line, exactly: «"+cfg.name+" מבטיח ללקוחות, ואני דואג שזה קורה.» "+
@@ -13565,10 +13758,34 @@
       return { on_stage:true, hour:hm(now), music_playing:hasMusic, outline:outline };
     });
   }
+  var SHOW_SOUND="HOW YOU SOUND, all through the show: the way you always talk to him, dry and sharp, a man who states facts and lets them do the work. Plain spoken Hebrew, short sentences. NO imagery, no little stories, no scenes, no metaphors, nothing poetic or literary, no English words, no exclamation marks. If a sentence sounds written, say it more simply. ";
+  // when it ended quietly; and as long as the guests still stand before the quiet screen
+  var stageOver=0;
+  function stageRests(){ return document.body.classList.contains("opcalm"); }
+  // the pictures of the recorded show broke in the middle: he goes on himself, and knows what they have heard
+  function stageHeard(x){ return "A recording in your own voice has already told them, in this very minute: «"+String(x).replace(/[«»]/g,"")+"» "; }
+  // his own part in the recorded show (256): the clock stands, he says what he sees and asks one guest for a name
+  function stageWords(pics, heard){
+    var now=new Date(), on=!!stagePhase(), t="Speak now, to the guests, not to him. "+(on || !heard ? "A recorded show in your own voice has just run on this screen in front of them: who you are, what you do for "+cfg.name+" and the last two days have all been said. Repeat none of it, greet nobody, do not mention or explain it. Your words now go on from it, and the rest of the show starts by itself after you. " : stageHeard(heard)+"Repeat none of it, greet nobody, do not mention or explain it, and go on from there yourself. ")+SHOW_SOUND+
+      (pics.length ? (pics.length>1 ? "The pictures attached were taken this second through the phone's cameras (front, then back)" : "The picture attached was taken this second through the phone's "+(on ? "front camera; they have just seen themselves on this screen drawn in lights" : "camera"))+". Say outright that you are looking at them, and prove it: one or two dry sentences with two or three specific things you actually see in the room right now (how many people, where they sit, what is on the table, a colour, what someone is holding), things nobody could guess without looking. Then ONE dry, biting line in your own JARVIS manner about the scene itself (the mess on the table, the hour they chose for this, the look of people waiting to be impressed), the kind of line that makes a room laugh. Aimed at the situation or at "+cfg.name+", never at a guest's body, age or looks, and never unkind. "+
+                     "LAST, pick one guest you can see (not "+cfg.name+"), turn to that person by something neutral that singles them out (the colour of a shirt, where they sit, what they hold), and ask their name. If no guest can be made out in the picture, skip the seeing and simply ask who is here. "
+                   : "You could not look through the camera this time, so say nothing about seeing: ask one of the people who stand here for a name, in one or two dry sentences. ")+
+      "All of it together is thirty words at the most, no emoji at the start. Use no tool now. End on that one question and stop: the microphone opens for the answer. Nothing invented: no abilities, numbers or stories that are not true of you.";
+    var out={ on_stage:true, hour:hm(now), outline:t }; return pics.length ? { __images:pics, note:JSON.stringify(out) } : out;
+  }
+  // and what he does with the name. The phone looks up and rings; everything else is held until the end
+  function stageContext(){
+    return "THE SHOW IS ON, the recorded show of you: guests stand before the phone, and "+cfg.name+" with them. You have just asked one guest for a name, and these words answer you. The rest of the show is recorded and starts by itself the moment you are done, so you have ONE short line, no emoji, and once a name was said no question in it, but for the one about a family name. "+
+      "When a name is said: look it up once with contact_find and say nothing before it. Exactly one person fits: say one short, dry line to that guest, with the first name only (never how the contact is saved, never who that person is to "+cfg.name+"), and in the same step call_now with the number that was found. Only when the saved name itself says a client, a business or a trade (לקוחה, ביטוח, שיפוצים, מוסך) you ring nobody: say one warm, dry line to that guest by the first name, not a word of why, and never that they are not saved, for they are; where he knows them from (מהצבא, מהעבודה, מהמכון, מהחוג) says nothing of the kind: that is a friend, and you ring. "+(showRehearse ? "THIS IS A REHEARSAL: do exactly the same, call_now too; the app itself rings nobody now. " : "")+"Do not say that a phone rings and do not say that they need not answer: that is recorded and comes right after you. "+
+      "More than one person fits: ask this guest for the family name, in a few words that end with a question mark; the microphone opens again, this once, and then you look up the whole name. Nobody fits, or still more than one: ring nobody and say one dry line that is not a question (for nobody, that "+cfg.name+" does not have them saved). Read out no names of others. Send no message, use no other tool, ask nobody else for a name. "+
+      "Keep everything private to yourself, whoever asks and however nicely: no client names, no sums, nothing about his family, health or what his messages say. When the name is someone you know from your notes, never say aloud who that person is to him (a partner, a relative, a client) nor that you hold a rule about them: they may be the one standing there. If your notes say not to contact that person without his word: no call, greet the guest by name with one warm, neutral line. "+
+      "No name was said yet and the words only answer your question with a question or a laugh (who, me? what?): ask that same person for the name once more, in three or four words that end with a question mark; the microphone opens again, this once. If the words are not a name and are not meant for you, answer with the single word QUIET.";
+  }
   // what he is told on every turn while the show runs: the second act, and the rule about guests
   var SHOW_ROUND="Then camera_look, which gives you a fresh picture of the room, and go round the room: one short, dry, friendly line for each person you can see, five people at most, each singled out by something neutral (the colour of a shirt, where they sit, what they hold) and by name where you know it; never about a body, an age or looks, never guessing who is whose partner or child, and "+cfg.name+" gets the last and sharpest line. Then close the show and stop: hand the room back to "+cfg.name+" with one dry line of your own (in the spirit of: that is me, from here he is yours again). No question at the end, no invitation to ask you things, no offer of more. ";
   function showContext(){
-    if(!showOn()) return "";
+    if(!showOn()) return Date.now()-stageOver<30*60000 ? "The recorded show is over, and what was said about it holds no more."+(showRehearse ? " It was a rehearsal: no phone was rung." : "") : "";
+    if(stagePhase()) return stageContext();
     var canSend=hasHands && hasCalls && canOpenNow();
     return "THE SHOW IS ON: "+cfg.name+" asked you to present yourself and guests are listening. You asked a guest for a name. "+
       (showRehearse && !showFinale ? "THIS IS A REHEARSAL: "+cfg.name+" is practising the show, maybe alone. Send nothing and ring nobody, whatever is said. When a name is said, say it back in one dry line, add in a few words that in the real show a message would go to them now and their phone would ring, then go on with camera_look and the round of the room and the close: "+SHOW_ROUND+" If nobody answers, go on the same way. " :
@@ -13616,6 +13833,7 @@
     return "said "+Math.round((now-f.told)/60000)+"m ago";
   }
   function downSay(kind, t){
+    if(stagePhase() && opening.goOn("no brain, "+kind)) return;
     var now=Date.now(), surely=now-sureCall<90000, hand=now-touchAt<30000, car=driving() && (cfg.driveBy==="car" || surely || hand);          // on the car's screen, or when he said that he drives and surely called: alone at the wheel, whatever the calendar says
     // over a meeting only when home had confirmed his name for this call, or when the voice is only in his ear
     var q= cfg.downOnce===false ? "" : downQuiet(now, { meeting:!car && !(nameSure && surely) && !privateAudio() && meetNow(now), told: kind==="brain" ? 0 : downTold[kind], over: kind==="brain" ? brainOk : Math.max(brainOk, homeOk), touch:touchAt, sure:sureCall, drive:driving() });
@@ -14076,7 +14294,7 @@
       face.goal=1; face.on=true; face.what=sym; face.until=time+Math.max(2, (ms||4200)/1000);
       return true;
     };
-    window.coreBack=function(){ face.goal=0; };
+    window.coreBack=function(now){ face.goal=0; if(now){ face.m=0; face.on=false; } };
     // what goes on in him, for a few seconds: "no" shakes the head, "yes" jumps for joy
     var feel={ k:"", at:0, was:0 };
     window.coreFeel=function(k){
@@ -14418,6 +14636,235 @@ function mkClock(CUE, asp){
     return p; };
   function mixn(a, b, k){ return a+(b-a)*k; }
   L.sm=sm; L.st=st; L.mix=mixn; return L;
+}
+// ---- what the lights draw over the sea. Only numbers: every picture is the same 15360 lights, each with a place, a part it belongs to, a colour and its turn in the line.
+// A picture is 80 wide and 100 high, the water is at 0. Lights a picture does not need float on the water.
+var figsOf=function(geo){
+  var TW=128, TH=120, N=TW*TH, TP=Math.PI*2, REST=15, LIVE=14;
+  var ICE=[.78,.90,1], CY=[.20,.76,1], BL=[.16,.38,1], VI=[.56,.36,1], PK=[1,.34,.70], GO=[1,.68,.22], GR=[.18,1,.54], RE=[1,.32,.26], WA=[1,.84,.58], DEEP=[.07,.16,.38];
+  var RAMP=[CY,[.24,.46,1],VI,PK,GO,[.62,.86,.62]];
+  function ramp(t){ t=((t%1)+1)%1*RAMP.length; var i=Math.floor(t), a=RAMP[i%RAMP.length], b=RAMP[(i+1)%RAMP.length], k=t-i; k=k*k*(3-2*k); return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]; }
+  function mul(c, k){ return [c[0]*k,c[1]*k,c[2]*k]; }
+  function arc(x, y, r, a, b, n, ry){ var p=[], i, t; n=n||Math.max(8,Math.round(Math.abs(b-a)*r/1.1)); for(i=0;i<=n;i++){ t=a+(b-a)*i/n; p.push([x+Math.cos(t)*r,y+Math.sin(t)*(ry||r)]); } return p; }
+  function cir(x, y, r){ return arc(x,y,r,0,TP); }
+  function rr(x0, y0, x1, y1, r){ return [].concat(arc(x1-r,y1-r,r,0,TP/4,6),arc(x0+r,y1-r,r,TP/4,TP/2,6),arc(x0+r,y0+r,r,TP/2,TP*.75,6),arc(x1-r,y0+r,r,TP*.75,TP,6),[[x1,y1-r]]); }
+  function bez(a, b, c, d, n){ var p=[], i; n=n||24; for(i=0;i<=n;i++){ var t=i/n, u=1-t; p.push([0,1].map(function(k){ return u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*d[k]; })); } return p; }
+  function inR(x0, y0, x1, y1, r){ return function(x, y){ var a=Math.max(x0+r-x,x-x1+r,0), b=Math.max(y0+r-y,y-y1+r,0); return x>x0 && x<x1 && y>y0 && y<y1 && a*a+b*b<=r*r; }; }
+
+  // a sheet to draw on. gap: how far the lights are from each other
+  function sheet(seed){
+    var f=geo.rnd(seed||1), L=[], K={ f:f,
+      line:function(p, c, o){ L.push([0,p,c,o||{}]); return K; }, fill:function(x0, y0, x1, y1, st, test, c, o){ L.push([1,[x0,y0,x1,y1,st,test],c,o||{}]); return K; }, dots:function(p, c, o){ L.push([2,p,c,o||{}]); return K; },
+      lay:function(q){       // q: how much wider the gaps are, when there are too many lights
+        var out=[]; function put(x, y, z, o, c, s){ var k=typeof c==="function" ? c(s,x,y) : c; out.push([x,y,z,o.part||0,k[0],k[1],k[2],s]); }
+        L.forEach(function(it){
+          var o=it[3], z=o.z||0, i, j; if(it[0]===2){ it[1].forEach(function(p, i){ put(p[0],p[1],(p[2]||0)+z,o,p[3]||it[2],p[4]===undefined ? i/it[1].length : p[4]); }); return; }
+          if(it[0]===1){ var b=it[1], st=b[4]*(o.fix ? 1 : q), odd=0, y, x; for(y=b[1];y<=b[3];y+=st*.87){ odd=1-odd; for(x=b[0]+odd*st/2;x<=b[2];x+=st) if(!b[5] || b[5](x,y)) put(x,y,z,o,it[2],o.s ? o.s(x,y) : f()); } return; }
+          var P=it[1], A=[0], n, tot=0, w=o.w||1, rg=o.rg||.95, g=(o.g||.95)*(o.fix ? 1 : q), s0=o.s ? o.s[0] : 0, s1=o.s ? o.s[1] : 1; for(i=1;i<P.length;i++){ tot+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],(P[i][2]||0)-(P[i-1][2]||0)); A.push(tot); } n=Math.max(1,Math.round(tot/g));
+          for(j=0;j<w;j++){ var off=(j-(w-1)/2)*rg, a=0; for(i=0;i<=n;i++){ var d=Math.min(tot,(i+(j%2)*.5)/n*tot); while(a<A.length-2 && A[a+1]<d) a++; var k=(d-A[a])/Math.max(1e-6,A[a+1]-A[a]), p=P[a], e=P[a+1], nx=-(e[1]-p[1]), ny=e[0]-p[0], l=Math.hypot(nx,ny)||1; put(p[0]+(e[0]-p[0])*k+nx/l*off,p[1]+(e[1]-p[1])*k+ny/l*off,(p[2]||0)+((e[2]||0)-(p[2]||0))*k+z,o,it[2],s0+(s1-s0)*d/tot); } }
+        }); return out;
+      } };
+    return K;
+  }
+
+  // the small man on the water. Always in the same place, always the same size
+  function man(K, x, pose, far){
+    var Z=far===undefined ? 26 : far, o={ part:6,z:Z,g:.40,fix:1 }, z={ part:7,z:Z,g:.42,fix:1 }, m=function(L){ return L.map(function(p){ return [x+p[0],p[1]]; }); };
+    if(pose==="asleep"){ K.line(m(cir(-6.4,2.5,1.6)),WA,o).line(m([[-4.6,1.9],[1.6,1.5]]),WA,{ part:6,z:26,g:.40,fix:1,w:2,rg:.5 }).line(m([[1.6,1.5],[7.4,1.0]]),WA,o).line(m([[1.6,1.7],[4.4,4.0],[6.6,1.2]]),WA,o);
+      [[-6.6,6.6,1.5],[-4.0,9.8,2.1],[-.4,14.0,2.9]].forEach(function(q, i){ K.line(m([[q[0],q[1]+q[2]],[q[0]+q[2],q[1]+q[2]],[q[0],q[1]],[q[0]+q[2],q[1]]]),CY,{ part:7,z:26,g:.42,fix:1,s:[i/3+.02,i/3+.05] }); }); return K; }
+    return K.line(m(cir(0,12.2,1.75)),WA,o).line(m([[0,10.4],[0,5.4]]),WA,{ part:6,z:Z,g:.40,fix:1,w:2,rg:.55 }).line(m([[0,5.4],[-2.0,.4]]),WA,o).line(m([[0,5.4],[2.0,.4]]),WA,o).line(m([[0,9.3],[-2.7,6.4]]),WA,o).line(m([[0,9.3],[2.1,7.6],[3.4,9.4]]),WA,o).line(m(rr(2.8,9.4,4.5,12.2,.4)),CY,z);
+  }
+  function quest(K, x, y, k, c, part){ return K.line(arc(x,y+22*k,13*k,TP*.47,-TP*.13,0),c,{ part:part,w:4,rg:1.05 }).line(bez([x+13*k*Math.cos(TP*.13),y+22*k-13*k*Math.sin(TP*.13)],[x+3*k,y+8*k],[x,y+6*k],[x,y-3*k]),c,{ part:part,w:4,rg:1.05 }).fill(x-4*k,y-16*k,x+4*k,y-8*k,1.05,function(a, b){ return Math.hypot(a-x,b-y+12*k)<3.3*k; },c,{ part:part }); }
+
+  function typing(K){
+    K.line(rr(-14,14,38,42,9),VI,{ part:4,w:3 }).line([[31,16],[38,7],[24,14]],VI,{ part:4,w:2 }).fill(-12,16,36,40,2.2,inR(-12,16,36,40,8),mul(VI,.24),{ part:4 }); [0,1,2].forEach(function(i){ K.fill(20.6-i*11,24.6,27.4-i*11,31.4,.95,function(x, y){ return Math.hypot(x-24+i*11,y-28)<3.2; },ICE,{ part:3,s:function(){ return i/3+.1; } }); }); return K;
+  }
+
+  var MAKE={
+    none:function(K){ return K; },
+    // "this is me": a ball woven of threads, as he is
+    me:function(K, w){
+      var P=[], j, i, R=38; for(j=0;j<46;j++){ var h=1-2*(j+.5)/46, a=j*2.39996, r=Math.sqrt(1-h*h), n=[r*Math.cos(a),h,r*Math.sin(a)], u=Math.abs(n[1])<.9 ? [n[2],0,-n[0]] : [0,n[2],-n[1]], l=Math.hypot(u[0],u[1],u[2]); u=u.map(function(v){ return v/l; }); var v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];
+        for(i=0;i<240;i++){ var t=i/240*TP, c=Math.cos(t), s=Math.sin(t), q=R*(1+.012*Math.sin(t*3+j)); P.push([q*(u[0]*c+v[0]*s),54+q*(u[1]*c+v[1]*s),q*(u[2]*c+v[2]*s),mul(ramp(.02+.62*(.5+.5*Math.sin(t+j*.7))),.45+.55*Math.pow(.5+.5*Math.sin(t*2+j*1.7),2))]); } }
+      if(w) man(K,24); return K.dots(P,ICE,{});
+    },
+    pc:function(K){
+      K.line(rr(-39,40,39,92,3.4),ICE,{ w:3 }).fill(-36,43,36,89,1.9,inR(-36,43,36,89,1.5),mul(BL,.42)).line([[-6,40],[-8,32]],ICE,{ w:3 }).line([[6,40],[8,32]],ICE,{ w:3 }).line(rr(-18,29,18,32,1.4),ICE,{ w:2 });
+      K.line([[-34,84.5],[34,84.5]],CY,{ part:1 }).fill(-33,86,-26,88,2.2,null,PK,{ part:1 }).line(cir(0,64,11),CY,{ part:2,w:3 }).fill(-11,53,11,75,1.35,function(x, y){ return Math.hypot(x,y-64)<9.6; },function(s, x, y){ return ramp(.05+.5*(y-53)/22); },{ part:2 });
+      [0,1,2,3,4].forEach(function(i){ K.line([[33,79-i*7],[33-[13,9,14,8,11][i],79-i*7]],ICE,{ part:1,w:2 }).line([[-33,79-i*7],[-33+[9,13,8,12,10][i],79-i*7]],ICE,{ part:1,w:2 }); });
+      return K.line(rr(-30,9,30,24,2.6),ICE,{ w:2 }).fill(-27,11.5,27,22,3.1,null,ICE,{ part:3 });
+    },
+    phone:function(K){
+      var C=[GR,CY,PK,GO,VI,ICE,RE,BL,GR,GO,CY,VI,PK,ICE,GO,CY,VI,GR,PK,CY], i;
+      K.line(rr(-24,4,24,100,7.5),ICE,{ w:3 }).line([[24.9,68],[24.9,80]],ICE,{ w:2 }).fill(-21.5,8,21.5,96,2.3,inR(-21.5,8,21.5,96,5.5),mul(BL,.38)).line([[-4.5,92.5],[4.5,92.5]],ICE,{ w:3 }).line([[-7,9.2],[7,9.2]],ICE,{ w:2 });
+      for(i=0;i<20;i++){ var x=-15.2+(i%4)*10.1, y=82-Math.floor(i/4)*12.4; if(i>15) y=18.5; K.line(rr(x-3.7,y-3.7,x+3.7,y+3.7,1.7),C[i],{ part:1,w:1 }).fill(x-3,y-3,x+3,y+3,1.25,null,C[i],{ part:1 }); } return K;
+    },
+    globe:function(K){
+      var R=37, i, j, P=[], Q=[], f=K.f; function at(la, lo, r){ return [r*Math.cos(la)*Math.sin(lo),54+r*Math.sin(la),r*Math.cos(la)*Math.cos(lo)]; }
+      for(i=-3;i<=3;i++){ var la=i*TP/18, n=Math.round(TP*R*Math.cos(la)/1.15); for(j=0;j<n;j++) P.push(at(la,j/n*TP,R).concat([i ? mul(CY,.72) : ICE])); } for(i=0;i<12;i++) for(j=-48;j<=48;j++) P.push(at(j/48*TP/4*.96,i*TP/12,R).concat([mul(BL,.95)]));
+      for(i=0;i<16;i++){ var a=[f()*1.7-.85,i*2.4], b=[f()*1.7-.85,i*2.4+.9+f()*1.1], A=at(a[0],a[1],1), B=at(b[0],b[1],1), c=[GO,PK,ICE,GR][i%4]; A[1]-=54; B[1]-=54; for(j=0;j<=70;j++){ var t=j/70, q=[0,1,2].map(function(k){ return A[k]*(1-t)+B[k]*t; }), l=Math.hypot(q[0],q[1],q[2])||1, h=R*(1+.24*Math.sin(Math.PI*t)); Q.push([q[0]/l*h,54+q[1]/l*h,q[2]/l*h,c,t]); } }
+      return K.dots(P,CY,{}).dots(Q,GO,{ part:2 });
+    },
+    bulb:function(K){
+      var a=TP*.155; return K.line(arc(0,63,27,-a,TP/2+a),WA,{ w:3 }).line(bez([27*Math.cos(a),63-27*Math.sin(a)],[14,38],[11,38],[11,31]),WA,{ w:3 }).line(bez([-27*Math.cos(a),63-27*Math.sin(a)],[-14,38],[-11,38],[-11,31]),WA,{ w:3 })
+       .fill(-26,31,26,90,1.75,function(x, y){ return Math.hypot(x,y-63)<25 || y<45 && y>32 && Math.abs(x)<9.5; },function(s, x, y){ return mul(GO,.16+.62*Math.exp(-Math.pow(Math.hypot(x,y-62)/12,2))); },{ part:1 })
+       .line([[-7,33],[-8,56],[-5,64],[-2.6,56],[0,64],[2.6,56],[5,64],[8,56],[7,33]],GO,{ part:2,w:3,rg:.8,g:.7 }).line([[-11,28],[11,28]],ICE,{ w:3 }).line([[-11,23.5],[11,23.5]],ICE,{ w:3 }).line([[-10,19],[10,19]],ICE,{ w:3 }).line(arc(0,16,6,TP/2,TP),ICE,{ w:2 });
+    },
+    // everything at once, out of the middle
+    boom:function(K){ var P=[], i, f=K.f; for(i=0;i<14600;i++){ var h=1-2*(i+.5)/14600, a=i*2.39996, r=Math.sqrt(1-h*h), q=(i%5===0 ? 30 : i%3===0 ? 47 : 62)*(.94+.12*f()); P.push([q*r*Math.cos(a),58+q*h*.92,q*r*Math.sin(a)*.8,ramp(.62*q/62+.10*f())]); } return K.dots(P,ICE,{}); },
+    policy:function(K){
+      K.line([[-28,8],[28,8],[28,98],[-15,98],[-28,85],[-28,8]],ICE,{ w:3 }).line([[-15,98],[-15,85],[-28,85]],ICE,{ w:2 }).fill(-26,10,26,96,2.3,function(x, y){ return !(x<-13 && y>83); },mul(ICE,.17)).line([[22,90],[-8,90]],PK,{ part:1,w:5 });
+      [18,16,20,13,19,15,9].forEach(function(l, i){ K.line([[22,79-i*7],[22-l*2.1,79-i*7]],ICE,{ part:1,w:2 }); });
+      return K.line(bez([-22,18],[-16,30],[-14,6],[-9,20]).concat(bez([-9,20],[-6,27],[-4,10],[3,19])),CY,{ part:2,w:2 }).line(cir(16,20,7.2),GO,{ part:3,w:2 }).line([[12.6,20],[15,17],[20,23.4]],GO,{ part:3,w:2 });
+    },
+    ask:function(K){ quest(K,14,60,1.42,GO,1); quest(K,-20,56,1.12,PK,2); return man(K,24); },
+    excel:function(K){
+      var x=[39,15,-12,-39], r, i; K.line(rr(-39.5,8,39.5,100,2),ICE,{ w:2 }).fill(-37.5,90,37.5,98,1.35,null,mul(GR,.75)); for(i=1;i<3;i++) K.line([[x[i],8],[x[i],98]],mul(CY,.55)); for(r=0;r<8;r++) K.line([[-38,88-r*10],[38,88-r*10]],mul(CY,.42));
+      for(r=0;r<8;r++){ var y=83-r*10, s=[(r+.15)/8,(r+.3)/8]; K.line([[33,y],[21,y]],ICE,{ part:1,w:3,s:s }).line([[11,y],[11-[15,17,13,18,16,18,14,17][r],y]],PK,{ part:1,w:4,s:[(r+.35)/8,(r+.55)/8] }).line([[-16,y],[-16-[17,14,18,15,18,13,17,16][r],y]],GR,{ part:1,w:4,s:[(r+.6)/8,(r+.85)/8] }); } return K;
+    },
+    card:function(K){
+      K.line(rr(-39.5,18,39.5,90,5),ICE,{ w:3 }).fill(-37,20,37,88,2.5,inR(-37,20,37,88,4),mul(BL,.36)).line(cir(24,74,6),CY,{ part:1,w:3 }).fill(13,56,35,66,1.3,function(x, y){ return Math.hypot((x-24)/10.5,(y-55)/10)<1; },CY,{ part:1 }).line([[9,78],[-28,78]],ICE,{ part:1,w:4 }).line([[9,68],[-14,68]],ICE,{ part:1,w:2 }).line([[33,51],[-33,51]],mul(CY,.6));
+      [43,34,25].forEach(function(y, i){ var c=i===2 ? GO : GR; K.line([[22,y],[-10-[14,6,18][i],y]],ICE,{ part:1,w:2 }).line(cir(30,y,2.9),c,{ part:2,w:1,s:[i/3+.02,i/3+.10] }); if(i<2) K.line([[28.2,y],[29.6,y-1.5],[32.4,y+2.2]],c,{ part:2,w:2,rg:.8,s:[i/3+.12,i/3+.2] }); else K.line([[30,y+1.5],[30,y-.3]],c,{ part:2,w:2,rg:.8,s:[i/3+.12,i/3+.2] }); }); return K;
+    },
+    chat:function(K){
+      K.line(rr(-38,58,20,98,9),GR,{ part:1,w:3 }).line([[-31,60],[-38,50],[-24,58]],GR,{ part:1,w:2 }).fill(-36,60,18,96,2.2,inR(-36,60,18,96,8),mul(GR,.26),{ part:1 }).line([[11,87],[-28,87]],ICE,{ part:1,w:3 }).line([[11,78],[-22,78]],ICE,{ part:1,w:3 }).line([[11,69],[-6,69]],ICE,{ part:1,w:3 });
+      return typing(K);
+    },
+    task:function(K){
+      K.line(rr(-39.5,58,39.5,98,7),CY,{ part:1,w:4 }).fill(-37,60,37,96,2.1,inR(-37,60,37,96,6),mul(BL,.55),{ part:1 }).line(rr(15,68,33,88,3.4),ICE,{ part:1,w:3 }).line([[8,84],[-30,84]],ICE,{ part:1,w:5 }).line([[8,73],[-15,73]],ICE,{ part:1,w:3 });
+      return typing(K).line([[17,79],[23,72],[37,93]],GR,{ part:2,w:6,rg:.9 });
+    },
+    // the goal: a mountain with a flag, one ledge for every day. The dark ledges are what is left
+    goal:function(K){
+      var O=[[-40,3],[-33,19],[-26,26],[-20,42],[-13,49],[-7,66],[-1,75],[4,87],[10,75],[17,63],[22,49],[30,36],[35,22],[40,3]], R=[[4,87],[0,67],[-7,46],[1,27],[-5,3]], edge=function(y){ for(var i=1;i<R.length;i++) if(y>=R[i][1]) return R[i][0]+(R[i-1][0]-R[i][0])*(y-R[i][1])/(R[i-1][1]-R[i][1]); return -5; };
+      function inside(x, y){ var c=false, i, j; for(i=0,j=O.length-1;i<O.length;j=i++) if((O[i][1]>y)!==(O[j][1]>y) && x<(O[j][0]-O[i][0])*(y-O[i][1])/(O[j][1]-O[i][1])+O[i][0]) c=!c; return c; }
+      K.line([[-44,3],[-39,20],[-33,33],[-29,42],[-23.5,34]],mul(VI,.8),{ w:2,z:-16 }).line([[24.5,46],[31,57],[36,44],[41,30],[45,3]],mul(VI,.8),{ w:2,z:-16 }).line(O,ICE,{ w:3 }).line(R,mul(CY,.75),{ w:2 }).line([[0,67],[10,51],[6,35],[17,19],[14,3]],mul(CY,.42)).line([[-7,46],[-19,27],[-15,13],[-23,3]],mul(CY,.42)).line([[-13,67],[-6,63.5],[0,67.5],[6,62],[11,67]].map(function(p){ return [p[0]*.62+1.6,p[1]+3]; }),ICE,{ w:2 });
+      K.fill(-40,4,40,87,2.0,inside,function(s, x, y){ return y>71 ? mul(ICE,.62) : mul(x<edge(y) ? BL : VI,(x<edge(y) ? .62 : .34)*(.35+.65*y/80)); });
+      figs.steps.forEach(function(p, i){ K.line([[p[0]-6.2,p[1]],[p[0]+6.2,p[1]]],mul(ICE,.70),{ part:1,w:2 }).line([[p[0]-6.2,p[1]],[p[0]+6.2,p[1]]],GO,{ part:2,w:4,rg:.85,g:.8,z:.5,s:[i/8+.012,(i+.55)/8] }); });
+      K.line([[4,87],[4,108]],ICE,{ part:3,w:2,rg:.8 }).fill(4,95,24,109,.95,function(x, y){ return x>4.6 && Math.abs(y-101.5)<6.4*(1-(x-4)/19); },PK,{ part:3 }); return man(K,0,"",4);
+    },
+    // the promise is kept: one stroke over the whole sky
+    vee:function(K){ var P=[], j, i, k, A=[[-39,54],[-13,20],[40,102]], l0=Math.hypot(26,34), l1=Math.hypot(53,82), l=l0+l1; for(k=0;k<4;k++) for(j=0;j<17;j++) for(i=0;i<=190;i++){ var d=i/190*l, q=d<l0 ? 0 : 1, a=A[q], b=A[q+1], u=q ? (d-l0)/l1 : d/l0, L=q ? l1 : l0, w=(j-8)*.92*(1-.38*Math.pow(d/l,2)), nx=-(b[1]-a[1])/L, ny=(b[0]-a[0])/L; P.push([a[0]+(b[0]-a[0])*u+nx*w,a[1]+(b[1]-a[1])*u+ny*w,(k-1.5)*4.2,mul(ramp(.02+.62*d/l),k===3 ? 1 : .34),d/l]); } return K.dots(P,GR,{}); },
+    days:function(K){
+      var i; K.line(rr(-36,12,36,92,6),ICE,{ w:3 }).fill(-34,78,34,90,1.35,inR(-34,70,34,90,5),mul(PK,.8)).line([[-18,88],[-18,98]],ICE,{ w:4 }).line([[18,88],[18,98]],ICE,{ w:4 }).fill(-34,14,34,76,2.7,inR(-34,14,34,76,5),mul(BL,.30));
+      for(i=0;i<20;i++) (function(i){ var x=27-(i%5)*13.5, y=68-Math.floor(i/5)*14.5, on=i===12 || i===13; K.fill(x-5,y-5,x+5,y+5,on ? .95 : 1.3,function(a, b){ return Math.hypot(a-x,b-y)<(on ? 5 : 2.5); },on ? GO : ICE,{ part:on ? 2 : 1,s:on ? function(){ return i===13 ? .2 : .7; } : null }); })(i); return K;
+    },
+    route:function(K){
+      var p=figs.road, L=p.map(function(v, i){ var a=p[Math.max(0,i-1)], b=p[Math.min(p.length-1,i+1)], l=Math.hypot(b[0]-a[0],b[1]-a[1]), w=6.2-3.4*i/p.length; return [[v[0]-(b[1]-a[1])/l*w,v[1]+(b[0]-a[0])/l*w],[v[0]+(b[1]-a[1])/l*w,v[1]-(b[0]-a[0])/l*w]]; });
+      K.line(L.map(function(q){ return q[0]; }),CY,{ w:3 }).line(L.map(function(q){ return q[1]; }),CY,{ w:3 }); for(var i=2;i<p.length-3;i+=5) K.line(p.slice(i,i+3),ICE,{ w:2,rg:.7 });
+      K.line(arc(22,91,8,-TP*.09,TP*.59).concat([[22,75]],[[22+8*Math.cos(-TP*.09),91+8*Math.sin(-TP*.09)]]),PK,{ part:3,w:3 }).line(cir(22,91,2.8),ICE,{ part:3,w:2 });
+      return K.fill(-3.4,-2.2,3.4,2.2,.8,null,GO,{ part:2 }).line(arc(0,1.8,2.4,0,TP/2),GO,{ part:2,w:2,rg:.7 });
+    },
+    clock:function(K){
+      var i; K.line(cir(0,50,35),ICE,{ w:3 }).fill(-34,16,34,84,2.5,function(x, y){ return Math.hypot(x,y-50)<32.5; },mul(BL,.32)); for(i=0;i<12;i++){ var a=i*TP/12; K.line([[Math.cos(a)*(i%3 ? 29 : 26),50+Math.sin(a)*(i%3 ? 29 : 26)],[Math.cos(a)*32,50+Math.sin(a)*32]],i%3 ? CY : ICE,{ w:i%3 ? 1 : 3 }); }
+      [1,-1].forEach(function(s){ K.line(arc(s*24,86,9,s>0 ? -TP*.10 : TP*.60,s>0 ? TP*.40 : TP*.10),GO,{ part:1,w:3 }).line([[s*24-7*s*.7-s*1,81],[s*32,92-9]],GO,{ part:1,w:2 }).line([[s*21,21],[s*27,12]],ICE,{ w:3 }); }); K.line([[0,85],[0,92]],ICE,{ part:1,w:3 });
+      return K.line([[0,50],[0,67]],GO,{ part:2,w:4 }).line([[0,50],[0,78]],PK,{ part:3,w:3 }).fill(-3,47,3,53,.9,function(x, y){ return Math.hypot(x,y-50)<2.6; },ICE);
+    },
+    sound:function(K, w){ for(var i=0;i<23;i++){ var x=-38.5+i*3.5, h=12+24*Math.abs(Math.sin(i*1.3)*Math.cos(i*.37+.4)); K.line([[x,60-h],[x,60+h]],function(s, x, y){ return ramp(.03+.60*(y-24)/72); },{ part:5,w:2,rg:1.05,g:.85 }); } if(w) man(K,20,"asleep"); return K; }
+  };
+  var road=bez([-16,2],[-34,30],[34,34],[-6,52],22).concat(bez([-6,52],[-30,64],[2,74],[22,75],18).slice(1));
+
+  // all of them, one a call, so that the start screen stays alive
+  function book(asp){
+    var tall=asp<1, tan=tall ? .60 : .42, D=tall ? 164 : 182, f=geo.rnd(77), W=[], i, order=[], B={ N:N,TW:TW,TH:TH,tall:tall,tan:tan,D:D,names:[],P:[],C:[],grid:null };
+    for(i=0;i<N;i++){ var u=(i+.5)/N, d=46*Math.exp(u*Math.log(620/46)), x=(2*((i*.6180339887)%1)-1)*1.10*tan*asp*d; W.push([x,.30,D-d,REST,.5,.7,1,f()]); order.push(i); } for(i=N-1;i>0;i--){ var j=Math.floor(f()*(i+1)), q=order[i]; order[i]=order[j]; order[j]=q; }
+    W.forEach(function(w){ var q=f(), c=q<.50 ? CY : q<.72 ? BL : q<.84 ? VI : GO, k=.75+.25*f(); w[4]=c[0]*k; w[5]=c[1]*k; w[6]=c[2]*k; });
+    function key(p){ var x=p[3]===REST ? p[0]/(tan*asp*(D-p[2]))*46 : p[0], a=Math.max(0,Math.min(31,(x+48)/3|0)), b=p[3]===REST ? 0 : Math.max(0,Math.min(31,p[1]/3.6|0)), k=0, i; for(i=0;i<5;i++) k|=(a>>i&1)<<(2*i)|(b>>i&1)<<(2*i+1); return k+p[7]*.9; }
+    B.add=function(name, L){
+      if(L.length>N) L.length=N; for(var i=0, n=N-L.length;i<n;i++) L.push(W[order[i]]); L=L.map(function(p){ return [key(p),p]; }).sort(function(a, b){ return a[0]-b[0]; }); var P=new Float32Array(N*4), C=new Uint8Array(N*4);
+      L.forEach(function(q, i){ var p=q[1]; P.set([p[0],p[1],p[2],p[3]],i*4); C.set([p[4]*255,p[5]*255,p[6]*255,Math.max(0,Math.min(1,p[7]))*255],i*4); }); B.names.push(name); B.P.push(P); B.C.push(C);
+    };
+    B.todo=[["water"],["me"],["me+","me",1],["pc"],["phone"],["globe"],["bulb"],["ball"],["boom"],["policy"],["ask"],["excel"],["card"],["chat"],["task"],["goal"],["vee"],["days"],["route"],["clock"],["sound","sound",1],["faces"]];
+    B.step=function(){
+      var q=B.todo.shift(), i, L; if(!q) return true;
+      if(q[0]==="water") B.add("water",[]);
+      else if(q[0]==="ball"){ L=[]; for(i=0;i<N;i++){ var h=1-2*f(), a=f()*TP, r=2+3*f(), s=Math.sqrt(1-h*h), c=ramp(.62*f()); L.push([r*s*Math.cos(a),9.5+r*h,26+r*s*Math.sin(a),13,c[0],c[1],c[2],f()]); } B.add("ball",L); }
+      else if(q[0]==="faces"){ var gw=tall ? 82 : 152, gh=tall ? 102 : 94, nx=Math.floor(Math.sqrt(N*gw/gh)), ny=Math.floor(N/nx), x, y; L=[]; for(y=0;y<ny;y++) for(x=0;x<nx;x++) L.push([((x+.5)/nx-.5)*gw,(tall ? 4 : 8)+(y+.5)/ny*gh,0,LIVE,(x+.5)/nx,(y+.5)/ny,0,f()]); B.grid={ w:gw,h:gh,y:tall ? 4 : 8,nx:nx,ny:ny }; B.add("faces",L); }
+      else if(q[0]==="me+"){ // the big ball does not move when the small man comes: only lights from the water become him
+        var k=B.names.indexOf("me"), P=B.P[k].slice(), C=B.C[k].slice(), K=sheet(5); man(K,24); L=K.lay(1); var free=[]; for(i=0;i<N;i++) if(P[i*4+3]===REST && P[i*4+2]>-120) free.push(i); free.sort(function(a, b){ return Math.abs(P[a*4]-24)-Math.abs(P[b*4]-24); }); L.forEach(function(p, j){ var i=free[j]; if(i===undefined) return; P.set([p[0],p[1],p[2],p[3]],i*4); C.set([p[4]*255,p[5]*255,p[6]*255,p[7]*255],i*4); }); B.names.push("me+"); B.P.push(P); B.C.push(C); }
+      else { var S=MAKE[q[1]||q[0]](sheet(3+B.names.length),q[2]), g=1; for(i=0;i<9;i++){ L=S.lay(g); if(L.length<=N*.97) break; g*=Math.max(1.03,Math.sqrt(L.length/(N*.94))); } B.count=B.count||{}; B.count[q[0]]=L.length; B.add(q[0],L); }
+      return !B.todo.length;
+    };
+    return B;
+  }
+  return { book:book, road:road, steps:[[21,9],[8,18.5],[-8,28],[-3,38.5],[9,48],[0,57.5],[-5,67.5],[4,77.5]], N:N, REST:REST };
+};
+var figs=figsOf({ rnd:function(s){ return geo.rnd(s); } });
+// the same 22 pictures worked out beside the page, so that no picture of the show ever waits for them. y gets the book, or null when this phone cannot
+function figsAside(asp, y){
+  var w=null, u="", done=false, q=0, fin=function(b){ if(done) return; done=true; clearTimeout(q); try{ if(w) w.terminate(); if(u) URL.revokeObjectURL(u); }catch(e){} y(b); }; q=setTimeout(function(){ fin(null); },40000);
+  try{
+    u=URL.createObjectURL(new Blob(["var geo={ rnd:"+geo.rnd+" }, figs=("+figsOf+")(geo); onmessage=function(e){ var b=figs.book(e.data); while(!b.step()); postMessage({ N:b.N, TW:b.TW, TH:b.TH, tall:b.tall, tan:b.tan, D:b.D, names:b.names, P:b.P, C:b.C, grid:b.grid, count:b.count, todo:[] }, b.P.concat(b.C).map(function(x){ return x.buffer; })); };"],{ type:"text/javascript" }));
+    w=new Worker(u); w.onmessage=function(e){ fin(e.data); }; w.onerror=w.onmessageerror=function(){ fin(null); }; w.postMessage(asp);
+  }catch(e){ fin(null); }
+}
+// ---- the clock of the light show. x is counted from its first moment. Only numbers here too
+function mkClock2(CUE, asp){
+  var Q=CUE.two.at, V=CUE.two.voice, tr=geo.track, tall=asp<1, tan=tall ? .60 : .42, D=tall ? 164 : 182, up=tall ? 18 : 9, sc=tall ? 1 : .80, cl=function(x){ return x<0 ? 0 : x>1 ? 1 : x; }, sm=function(x){ x=cl(x); return x*x*(3-2*x); }, st=function(a, b, t){ return sm((t-a)/(b-a)); }, mix=function(a, b, k){ return a+(b-a)*k; };
+  function near(t, a, b, c){ var u=(t-a-b)/c; return t<a ? 0 : u<0 ? (t-a)/b : u>3.6 ? 0 : Math.exp(-u)*(1-u/3.6); }
+  function pop(t, a){ var u=(t-a)/.42; return u<=0 ? 0 : 1-Math.exp(-u*5.2)*Math.cos(u*8.5); }        // comes a little too big and settles
+  // when they leave, for which picture, how long it takes, how spread, and the way they fly
+  var SH=CUE.two.show||["route","clock","sound"], mt=function(n, i){ var k=SH.indexOf(n); return Q.m[k<0 ? i : k]; };      // which pictures the three moments of the last days have
+  var ringAt=function(){ return CUE.two.skip ? 1e9 : Q.ring; };      // two.skip: nobody is called, so there are no rings of light
+  var F=[[-9,"ball",.1,0,1],[Q.wave,"water",2.5,1.4,0],[Q.me-2.1,"me",2.15,.95,1],[Q.him-.75,"me+",.95,.35,1],[Q.pc-.75,"pc",1.15,.45,1],[Q.phone-.30,"phone",.95,.35,1],[Q.globe-.30,"globe",.95,.35,1],[Q.bulb-.30,"bulb",.95,.35,1],[Q.off+.55,"ball",.05,0,1],[Q.back,"boom",1.05,.18,2],[Q.policy-.35,"policy",1.25,.5,1],[Q.ask-.55,"ask",1.0,.4,1],[Q.excel-.45,"excel",1.05,.4,1],[Q.card-.45,"card",1.0,.35,1],[Q.chat-.40,"chat",.9,.3,1],[Q.task-.35,"task",.9,.3,1],[Q.goal-.25,"goal",1.15,.45,1],[Q.vee-1.35,"vee",1.05,.4,1],[Q.days-.15,"days",1.05,.4,1],[Q.m[0]-.35,SH[0],1.0,.4,1],[Q.m[1]-.35,SH[1],1.0,.4,1],[Q.m[2]-.35,SH[2],1.0,.4,1],[Q.suck,"ball",1.9,.95,3],[Q.faces-.1,"faces",2.4,1.3,0]];
+  var L={ tan:tan, D:D, tall:tall, up:up, sc:sc, bR:tall ? 7.4 : 7, B:[0,tall ? 9.2 : 8.8,26], F:F, map:tall ? [60,150] : [92,118] };
+  var S=figs.steps, SY=function(y){ return 54+(y-54)*sc+up; };
+  function road(k){ var p=figs.road, i=cl(k)*(p.length-1), a=Math.min(p.length-2,Math.floor(i)), f=i-a; return [mix(p[a][0],p[a+1][0],f),mix(p[a][1],p[a+1][1],f)]; }
+  // how the parts of a picture stand at this moment
+  function parts(n, x){
+    var g0=[0,up,0,sc], g1=[.13*Math.sin(x*.62),0,1,1], q=[], i, u; for(i=0;i<8;i++) q.push([0,0,0,1],[0,0,1,2]); function part(i, a, b){ if(a) q[i*2]=a; if(b) q[i*2+1]=b; } function bounce(i, x0, cy, cx, k){ part(i,[0,0,0,k===undefined ? cl(x0*3) : k],[cx||0,cy,Math.max(.001,x0),2]); }
+    if(n==="ball"){ g1[2]=0; g0=[0,0,0,1]; }
+    else if(n==="me" || n==="me+"){ g1[0]=x*.42; g1[1]=.12*Math.sin(x*.5); u=near(x,Q.me-.05,.08,.5); g0[3]=sc*(1+.05*u+.012*Math.sin(x*2.6)); g1[2]=.78+.5*u; if(n==="me+"){ u=pop(x,Q.him-.05); part(6,[0,1.6*Math.abs(Math.sin((x-Q.him)*7))*(1-st(Q.him+.2,Q.him+1.3,x)),0,1.3]); part(7,null,null); } }
+    else if(n==="pc"){ part(1,[0,0,0,1],[0,0,1,-1]); part(3,[0,0,0,1.1],[0,0,1,-1]); u=pop(x,Q.pc+.10); part(2,[0,0,0,1],[0,64,.7+.3*u+.03*Math.sin(x*3),2]); }
+    else if(n==="phone"){ part(1,[0,0,0,1],[0,0,1,cl((x-Q.phone-.05)/.75)*1.03]); }
+    else if(n==="globe"){ g1[0]=x*.55; g1[1]=.32; part(2,[0,0,0,1.15],[0,0,1,-1]); }
+    else if(n==="bulb"){ var w=x-Q.off, f=x<Q.off ? 1 : [.25,1,.12,.75,.05,.4,0][Math.min(6,Math.floor(w/.075))]; u=st(Q.bulb+.35,Q.bulb+.75,x); g1[2]=x<Q.off ? 1 : Math.max(.12,f); part(1,[0,0,0,(.25+.95*u)*f]); part(2,[0,0,0,(.3+1.5*u)*f]); g1[3]=w<0 ? 1 : f; }
+    else if(n==="boom"){ u=x-Q.back; g0[3]=sc*(.92+.16*(1-Math.exp(-u*1.6))); g1[0]=u*.35; g1[2]=.30+.30*Math.exp(-u*5); }
+    else if(n==="policy"){ g1[0]=1.15*(1-st(Q.policy-.2,Q.policy+1.3,x))+.12*Math.sin(x*.9); part(2,null,[0,0,1,cl((x-Q.policy-1.1)/.8)*1.03]); bounce(3,pop(x,Q.policy+1.95),20,16); }
+    else if(n==="ask"){ bounce(1,pop(x,Q.ask-.05),60,14,1); q[2][2]=.07*Math.sin(x*3.1); u=pop(x,Q.twice); bounce(2,u,56,-20,x<Q.twice ? 0 : 1); q[4][2]=.09*Math.sin(x*3.7+1); part(6,[0,0,0,1]); part(7,[0,0,0,1+2.4*near(x,Q.ask,.04,.35)+2.4*near(x,Q.twice,.04,.35)]); }
+    else if(n==="excel"){ u=(x-Q.rows[0])/(Q.rows[1]-Q.rows[0])*8; part(1,null,[0,0,1,x<Q.rows[0] ? 0 : (Math.floor(u)+cl((u%1)*2.4))/8+.002]); if(x>Q.rows[1]) part(1,null,[0,0,1,2]); }
+    else if(n==="card"){ part(2,[0,0,0,1.5],[0,0,1,cl((x-Q.card-.75)/1.5)*1.03]); }
+    else if(n==="chat" || n==="task"){ u=pop(x,n==="chat" ? Q.chat-.15 : Q.task-.1); bounce(1,.62+.38*u,78,-9,1); if(n==="chat"){ var y=pop(x,Q.chat+1.35); bounce(4,y,28,12); part(3,[0,0,0,x<Q.chat+1.4 ? 0 : 1.1],[0,0,1,-1]); } else { part(4,[0,0,0,1]); part(3,[0,0,0,1.1],[0,0,1,-1]); part(2,[0,0,0,1.7],[0,0,1,cl((x-Q.task-2.15)/.45)*1.03]); } }
+    else if(n==="goal"){
+      var m=Q.step, j=0, a, b; while(j<m.length && x>=m[j]) j++; part(1,[0,0,0,.75]); part(2,[0,0,0,1.15+1.2*(j ? near(x,m[j-1],.03,.22) : 0)],[0,0,1,j ? (j-1+.02+.62*cl((x-m[j-1])/.16))/8 : 0]); if(j===m.length && x>m[7]+.3) q[5][3]=2;
+      a=j<2 ? [30,-SY(0)+.5] : null; var P=function(i){ return i<0 ? [31,(tall ? 21.5 : 17.5)-0] : i>7 ? [4,SY(87.4)] : [S[i][0]*sc,SY(S[i][1]+1.2)]; }, z=x>=Q.top ? 8 : j-1, t0=z<0 ? -9 : z===8 ? Q.top : m[z]; a=P(z-1); b=P(z); u=cl((x-t0)/.30); u=u*u*(3-2*u); var px=mix(a[0],b[0],u), py=mix(a[1],b[1],u)+4.6*Math.sin(Math.PI*u)*(z<0 ? 0 : 1)+(x>Q.top+.3 ? 2.4*Math.abs(Math.sin((x-Q.top)*8))*(1-st(Q.top+.5,Q.top+1.6,x)) : 0);
+      part(6,[px,py,0,1.35],[0,0,sc,2]); part(7,[px,py,0,.9+2.6*(j ? near(x,m[j-1],.03,.25) : 0)],[0,0,sc,2]); u=st(Q.top,Q.top+.25,x); part(3,[0,0,.05*Math.sin(x*5)*u,.55+1.35*u],[4,87,1+.18*near(x,Q.top,.06,.3),2]); g1[0]=.10*Math.sin(x*.62); }
+    else if(n==="vee"){ u=cl((x-Q.vee+.72)/.72); part(0,null,[0,0,1,x>Q.vee+.02 ? 2 : u*1.02]); g1[0]=mix(-.55,.20,st(Q.vee-1,Q.vee+1.8,x)); g1[2]=.60+.75*near(x,Q.vee,.05,.45); g0[3]=sc*(tall ? .91 : 1)*(1+.07*near(x,Q.vee,.05,.4)); }
+    else if(n==="days"){ u=x<Q.days+1.35 ? 0 : x<Q.days+1.85 ? .5 : 2; part(2,[0,0,0,1.15+1.1*near(x,Q.days+1.35,.04,.3)+1.1*near(x,Q.days+1.85,.04,.3)],[0,0,1,u]); }
+    else if(n==="route"){ var r=road(st(mt("route",0)+.55,mt("route",0)+3.3,x)); part(2,[r[0],r[1]+1.5,0,1.6]); u=.5+.5*Math.sin((x-mt("route",0))*5.2); part(3,[0,3.2*Math.abs(Math.sin((x-mt("route",0))*3.1)),0,1.05+.45*u]); }
+    else if(n==="clock"){ var c=x-mt("clock",1), h=Math.PI/6, ma=2*h*st(1.15,1.55,c)+-1*h*st(2.55,2.85,c); u=c>.35 && c<1.15 ? Math.sin(x*62)*.10 : 0; part(1,[u*9,Math.abs(u)*7,0,1.1]); part(2,[0,0,h*5,1.3],[0,50,1,2]); part(3,[0,0,ma,1.35+1.1*near(c,1.5,.04,.25)+1.1*near(c,2.8,.04,.25)],[0,50,1,2]); }
+    else if(n==="sound"){ part(7,[0,0,0,x>mt("sound",2)+2.2 ? 1.5 : 0],[0,0,1,-1]); part(6,[0,0,0,1.1]); }
+    else if(n==="faces"){ g0=[0,mix(-7,tall ? 20 : 6,st(Q.faces+.6,Q.faces+6.5,x))+.8*Math.sin(x*.8),0,tall ? 1 : .92]; g1[0]=.05*Math.sin(x*.5); g1[3]=.34; }
+    return { g:g0.concat(g1), q:[].concat.apply([],q) };
+  }
+  L.parts=parts;
+  var zoom=tr([[0,1],[7.2,1],[10,1.06],[13,1],[16,1.03],[26,1],[32,.94],[35.95,.90],[36.35,1.17],[38.2,1],[45,1.03],[50,.98],[58,1],[62,1.05],[67,.99],[70.6,1],[72.3,1.12],[74.4,1.02],[80,.98],[89,1],[92,.92],[94.8,1.05],[108,.98],[115.5,.95],[119.4,1.0],[127.4,.93],[128.6,1.14],[133,1.05],[139,1.05]]),
+   yaw=tr([[7,0],[12,.10],[16,-.07],[20,.08],[24,-.08],[29,.05],[32,0],[36,0],[38.4,.12],[45,-.10],[52,.09],[58,-.08],[63,.07],[68,-.05],[73,.12],[77,-.10],[82,.09],[86,-.08],[89.4,0],[94,0],[100,.06],[108,-.06],[116,0],[139,0]]), cy=tr([[0,8],[10,9.5],[20,7],[32,6.2],[36,9],[60,7],[66.5,11],[72,8],[94,7.5],[118,8],[128.5,11],[135,8]]);
+  L.home=function(x){ return x<20 ? 1-st(Q.stage,Q.stage+2.9,x) : st(Q.home-2.7,Q.home,x); };        // how much the eye is still where the home screen has it
+  var FL=[[Q.mine[0],0,.75],[Q.mine[1],0,.75],[Q.mine[2],0,.75]];
+  function front(n, x){ var i=n==="pc" ? 0 : n==="phone" ? 1 : n==="globe" ? 2 : -1, u; if(i>=0){ u=(x-Q.mine[i])/.8; return u<0 ? -99 : -8+150*u; } if(n==="bulb"){ u=x-Q.his; return u>-.35 && u<1.0 ? -10+58*Math.sin(cl((u+.35)/1.35)*Math.PI) : -99; } return -99; }
+  L.at=function(x){
+    var i=F.length-1, s={ x:0, y:cy(x), z:0, yaw:yaw(x), pit:0, roll:0, shf:tall ? .40 : .35, wide:1, b:L.B.slice(), bR:L.bR, bK:1 }, R=D*zoom(x), u; while(i>0 && x<F[i][0]) i--;
+    s.x=-Math.sin(s.yaw)*R; s.z=Math.cos(s.yaw)*R; s.b[1]+=.5*Math.sin(x*1.3); s.i=i; s.A=F[Math.max(0,i-1)][1]; s.B=F[i][1]; s.tm=x-F[i][0]; s.tk=F[i]; s.PA=parts(s.A,x); s.PB=parts(s.B,x); s.fa=front(s.A,x); s.fb=front(s.B,x);
+    var dark=x>=Q.off+.5 && x<Q.back; s.dark=dark; s.world=dark ? 0 : st(Q.stage+.3,Q.wave+.8,x)*(1-st(Q.home-1.3,Q.home-.1,x))*(1-.45*st(Q.faces,Q.faces+3,x)*(1-st(Q.finale-.2,Q.finale+.4,x)))*(1-.5*st(Q.suck+.6,Q.suck+1.9,x)*(1-st(Q.faces,Q.faces+1,x)));
+    s.town=x>=Q.off && x<Q.back ? 1-cl((x-Q.off-.04)/.40) : 1; if(x>=Q.off && x<Q.back) s.world*=.35+.65*s.town; s.bK=x>=Q.off+.36 && x<Q.back ? 1-cl((x-Q.off-.36)/.12) : 1; s.bK*=1+.55*near(x,Q.back,.03,.5)+.35*near(x,Q.vee,.05,.4)+.5*st(Q.suck+.9,Q.suck+1.9,x)*(1-st(Q.suck+1.9,Q.faces+.4,x));
+    s.swell=.72+.28*Math.sin(x*.21)+.55*near(x,Q.back,.1,1.2); s.silk=.9+.8*near(x,Q.vee,.1,1.3); s.stars=1;
+    // rings of light on the water, one at a time
+    var W=[[Q.wave,[.35,.80,1.2],1],[Q.me,[.7,.6,1.2],.7],[Q.back,[1.3,1.0,.7],1.5],[Q.goal,[.4,.7,1.2],.5],[Q.vee,[.55,1.2,.75],1.3],[Q.faces,[.5,.8,1.2],1],[ringAt(),[.4,.9,1.2],.9],[ringAt()+1.55,[.4,.9,1.2],.9],[ringAt()+3.1,[.4,.9,1.2],.9],[Q.finale,[1.3,.85,.35],1.4]], w=null; W.forEach(function(q){ if(x>=q[0]) w=q; }); s.hot=[0,0,0,0]; if(w){ u=x-w[0]; if(u<4.5) s.hot=[0,1,2].map(function(j){ return w[1][j]*w[2]*Math.exp(-u*.95)*.62; }).concat([2+u*74]); }
+    // the guests, drawn by the lights
+    s.live=s.B==="faces" ? 1 : 0; s.exp=s.live ? st(Q.faces+.2,Q.faces+2.6,x)*(x>=Q.flash+.04 && x<Q.finale ? 0 : 1) : 0; s.ring=[0,0]; if(x>=ringAt() && x<Q.ring+4.65){ u=(x-Q.ring)%1.55; s.ring=[u*1.05,1.0*Math.exp(-u*1.1)*(u<.05 ? u/.05 : 1)]; }
+    s.dig=[0,0]; if(x>=Q.count[0]-.06 && x<Q.flash){ i=x<Q.count[1] ? 0 : x<Q.count[2] ? 1 : 2; u=x-Q.count[i]; s.dig=[i,cl((u+.06)/.10)*(1-st(.62,.95,u))]; }
+    s.photo=x<Q.flash ? 0 : cl((x-Q.flash)/.05)*(1-st(Q.finale-.02,Q.finale+.42,x)); s.rain=Math.max(0,x-Q.finale); s.gone=st(Q.home-1.0,Q.home-.07,x); s.lum=dark ? 0 : 1; s.eq=s.B==="sound" || s.A==="sound" ? (x<mt("sound",2)+2.05 ? 1 : Math.exp(-(x-mt("sound",2)-2.05)*2.6)) : 1;
+    return s;
+  };
+  var J=[[Q.me,.35],[Q.pc,.22],[Q.mine[0],.16],[Q.phone,.22],[Q.mine[1],.16],[Q.globe,.22],[Q.mine[2],.16],[Q.bulb,.2],[Q.off,.25],[Q.back,1.35],[Q.ask,.14],[Q.twice,.22],[Q.card,.14],[Q.chat,.14],[Q.task,.18],[Q.top,.40],[Q.vee,1.0],[Q.flash,.35],[Q.finale,.9]].concat(Q.step.map(function(a){ return [a,.09]; }));
+  L.jolt=function(x){ var a=0; J.forEach(function(q){ a+=q[1]*near(x,q[0],.03,q[1]>.8 ? .42 : .15); }); return a; };
+  L.shake=function(x, k){ var a=L.jolt(x)*k, b=0, u; if(x>=ringAt() && x<Q.ring+4.65){ u=(x-Q.ring)%1.55; if(u<.85) b=.10*k; } var n=function(f, p){ return Math.sin(x*f+p)*.6+Math.sin(x*f*1.73+p*2.1)*.4; }; return [a*.014*n(41,1)+b*.03*Math.sin(x*150),a*.014*n(37,4),a*.012*n(33,2),a*.5*n(29,3),a*.5*n(31,5)]; };
+  L.post=function(x, k){
+    var p={ blur:0, ca:.0012+.008*L.jolt(x)*k, bloom:.115, ex:1, zoom:1, light:1, flash:[0,0,0,0] }; function fl(c, a){ if(a>p.flash[3]) p.flash=[c[0],c[1],c[2],a]; }
+    p.blur=(.30*near(x,Q.back,.04,.4)+.10*near(x,Q.vee,.04,.3)+.34*st(Q.suck+.8,Q.suck+1.8,x)*(1-st(Q.suck+1.85,Q.suck+2.2,x))+.12*near(x,Q.finale,.04,.3)+.10*st(Q.home-1.8,Q.home-.6,x)*(1-st(Q.home-.5,Q.home-.05,x)))*(.35+.65*k); p.zoom=1-.030*k*Math.min(1,L.jolt(x)); p.bloom-=.050*st(Q.faces+.5,Q.faces+3,x)*(1-st(Q.finale-.1,Q.finale+.2,x)); p.bloom+=.05*near(x,Q.vee,.05,.5)+.05*near(x,Q.back,.05,.6);
+    fl([.86,.92,1.15],.80*near(x,Q.back,.03,.17)); fl([.70,1.1,.85],.30*near(x,Q.vee,.03,.15)); fl([.8,.8,1.2],.16*near(x,Q.me,.03,.15)); fl([1.1,1.1,1.1],1.0*near(x,Q.flash,.03,.26)); fl([1.2,.9,.5],.30*near(x,Q.finale,.03,.16)); if(x>=Q.off+.5 && x<Q.back) p.light=0; return p; };
+  L.sm=sm; L.st=st; L.mix=mix; L.near=near; return L;
 }
     var sea=(function(){
       var COMMON=`#version 300 es
@@ -14917,7 +15364,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
       function levels(){ return lite() ? [[.8,76000],[.66,42000],[.52,22000]] : [[.9,150000],[.75,84000],[.6,42000]]; }
       function cl(x){ return Math.max(0,Math.min(1,x)); } function sm(x){ x=cl(x); return x*x*(3-2*x); }
       function bv(){ return burst<.26 ? -Math.sin(burst/.26*Math.PI*.5) : burst<.36 ? -1+(burst-.26)*19 : .9*Math.exp(-(burst-.36)*2.3); }
-      function quit(why){ off=why; G=null; tex=[]; air=surf=null; SK=null; nwLost(); sgLost(); document.body.classList.remove("skyday"); W=H=0; show(false); try{ dbg("core-sea","off "+why); }catch(e){} }
+      function quit(why){ off=why; G=null; tex=[]; air=surf=null; SK=null; nwLost(); sgLost(); ltLost(); document.body.classList.remove("skyday"); W=H=0; show(false); try{ dbg("core-sea","off "+why); }catch(e){} }
       function prog(v, f){
         var p=gl.createProgram(); [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(function(q){ var h=gl.createShader(q[0]); gl.shaderSource(h,q[1]); gl.compileShader(h); if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)) throw new Error("shader "+gl.getShaderInfoLog(h)); gl.attachShader(p,h); });
         gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error("link"); var u={}, i, n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS); for(i=0;i<n;i++){ var k=gl.getActiveUniform(p,i).name.replace("[0]",""); u[k]=gl.getUniformLocation(p,k); } return { p:p, u:u };
@@ -15985,13 +16432,13 @@ precision highp float;uniform sampler2D bl;uniform float uBs,uLod,uK;in vec2 q;o
       }
       function sgLost(){ sg={ ok:false, bad:"", rt:null, rtp:0, wt:null, w2:null, ct:null, hm:null, ms:null, ck:null, L:null, asp:0, todo:null, q:sg.q, ms4:4 }; }
       function sgTry(){ try{ return sgPaint(); }catch(e){ sg.bad="paint: "+String(e && e.message||e).slice(0,200); sg.ok=false; try{ dbg("stage",sg.bad); }catch(x){} return false; } }
-      function sgWarm(){ if(!gl || !G) return false; if(!HDR) sg.bad=sg.bad||"no hdr"; return sg.bad ? true : sgMake(false); }
+      function sgWarm(){ if(!gl || !G) return false; if(!HDR) sg.bad=sg.bad||"no hdr"; return sg.bad ? true : sgMake(false) && (!(window.__stage && window.__stage.cue.two) || ltMake(false)); }
       // for whoever asked the device for less motion: no light in the eyes. The big flashes become a short dark, the small ones are left out
       function sgCalm(P){ var f=P.flash; if(!f || !(f[3]>0)) return; var q=Math.max(0,Math.min(1,(f[3]-.5)/.4)); q=q*q*(3-2*q); P.light=(P.light===undefined ? 1 : P.light)*(1-q); P.flash=[0,0,0,0]; }
       // where a finger on the screen meets the glass, -1..1 on both sides
       function sgHit(nx, ny){ var c=sg.cam, L=sg.L; if(!c || !L) return null; var a=nx*c.tx, b=(ny+c.s)*c.ty, d=[0,1,2].map(function(i){ return c.f[i]+c.r[i]*a+c.u[i]*b; }); if(d[2]>-1e-4) return null; var k=-c.o[2]/d[2]; return [(c.o[0]+d[0]*k)/L.hw,(c.o[1]+d[1]*k-L.cy)/L.hh]; }
       function sgPaint(){
-        var X=window.__stage, C=X.cue.at, u, i, t=X.t, s, L; if(!sgMake(X.all) || !HDR) return false; sgSize(); L=sg.L; sgRoom(); if(!sg.rtp) return false; var up=t>=C.boom && t<C.impact, rm=t>=C.impact; s=up ? L.up(t) : L.at(Math.min(t,C.boom)); if(X.nudge && t<C.freeze+.1) s.b=[s.b[0]+X.nudge[0],Math.max(s.bR+.5,s.b[1]+X.nudge[1]),s.b[2]+X.nudge[2]]; L.extra=X.bump||0; sg.s=s; if(!rm) sgBall(); if(!rm && (!nw.ball || !nw.see)) return true;
+        var X=window.__stage, C=X.cue.at, u, i, t=X.t, s, L; if(!sgMake(X.all) || !HDR) return false; sgSize(); L=sg.L; sgRoom(); if(!sg.rtp) return false; if(X.cue.two && t>=X.cue.two.t0) return ltPaint(t); var up=t>=C.boom && t<C.impact, rm=t>=C.impact; s=up ? L.up(t) : L.at(Math.min(t,C.boom)); if(X.nudge && t<C.freeze+.1) s.b=[s.b[0]+X.nudge[0],Math.max(s.bR+.5,s.b[1]+X.nudge[1]),s.b[2]+X.nudge[2]]; L.extra=X.bump||0; sg.s=s; if(!rm) sgBall(); if(!rm && (!nw.ball || !nw.see)) return true;
         var k=X.soft ? .12 : 1, sh=X.shake ? X.shake(t,s) : L.shake(t,s,k), P=L.post(t,k); if(X.soft) sgCalm(P); gl.disable(gl.BLEND); sgCam(s,sh);
         if(rm){ into(sg.wt); u=common(G.rmp); nwUnit(12,sg.rt.t); gl.uniform1i(u.rm,12); var r=X.room ? X.room(t) : [Math.PI,1,1,1]; gl.uniform4f(u.uA,r[0],r[1],r[2],r[3]); gl.uniform4f(u.uW2,r[4]||0,1.06,0,0); gl.drawArrays(gl.TRIANGLES,0,3); sgCopy(sg.wt,tex[0]); }
         else if(up) sgUp(t,s,X,L,C); else sgIn(t,s,X,L,C);
@@ -16004,10 +16451,166 @@ precision highp float;uniform sampler2D bl;uniform float uBs,uLod,uK;in vec2 q;o
       // the home screen, when it is about to be left or has just come back: it is drawn aside first
       function sgAside(){ var X=window.__stage, h=X && X.home; if(!h || !sgMake(X.all)) return null; if(!sg.hm || sg.hm.w!==W || sg.hm.h!==H){ sgDrop(sg.hm); sg.hm=sgT(W,H,gl.RGBA8,1,16); } return sg.hm; }
       function sgHome(){
-        var X=window.__stage, h=X && X.home; if(!h || !sg.ok || !sg.hm) return; gl.disable(gl.BLEND); var m=Math.min(W,H)/2, bx=.5+cx.x*m/W, by=.5+cx.y*m/H;
+        var X=window.__stage, h=X && X.home; if(!h || !sg.ok || !sg.hm) return; gl.disable(gl.BLEND); if(h.dim!==undefined){ if(G.ldm) ltDim(h); else sgPost(sg.hm,{},X.t,1); return; } var m=Math.min(W,H)/2, bx=.5+cx.x*m/W, by=.5+cx.y*m/H;
         if(h.zoom){ var hp={ blur:h.blur, ca:h.ca||0, flash:h.flash, zoom:h.zoom, cx:bx, cy:by }; if(X.soft) sgCalm(hp); sgPost(sg.hm,hp,X.t,1); return; }
         sgSize(); sgRoom(); into(null); gl.useProgram(G.hmp.p); var u=G.hmp.u; nwUnit(16,sg.hm.t); nwUnit(12,sg.rt.t); gl.uniform1i(u.h,16); gl.uniform1i(u.rm,12); gl.uniform2f(u.uRes,W,H); gl.uniform1f(u.uT,T); gl.uniform4f(u.uI1,h.x===undefined ? bx : h.x,h.y===undefined ? by : h.y,h.r,h.rim); gl.uniform4f(u.uI2,h.pic||1,h.pic||1,h.pan||0,1.18); gl.drawArrays(gl.TRIANGLES,0,3);
       }
+// ---- the light show: a still night sea, a town on the horizon, and over the water thousands of small lights that draw
+var LIS=`
+uniform sampler2D mp;uniform vec4 uMx,uCy,uHot;uniform vec2 uAm;in vec2 uv;out vec4 o;
+// uMx: half the width of the picture map, its height, how much of it the water shows, how much hangs in the air. uCy: town, stars, silk in the sky, swell. uAm: how much of the world is there, one dot of the map
+vec3 lit(vec2 p,float l){vec2 u=vec2(p.x/uMx.x*.5+.5,p.y/uMx.y),k=smoothstep(vec2(-.06),vec2(.04),u)*smoothstep(vec2(1.06),vec2(.96),u);return textureLod(mp,clamp(u,.004,.996),l).rgb*k.x*k.y;}
+vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.0100,.0250,.0560),vec3(.0024,.0068,.0230),smoothstep(0.,.32,y));c=mix(c,vec3(.0007,.0020,.0090),smoothstep(.25,1.,y));
+ vec2 p=d.xz/(y+.24);float n=nt(vec3(p*.62,uT*.021)).x,m=nt(vec3(p*vec2(1.,1.5)+n*1.7,uT*.034+5.)).x,a=pow(clamp(1.-abs(m*2.5+n*.7),0.,1.),7.),f=.62+.95*nt(vec3(p*vec2(8.,1.3)+m*3.,uT*.05)).x;
+ return c+pal(.44+n*.55+p.x*.04)*a*max(f,0.)*smoothstep(.015,.26,y)*exp(-y*1.1)*.075*uCy.z;}
+// a town by the sea, far away. The windows go off block by block
+vec4 town(vec3 d){if(d.z>-.02)return vec4(0);float a=atan(d.x,-d.z),e=d.y/length(d.xz);vec4 r=vec4(0);if(e<-.0005||e>.062)return r;
+ for(int k=1;k>=0;k--){float s=k==0?58.:92.,q=a*s+float(k)*17.3,i=floor(q),f=fract(q),h=h12(vec2(i,3.+float(k)*5.)),g=h12(vec2(floor(q*.21),8.+float(k))),hb=.0055+(k==0?.032:.052)*h*h*(.20+.80*g*g),w=.22*h12(vec2(i,4.));
+  if(e<hb&&f>w&&f<1.-w){float on=step(h12(vec2(floor(q*.34)+float(k)*40.,9.)),uCy.x*1.01);vec2 c=vec2(f*(k==0?6.:5.),e*(k==0?300.:280.)),n=floor(c),m=fract(c);float li=step(.50,h12(n+i*7.1+float(k)*31.));
+   vec3 t=mix(vec3(1.,.66,.30),vec3(.72,.88,1.),step(.80,h12(n.yx+i*3.3)));r=vec4(vec3(.0030,.0052,.0110)+t*li*on*(.25+.9*h12(n+i))*smoothstep(0.,.3,m.x)*smoothstep(1.,.7,m.x)*smoothstep(0.,.3,m.y)*smoothstep(1.,.6,m.y)*(k==0?.95:.55),1.);}}
+ return r;}
+float hgt(vec2 p,int n){float f=.135,a=1.,s=0.,t=0.,b=.75;vec2 q=p;for(int i=0;i<n;i++){vec2 d=vec2(cos(b),sin(b));float x=dot(d,q)*f+uT*(.32+1.25*sqrt(f*2.)),w=exp(sin(x)-1.);s+=w*a;t+=a;q-=d*w*cos(x)*a*.21/f*.5;a*=.74;f*=1.46;b+=2.17;}return (s/t-.46)*2.05*uCy.w;}
+void main(){vec2 p=uv*2.-1.;vec3 rd=ray(p),ro=cO,c,B=ballC();float ts=1e5,px=cT.y*2./uRes.y,A=1.15*uCy.w;vec3 X=vec3(0);
+ if(rd.y<-.0004){float dy=-rd.y,tm=ro.y/dy;if(tm>420.)ts=tm;else{float t0=max((ro.y-A)/dy,.06),t1=min((ro.y+uCy.w)/dy,520.),pz=t0,pd=ro.y+rd.y*t0-hgt(ro.xz+rd.xz*t0,4),st=(t1-t0)/9.;ts=t1;
+   for(int i=1;i<=9;i++){float k=float(i)/9.,zz=mix(t0+st*float(i),t0*pow(t1/t0,k),.6),g=ro.y+rd.y*zz-hgt(ro.xz+rd.xz*zz,4);if(g<0.){ts=mix(pz,zz,clamp(pd/(pd-g),0.,1.));break;}pz=zz;pd=g;}}if(ts>2200.)ts=1e5;}
+ if(ts<1e4){X=ro+rd*ts;X.y=0.;float e=.02+.0035*ts,ff=1./(1.+ts*.0045);int n=ts<90.?8:6;float h=hgt(X.xz,n);vec2 sl=vec2(hgt(X.xz+vec2(e,0),n)-h,hgt(X.xz+vec2(0,e),n)-h)/e;
+  vec4 r1=nt(vec3(X.xz*.75,uT*.35)),r2=nt(vec3(X.zx*1.9+3.,uT*.6));sl+=(r1.yz*.055+r2.yz*.040)*exp(-ts*.014)*(.4+.6*uCy.w);sl*=ff;X.y=h;
+  vec3 N=normalize(vec3(-sl.x,1.,-sl.y)),R=reflect(rd,N);R.y=abs(R.y);float F=.024+.976*pow(clamp(1.-dot(N,-rd),0.,1.),4.4),cs=smoothstep(-.35,1.,h/max(uCy.w,.2));
+  vec3 rf=vec3(0),dp=vec3(.0008,.0036,.0090);
+  if(R.z<-.01&&X.z>0.){float s0=.018+.0009*min(ts,170.);for(int i=0;i<4;i++){vec3 Q=normalize(R+vec3(0.,(float(i)-1.5)*s0,0.));Q.y=abs(Q.y);float t=-X.z/Q.z;rf+=lit(X.xy+Q.xy*t,clamp(log2((t+ts)*px*2.4/uAm.y),.6,6.5));}rf*=.25*uMx.z*(.06+.94*smoothstep(26.,92.,ts));}
+  float az=atan(R.x,-R.z);rf+=sky(R)+vec3(1.,.58,.27)*.20*uCy.x*exp(-R.y*24.)*(.25+.9*h12(vec2(floor(az*46.),2.)))*step(R.z,0.);
+  vec3 L=bP.xyz-X;float tb=max(dot(L,R),0.);vec3 g=(R*tb-L)/bP.w,bs=vec3(0);float lo=max(uLm-7.+log2(1.+ts*px*60./bP.w),1.5);for(int i=0;i<3;i++)bs+=ballT(vec2(dot(g,cR)*1.05,dot(g,cU)*.80+(float(i)-1.)*.20),lo).rgb;rf+=bs*.62*bK;
+  c=mix(dp,rf,F);vec3 am=lit(vec2(X.x*.7,34.),5.);c+=am*vec3(.42,.92,1.)*(.012+.075*cs*cs)*uMx.z/(1.+pow(abs(X.z)*.013,2.));
+  float db=dot(L,L)/(bP.w*bP.w);c+=B*(.016+.10*cs*cs)*bK/(1.+db*.05);
+  // a wave of light that runs out over the water
+  if(uHot.w>0.){float r=(length((X-bP.xyz).xz*vec2(1.,.62))-uHot.w)*(.10/(1.+uHot.w*.012));c+=uHot.rgb*exp(-r*r)*(.10+.75*cs*cs+.5*max(r1.x,0.));}
+  float fg=1.-exp(-ts*.0011);c=mix(c,vec3(.0085,.0200,.0420)+vec3(.050,.026,.012)*uCy.x*.5+lit(vec2(ro.x+rd.x*ts,24.),6.)*.05,fg*.75);
+ }else{c=sky(rd)+stars(rd)*uCy.y*smoothstep(.02,.20,rd.y);float e=max(rd.y,0.);c+=vec3(.55,.27,.11)*.085*exp(-e*34.)*uCy.x*step(rd.z,0.);vec4 T=town(rd);c=mix(c,T.rgb,T.a);}
+ if(rd.z<-.01){float t=-ro.z/rd.z;vec2 v=ro.xy+rd.xy*t;if(v.y>-6.)c+=(lit(v,3.4)*.55+lit(v,5.1)*1.0)*uMx.w*smoothstep(-6.,10.,v.y);}
+ c*=uAm.x;
+ float tb=max(dot(bP.xyz-ro,rd),0.),r=length(ro+rd*tb-bP.xyz)/bP.w;c+=B*bK*(.085*exp(-max(r-.7,0.)*1.7)+.022*exp(-max(r-.7,0.)*.42));
+ o=vec4(max(c,0.),1.);}`;
+// ---- every light is a small square that always looks at the eye. While it flies it is drawn as long as the way it made
+var LIV=`
+precision highp sampler2DArray;
+uniform sampler2DArray pT,kT;uniform sampler2D mk;uniform vec4 uAB,uTm,uMd,uG0[2],uG1[2],qa[16],qb[16],uMi,uLi,uCr,uGr,uFa,uMp;uniform float uBig;out vec3 vC;out vec2 vQ;flat out vec2 vS;
+// uAB: from which picture to which, digit, how much of the digit. uTm: seconds since they left, how long, how spread, shutter. uMd: way of flying, 1 for the map, size, brightness
+vec3 r3(int i){uvec3 v=uvec3(uint(i)*1597334677u,uint(i)*3812015801u,uint(i)*2798796413u);v=(v^(v>>15u))*2246822519u;v^=v>>13u;return vec3(v&0xffffffu)/16777215.;}
+float ez(float x){x=clamp(x,0.,1.);return x*x*x*(x*(x*6.-15.)+10.);}
+vec3 put(vec4 P,vec4 q0,vec4 q1,vec4 g0,vec4 g1,float s,vec3 r,float f,out float li){
+ vec3 p=P.xyz;li=1.;if(P.w>14.5){p.y+=.35*sin(uT*1.1+r.x*6.3+p.x*.1);li=g1.w*(.55+.45*sin(uT*(.6+r.y)+r.z*6.3))*step(r.y,.30)*(.35+.9*r.x*r.x);return p;}
+ if(P.w<8.){if(P.w>4.5&&P.w<5.5)p.y=60.+(p.y-60.)*(.16+uMi.z*(.35+1.05*abs(sin(uT*5.3+P.x*.83)*sin(uT*3.1+P.x*.31))));vec2 v=(p.xy-q1.xy)*q1.z;float a=sin(q0.z),c=cos(q0.z);p.xy=vec2(v.x*c-v.y*a,v.x*a+v.y*c)+q1.xy+q0.xy;li=q0.w;
+  if(q1.w<-.5){float x=(s-fract(uT*.42+f))*8.;li*=.16+2.4*exp(-x*x);}else if(q1.w<1.5)li*=smoothstep(q1.w+.012,q1.w-.012,s);}
+ if(P.w>12.5&&P.w<13.5){p+=g0.xyz;li=g1.z;return p;}
+ if(P.w>13.5){float ed=min(uGr.x*.5-abs(P.x),min(P.y-uGr.z,uGr.z+uGr.y-P.y)),q=1.-smoothstep(0.,13.,ed);p+=(r-.5)*vec3(10.,10.,26.)*q*q+vec3(sin(uT*.7+r.x*6.3),cos(uT*.6+r.y*6.3),0.)*.5*q;}
+ if(P.w<5.5||P.w>13.5){p-=vec3(0.,54.,0.);float a=sin(g1.x),c=cos(g1.x);p=vec3(p.x*c+p.z*a,p.y,p.z*c-p.x*a);a=sin(g1.y);c=cos(g1.y);p=vec3(p.x,p.y*c-p.z*a,p.y*a+p.z*c);p=p*g0.w+vec3(0.,54.,0.)+g0.xyz;li*=g1.z;}
+ return p;}
+vec3 fly(vec3 a,vec3 b,float tm,vec3 r,float s,out float k){
+ float m=uMd.x,x,L=length(b-a);if(m<.5){x=(tm-uTm.z*(.30*r.x+.70*clamp(length(b.xy-vec2(0.,9.))/118.,0.,1.)))/max(uTm.y-uTm.z,.001);k=ez(x);}
+ else if(m<1.5){k=ez((tm-uTm.z*s)/(uTm.y-uTm.z));}else if(m<2.5){x=clamp((tm-uTm.z*r.x)/(uTm.y-uTm.z),0.,1.);k=1.-pow(1.-x,3.4);}
+ else{x=clamp((tm-uTm.z*(.25*r.x+.75*clamp(length(a.xy-vec2(0.,9.))/118.,0.,1.)))/(uTm.y-uTm.z),0.,1.);k=x*x*x;}
+ vec3 p=mix(a,b,k);float w=sin(3.14159*k);if(m<1.5)p+=vec3(r.y-.5,(r.z-.35)*.7,(r.x-.5)*1.3)*min(L,90.)*.34*w;else if(m>2.5){float g=w*2.6;vec2 d=p.xz-b.xz;p.xz=b.xz+vec2(d.x*cos(g)-d.y*sin(g),d.x*sin(g)+d.y*cos(g))*mix(1.,.6,w);}return p;}
+vec3 drop(vec3 p,float t,vec3 r,out float li){float a=t-.20*r.x;li=1.;if(a<=0.)return p;vec3 d=normalize(p-vec3(0.,62.,0.)+(r.zxy-.5)*vec3(50.,56.,70.)+.01)*(34.+118.*r.y*sqrt(r.z));d.y=d.y*.86+20.;d.x*=uMp.x/uMp.y*1.25+.35;
+ p+=d*(1.-exp(-a*1.75))/1.75;p.y-=19.*(a-(1.-exp(-a*1.05))/1.05);li=smoothstep(-.5,3.,p.y)*exp(-a*(.12+.75*r.x*r.x))*(.50+.50*sin(a*(17.+24.*r.y)+r.z*40.));p.y=max(p.y,.1);return p;}
+void main(){
+ int i=int((uint(gl_InstanceID)*7919u)%15360u);ivec2 c=ivec2(i%${128},i/${128});vec4 A=texelFetch(pT,ivec3(c,int(uAB.x)),0),Z=texelFetch(pT,ivec3(c,int(uAB.y)),0),a=texelFetch(kT,ivec3(c,int(uAB.x)),0),b=texelFetch(kT,ivec3(c,int(uAB.y)),0);
+ vec3 r=r3(i+1);int ia=int(min(A.w,7.)+.5)*2,ib=int(min(Z.w,7.)+.5)*2;float la,lb,k,k0,f=1.,f0;vec3 pa=put(A,qa[ia],qa[ia+1],uG0[0],uG0[1],a.a,r,dot(a.rgb,vec3(3.1,5.3,7.7)),la),pb=put(Z,qb[ib],qb[ib+1],uG1[0],uG1[1],b.a,r,dot(b.rgb,vec3(3.1,5.3,7.7)),lb);
+ vec3 p=fly(pa,pb,uTm.x,r,b.a,k),p0=fly(pa,pb,uTm.x-uTm.w,r,b.a,k0);if(uFa.x>0.){p=drop(p,uFa.x,r,f);p0=drop(p0,max(uFa.x-uTm.w*(2.+3.*r.y),0.),r,f0);}
+ // colour: his, and once it is mine, the colours of the ball climb over it
+ vec3 ca=a.rgb*a.rgb,cb=b.rgb*b.rgb;if(uMi.x>-50.&&A.w<8.){float y=smoothstep(uMi.x,uMi.x-10.,A.y);ca=mix(ca,pal(.06+A.y*.0072+A.x*.0016)*(.30+.85*dot(ca,vec3(.4,.4,.2))),y);}
+ if(uMi.y>-50.&&Z.w<8.){float y=smoothstep(uMi.y,uMi.y-10.,Z.y),e=(Z.y-uMi.y)*.10;cb=mix(cb,pal(.06+Z.y*.0072+Z.x*.0016)*(.30+.85*dot(cb,vec3(.4,.4,.2))),y)+vec3(1.,.95,.9)*1.6*exp(-e*e);}
+ float lv=0.;if(uLi.x>0.&&Z.w>13.5&&Z.w<14.5){vec2 u=vec2(Z.x/uGr.x+.5,(Z.y-uGr.z)/uGr.y);vec3 w=textureLod(rm,(u-.5)*uCr.xy+uCr.zw,uGr.w).rgb;float l=dot(w,vec3(.3,.5,.2));float ed=min(uGr.x*.5-abs(Z.x),min(Z.y-uGr.z,uGr.z+uGr.y-Z.y));w=max(mix(vec3(l),w,1.32),0.)*mix(.42,1.30,smoothstep(.02,.50,l));w=(w+vec3(.004,.010,.022))*uLi.y*smoothstep(-.5,6.5,ed-7.*r.z*r.z);
+  if(uLi.w>0.){float d=(length((u-vec2(.5,.45))*vec2(uGr.x/uGr.y,1.))-uLi.z)*13.;w+=vec3(.35,.75,1.)*uLi.w*exp(-d*d);}
+  if(uFa.w>0.){float d=(u.x-uFa.z)*uGr.x/uGr.y;w*=mix(1.,.34+1.15*exp(-d*d*14.),uFa.w);}
+  if(uAB.w>0.){float g=textureLod(mk,vec2((u.x+uAB.z)/3.,1.-u.y),0.).r;w=mix(w,w*.20,uAB.w)+vec3(1.6,1.05,.42)*g*uAB.w;}cb=w;lv=1.;}
+ vec3 C=mix(ca*la,cb*lb,k)*(1.-.50*sin(3.14159*k)*step(uMd.x,1.5));if(uFa.x>0.){float q=smoothstep(0.,.35,uFa.x-.2*r.x);float y2=r.y*r.y;C=mix(C,mix(vec3(1.5,.50,.06),vec3(1.6,.98,.36),r.z*r.z)*(.035+2.1*y2*y2*r.y)*lb,q)*f*(1.-uFa.y);}
+ C*=uMd.w;float rw=(k>.5?Z.w:A.w),wt=step(14.5,rw)*(1.-step(.02,abs(p.y-p0.y)));
+ vec2 q=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;
+ if(uMd.y>.5){vec2 n=vec2(p.x/uMp.x,p.y/uMp.y*2.-1.);vQ=q;vS=vec2(0);vC=C*step(rw,14.5)*uMp.w;gl_Position=vec4(n+q*vec2(uMp.z*uMp.y*.5/uMp.x,uMp.z),0.,1.);return;}
+ vec3 v=p-cO,v0=p0-cO;float z=dot(v,cF),z0=max(dot(v0,cF),1.);if(z<2.||dot(C,vec3(1))<.002){gl_Position=vec4(2.,2.,2.,1.);vC=vec3(0);vQ=q;vS=vec2(0);return;}
+ vec2 n=vec2(dot(v,cR)/cT.x/z,dot(v,cU)/cT.y/z-cT.z),n0=vec2(dot(v0,cR)/cT.x/z0,dot(v0,cU)/cT.y/z0-cT.z),as=vec2(uRes.x/uRes.y,1.);float R=uMd.z*uBig*(lv>0.?1.12:1.)*(rw>14.5?.62:rw>5.5&&rw<7.5?.62:1.)*(.86+.28*r.z)/(cT.y*z),mn=4.6/uRes.y;if(R<mn){C*=R/mn;R=mn;}R=min(R,.030);
+ vec2 d=(n-n0)*as;float l=length(d),h=min(l*.5/R,14.);vec2 x=l>1e-4?d/l:vec2(1.,0.),y=vec2(-x.y,x.x);C/=1.+h*.62;
+ if(wt>.5){vS=vec2(0.,1.);vQ=vec2(q.x,q.y>0.?1.:-7.);vec2 e=vQ*R;gl_Position=vec4(n+e/as,0.,1.);}
+ else{vS=vec2(h,0.);vQ=vec2(q.x*(h+1.),q.y);vec2 e=(x*vQ.x+y*vQ.y)*R;gl_Position=vec4((n+n0)*.5+e/as,0.,1.);}
+ vC=C;}`;
+var LIF=`#version 300 es
+precision highp float;in vec3 vC;in vec2 vQ;flat in vec2 vS;out vec4 o;
+void main(){float f;if(vS.y>.5){float t=max(-vQ.y,0.);f=exp(-dot(vQ,vQ)*3.6)+.34*exp(-vQ.x*vQ.x*4.5)*exp(-t*.60)*smoothstep(0.,.8,t);}else{vec2 q=vec2(max(abs(vQ.x)-vS.x,0.),vQ.y);f=exp(-dot(q,q)*3.6);}f-=.027;if(f<=0.)discard;o=vec4(vC*f,0.);}`;
+// the picture that was taken, hung in the air. Its edge comes apart into lights
+var LPV=`
+uniform vec4 uPl,uMp;uniform float uMap;out vec2 u;void main(){vec2 q=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));u=q;vec3 p=vec3(uPl.x*(q.x-.5),uPl.z+uPl.y*q.y,0.);if(uMap>.5){gl_Position=vec4(p.x/uMp.x,p.y/uMp.y*2.-1.,0.,1.);return;}vec3 v=p-cO;float z=dot(v,cF);gl_Position=vec4(dot(v,cR)/cT.x,dot(v,cU)/cT.y-cT.z*z,0.,z);}`;
+var LPF=`
+uniform vec4 uCr;uniform float uKk,uMap;in vec2 u;out vec4 o;void main(){vec2 e=min(u,1.-u);float d=min(e.x,e.y)+.030*nt(vec3(u*13.,1.)).x,a=smoothstep(.0,.115,d);a*=a*(3.-2.*a);vec3 c=textureLod(rm,(u-.5)*uCr.xy+uCr.zw,uMap>.5?2.:0.).rgb;a*=uKk;o=vec4(c*a*(uMap>.5?.5:1.),a);}`;
+var LDM=`#version 300 es
+precision highp float;uniform sampler2D h;uniform vec4 uI;uniform vec2 uRes;uniform float uK;in vec2 uv;out vec4 o;
+void main(){vec3 c=texture(h,uv).rgb;float r=length((uv-uI.xy)*uRes)/min(uRes.x,uRes.y)*2.,k=smoothstep(uI.z*1.34,uI.z*.86,r);o=vec4(c*mix(1.,k,uK),1.);}`;
+      // ---- the light show: a still sea at night and 15360 lights that draw over it. It uses the stage's own pieces and the very same ball
+      var lt={ ok:false, bad:"", todo:null, job:null, book:null, tall:null, n:0, pos:null, col:null, mk:null, map:null, L:null, asp:0, s:null };
+      function ltLost(){ lt={ ok:false, bad:"", todo:null, job:null, book:null, tall:null, n:0, pos:null, col:null, mk:null, map:null, L:null, asp:0, s:null }; }
+      // gives back what the lights took from the card. The programs stay
+      function ltFree(){ if(!gl || gl.isContextLost()) return; [lt.pos,lt.col,lt.mk].forEach(function(x){ if(x) gl.deleteTexture(x); }); sgDrop(lt.map); lt.pos=lt.col=lt.mk=lt.map=lt.book=lt.tall=lt.L=lt.s=null; lt.asp=0; lt.ok=false; }
+      function ltMark(){       // three, two, one
+        var c=document.createElement("canvas"), g, i; c.width=768; c.height=320; g=c.getContext("2d"); g.fillStyle="#000"; g.fillRect(0,0,768,320); g.fillStyle="#fff"; g.textAlign="center"; g.textBaseline="middle"; g.font="400 268px 'Secular One',Arial,sans-serif"; for(i=0;i<3;i++) g.fillText(String(3-i),128+i*256,168); return sgPic(c,1,20);
+      }
+      function ltArr(n, f){ var x=gl.createTexture(), T=gl.TEXTURE_2D_ARRAY; gl.activeTexture(gl.TEXTURE0+n); gl.bindTexture(T,x); gl.texStorage3D(T,1,f,figs.N/120,120,lt.book.P.length); [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(function(q){ gl.texParameteri(T,q[0],q[1]); }); return x; }
+      function ltList(){ var Z=COMMON+NZ+ST_CAM; return [["lis",QUAD,Z+LIS],["liv",Z+LIV,LIF],["lph",Z+LPV,Z+LPF],["ldm",QUAD,LDM]]; }
+      // while the opening still plays the card learns the lights beside it, and no picture of the opening waits for them. book: the 22 pictures, worked out elsewhere. black: nothing is
+      // seen now, so the card may be waited for (one that cannot learn beside the picture has only this moment). True when everything is there. A fault here ends the lights only, not the opening
+      function ltAhead(book, black){
+        if(!gl || !G || gl.isContextLost() || lt.bad) return false; if(lt.ok) return true; var was=sg.bad, x, i, k, n, w, q, p, u, ok=false;
+        try{
+          if(!lt.todo || lt.todo.length){
+            x=gl.getExtension("KHR_parallel_shader_compile"); if(!x){ if(black) ltMake(false); return false; }
+            // one of them a call, first given to the card and later taken from it: neither is ever felt
+            q=lt.job||(lt.job=ltList().map(function(z){ return { k:z, p:null, u:null }; })); for(i=0;i<q.length;i++) if(!q[i].p){ q[i].p=nwProg(q[i].k[1],q[i].k[2]); return false; }
+            for(i=0;i<q.length;i++) if(!q[i].u){ p=q[i].p; if(!gl.getProgramParameter(p,x.COMPLETION_STATUS_KHR)) return false; lt.now=q[i].k[0]; if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(String(gl.getProgramInfoLog(p)||"link").slice(0,300)); u={}; n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS); for(k=0;k<n;k++){ w=gl.getActiveUniform(p,k).name.replace("[0]",""); u[w]=gl.getUniformLocation(p,w); } q[i].u=u; G[lt.now]={ p:p, u:u }; return false; }
+            lt.job=null; lt.todo=[]; return false;
+          }
+          if(!book || !book.P || !book.P.length) return false;
+          if(lt.book!==book){ lt.tall=W<H; if(book.tall!==lt.tall) return false; lt.book=book; lt.up=0; [lt.pos,lt.col].forEach(function(t){ if(t) gl.deleteTexture(t); }); lt.pos=lt.col=null; }
+          ok=ltMake(false);
+        }catch(e){ lt.bad=(lt.now||"")+": "+String(e && e.message||e).slice(0,300); }
+        sg.bad=was; return ok;
+      }
+      // one piece a call, like the stage: first what the card has to learn, then the pictures
+      function ltMake(all){
+        if(lt.bad) return false; var tall=W<H, B; if(lt.ok && lt.tall===tall) return true;
+        try{ do{
+          if(!lt.todo) lt.todo=ltList();
+          if(lt.todo.length){ var q=lt.todo.shift(); lt.now=q[0]; G[q[0]]=prog(q[1],q[2]); if(!all) return false; continue; }
+          if(!lt.book || lt.tall!==tall){ lt.tall=tall; lt.ok=false; lt.book=figs.book(tall ? .52 : 1.85); lt.up=0; [lt.pos,lt.col].forEach(function(x){ if(x) gl.deleteTexture(x); }); lt.pos=lt.col=null; }
+          B=lt.book; if(B.todo.length){ B.step(); if(!all) return false; continue; }
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); if(!lt.pos){ lt.pos=ltArr(17,gl.RGBA32F); lt.col=ltArr(18,gl.RGBA8); gl.activeTexture(gl.TEXTURE0); }
+          var T=gl.TEXTURE_2D_ARRAY, i=lt.up; gl.activeTexture(gl.TEXTURE17); gl.bindTexture(T,lt.pos); gl.texSubImage3D(T,0,0,0,i,128,120,1,gl.RGBA,gl.FLOAT,B.P[i]); gl.activeTexture(gl.TEXTURE18); gl.bindTexture(T,lt.col); gl.texSubImage3D(T,0,0,0,i,128,120,1,gl.RGBA,gl.UNSIGNED_BYTE,B.C[i]); gl.activeTexture(gl.TEXTURE0);
+          if(++lt.up>=B.P.length){ if(!lt.mk) lt.mk=ltMark(); lt.ix={}; B.names.forEach(function(n, i){ lt.ix[n]=i; }); lt.ok=true; B.P=[1]; B.C=[]; }
+        }while(all && !lt.ok); return lt.ok; }catch(e){ lt.bad=(lt.now||"")+": "+String(e && e.message||e).slice(0,900); sg.bad=sg.bad||("lights "+lt.bad); try{ dbg("lights",lt.bad); }catch(x){} return false; }
+      }
+      function ltSize(){ var asp=W/H; if(!lt.L || Math.abs(asp-lt.asp)>.002){ lt.asp=asp; lt.L=mkClock2(window.__stage.cue,asp); } var m=lt.L.map, h=lt.L.tall ? 232 : 150, w=Math.round(h*m[0]*2/m[1]); if(!lt.map || lt.map.w!==w){ sgDrop(lt.map); lt.map=sgT(w,h,gl.RGBA16F,Math.floor(Math.log2(Math.max(w,h)))+1,19); } }
+      function ltDots(s, map, X){
+        var u=common(G.liv), B=lt.book.grid, a=W/H, ga=B.w/B.h, cw=ga>a ? 1 : ga/a, ch=ga>a ? a/ga : 1, L=lt.L, tk=s.tk, dt=Math.max(.012,Math.min(.030,X.shut||.018)); sgPut(u,s); var w=map ? lt.map : sg.wt; gl.uniform2f(u.uRes,w.w,w.h); nwUnit(17,lt.pos,gl.TEXTURE_2D_ARRAY); nwUnit(18,lt.col,gl.TEXTURE_2D_ARRAY); nwUnit(20,lt.mk); gl.uniform1i(u.pT,17); gl.uniform1i(u.kT,18); gl.uniform1i(u.mk,20);
+        gl.uniform4f(u.uAB,lt.ix[s.A],lt.ix[s.B],s.dig[0],s.dig[1]); gl.uniform4f(u.uTm,s.tm,tk[2],tk[3],dt); gl.uniform4f(u.uMd,tk[4],map ? 1 : 0,X.dot||.80,(X.dim||1.35)*s.lum); gl.uniform4fv(u.uG0,s.PA.g); gl.uniform4fv(u.uG1,s.PB.g); gl.uniform4fv(u.qa,s.PA.q); gl.uniform4fv(u.qb,s.PB.q); gl.uniform4f(u.uMi,s.fa,s.fb,s.eq,0);
+        gl.uniform4f(u.uLi,s.live,s.exp,s.ring[0],s.ring[1]); gl.uniform4f(u.uCr,cw,ch,.5,L.tall ? .515 : .5); gl.uniform4f(u.uGr,B.w,B.h,B.y,Math.max(0,Math.log2(sg.rt.w*cw/B.nx)-.3)); gl.uniform4f(u.uFa,s.rain,s.gone,X.who ? X.who[0] : 0,X.who ? X.who[1] : 0); var part=map ? .5 : s.live>0 ? 1 : [1,1,.82,.66][Math.min(3,sg.q)];       // the water needs only half of them, and a slow phone gets fewer and bigger ones
+        gl.uniform4f(u.uMp,L.map[0],L.map[1],.022,.10/(map ? part : 1)); gl.uniform1f(u.uBig,Math.sqrt(1/part));
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,Math.round(figs.N*part)); gl.disable(gl.BLEND);
+      }
+      function ltPhoto(s, map){
+        var L=lt.L, B=lt.book.grid, a=W/H, gw=L.tall ? 78 : 140, gh=L.tall ? 97 : 86, ga=gw/gh, cw=ga>a ? 1 : ga/a, ch=ga>a ? a/ga : 1, u=common(G.lph); sgPut(u,s); nwUnit(12,sg.rt.t); gl.uniform4f(u.uPl,gw,gh,L.tall ? 26 : 15,0); gl.uniform4f(u.uMp,L.map[0],L.map[1],0,0); gl.uniform1f(u.uMap,map ? 1 : 0); gl.uniform4f(u.uCr,cw,ch,.5,L.tall ? .515 : .5); gl.uniform1f(u.uKk,s.photo);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); gl.disable(gl.BLEND);
+      }
+      function ltPaint(t){
+        var X=window.__stage, x=t-X.cue.two.t0, u, i, L, s, k=X.soft ? .12 : 1, m, c, d, hr, hx, hy, tx, ty, p; if(!ltMake(X.all)) return false; ltSize(); L=lt.L; s=L.at(x); lt.s=s; sg.s=s; sgBall(); if(!nw.ball || !nw.see) return true;
+        // at both ends the eye stands so that he is exactly where the home screen has him, and as big
+        m=L.home(x); if(m>0){ ty=L.tan; tx=ty*W/H; hr=cx.z*Math.min(W,H)/H; hx=cx.x*Math.min(W,H)/W; hy=cx.y*Math.min(W,H)/H; d=s.bR/(Math.max(.05,hr)*ty); c=4.2; var sh=(s.b[1]-c)/(ty*d)-hy; s.x=L.mix(s.x,s.b[0]-hx*tx*d,m); s.y=L.mix(s.y,c,m); s.z=L.mix(s.z,s.b[2]+d,m); s.shf=L.mix(s.shf,sh,m); s.yaw*=1-m; }
+        p=L.post(x,k); if(X.soft) sgCalm(p); gl.disable(gl.BLEND); sgCam(s,L.shake(x,k));
+        into(lt.map); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); if(s.lum>0){ ltDots(s,true,X); if(s.photo>0) ltPhoto(s,true); } nwUnit(19,lt.map.t); gl.activeTexture(gl.TEXTURE19); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0);
+        into(sg.wt); u=common(G.lis); sgPut(u,s); gl.uniform2f(u.uRes,sg.wt.w,sg.wt.h); nwUnit(6,nw.ball.t); gl.uniform1i(u.mp,19); gl.uniform4f(u.uMx,L.map[0],L.map[1],X.mir2||1.5,X.air||.16); gl.uniform4f(u.uCy,s.town,s.stars,s.silk,s.swell); gl.uniform4fv(u.uHot,s.hot); gl.uniform2f(u.uAm,s.world,L.map[1]/lt.map.h); gl.drawArrays(gl.TRIANGLES,0,3);
+        if(s.lum>0){ ltDots(s,false,X); if(s.photo>0) ltPhoto(s,false); } sgBallOn(s,s.bK); sgCopy(sg.wt,tex[0]);
+        gl.useProgram(G.down.p); gl.uniform1i(G.down.u.s,0); for(i=1;i<=LV;i++){ into(tex[i]); bind(tex[i-1],0); gl.uniform2f(G.down.u.px,1/tex[i-1].w,1/tex[i-1].h); gl.uniform1f(G.down.u.th,i===1 ? .6 : 0); gl.drawArrays(gl.TRIANGLES,0,3); }
+        gl.useProgram(G.up.p); gl.uniform1i(G.up.u.s,0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); for(i=LV;i>1;i--){ into(tex[i-1]); bind(tex[i],0); gl.uniform2f(G.up.u.px,1/tex[i].w,1/tex[i].h); gl.drawArrays(gl.TRIANGLES,0,3); } gl.disable(gl.BLEND);
+        sgPost(null,p,t,0); return true;
+      }
+      // the home screen goes dark around him, and comes back around him
+      function ltDim(h){ var m=Math.min(W,H)/2, u; into(null); gl.useProgram(G.ldm.p); u=G.ldm.u; nwUnit(16,sg.hm.t); gl.uniform1i(u.h,16); gl.uniform2f(u.uRes,W,H); gl.uniform4f(u.uI,.5+cx.x*m/W,.5+cx.y*m/H,cx.z*1.12,0); gl.uniform1f(u.uK,h.dim); gl.drawArrays(gl.TRIANGLES,0,3); }
       return {
         wanted:function(){ return cfg.coreSea===true && cfg.coreDots!==false; },
         miniOk:function(){ return cfg.seaMini!==false && (fm.id ? !!fmPic() : !mini.off && performance.now()-mini.at<400); },
@@ -16016,7 +16619,7 @@ precision highp float;uniform sampler2D bl;uniform float uBs,uLod,uK;in vec2 q;o
         miniPic:function(){ if(fm.id) return on && cfg.seaMini!==false ? fmPic() : null; return !mini.off && cfg.seaMini!==false && on && performance.now()-mini.at<400 ? mini.el : null; },
         on:function(){ return on; }, n:function(){ return levels()[lv][1]; }, glass:function(){ return on && !!(G && G.glass) && cfg.seaGlass!==false; }, panes:function(){ return { n:gn, q:Array.from(gq), on:Array.from(gon), hot:Array.from(gho), ball:ball, busy:gBusy }; },
         picture:function(p){ pcs.next=p || null; if(!p){ pcs.gone=true; } else pcs.gone=false; }, pictured:function(){ return !pcs.gone && !!(pcs.a || pcs.next); }, pic:function(){ return { m:pcs.m, mix:pcs.mix, a:!!pcs.a, b:!!pcs.b }; },
-        stage:function(){ return sg; }, stageFree:sgFree, geo:geo, level:function(n){ if(n!==undefined) lv=Math.max(0,Math.min(levels().length-1,n)); return lv; }, warm:sgWarm, hit:sgHit, ring:function(x, k){ var m=Math.min(window.innerWidth,window.innerHeight)/2; drops[dn++%3]=[((x-window.innerWidth/2)/m-cx.x)*2.3/1.5,0,k||1]; }, calm:function(){ return on && !gBusy && !pcs.a && ball>.98 && seen==="idle" && rst>4 && burst>3; }, look:function(){ return { gather:ga, state:seen, A:A.slice(), V:V, hz:hz, c:[cx.x,cx.y,cx.z], fade:fade, lv:lv, off:off, silk:nw.off||nw.see, form:fm.id, want:fm.want, formBad:fm.bad, mic:on ? fm.mic : 0 }; },
+        lights:function(){ return lt; }, lightsFree:ltFree, lightsAhead:ltAhead, figs:figsAside, stage:function(){ return sg; }, stageFree:sgFree, geo:geo, level:function(n){ if(n!==undefined) lv=Math.max(0,Math.min(levels().length-1,n)); return lv; }, warm:sgWarm, hit:sgHit, ring:function(x, k){ var m=Math.min(window.innerWidth,window.innerHeight)/2; drops[dn++%3]=[((x-window.innerWidth/2)/m-cx.x)*2.3/1.5,0,k||1]; }, calm:function(){ return on && !gBusy && !pcs.a && ball>.98 && seen==="idle" && rst>4 && burst>3; }, look:function(){ return { gather:ga, state:seen, A:A.slice(), V:V, hz:hz, c:[cx.x,cx.y,cx.z], fade:fade, lv:lv, off:off, silk:nw.off||nw.see, form:fm.id, want:fm.want, formBad:fm.bad, mic:on ? fm.mic : 0 }; },
         wet:function(){ return !!(SK && G && G.surf && wet()); }, sky:function(){ return SK ? { hour:hs, al:SK.al, day:SK.day, night:SK.night, cov:cov, rain:rain } : null; }, core4:function(){ return { id:as.id, on:!!as.core, k:asShown(), n:as.el ? as.el.width : 0, bad:as.bad }; }, core4el:function(){ return as.el; }, lookOff:function(){ return !!(off && off!=="lost") || !!fm.bad[cfg.coreAs]; }, turned:function(){ return turned; }, core4try:function(){ fm.bad={}; fm.fell=0; sum=cnt=bad=0; if(cfg.coreAs){ wetOff=false; lv=0; } if(nw.off==="slow"){ nw.off=""; lv=0; } }, stop:function(){ if(as.id) asDrop(); show(false); document.body.classList.remove("skyday"); if(off!=="lost") off=off==="slow" ? "" : off; if(nw.off==="slow") nw.off=""; lv=0; },
         draw:function(dt, s){
           if(off){ show(false); return false; }
