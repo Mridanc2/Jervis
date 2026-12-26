@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v362" />
+<meta name="jervis-build" content="v364" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2471,7 +2471,7 @@
     if(typeof inp.laughs==="boolean"){ if(inp.laughs) delete cfg.cues; else cfg.cues=false; done.laughs=inp.laughs; }
     if(typeof inp.smooth_talk==="boolean"){
       if(inp.smooth_talk && !smoApp()) done.needs_app="The smooth talk works only in the new version of the app, 3.77. Nothing was changed.";
-      else { if(inp.smooth_talk) cfg.smooth=true; else { delete cfg.smooth; smoClose("he turned it off"); } smo.rest=smo.fails=0; dbg("smooth", inp.smooth_talk ? "on" : "off"); if(cfg.smooth) smoFiles(); done.smooth_talk=inp.smooth_talk; }
+      else { if(inp.smooth_talk) cfg.smooth=true; else { delete cfg.smooth; smoClose("he turned it off"); } smo.rest=smo.fails=0; dbg("smooth", inp.smooth_talk ? "on" : "off"); if(cfg.smooth) smoFiles().then(function(){ if(core.getAttribute("data-state")==="thinking") smoSoon(); }, function(){}); done.smooth_talk=inp.smooth_talk; }
     }
     if(typeof inp.own_send==="boolean"){ if(inp.own_send) delete cfg.ownSend; else cfg.ownSend=false; done.own_send=inp.own_send; }
     if(/^(?:new|before)$/.test(inp.show||"")){ if(inp.show==="new") delete cfg.showOpen; else cfg.showOpen=false; done.show=inp.show; }
@@ -6225,7 +6225,7 @@
   // talks: not for a song, and not for his own voice. The phone stays in its ordinary sound, as for music, and not as in a call. The microphone is the page's from the first answer of
   // a talk to its end, and the app (3.77) hands what it hears on to the phone's speech recognition. Only over the phone's own loudspeaker: in the car, in a call, in the show and over
   // earphones nothing changes. Whatever fails goes back to the usual way by itself. On: cfg.smooth=true. The usual way: without it.
-  var smo={ ctx:null, node:null, src:null, mic:null, wait:null, files:null, mod:"", vad:null, st:null, cur:null, n:null, hit:null, last:[], run:0, seq:0, open:false, feed:false, begun:false, say:false, askAt:0, openAt:0, got:0, still:0, saidAt:0, nearAt:0, hitAt:0, voiced:0, byTalk:0, idle:0, deaf:0, rest:0, fails:0, what:"", told:false, redo:0, asked:false, kept:"" };
+  var smo={ ctx:null, node:null, src:null, mic:null, wait:null, files:null, mod:"", vad:null, st:null, cur:null, n:null, hit:null, last:[], run:0, seq:0, open:false, feed:false, begun:false, say:false, askAt:0, openAt:0, got:0, still:0, saidAt:0, nearAt:0, hitAt:0, voiced:0, byTalk:0, idle:0, deaf:0, rest:0, fails:0, what:"", told:false, redo:0, asked:false, kept:"", shy:0, shyAt:0, far:null, byName:false };
   STATUS_HE["SPEAKING · LISTENING"]="מדבר ומקשיב";      // so that he can see which of the two ways it is
   function smoApp(){ try{ var N=window.NovaNative; return !!(N && N.fedOk && N.fedListen && N.fed && window.AudioWorkletNode && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }catch(e){ return false; } }
   // is this a moment for it: a talk with him, Atlas in front, the phone's own loudspeaker
@@ -6238,11 +6238,11 @@
   // its two files, the ear itself and what its listener has learned (two thirds of a million letters): kept in the phone after the first time
   function smoFile(u){
     var get=function(){ return fetch(u).then(function(r){ if(!r.ok) throw new Error("files "+r.status); return r; }); };
-    return (window.caches ? caches.open("atlas-ear-1").then(function(c){ return c.match(u).then(function(r){ return r || get().then(function(x){ c.put(u, x.clone()).catch(function(){}); return x; }); }); }).catch(get) : get()).then(function(r){ return r.text(); });
+    return (window.caches ? caches.open("atlas-ear-1").then(function(c){ return c.match(u).then(function(r){ return r || get().then(function(x){ c.put(u, x.clone()).catch(function(){}); if(/^ear\.js/.test(u)) c.keys().then(function(l){ l.forEach(function(q){ if(/\/ear\.js\?/.test(q.url) && q.url.slice(-u.length)!==u) c.delete(q); }); }).catch(function(){}); return x; }); }); }).catch(get) : get()).then(function(r){ return r.text(); });
   }
   function smoFiles(){
     if(smo.files) return smo.files;
-    smo.files=Promise.all([smoFile("ear.js?v=1"), smoFile("ear-vad.json?v=1")]).then(function(f){
+    smo.files=Promise.all([smoFile("ear.js?v=2"), smoFile("ear-vad.json?v=1")]).then(function(f){
       var s=atob(JSON.parse(f[1]).b), a=new Uint8Array(s.length), i; for(i=0;i<s.length;i++) a[i]=s.charCodeAt(i); smo.vad=a.buffer; smo.mod=URL.createObjectURL(new Blob([f[0]], { type:"text/javascript" })); return smo.mod;
     });
     smo.files.catch(function(e){ smo.files=null; dbg("smooth", "no files: "+String(e && e.message || e).slice(0,60)); }); return smo.files;
@@ -6260,7 +6260,7 @@
         smo.ctx=ctx=new AudioContext({ sampleRate:48000, latencyHint:"interactive" });
         return Promise.all([ctx.resume(), ctx.audioWorklet.addModule(smo.mod)]);
       }).then(function(){ live();
-        var k=smo.node=new AudioWorkletNode(ctx, "ear", { numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[2], processorOptions:{ vad:smo.vad } });
+        var k=smo.node=new AudioWorkletNode(ctx, "ear", { numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[2], processorOptions:{ vad:smo.vad, shy:smo.shy*Math.pow(.5, (Date.now()-smo.shyAt)/45000) } });
         k.port.onmessage=function(e){ if(my===smo.run) smoHeard(e); }; k.onprocessorerror=function(){ if(my===smo.run) smoFail("the sound thread fell"); }; k.connect(ctx.destination);
         return navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1 } });
       }).then(function(m){
@@ -6271,9 +6271,10 @@
     w.then(function(){
       clearTimeout(slow); if(my!==smo.run) return; smo.wait=null; smo.open=true; smo.openAt=smo.got=Date.now(); smo.last=[]; smo.idle=smo.deaf=smo.still=0; smo.saidAt=0;
       dbg("smooth", "open ms="+(smo.openAt-t0));
-      setTimeout(function(){ if(my!==smo.run || !smo.open) return; var a=""; try{ a=String(window.NovaNative.audioNow()).replace(/"/g,""); }catch(e){} dbg("smooth", "sound "+a.slice(0,200)); }, 1500);
     }, function(e){ clearTimeout(slow); if(my!==smo.run) return; smo.wait=null; smoFail(String(e && (e.name==="Error" ? e.message : e.name+" "+e.message) || e).slice(0,80)); });
   }
+  // which sound the phone is in, once in every answer: 0 is its ordinary one, as for music
+  function smoSound(){ var my=smo.run; setTimeout(function(){ if(my!==smo.run || !smo.say) return; var a=""; try{ a=String(window.NovaNative.audioNow()).replace(/"/g,""); }catch(e){} dbg("smooth", "sound "+a.slice(0,200)); }, 700); }
   function smoClose(why, asked){      // asked: by smoSpeak, which opens the usual listening itself
     var was=smo.open, v=smo.cur, at=v && v._saw ? v._at : 0, c=smo.ctx, m=smo.mic, fed=smo.feed, say=smo.say; smo.run++; smo.wait=null; smoName(false); smo.open=smo.feed=smo.begun=smo.say=false; smo.cur=smo.hit=smo.st=smo.ctx=smo.node=smo.src=smo.mic=null; smo.last=[];
     if(m) m.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); if(c) try{ c.close().catch(function(){}); }catch(e){}
@@ -6310,9 +6311,10 @@
       smo.last.push(b); if(smo.last.length>24) smo.last.shift(); if(smo.name && smo.cur) try{ N.fed(smoB64([d.pcm])); }catch(x){} return;
     }
     if(d.hit){ smoStop(d); return; }
+    if(d.anew){ smo.lostAt=Date.now(); dbg("smooth", "the way back was lost, learned anew n="+d.anew+" share="+Number(d.share).toFixed(2)+" gain="+Number(d.gain).toFixed(2)); return; }
     if(d.said){ var v=smo.cur; smo.cur=null; smo.saidAt=Date.now(); if(v) v._end(); return; }
     if(d.breath){ if(smo.n) smo.n[d.own ? "own" : "breaths"]++; return; }
-    smo.st=d; if(d.near) smo.nearAt=Date.now(); if(smo.cur) smo.cur._seen(d);
+    smo.st=d; smo.shy=d.shy||0; smo.shyAt=Date.now(); if(d.near) smo.nearAt=Date.now(); if(smo.cur) smo.cur._seen(d);
     if(d.mic<-110){ if(++smo.deaf===12) smoFail("a silent microphone"); } else smo.deaf=0;
   }
   function smoB64(l){ var s="", i, k, u; for(i=0;i<l.length;i++){ u=new Uint8Array(l[i]); for(k=0;k<u.length;k+=8192) s+=String.fromCharCode.apply(null, u.subarray(k, k+8192)); } return btoa(s); }
@@ -6320,16 +6322,17 @@
   function smoStop(d){
     var v=smo.cur, own=Math.max.apply(null, d.own||[0]); if(v) v._held(d.at); smo.cur=null; smo.saidAt=smo.hitAt=Date.now(); smo.nearAt=smo.hitAt; if(smo.n) smo.n.stops++;
     if(core.getAttribute("data-state")!=="speaking" || !smo.say) return;
-    smo.hit=d; smo.voiced=0; smo.byTalk=Date.now();
-    smo.what="talk smooth own="+own.toFixed(2)+" fit="+Number(d.fit).toFixed(2)+" sing="+Number(d.sing).toFixed(2)+" from="+d.from+" mic="+Math.round(d.mic)+" room="+Math.round(d.under)+" p="+(d.open||[]).slice(-4).join("/");
+    smo.hit=d; smo.voiced=0; smo.byTalk=Date.now(); smo.byName=false;
+    smo.what="talk smooth"+(d.by ? " "+d.by : "")+" own="+own.toFixed(2)+" fit="+Number(d.fit).toFixed(2)+" sing="+Number(d.sing).toFixed(2)+" from="+d.from+" mic="+Math.round(d.mic)+" room="+Math.round(d.under)+" mark="+Math.round(d.mark)+" over="+Number(d.over).toFixed(1)+" shy="+Number(d.shy).toFixed(1)+" p="+(d.open||[]).slice(-4).join("/");
     heardName(); smo.what="";
   }
-  // his name, heard by the app's small recognizer in what the ear hears. In a quiet room the ear stops Atlas by itself when he talks, so this counts only over a song
+  // his name, heard by the app's small recognizer in what the ear hears. In a quiet room the ear stops Atlas by itself when he talks, so this counts only over a song, and in an answer that only his name may stop
   function smoName(on){ if(!on && !smo.name) return; smo.name=false; if(on && cfg.smoothName===false) return; try{ smo.name=window.NovaNative.fedName(on)===true; }catch(e){} }
   function smoNamed(){
     if(!smo.cur || !smo.say || !smo.st || core.getAttribute("data-state")!=="speaking") return;
-    if(!(smo.st.sing>=.3 || smo.st.under>-46)){ dbg("smooth", "a name in a quiet room, left alone"); return; }
-    smo.what="talk-name smooth sing="+Number(smo.st.sing).toFixed(2)+" room="+Math.round(smo.st.under); smo.hitAt=0; smo.byTalk=Date.now(); heardName(); smo.what="";
+    if(smo.st.fit<.4 || smo.st.fit>1.7 || Date.now()-(smo.lostAt||0)<2500){ dbg("smooth", "a name while the way back was lost, left alone fit="+Number(smo.st.fit).toFixed(2)); return; }      // then it is Atlas himself that is heard
+    if(!(cutDeaf===askSeq || smo.st.sing>=.3 || smo.st.under>-46)){ dbg("smooth", "a name in a quiet room, left alone"); return; }
+    smo.what="talk-name smooth sing="+Number(smo.st.sing).toFixed(2)+" room="+Math.round(smo.st.under); smo.hitAt=0; smo.byTalk=Date.now(); smo.byName=true; heardName(); smo.what="";
   }
   // what of the last two seconds is his: from a moment before his first word on. Nothing was said yet: from where Atlas's own voice has left the room.
   // Measured on 36 made-up cut-ins, quiet ones too: this way no first word was lost, and half a second from before it is given along (at .35 and three soft ones two were lost)
@@ -6341,14 +6344,19 @@
     if(i<l.length) i=Math.max(0, i-3); else for(i=0;i<l.length && l[i].t<smo.saidAt+300;i++);
     return l.slice(i).map(function(b){ return b.a; });
   }
+  // (on: he is talking already; 2 = he called by name, so he is known to be here)
   // his turn: the phone's recognition is given what the ear hears, and does not open a microphone of its own. false: the usual way
   function smoTake(lang){
     if(!smo.open){ if(smo.wait) smoClose("late for this turn"); return false; } if(smo.feed) smoTurnOver(); if(passive || !smoFits()){ smoClose("not for this turn"); return false; }
     if(Date.now()-smo.got>700){ smoFail("nothing comes from the ear"); return false; }
     var first=smoFirst(), ok=false, sure=smo.last.slice(-16).map(function(b){ return Math.round(b.p*100); }).join("/"); try{ ok=window.NovaNative.fedListen(lang, smoB64(first))===true; }catch(e){}
     if(!ok){ smoFail("the app did not take the sound"); return false; }
-    smo.feed=true; smo.begun=false; smo.last=[]; smoPost({ his:1 }); dbg("smooth", "his turn first="+first.length*96+"ms p="+sure); return true;
+    smo.feed=true; smo.begun=false; smo.last=[]; smo.far=null; smoPost({ his:1, on:Date.now()-smo.byTalk>1500 ? 0 : smo.byName ? 2 : 1 }); dbg("smooth", "his turn first="+first.length*96+"ms p="+sure); return true;
   }
+  // a television is on, and in all of his turn nobody was heard near the phone. Asked as his words are sent, and as the recognition ends by itself. In doubt they still go to the brain: it is only told
+  function smoFar(){ var s=smo.st; if(!smo.feed){ if(smo.far && Date.now()-smo.far>1500) smo.far=null; return; } smo.far=null; if(!s || !s.tv || Date.now()-smo.got>1500) return; dbg("smooth", "his turn, a television is on, the nearest voice="+Math.round(s.best)); if(s.best<6) smo.far=Date.now(); }
+  function smoFarNow(){ return !!smo.far && Date.now()-smo.far<15000; }
+  function smoTold(){ return !smoFarNow() ? "" : "\n(For you, not said by him. A television or other people are heard in the room, and no voice near the phone was heard while these words were written down, so they may well be from there and not from him. If they do not fit what the two of you were talking about, answer QUIET. If they do fit, answer as usual, but do nothing that cannot be undone on their account: ask him first.)"; }
   // the end of an earlier turn may be told a moment after a new one was asked for: that one has not begun yet
   function smoTurnOver(late){ if(!smo.feed || late && !smo.begun) return; smo.feed=smo.begun=false; smo.hit=null; smo.last=[]; smoPost({ his:0 }); }
   // after a stop: true when it was nobody. The ear hears on: a voice that was over within half a second of the stop was a knock or a cough, and a song that has just begun is told from a person by having no gaps.
@@ -6359,14 +6367,17 @@
   }
   // asked as every piece begins: does this answer go through the ear
   function smoSpeak(){
-    if(smo.say && smo.open && smoFits()) return true; smo.say=false;
+    var alone=cutDeaf===askSeq; if(smo.say && smo.open && smoFits() && !(alone && !smo.name)) return true; if(!smo.say && smo.open && alone && !smo.name) smoName(true); smo.say=false;
     if(!smo.open){ if(smo.wait){ if(Date.now()-smo.askAt>4000) smoFail("too slow"); else { dbg("smooth", "late for this answer ms="+(Date.now()-smo.askAt)); smoClose("late", true); } } return false; }
-    if(!smoFits() || !elUse() || cutDeaf===askSeq || Date.now()-smo.got>1200){ smoClose(cutDeaf===askSeq ? "only his name stops this answer" : "not for this answer", true); return false; }
-    smo.say=true; smo.n={ t:Date.now(), breaths:0, own:0, stops:0 }; smoName(true); return true;
+    if(!smoFits() || !elUse() || Date.now()-smo.got>1200){ smoClose("not for this answer", true); return false; }
+    if(alone && !smo.name){ smoClose("only his name stops this answer, and nobody listens for it here", true); return false; }
+    smo.say=true; smo.n={ t:Date.now(), breaths:0, own:0, stops:0 }; smoName(true); smoSound(); return true;
   }
+  // a stop that was for nobody: the ear asks a little more of the next voice over the same television
+  function smoVain(){ if(smo.open) smoPost({ vain:1 }); }
   function smoQuiet(){
     if(!smo.say) return; smo.say=false; smoName(false); var n=smo.n, s=smo.st||{}, r=function(x){ return x===null || x===undefined ? "-" : Math.round(x); };
-    dbg("smooth", "answer secs="+((Date.now()-n.t)/1000).toFixed(1)+" stops="+n.stops+" breaths="+n.breaths+" commas="+n.own+" fit="+Number(s.fit||0).toFixed(2)+" gone="+r(s.gone)+" delay="+r(s.delay)+" D="+r(s.D)+" tail="+r(s.tail)+" room="+r(s.under)+" sing="+Number(s.sing||0).toFixed(2));
+    dbg("smooth", "answer secs="+((Date.now()-n.t)/1000).toFixed(1)+" stops="+n.stops+" breaths="+n.breaths+" commas="+n.own+" fit="+Number(s.fit||0).toFixed(2)+" gone="+r(s.gone)+" delay="+r(s.delay)+" D="+r(s.D)+" tail="+r(s.tail)+" room="+r(s.under)+" sing="+Number(s.sing||0).toFixed(2)+" mark="+r(s.mark)+" share="+Number(s.share||0).toFixed(2)+" gain="+Number(s.gain||0).toFixed(2)+" anew="+r(s.anew)+(cutDeaf===askSeq ? " name-only" : ""));
   }
   // where his own words end, for the breaths he takes: soft for 55 ms or more. Counted here and not in the sound thread
   function smoMap(pcm){
@@ -6381,7 +6392,7 @@
     return me._blob.arrayBuffer().then(function(b){ return smo.ctx ? smo.ctx.decodeAudioData(b) : null; }).catch(function(){ return null; }).then(function(ab){
       if(me._dead) throw new Error("stopped"); if(!ab && smo.open) smoClose("a piece it cannot read"); if(!ab || !smo.open || !smo.node) return me._plain(0);
       var pcm=new Float32Array(ab.getChannelData(0)); me._len=ab.duration; smo.cur=me; me.paused=false; me._when=Date.now(); me._run=true;
-      smoPost({ load:me.id, map:smoMap(pcm) }, [pcm.buffer]); smoPost({ say:me.id, armed:true });
+      smoPost({ load:me.id, map:smoMap(pcm) }, [pcm.buffer]); smoPost({ say:me.id, armed:cutDeaf!==askSeq });      // not armed: only his name or a touch stops this answer
       setTimeout(function(){ if(!me._saw && smo.cur===me && !me._dead) smoFail("the sound thread is silent"); }, 1500);
       if(me.onplaying) try{ me.onplaying(); }catch(e){}
     });
@@ -6508,7 +6519,7 @@
     return ws.map(function(w, j){ return at.indexOf(j)>=0 || yes && !j || talkNo(w) || SAYS_WHO.test(voiceKey(w)) ? w : /[?؟]/.test(w) ? "_?" : "_"; }).join(" ");
   }
   // last: the last one to ask in this request, after that the note is gone
-  function talkHis(t, last){ var n=talkNote; if(last) talkNote=null; return !n || Date.now()-n.at>15000 ? t : talkBlank(t, n.said); }
+  function talkHis(t, last){ if(typeof smoFarNow==="function" && smoFarNow()) t=t.split(/\s+/).map(function(w){ return talkNo(w) ? w : /[?؟]/.test(w) ? "_?" : "_"; }).join(" "); if(last && typeof smo==="object" && smo) smo.far=null; var n=talkNote; if(last) talkNote=null; return !n || Date.now()-n.at>15000 ? t : talkBlank(t, n.said); }
   // A message of his is on its way: his word about it counts also when words of Atlas's stand beside it, read as while the microphone is open for that word alone.
   // Atlas has just asked him something else: then only the word that he was taught
   function talkHalt(f){
@@ -6589,7 +6600,7 @@
   function cutGoOn(why){
     if(cfg.cutResume===false) return false;
     if(cutPoint && cutPoint.run && cutPoint.seq===askSeq && askLive===askSeq){ dbg("talk-cut", why+", the answer is still coming"); endListening(); convo=true; setState("thinking","THINKING…"); return true; }
-    var rest=cutRest(); if(!rest) return false;
+    var rest=cutRest(); if(!rest) return false; if(typeof smoVain==="function") smoVain();
     dbg("talk-cut", why+", goes on words="+rest.split(" ").length); endListening(); voiceSaid={ seq:-1, at:0, keys:[] }; if(!readingOn()) convo=true; speak(rest, sndRest); return true;
   }
   var voicedOut=false, askLive=0;           // voicedOut: the piece in voicingNow was said to its end; askLive: the request that is still being worked on
@@ -7426,7 +7437,7 @@
       trailerPlay().then(function(o){ if(o && o.error){ dbg("trailer", "fell back"); history.splice(-2, 2); ask(text, true); } });
       return;
     }
-    var forBrain= hidden ? text : saidLately()+laterNews()+text+(typeof talkTold==="function" ? talkTold() : "");
+    var forBrain= hidden ? text : saidLately()+laterNews()+text+(typeof talkTold==="function" ? talkTold() : "")+(typeof smoTold==="function" ? smoTold() : "");
     if(!hidden) setTimeout(function(){ wokeAt=0; }, 45000);
     hisTurn(text, hidden);
     history.push({role:"user", content: att.length ? picsTold(att).concat([{ type:"text", text:forBrain }]) : forBrain });
@@ -7896,7 +7907,7 @@
       onStart:function(){ var r=NativeSR.cur, k=""; if(typeof smo==="object" && smo){ if(smo.feed) smo.begun=true; if(smo.redo){ smo.redo=0; k=smo.kept; } } if(r && r.onstart) r.onstart(); if(k) smoKept(); },
       onResult:function(t, fin){ var r=NativeSR.cur; if(typeof smo==="object" && smo){ if(smo.feed && t) smo.fails=0; if(smo.kept && !smo.redo) t=smo.kept+(t ? " "+t : ""); } if(r && r.onresult){ var one=[{ transcript:t }]; one.isFinal=!!fin; r.onresult({ results:[one] }); } },
       onError:function(code){ var r=NativeSR.cur; if(typeof smo==="object" && smo && smo.redo){ if(!smo.asked) return; smo.redo=0; } if(r && r.onerror) r.onerror({ error: code===9 ? "not-allowed" : "native-"+code }); },
-      onEnd:function(){ var r=NativeSR.cur; if(typeof smo==="object" && smo){ if(smo.redo) return; smoTurnOver(true); } if(r && r.onend) r.onend(); if(typeof smo==="object" && smo && !listening && !starting) smo.kept=""; },
+      onEnd:function(){ var r=NativeSR.cur; if(typeof smo==="object" && smo){ if(smo.redo) return; if(smo.feed && smo.begun && heard.trim()) smoFar(); smoTurnOver(true); } if(r && r.onend) r.onend(); if(typeof smo==="object" && smo && !listening && !starting) smo.kept=""; },
       onPipe:function(x){ x=String(x||""); dbg("wake-flow", x.slice(0,80)); if(/^failed/.test(x) && typeof smo==="object" && smo && smo.feed) smoFail("the phone's recognition did not take the sound"); },
       onFedName:function(){ if(typeof smo==="object" && smo) smoNamed(); },
       onWake:function(){ heardName(); },
@@ -8602,7 +8613,7 @@
   function heardTooLittle(said, phone){ var a=said.split(/\s+/).length, b=String(phone).trim().split(/\s+/).length; return nameSure && b>=3 && a*2<=b; }
   function sendHeard(){
     var f=heard.trim(); heard=""; numWait=null; clearTimeout(quietT); clearTimeout(nowHT); nowHT=0;
-    if(!f) return;
+    if(!f) return; if(typeof smoFar==="function") smoFar();
     var halt=nowHaltIn(f), other=nowEar && !halt && !!nowHaltIn(f, true), at= nowEar && !halt ? nowName(f) : -1;      // other: "תמחק את זה" about something newer than the message
     var byHome=false, isHis=false, all=f;       // isHis: home knew his voice, or heard him by his words and one of them Atlas was not saying. Such a sentence is never thrown away as Atlas's own voice: "ביום רביעי בשתיים" is his answer also when Atlas has just offered it.
     // Not while Atlas is still at work on what he asked (run): a new request would take its place, and the answer would never come
@@ -15113,7 +15124,7 @@
   }, 30000);
 
   // ---------- events ----------
-  function submit(){ var v=inputEl.value.trim(); if(!v) return; inputEl.value=""; muteNow();      // he types: he reads the answer
+  function submit(){ var v=inputEl.value.trim(); if(!v) return; if(typeof smo==="object" && smo) smo.far=null; inputEl.value=""; muteNow();      // he types: he reads the answer
     if(STOP_ALL.test(v)){ addMsg("user", v); stopEverything("typed"); return; } ask(v); }
   $("#sendBtn").onclick=submit;
   inputEl.addEventListener("keydown",function(e){ if(e.key==="Enter") submit(); }); inputEl.addEventListener("input", vaultSoon);
