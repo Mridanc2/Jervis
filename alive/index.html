@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v353" />
+<meta name="jervis-build" content="v356" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -689,6 +689,19 @@
   :is(body.nl.fxph,body.nd) #nbSub{display:block;margin:3px 0 0;color:rgb(234 243 252/.94);line-height:1.45} :is(body.nl.fxph,body.nd) #nbSub:empty{display:none} :is(body.nl.fxph,body.nd) #nbSub.w{color:rgb(var(--nlw))} :is(body.nl.fxph,body.nd).skyday :is(.ffh,#fxBody>.sec,.nbpath,.nbnote){text-shadow:0 0 16px rgb(4 24 46/.85),0 1px 5px rgb(4 24 46/.75)} :is(body.nl.fxph,body.nd).skyday .nbpath .nbg{text-shadow:none}
   :is(body.nl.fxph,body.nd) #fxBody{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start} :is(body.nl.fxph,body.nd) #fxBody>*{margin:0!important}
   :is(body.nl.fxph,body.nd) #fxFocus.nbin #fxBody>*{animation:nbup .75s cubic-bezier(.16,.84,.24,1) both;animation-delay:calc(var(--i,0)*60ms + 60ms - var(--nbe,0ms))} @keyframes nbup{from{opacity:0;transform:translateY(54px)}} :is(body.nl.fxph,body.nd) #fxFocus.nbout{animation:nbsink .22s both;pointer-events:none} @keyframes nbsink{to{opacity:0;transform:translateY(22px)}}
+  /* the agents on the sea (262): the lights and the works are drawn on two canvases over the water; their names and what can be touched stand here */
+  #cwBox,#cwHit{position:fixed;left:0;top:0;transition:opacity .3s} #cwBox[hidden],#cwHit[hidden],#cwHit [hidden]{display:none!important} #cwBox{z-index:1;pointer-events:none} #cwBox canvas{position:absolute;left:0;top:0;display:block} #cwHit{z-index:42;pointer-events:none;direction:rtl;font:400 14px/1 "Varela Round",Arial,sans-serif;color:rgb(236 245 255/.95)} body.nd #cwHit{z-index:8}
+  :is(#cwBox,#cwHit).thin{opacity:0} body:has(#fxFocus.nbout) :is(#cwBox,#cwHit){opacity:0;transition-duration:.18s} #cwHit>*{position:absolute;left:0;top:0;pointer-events:auto} #cwHit.thin>*{pointer-events:none} #cwHit>.cwpool{right:0;bottom:0}
+  #cwHit>button{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;will-change:transform;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none} #cwHit>button:focus-visible{outline:2px solid rgb(var(--nl));outline-offset:2px;border-radius:16px} #cwHit>.cwwho{width:58px;z-index:3} #cwHit>.cwmm,#cwHit>.cwrw{z-index:4} #cwHit>.cwrw{border-radius:14px}
+  .cwwho>span,.cwmm>span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;line-height:1;text-shadow:0 0 8px rgb(2 9 20),0 1px 4px rgb(2 9 20)} .cwmm>span{bottom:0} .cwwho.boss>span,.cwwho.big>span{font-family:"Secular One",Arial,sans-serif} .cwwho.big>span{font-size:17px;color:#fff} .cwwho.sel>span{color:rgb(var(--nl))}
+  body.cw #fxFocus .cwup{animation:cwup .7s cubic-bezier(.16,.84,.24,1) both} @keyframes cwup{from{opacity:0;transform:translateY(34px)}}
+  body.cw #fxBody .cwcard>p+p{margin-top:8px!important} body.cw #fxBody .cwdim{font-size:14px;line-height:1.45;color:rgb(222 236 250/.88)} body.cw #fxBody .cwbig{margin-top:4px!important;font:400 26px/1.25 "Secular One",Arial,sans-serif;color:#fff} body.cw #fxBody .cwsrc{max-height:9em;overflow:auto;padding:10px 14px;border-radius:14px;background:rgb(4 12 26/.5);font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap} body.cw #fxBody .cwcard .nbtx{overflow-wrap:anywhere}
+  body.cw #fxBody .cwcard textarea{height:96px;min-height:96px;resize:none;font-size:17px;line-height:1.42} body.cw #fxBody .cwcard textarea:focus-visible{outline:2px solid rgb(var(--nl));outline-offset:0} .cwpick{display:flex;gap:6px;margin-top:10px} body.cw #fxFocus .cwpick button{flex:1 1 0;min-height:46px;border:0;border-radius:23px;background:rgb(255 255 255/.09);color:#fff;font:400 17px/1.2 "Varela Round",Arial,sans-serif;cursor:pointer} body.cw #fxFocus .cwpick .on{background:rgb(var(--nl)/.28)}
+  .cwmem{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 18px;border:0;background:none;color:#fff;font:400 17px/1.35 "Varela Round",Arial,sans-serif;text-align:start;cursor:pointer} .cwmem>i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)} .cwmem>p{margin:0;min-width:0} .cwmem b{font-weight:400;overflow-wrap:anywhere} .cwmem small{display:block;font-size:14px;line-height:1.35;color:rgb(222 236 250/.84)} .cwmem>span{font-size:14px;color:rgb(222 236 250/.88);white-space:nowrap} .cwmem.w>span{color:rgb(var(--nlw))} .cwmem.on>span{color:rgb(var(--nl))} .cwmem:active{opacity:.7} .cwmem:focus-visible{outline:2px solid rgb(var(--nl));outline-offset:-3px;border-radius:14px}
+  @media (prefers-reduced-motion:reduce){ body.cw #fxFocus .cwup{animation:none} #cwBox,#cwHit{transition:none} }
+  body.nd.cw.ndtell #ndSay{top:var(--cwt)} body.nd.cw.cwmine #ndSay{opacity:0;pointer-events:none} body.nd.cw main #status{top:var(--cws);font:400 18px/1.35 "Varela Round",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} body.nd.cw main #status.nlbad{font-size:18px}
+  /* the phone: what Atlas does now, and a short note, stand where the words of this screen begin, not over the lights */
+  body.cw.nl.fxph #status{inset:calc(var(--cwl) + 14px) 0 auto} body.cw.nl.fxph #fxToast:not([hidden]){inset:calc(var(--cwl) + 6px) max(16px,calc(50% - 240px)) auto;z-index:43}
   /* the glass, and what lies on it */
   :is(body.nl.fxph,body.nd) .nbg{border:0;border-radius:22px;background:rgb(7 19 38/.26);box-shadow:none;min-width:0} :is(body.nl.fxph,body.nd):not(.glass) .nbg{background:rgb(17 37 64/.86)}
   :is(body.nl.fxph,body.nd) .nbcard{display:flex;flex-direction:column;padding:18px 18px 16px} :is(body.nl.fxph,body.nd) .nbcard[hidden]{display:none} :is(body.nl.fxph,body.nd) .nbcap{font-size:14px;line-height:1.4;color:rgb(var(--nl));font-variant-numeric:tabular-nums} :is(body.nl.fxph,body.nd) .nbcap.w{color:rgb(var(--nlw))} :is(body.nl.fxph,body.nd) #fxBody .nbcard h3{margin:0;font-size:21px;line-height:1.3;color:#fff;text-align:right} :is(body.nl.fxph,body.nd) .nbtx{margin-top:2px!important;color:rgb(222 236 250/.84)}
@@ -3934,7 +3947,7 @@
   // His wish, 16 December 2026: silent while he speaks, low while Atlas answers. The player goes on the moment the microphone is shut, before
   // the voice starts, so that the voice is the last to ask for the sound and the phone lowers the song under it. cfg.musicLow=false turns it off.
   function musicUnder(s){
-    if(!hush || cfg.musicLow===false || (typeof showLive==="function" && showLive())) return;
+    if(!hush || cfg.musicLow===false || worldOn() || (typeof showLive==="function" && showLive())) return;
     try{
       var N=window.NovaNative, np;
       if(s==="thinking" && convo && !hush.low && !onCall() && !(meet && meet.on)){
@@ -3945,7 +3958,7 @@
   }
   function hushTick(){
     if(!hush) return;
-    if(typeof showLive==="function" && showLive()){ hush.at=Date.now(); hush.calm=0; hush.low=false; return; }
+    if(worldOn() || typeof showLive==="function" && showLive()){ hush.at=Date.now(); hush.calm=0; hush.low=false; return; }
     try{
       if(onCall()){ if(!hush.born) hush.born=hush.at; if(Date.now()-hush.born<2*3600000) hush.at=Date.now(); }      // a call does not count, up to two hours
       if(Date.now()-hush.at>15*60000 || (meet && meet.on)){ hush=null; dbg("hush", "left paused"); return; }
@@ -7848,7 +7861,7 @@
     if(cfg.speak) sayAloud(r.say); else { noteSaid(r.say); rearm(1500); }
   }
   function stopEverything(how){
-    var did=[], left=[], bad=[]; dbg("stop-all", how);
+    var did=[], left=[], bad=[]; dbg("stop-all", how); if(wdBox) wdClose("stop all");
     if(nowGoing){ var to=nowGoing.to, r=nowStop(); (r.stopped ? did : bad).push("ההודעה אל "+to+(({ stopped:" לא יצאה", sent:" כבר יצאה", handed:" מחכה לנגיעה בהתראה" })[r.how]||" אולי כבר יצאה. תבדוק בוואטסאפ")); }       // first: it has seconds
     if(!showStop("stop-all")){ var busyNow=core.getAttribute("data-state")==="thinking"; showKill++; askLive=0; if(busyNow) did.push("הפסקתי את מה שעבדתי עליו"); try{ showDrop && showDrop(); }catch(e){} showDrop=null; }
     convo=false; chain=0; asksBack=false; hushed=true; inputEl.value=""; stopSpeaking(); closeMic(); setState("idle","TAP THE CORE TO SPEAK"); rearm(1500);
@@ -7924,6 +7937,7 @@
     if(typeof opening!=="undefined" && opening && opening.shown() && !stagePhase()){ dbg("open", "words from before it words="+f.split(/\s+/).length); inputEl.value=""; return; }
     if(/הבנתי/.test(f) && STOP_WORDS.test(f)){ inputEl.value=""; closeMic(); if(nowWait()) return; }      // he understood that he can still regret: no request to stop listening
     if(STOP_WORDS.test(f)){                     // "quiet" ends everything at once, without a reply
+      if(wdBox && wdBox._ride && !/עזוב|שחרר|לא משנה|הבנתי/.test(f)) wdClose("his word");
       if(!/הבנתי/.test(f)) hushed=true;
       convo=false; chain=0; inputEl.value=""; cutPoint=cutKept=null; stopSpeaking(); closeMic();
       setState("idle","TAP THE CORE TO SPEAK"); rearm(1500); if(cfg.muteSoon) muteNow();
@@ -8040,7 +8054,7 @@
   };
   function startListening(asPassive){
     if(!rec || listening || starting) return;
-    if(filmBox || trBox || mpBox || wdBox){ nowRe=false; dbg("listen-skip", "a film is on"); return; }
+    if(filmBox || trBox || mpBox || wdBox && !(wdBox._held && !asPassive)){ nowRe=false; dbg("listen-skip", "a film is on"); return; }
     if(asPassive && meet && meet.on) return;
     if(asPassive && deskEarOff()) return;      // the computer's screen does not wait for his name: the phone does
     var cur=core.getAttribute("data-state");
@@ -8272,6 +8286,7 @@
     setTimeout(function(){
       if(cfg.driveMusic==="off" || cfg.driveBy!=="car" || !driving()) return;
       var N=window.NovaNative, on=false; try{ on=!!N.musicPlaying() || nowPlaying().playing===true; }catch(e){}
+      if(worldOn() || showLive()){ carMusic(Math.max(1, n), at); return; }
       if(core.getAttribute("data-state")!=="idle" || listening && !passive || onCall()){ if(n<5) carMusic(n+1, at); else dbg("car", "music skipped, busy"); return; }
       if(on){ dbg("car", "music already on"); return; }
       Promise.resolve(runMusicTool("music", { do:"play" })).then(function(r){ dbg("car", "music "+(r && r.ok ? "on" : "did not start")); }, function(){ dbg("car", "music failed"); });
@@ -9714,8 +9729,8 @@
   function nbFree(){ [fxId("fxFocus"),core,statusEl,fxId("fxToast")].forEach(function(e){ Object.keys(e._nbv||{}).forEach(function(k){ e.style.removeProperty(k); }); e._nbv=null; }); window.seaPace=1; }
   // the ball on the board: under the top bar, and as he scrolls it draws in to the middle of the bar
   function nbPlace(h, w, st){
-    var f=fxId("fxFocus"), a=Math.max(124,Math.min(180,h*.215)), k=Math.max(0,Math.min(1,f.scrollTop/Math.max(1,a-102))), hy=a+(102-a)*k, s=a*.86+(86-a*.86)*k, z=s; if(st!=="idle") z*= st==="speaking" ? .76 : st==="thinking" ? .88 : 1; nl.hy=hy; nb.cut=hy+2;
-    nbVar(f,"--nbt",Math.round(a+14)+"px"); nbVar(f,"--nbc",Math.round(hy+2)+"px"); f.classList.toggle("nbdown", k>.35); nbVar(core,"--nls",Math.round(z)+"px"); nbVar(core,"--nlx",Math.round(w/2-z/2)+"px"); nbVar(core,"--nly",Math.round(hy-1.068*z)+"px"); [statusEl,fxId("fxToast")].forEach(function(e){ nbVar(e,"--nlhy",Math.round(hy)+"px"); });
+    var f=fxId("fxFocus"), cw=crewSea.on(), a=Math.max(124,Math.min(180,h*.215)), k=cw ? 0 : Math.max(0,Math.min(1,f.scrollTop/Math.max(1,a-102))), hy=a+(102-a)*k, s=a*.86+(86-a*.86)*k, z=s, cut=cw ? crewSea.low(a,h) : Math.round(hy+2); if(st!=="idle" && !cw) z*= st==="speaking" ? .76 : st==="thinking" ? .88 : 1; nl.hy=hy; nb.cut=cw ? cut : hy+2;
+    nbVar(f,"--nbt",Math.round(cw ? cut+14 : a+14)+"px"); nbVar(f,"--nbc",cut+"px"); f.classList.toggle("nbdown", cw ? f.scrollTop>30 : k>.35); nbVar(core,"--nls",Math.round(z)+"px"); nbVar(core,"--nlx",Math.round(w/2-z/2)+"px"); nbVar(core,"--nly",Math.round(hy-1.068*z)+"px"); [statusEl,fxId("fxToast")].forEach(function(e){ nbVar(e,"--nlhy",Math.round(hy)+"px"); });
   }
   // a new screen: its parts rise one after another. A redraw in the middle of it goes on from the same moment
   function nbEnter(){ var f=fxId("fxFocus"); nbMake(); fxId("fxBody").classList.remove("ndcov"); nb.t0=Date.now(); nb.open=nb.day=nb.who=nb.del=""; f.classList.add("nbin"); clearTimeout(nb.inT); nb.inT=setTimeout(function(){ f.classList.remove("nbin"); }, 1500); }
@@ -9732,7 +9747,7 @@
     if(!nb.bad["skin-"+k]) try{ nbSkin(k, body); }catch(e){ nbErr("skin-"+k, e); }
     var p=fxId("nbSub"), t=nb.sub||""; if(p.textContent!==t) p.textContent=t; p.className=nb.warm ? "w" : ""; nbVar(f,"--nbe",Math.min(1500,Date.now()-nb.t0)+"ms"); [].forEach.call(body.children, function(e, i){ e.style.setProperty("--i", Math.min(i,8)); }); if(f.scrollTop!==was) f.scrollTop=was; nlPlace();
   }
-  function nbOwn(k, body){ var F={ prom:nbProm, day:nbDay, home:nbHome, goal:nbGoal, cli:nbCli, disc:nbDisc, set:nbSet }[k]; if(!F || nb.bad[k]) return false; try{ return F(body)!==false; }catch(e){ nbErr(k, e, body); return false; } }
+  function nbOwn(k, body){ var F={ prom:nbProm, day:nbDay, home:nbHome, goal:nbGoal, cli:nbCli, disc:nbDisc, set:nbSet, bot:crewSea.draw }[k]; if(!F || nb.bad[k]) return false; try{ return F(body)!==false; }catch(e){ nbErr(k, e, body); return false; } }
   // ---- the pieces ----
   function nbGlass(cls, to){ var g=deskEl("div","nbg "+(cls||"")); if(to) to.appendChild(g); return g; }
   function nbDir(e, t){ e.dir=/[א-ת\uE000]/.test(t) ? "rtl" : "auto"; }      // "StarNet סגור" is a Hebrew sentence, though it begins with a foreign word
@@ -10200,8 +10215,8 @@
   setTimeout(function(){ try{ if(localStorage.getItem("jervis_nd")==="1" && ndMay() && cfg.coreSea===true && cfg.coreDots!==false && cfg.seaGlass!==false && !ndS.on && !nl.on){ ndS.first=true; ndS.lost=Date.now(); ndSet(true); } }catch(e){} }, 0);
   // ---- where things stand: the ball in the middle, and in the middle of what is left when a screen is open ----
   function ndPlace(){
-    if(!ndOn()) return; var w=window.innerWidth, h=window.innerHeight, open=!!fx.open || ndS.talk, cw=Math.min(.4*w,640), x= open ? (w-40-cw)/2 : w/2, hy=h*(open ? .55 : .6), room= open ? w-40-cw : w-2*(Math.min(.24*w,400)+40), s=Math.min(Math.max(280,Math.min(560,.56*h)), room*1.2), f= open ? .62 : .84, st=core.getAttribute("data-state");
-    if(st!=="idle") s*= st==="speaking" ? f : st==="thinking" ? (1+f)/2 : 1; nl.hy=hy; nb.cut=76; nlVar("--nlhy",Math.round(hy)+"px"); nlVar("--nls",Math.round(s)+"px"); nlVar("--nlx",Math.round(x-s/2)+"px"); nlVar("--nly",Math.round(hy-1.068*s)+"px"); nlVar("--ndx",Math.round(x)+"px");
+    if(!ndOn()) return; var w=window.innerWidth, h=window.innerHeight, open=!!fx.open || ndS.talk, cw_=Math.min(.4*w,640), x= open ? (w-40-cw_)/2 : w/2, hy=h*(open ? .55 : .6), room= open ? w-40-cw_ : w-2*(Math.min(.24*w,400)+40), s=Math.min(Math.max(280,Math.min(560,.56*h)), room*1.2), f= open ? .62 : .84, st=core.getAttribute("data-state"), cw=crewSea.on(); if(cw){ cw=crewSea.pc(w,h,cw_); x=cw.x; hy=cw.hy; s=cw.s; }
+    if(st!=="idle" && !cw) s*= st==="speaking" ? f : st==="thinking" ? (1+f)/2 : 1; nl.hy=hy; nb.cut=76; nlVar("--nlhy",Math.round(hy)+"px"); nlVar("--nls",Math.round(s)+"px"); nlVar("--nlx",Math.round(x-s/2)+"px"); nlVar("--nly",Math.round(hy-1.068*s)+"px"); nlVar("--ndx",Math.round(x)+"px");
   }
   // in a low window what stands above the writing line (a line of his own, a picture he chose) takes the place of the greeting
   function ndRoom(){
@@ -10767,12 +10782,418 @@
     hb.textContent=""; hb.className= bad.length ? "bad" : ""; hb.hidden=!bad.length; hb.appendChild(deskEl("i")); hb.appendChild(deskEl("span","", !hs.length ? "בודק את הבית" : bad.length ? bad[0][0]+" לא עובד"+(bad.length>1 ? " ועוד "+(bad.length-1) : "") : "הבית עובד"));
     if(typeof ndOn==="function" && ndOn()) ndTurn(); fxBoards(); fxFocus(); skyStart();
   }
+  // ---- the agents on the sea (idea 262, 26 December 2026) ----
+  // The window of the agents as it stands in the new look: every one of the team is a light on the water, and every finished work floats there as a small
+  // picture of itself. Everything that moves follows something that really happened at home: a job that was sent, an agent that began or ended, an answer that
+  // came. What is not known is not shown. The window of before stays for the earlier look, for cfg.crewSea=false, and when anything here breaks.
+  var crewSea=(function(){
+    var still=matchMedia("(prefers-reduced-motion: reduce)").matches, N=6000, PW=720, PH=290, WARM=[255,170,150];
+    // x: a share of half the water. y: how near. c, d: its two colours. sh: what stands on the water while it works
+    var T={
+      shop:{ n:"החנות", full:"בוס החנות", boss:1, c:[255,140,84], d:[255,206,120], x:.50, y:.49, k:0 }, proj:{ n:"פרויקטים", full:"בוס הפרויקטים", boss:1, c:[160,120,255], d:[120,196,255], x:-.52, y:.49, k:1 },
+      maya:{ n:"MAYA", c:[206,120,255], d:[255,140,214], x:.21, y:.19, k:2, sh:"tower" }, finn:{ n:"FINN", c:[255,166,70], d:[255,224,120], x:.53, y:.155, k:3, sh:"letters" }, rex:{ n:"REX", c:[255,92,122], d:[255,160,120], x:.84, y:.20, k:4, sh:"check" },
+      agent:{ n:"ECHO", c:[250,208,70], d:[180,255,150], x:.18, y:.505, k:5, sh:"rings" }, scout:{ n:"SCOUT", c:[60,226,140], d:[90,220,255], x:.83, y:.515, k:6, sh:"swarm" },
+      auditor:{ n:"JUDGE", c:[110,150,255], d:[190,150,255], x:-.30, y:.17, k:7, sh:"scales", p:1 }, analyst:{ n:"METRIC", c:[40,214,226], d:[120,255,210], x:-.76, y:.19, k:8, sh:"digits", p:1 } };
+    var SPARE=[[-.05,.155],[-.86,.50],[-.17,.50],[.03,.33]], SLOT=[[.40,.82,124],[-.46,.745,106],[.56,.60,78],[.02,.575,70],[-.60,.53,62]], ATLAS=[120,205,255];
+    var V=null, X=null, O=null, g=null, box=null, hit=null, PO=null, QB=null, U={}, raf=0, last=0, now=0, slow=0, qual=1.6, G=null, vis=false, bye=0, night=true, desk=false;
+    var MEM=[], plan=[], drops=[], rips=[], RB=[], splash=null, joy=-99, was=null, works=[], sig="", J=0;
+    var ui={ sel:"", form:null, res:null, row:0, whole:false, sent:null, src:"", team:false, did:false, line:"", msg:"", warm:false, mo:null, job:null, fresh:"" };
+    var kept=[]; try{ kept=JSON.parse(localStorage.getItem("jervis_crewkept")||"[]").filter(function(x){ return x && typeof x.t==="string"; }); kept.forEach(function(x){ if(!T[x.who]) x.who="shop"; }); }catch(e){ kept=[]; }
+    var bad=false, lost=false, a0=160, low0=460, Z0=300, heard=0, again=false;
+
+    // ---- small tools ----
+    function cl(x){ return x<0 ? 0 : x>1 ? 1 : x; } function lim(x,a,b){ return Math.max(a,Math.min(b,x)); } function mix(a,b,k){ return a+(b-a)*k; } function sm(x){ x=cl(x); return x*x*(3-2*x); }
+    function rnd(i){ var v=Math.sin(i*127.1+11.7)*43758.5453; return v-Math.floor(v); } function rgba(c,a){ return "rgba("+Math.round(c[0])+","+Math.round(c[1])+","+Math.round(c[2])+","+a+")"; }
+    function each(f){ Object.keys(T).forEach(function(i){ f(T[i], i); }); }
+    function later(s, f){ plan.push({ t:now+s, f:f }); } function step(s, f){ var n=J; later(s, function(){ if(n===J) f(); }); }
+    function drop(a, b, then){ if(still || !raf){ if(then) then(); return; } drops.push({ a:a, b:b, t:now, then:then }); }
+    // what is known now: home answered, and not long ago. Else nobody is shown as working, and no light moves as if it were
+    function known(){ return !!shops.d && !shops.fail && stationOn() && Date.now()-heard<18e4; }
+    function busy(){ var L=[]; if(known()) each(function(a){ if(!a.boss && a.st!=="idle") L.push(a); }); return L; }
+    function side(id){ return id==="proj" || T[id] && T[id].p ? "proj" : "shop"; }
+    function team(k){ var y=false; each(function(a, i){ if(!a.boss && a.st!=="idle" && side(i)===k) y=true; }); return y; }      // somebody of that boss works now, so he is there
+    function boxOf(k){ var d=shops.d||{}; return d[k==="proj" ? "projects_boss" : "boss"]||null; } function wait(k){ var b=boxOf(k); return b && b.waiting ? b.waiting : []; }
+    function day(at, hour){ var d=new Date(at), n=new Date(), z=function(x){ return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(); }, b=Math.round((z(n)-z(d))/864e5); return b===0 ? "היום, "+hm(d) : b===1 ? "אתמול"+(hour ? ", "+hm(d) : "") : b>1 && b<7 ? "יום "+["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][d.getDay()] : d.getDate()+"."+(d.getMonth()+1); }
+    function mins(m, a, b){ return m<1 ? a : m===1 ? b+"דקה" : m===2 ? b+"שתי דקות" : m<120 ? b+m+" דקות" : b+hours(m); } function hours(m){ var h=Math.round(m/60); return h===2 ? "שעתיים" : h+" שעות"; }
+
+    // ---- may it stand here at all? ----
+    function may(){ return cfg.crewSea!==false && !bad && typeof nbOn==="function" && nbOn() && seaOn(); }
+    function on(){ return vis && fx.open==="bot" && may(); }
+    function make(){
+      if(box) return !!g; box=deskEl("div"); box.id="cwBox"; box.setAttribute("aria-hidden","true"); V=deskEl("canvas"); O=deskEl("canvas"); V.width=V.height=O.width=O.height=1; box.appendChild(V); box.appendChild(O); document.getElementById("sea").after(box);
+      hit=deskEl("div"); hit.id="cwHit"; hit.hidden=true; document.body.appendChild(hit); var p=deskEl("div","cwpool"); hit.appendChild(p); p.onclick=function(e){ if(tell){ var r=ndS.say.getBoundingClientRect(); hisAt=now; if(e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom) ndS.say.click(); return; } splash={ x:e.clientX, y:Math.max(G ? G.hy+14 : 0,e.clientY), t:now }; if(ui.sel){ ui.sel=""; redraw(); } else if(ui.row){ ui.row=0; redraw(); } else if(desk && !ui.res && !ui.job && !ui.line && !stay()){ if(ui.form){ ui.form=null; redraw(); } else fxHide(); } };      // on the computer a press beside the window closes it, as in every screen
+      X=V.getContext("2d"); each(light); [1,2,3].forEach(function(j){ var b=deskEl("button","cwrw"); b.type="button"; b.hidden=true; b.onclick=function(){ pickRow(j); }; hit.appendChild(b); RB.push(b); });
+      try{ g=O.getContext("webgl",{ premultipliedAlpha:true, alpha:true, antialias:false }); }catch(e){} if(!g) return false; O.addEventListener("webglcontextlost",function(e){ e.preventDefault(); gone=performance.now(); }); O.addEventListener("webglcontextrestored",function(){ gone=0; if(lost) lost=bad=false; try{ start0(); }catch(e){ fault(e); } }); start0(); ["pointerdown","pointermove","keydown"].forEach(function(k){ document.addEventListener(k,function(){ if(vis && !known() && !shops.busy && Date.now()-shops.at>14e3) shopsLoad(); },{ passive:true }); }); if(shops.d) take(shops.d); return true;
+    }
+    function light(a, i){ a.id=i; a.st="idle"; a.on=0; a.w=0; a.f=0; a.dim=0; a.seed=a.k*1.7; var b=deskEl("button","cwwho"+(a.boss ? " boss" : "")); b.type="button"; b.dataset.id=i; b.appendChild(deskEl("span","",a.n)); b.setAttribute("aria-label",a.full||a.n); b.onclick=function(){ pick(i); }; hit.appendChild(b); a.b=b; }
+    function fault(e){ if(bad) return; bad=true; dbg("crew","gave way "+String(e && e.message || e).slice(0,110)); stop(); if(fx.open==="bot") setTimeout(function(){ if(fx.open==="bot") fxFocus(true); },0); }
+
+    // ---- what came from home, and what moved since the last time ----
+    var sent=false; function ask(){ sent=fx.open==="bot" && may(); return sent ? { have:sig } : {}; }
+    function snap(){ var s={ had:!!sig, st:{}, w:{ shop:wait("shop").length, proj:wait("proj").length }, k:{} }; each(function(a, i){ s.st[i]=a.st; }); works.forEach(function(x){ s.k[x.k]=1; }); return s; }
+    function got(d){ heard=shops.at; if(again){ again=false; setTimeout(function(){ shopsLoad(true); },60); } take(d); }
+    function take(d){
+      if(!sent && fx.open==="bot" && may()) setTimeout(shopsLoad,60);      // the question was on its way before this screen opened, so it did not ask for the works
+      if(Array.isArray(d.works)){ works=d.works; sig=String(d.works_sign||""); } if(!box) return; var old=was, seen={}, n=0;
+      (d.rooms||[]).forEach(function(r, ri){ (r.agents||[]).forEach(function(q){ var a=T[q.id]; if(!a){ var s=SPARE[n++%SPARE.length], c=/^#[0-9a-f]{6}$/i.test(q.color||"") ? crewHex(q.color) : [180,205,230]; a=T[q.id]={ n:String(q.name||q.id).toUpperCase().slice(0,12), c:c, d:c.map(function(v){ return mix(v,255,.4); }), x:s[0], y:s[1], k:9+n, sh:"seed", p:ri }; light(a, q.id); } if(q.name && a.n!==q.name){ a.n=q.name; a.b.firstChild.textContent=q.name; } a.q=q; a.st=q.status==="working" ? "work" : q.status==="waits" ? "wait" : "idle"; seen[q.id]=1; }); });
+      each(function(a, i){ if(a.boss){ a.sp=wait(i).length; return; } a.gone=!!d.starnet && !seen[i]; if(!seen[i]){ a.q=null; a.st="idle"; } }); fill(); arrived(); past(d); was=snap(); if(old && raf) moved(old, d);
+    }
+    // only what is really known is drawn: who began, who handed over to whom when the running job says so, whose work ended with a result, and what a boss sent back
+    function moved(old, d){
+      var v=d.live||null, fresh=works.filter(function(x){ return !old.k[x.k]; })[0]; if(!old.had || fresh && Date.now()-fresh.at>24e4) fresh=null;      // the first list of all is not news, and what ended a while ago simply stands on the water
+      each(function(a, i){ if(a.boss || a.st==="idle" || old.st[i]!=="idle") return; if(v && v.lead!==i && T[v.lead] && v.by.indexOf(i)>=0) drop(v.lead, i); dbg("crew","began "+a.n); });
+      if(fresh && T[fresh.by]){ var m=MEM.filter(function(x){ return x.k===fresh.k; })[0]; dbg("crew","brought "+T[fresh.by].n+(fresh.rows ? " table" : "")); if(m && !ui.form && !ui.sel && !ui.job && !ui.res && !(d.requests||[]).length) arrive(m); }      // what he reads, and a question that waits for him, are not taken away: then it simply stands on the water
+    }
+    function arrive(m){      // from whoever made it, through Atlas, to the water
+      J++; var n=J; ui.res=null; mat.own=m.by; mat.go(m.by, true); mat.to("seed",.9); mat.key="way"; ui.line="התוצאה בדרך אליך."; news(); step(1.1,function(){ mat.go("atlas"); }); step(2.3,function(){ joy=now; ui.line=""; say(""); ui.res=m; ui.row=0; ui.whole=false; ui.fresh=m.k; mat.go("water"); mat.to(m.shape,2.4,m); mat.key=m.k; news(); }); if(still || !raf){ ui.line=""; say(""); ui.res=m; ui.fresh=m.k; J=n+1; news(); }
+    }
+    function fill(){      // the works on the water: those that stay keep their place
+      var by={}; MEM.forEach(function(m){ by[m.k]=m; }); var L=works.slice(0,9).map(function(x, i){ var m=by[x.k]; delete by[x.k]; if(!m){ m={ k:x.k, a:0, q:rnd(x.at%997)*6 }; m.b=deskEl("button","cwmm"); m.b.type="button"; m.b.hidden=true; m.b.appendChild(deskEl("span","","")); m.b.onclick=function(){ openWork(m); }; hit.appendChild(m.b); } if(m.at && (m.at!==x.at || m.answer!==(x.answer||""))){ m.cv=null; m.cs=""; if(ui.res===m){ mat.key=""; if(ui.row && !(x.rows && x.rows[ui.row])) ui.row=0; } } m.wide=!!x.wide; m.cut=!!x.cut; m.eng=x.eng||""; m.full=x.full||""; m.by=T[x.by] ? x.by : "shop"; m.name=T[x.by] && T[x.by].boss ? T[x.by].full : x.name; m.at=x.at; m.say=x.title; m.rows=x.rows||null; m.more=x.more||0; m.made=x.made||""; m.answer=x.answer||""; m.shape=x.rows ? "sheet" : "text"; m.b.setAttribute("aria-label",x.title+", "+day(x.at)+", "+m.name); return m; });
+      Object.keys(by).forEach(function(k){ if(ui.res===by[k]) L.push(by[k]); else by[k].b.remove(); }); MEM=L;      // what he reads stays until he gives it back, also when newer ones pushed it off the list
+    }
+
+    // ---- what he does ----
+    // a redraw keeps the place of the keyboard. What comes by itself does not touch what he writes or what is under his finger
+    function hold(f){ var b=fxId("fxBody"), a=document.activeElement, all=function(){ return [].slice.call(b.querySelectorAll("button,textarea")); }, name=function(x){ return x.getAttribute("aria-label")||x.textContent; }, i=a && b.contains(a) ? all().indexOf(a) : -1, k=i<0 ? "" : name(a), L; f(); if(i<0 || b.contains(document.activeElement)) return; L=all(); a=L.filter(function(x){ return name(x)===k; })[0]||L.filter(function(x){ return x.tagName==="BUTTON"; })[i]; if(a) a.focus({ preventScroll:true }); }
+    function redraw(){ if(fx.open==="bot") hold(function(){ fxFocus(true); }); } function news(){ if(fx.open==="bot") hold(function(){ fxFocus(); }); }
+    // one line about what he did, and it goes away when it is no longer so. o.boss: until that boss works or answered. o.job: until home shows the job. Else: after a while, or when another request stands there
+    function say(m, warm, o){ ui.msg=m; ui.warm=!!warm; ui.mo=m ? Object.assign({ at:Date.now() },o) : null; }
+    function past(d){ var o=ui.mo, q=(d.requests||[])[0]; if(!ui.msg || !o || heard<=o.at) return; if(o.boss ? !wait(o.boss).length || team(o.boss) || works.some(function(x){ return x.by===o.boss && x.at>o.at; }) || o.soon && Date.now()-o.at>3e5 : o.job ? !kept.some(function(k){ return k.q; }) : Date.now()-o.at>2e4 || o.ask && q && q.promptId!==o.ask) say(""); }
+    function mine(ev){ if(ev && ev.isTrusted===false) return false; hisAt=now; return true; }
+    function look(){ if(shops.busy) again=true; else shopsLoad(true); }      // ask the home once more, also when a question is on its way right now
+    // what he writes is never lost: a touch somewhere else waits until it was sent or given up, and when he left the screen it waits for him here
+    function typed(){ return !!ui.form && String(ui.form.t||"").trim().length>2; }
+    function stay(){
+      if(!typed()) return false; var cov=fxId("fxBody").classList.contains("ndcov"); fxToast(cov ? "השמות מוסתרים, וגם מה שכתבת מכוסה." : "יש כאן עבודה שעוד לא נשלחה. לשלוח או לבטל, ואז אפשר לעבור.");
+      if(cov) fxId("fxToast").appendChild(fxBtn("להציג שמות","fp go",function(){ fxToast(""); deskNames(); })); return true;      // covered only while they are hidden, so this shows them
+    }
+    // every text he began has an entry of its own until it was sent or given up. They are on this device only, and also there after the page was opened anew. q: sent, and home did not say that it came. fly: on its way right now
+    var fly={}; function open1(){ return kept.filter(function(x){ return !fly[x.id]; }); }
+    function kk(f){ return f.about ? f.about.of+"|"+(f.about.row||"") : T[f.who] && !T[f.who].boss ? f.who : "boss"; } function find(f){ var k=kk(f); return open1().filter(function(x){ return kk(x)===k; })[0]||null; }
+    function store(){ try{ if(kept.length) localStorage.setItem("jervis_crewkept",JSON.stringify(kept)); else localStorage.removeItem("jervis_crewkept"); }catch(e){} }
+    function forget(f){ kept=kept.filter(function(x){ return x.id!==f.id; }); store(); }
+    function keep(f, q){ var o=kept.filter(function(x){ return x.id===f.id; })[0]; if(o && q===undefined && o.t===f.t && o.who===f.who) return; kept=kept.filter(function(x){ return x!==o; }); if(String(f.t||"").trim().length>2) kept.unshift({ id:f.id, who:f.who, t:f.t, about:f.about||null, q:q ? 1 : 0, at:Date.now() }); kept=kept.slice(0,6); store(); }
+    // a job of which nothing was known stands in the list of its boss: it came
+    function arrived(){ var z=function(t){ return String(t||"").replace(/\s+/g," ").trim(); }; open1().filter(function(k){ return k.q; }).forEach(function(k){ var b=boxOf(side(k.who))||{}, t=z(k.t).slice(0,60); if(!(b.waiting||[]).concat(b.done||[]).some(function(x){ return x.at>k.at-3e5 && z(x.text).indexOf(t)>=0; })) return; forget(k); if(ui.form && ui.form.id===k.id && ui.form.t===k.t){ ui.form=null; say(T[side(k.who)].full+" כבר קיבל את העבודה הזאת.",false,{}); setTimeout(redraw,0); } }); }
+    function pick(i){ hisAt=now; if(stay()) return; ui.sel=ui.sel===i ? "" : i; ui.form=null; ui.msg=""; dbg("shops","card "+(ui.sel ? "open" : "close")); redraw(); top0(); }
+    function openWork(m){ hisAt=now; if(ui.job || stay()) return; ui.sel=""; ui.form=null; ui.row=0; ui.whole=false; ui.msg=""; ui.fresh=""; if(!(mat.on || mat.vis>.05)) mat.rise(m); ui.res=m; ui.did=false; dbg("crew","work opened"); redraw(); top0(); }
+    function closeWork(){ var m=ui.res; ui.res=null; ui.row=0; ui.fresh=""; if(m){ mat.go(m); mat.key=""; later(.95,function(){ if(mat.at===m && !ui.res && !ui.job) mat.off(); }); } redraw(); top0(); }
+    function pickRow(j){ hisAt=now; if(stay()) return; ui.row=ui.row===j ? 0 : j; ui.form=null; redraw(); }
+    function rowName(r){ return (r||[]).filter(Boolean)[0]||""; }
+    function top0(){ if(!desk) fxId("fxFocus").scrollTop=0; }
+    function mayGive(){ var d=shops.d; return known() && d.starnet && !ui.job && !shopsBusy() && (/^free/i.test(d.turn) || /^ATLAS/.test(d.turn)); }
+    function openForm(who, about){ var f={ id:"t"+Date.now(), who:who, t:"", about:about||null }, k=find(f); if(k){ f.t=k.t; f.id=k.id; } ui.form=f; write(); }
+    function resume(k){ if(mayGive()){ ui.form={ id:k.id, who:k.who, t:k.t, about:k.about }; write(); } else fxToast("עכשיו אי אפשר לשלוח. המילים שמורות כאן."); }
+    function write(){ ui.msg=""; redraw(); top0(); var t=fxId("fxBody").querySelector("textarea"); if(t){ t.focus({ preventScroll:true }); t.setSelectionRange(t.value.length,t.value.length); } }
+    function send(){
+      var f=ui.form, v=f.t.trim(), to=side(f.who), a=T[f.who], about=f.about, text=(a && !a.boss ? "עבור "+a.n+": " : "")+v+(about ? "\n\nזה המשך של עבודה קודמת: \""+about.of+"\""+(about.row ? ". השורה: "+about.row : "")+"." : ""), n=++J, t0=now;
+      f.t=v; fly[f.id]=1; keep(f,1); ui.job={ to:to, t:v }; ui.form=null; ui.sel=""; ui.res=null; ui.row=0; ui.msg=""; ui.line="העבודה יוצאת לדרך."; mat.own=""; mat.go("water", true); mat.to("text",1.7,{ say:v }); mat.key="way"; dbg("shops","screen job"); if(document.activeElement) document.activeElement.blur(); redraw(); top0();
+      var clear=function(){ ui.job=null; ui.line=""; mat.off(); mat.key=""; };
+      var end=function(msg, no){ var here=n===J; if(here) clear(); delete fly[f.id]; keep(f, no ? 0 : 1); say(msg,true,no ? {} : { job:1 }); if(here && no && !ui.form) ui.form=f; news(); look(); };
+      // it reached the boss. When his chat is closed, nobody begins before it is open, and that is said
+      var there=function(o){ clear(); say(o.chat_open===false ? "הצ'אט שלו סגור עכשיו. העבודה תתחיל כשתפתח אותו." : o.chat_open==="soon" ? "הצ'אט שלו סגור עכשיו, והוא ייפתח לבד תוך כמה דקות." : "", o.chat_open===false, { boss:to, soon:o.chat_open==="soon" }); news(); look(); };
+      station("/shops/job",{ to:to==="proj" ? "projects" : "shop", text:text },60000).then(function(o){ if(!o || !o.ok){ dbg("shops","screen job refused"); end(shopsHe(o && o.error), true); return; } delete fly[f.id]; forget(f); if(n!==J){ news(); look(); return; }
+        var go=function(){ mat.to("seed",1.1); mat.go("atlas"); step(1.4,function(){ mat.go(to); ui.line="העבודה אצל "+T[to].full+"."; news(); }); step(2.8,function(){ rips.push({ a:T[to], t:now }); there(o); }); }; if(still || !raf) there(o); else later(Math.max(0,2.7-(now-t0)),function(){ if(n===J) go(); }); },
+        function(){ end("המחשב בבית לא ענה. לא ידוע אם זה בוצע. המילים שמורות כאן."); });
+    }
+    function done(r, q){ say(r && r.error ? shopsHe(r.error) : "",true,{ ask:q }); news(); look(); } function away(q){ say("המחשב בבית לא ענה. לא ידוע אם זה בוצע.",true,{ ask:q }); news(); look(); }
+    // his answer to a request goes once: until home no longer lists it, its card stands without buttons
+    function answer(q, yes){
+      var mark=function(s){ ui.sent=s ? { id:q.promptId, at:Date.now(), s:s } : null; }; mark("way"); ui.msg=""; dbg("shops","screen answer "+(yes ? "yes" : "no")); redraw();
+      station("/shops/change",{ do:"answer", promptId:q.promptId, yes:yes },30000).then(function(r){ return r && r.id ? station("/shops/go",{ id:r.id },30000) : r; }).then(function(r){ var bad1=!r || !!r.error; mark(bad1 ? "" : "ok"); if(yes && !bad1) each(function(a, i){ if(a.n===q.agent) drop("atlas", i); }); done(r, q.promptId); }, function(){ mark("?"); away(q.promptId); });
+    }
+    function halt(id, x){ x.disabled=true; dbg("shops","screen stop"); station("/shops/stop",{ agent:id },30000).then(function(r){ done(r); }, function(){ away(); }); }
+
+    // ---- what stands under the water: one sentence, one card, and quiet lines ----
+    function btn(t, cls, act, label){ var b=fxBtn(t, "fp"+(cls ? " "+cls : ""), function(ev){ if(mine(ev)) act(b); }, label); return b; }
+    function para(c, t, cls){ var p=deskEl("p","nbtx"+(cls ? " "+cls : ""),t); nbDir(p,t); c.appendChild(p); return p; }
+    function card(cap, title, text, warm){ var c=nbCard(cap, title, text, warm); c.classList.add("cwcard"); return c; }
+    function acts(c, L){ var a=deskEl("div","facts"); L.forEach(function(b){ if(b) a.appendChild(b); }); if(a.firstChild) c.appendChild(a); return c; }
+    function left(q){ return q.waiting_seconds>=0 ? Math.max(0,Math.ceil((heard+(120-q.waiting_seconds)*1000-Date.now())/1000)) : -1; }
+    function clock(q){ var s=left(q); return s<0 ? "אם אף אחד לא עונה תוך שתי דקות, זה פשוט לא נעשה" : s>0 ? (s===1 ? "נשארה שנייה אחת" : "נשארו "+(s===2 ? "שתי" : s)+" שניות") : "הזמן כמעט נגמר. בלי תשובה זה פשוט לא נעשה"; }
+    function reqCard(q, n){
+      var s=ui.sent && ui.sent.id===q.promptId ? ui.sent : null, out=s && (s.s==="?" ? heard<s.at : Date.now()-s.at<(s.s==="way" ? 62e3 : 45e3)) ? s.s : "";
+      var c=card(q.question || out ? "" : clock(q), q.question ? "" : "רוצה "+(q.explain ? q.explain.want : "אישור לפעולה")+".", q.question ? q.question : q.explain ? q.explain.means : "אין לי הסבר אמין עליה. עדיף להשאיר לבוס.", true), cap=c.querySelector(".nbcap"); if(cap) cap.id="cwClock";
+      if(q.question){ para(c,"על שאלה פתוחה עונים בחלון של StarNet.","cwdim"); } else if(out) para(c, out==="way" ? "שולח את התשובה שלך…" : out==="ok" ? "התשובה שלך נשלחה." : "לא ידוע אם התשובה שלך הגיעה. בודק שוב.","cwdim"); else { para(c,"לא חייבים ללחוץ, "+(q.room===2 ? "בוס הפרויקטים" : "בוס החנות")+" אמור לענות.","cwdim"); if(ui.src===q.promptId) para(c, q.text||"StarNet לא מסר מה בדיוק הבקשה.","cwsrc").dir="auto";
+        acts(c,[ btn("לאשר פעם אחת","go",function(b){ answer(q, true); }), btn("לסרב","",function(b){ answer(q, false); }), btn(ui.src===q.promptId ? "להסתיר" : "המקור","",function(){ ui.src=ui.src===q.promptId ? "" : q.promptId; redraw(); }) ]); }
+      if(n>1) para(c,"ועוד "+(n===2 ? "אחת" : nbF(n-1,true))+" אחריה.","cwdim"); return c;
+    }
+    function workCard(a, many){ var q=a.q||{}, w=a.st==="wait", c=card((many ? a.n+", " : "")+(w ? "מחכה לאישור" : mins(q.minutes||0,"התחיל עכשיו","עובד ")), q.doing||"עובד על העבודה שקיבל", q.silent ? "לא שמענו ממנו "+mins(q.silent,"רגע","")+"." : "", w || q.silent); return acts(c,[ btn("לעצור","",function(b){ halt(a.id, b); }, "לעצור את "+a.n) ]); }
+    // "today" is told by the hour alone, else the day stands before it
+    function when(at){ var t=day(at,true), h=hm(new Date(at)); return /^היום/.test(t) ? "ב-"+h : /^אתמול/.test(t) ? t : (/^יום/.test(t) ? "ב" : "ב-")+t+", "+h; }
+    function iso(v){ return (/[א-ת]/.test(v) ? "\u2067" : "\u2066")+v+"\u2069"; }
+    function broughtSay(B){ if(!B) return "עוד לא רשומה כאן עבודה."; var t=day(B.at); return (B.state==="result" ? "הביא " : "עבודה אחרונה, ")+(/^יום/.test(t) ? "ב" : /^\d/.test(t) ? "ב-" : "")+t+": "+(B.files && B.files.length ? shopsKinds(B.files) : B.why||"לא ידוע")+"."; }
+    function selCard(a){
+      var d=shops.d||{}, q=a.q, c, L=[], give=mayGive(), w=a.boss ? wait(a.id) : [], z=a.boss ? MEM.filter(function(m){ return m.by===a.id && m.name===a.full; }).sort(function(x, y){ return y.at-x.at; })[0] : null, pl=a.boss && boxOf(a.id) && boxOf(a.id).planned||[], shut=btn("לסגור","",function(){ ui.sel=""; redraw(); });
+      if(!known()) return acts(card("", (shops.fail || !stationOn() ? "מה קורה עכשיו עם " : "בודק מה קורה עכשיו עם ")+(a.full||a.n)+(shops.fail || !stationOn() ? " לא ידוע." : "."), ""),[shut]);
+      if(a.boss){ var room=(d.rooms||[])[a.id==="proj" ? 1 : 0], at=(room && room.agents||[]).some(function(x){ return x.status!=="idle"; }); c=card(w.length ? (w.length===1 ? "עבודה אחת מחכה לו" : nbF(w.length)+" עבודות מחכות לו") : at ? "הצוות שלו עובד" : "", "מקבל עבודות ומפעיל את הצוות", ""); if(w.length) para(c, slowSay(a.id, w)); if(z) para(c, "התשובה האחרונה שלו, "+day(z.at,true)+(wordsOf(z) ? ": "+cutAt(wordsOf(z),240) : ", על: "+z.say),"cwdim"); if(pl.length) para(c, (pl.length===1 ? "עבודה אחת מתוכננת" : nbF(pl.length)+" עבודות מתוכננות")+", הקרובה ב"+planSay(pl[0].at)+".","cwdim"); }
+      else if(!q){ c=card("", "אין מידע על "+a.n+" כרגע", d.starnet===false ? "StarNet סגור במחשב." : ""); }
+      else { c=card((q.manager ? "מנהל החדר, " : "")+(a.st==="work" ? mins(q.minutes||0,"התחיל עכשיו","עובד ") : a.st==="wait" ? "מחכה לאישור" : "פנוי"), a.st!=="idle" && q.doing || q.role || "", "", a.st==="wait"); if(a.st!=="idle" && q.silent) para(c,"לא שמענו ממנו "+mins(q.silent,"רגע","")+"."); if(a.st==="idle" || q.brought) para(c, broughtSay(q.brought),"cwdim"); }
+      if(a.st!=="idle" && !a.boss) L.push(btn("לעצור","",function(b){ halt(a.id, b); }, "לעצור את "+a.n)); else if(give) L.push(btn(a.boss ? "לתת עבודה" : "לתת ל-"+a.n+" עבודה","go",function(){ openForm(a.id); })); else if(q || a.boss && d.starnet) para(c, shopsBusy() || ui.job ? "הצוות תפוס כרגע. אפשר לתת עבודה כשיתפנה." : "הצוות תפוס עכשיו בעבודה אחרת.","cwdim");
+      L.push(shut); return acts(c,L);
+    }
+    function cutAt(t, n){ t=String(t||""); if(t.length<=n) return t; t=t.slice(0,n); return t.slice(0,Math.max(n*.6,t.lastIndexOf(" "))).replace(/[\s,.:]+$/,"")+"…"; }
+    function planSay(at){ var d=new Date(at); return "יום "+["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][d.getDay()]+", "+d.getDate()+"."+(d.getMonth()+1)+", בשעה "+hm(d); }
+    function jobSay(t){ return cutAt(String(t||"").replace(/\s+Limits, always[\s\S]*$/,"").replace(/^עידן (?:מבקש|מאשר|מחליט|רוצה|אומר)(?: ממך)?:?\s*/,"").replace(/^כותרת:\s*/,"").replace(/\s+/g," ").trim(),110); }
+    // how long a boss has it is told by the oldest job that waits there. Whose team works now is awake, so his chat is not called closed
+    function oldest(w){ return w.reduce(function(a, b){ return (Number(b.minutes)||0)>(Number(a.minutes)||0) ? b : a; }); }
+    function slowSay(k, w){
+      var m=Math.max(0,Number(oldest(w).minutes)||0), one=w.length===1, t=m<120 ? m+" דקות" : hours(m); if(m<=10) return one ? "העבודה הועברה אליו, ועוד לא חזרה תשובה." : "העבודות הועברו אליו, ועוד לא חזרה תשובה.";
+      return (one ? "העבודה " : "הראשונה ")+(team(k) ? "אצלו כבר "+t+", והצוות שלו עובד עכשיו." : awake(k) ? "אצלו כבר "+t+"." : (one ? "שנתת לו " : "")+"מחכה כבר "+t+". כנראה הצ'אט שלו סגור. פתח אותו, והוא ימשיך מאיפה שעצר.");
+    }
+    function awake(k){ return team(k) || works.some(function(x){ return x.by===k && Date.now()-x.at<6e5; }); }      // his team works, or he answered something a moment ago
+    function waitCard(k){ var w=wait(k), o=oldest(w), late=o.minutes>10, j=late ? o : w[0]; return card(T[k].full+(w.length>1 ? ", "+nbF(w.length)+" עבודות" : "")+(j.minutes>0 && !late ? ", "+mins(j.minutes,"","לפני ") : ""), jobSay(j.text)||"העבודה שנתת לו", slowSay(k,w), late && !awake(k)); }
+    function keptSay(k){ return k.q ? "לא ידוע אם זה נשלח" : "מה שכתבת מחכה כאן"; }
+    function isRow(l){ return /^\s*\|.*\|\s*$/.test(l); } function wordsOf(m){ var L=String(m.answer||"").split(/\n+/), w=L.filter(function(l){ return !isRow(l); }).join("\n"); return shopsPlain(m.rows || shopsPlain(w) ? w : m.answer); }
+    function resCard(m){
+      var z=ui.row && m.rows ? m.rows[ui.row] : null, hd=m.rows ? m.rows[0] : [], c, give=mayGive(), L=[], who=(T[m.by].boss ? "מ"+m.name : "הביא "+m.name)+", "+day(m.at,true);
+      if(z){ c=card("מתוך "+m.say, "", ""); var n0=z.indexOf(rowName(z)), n1=0; z.forEach(function(v, i){ if(!v || i===n0) return; var p=para(c, (hd[i] ? hd[i]+": " : "")+iso(v), n1++ ? "cwdim" : "cwbig"); p.dir="rtl"; }); if(m.wide) para(c,"בתשובה המלאה יש עוד פרטים.","cwdim"); if(give) L.push(btn("להמשיך מכאן","go",function(){ openForm(side(m.by),{ of:m.say, row:z.join(" | "), name:rowName(z) }); })); L.push(btn("לכל הטבלה","",function(){ pickRow(ui.row); })); return acts(c,L); }
+      var a=wordsOf(m), long=a.length>150 || !!m.more || m.wide || !!m.eng; c=card(who+(m.made ? ", "+m.made : ""), "", ""); if(ui.whole && long){ String(m.full||m.answer).split(/\n+/).forEach(function(l){ var s=/^\s*\|[\s:|-]+\|\s*$/.test(l) ? "" : shopsPlain(l.replace(/^\s*\||\|\s*$/g,"").replace(/\s*\|\s*/g,", ")); if(s) para(c,s); }); if(m.cut) para(c,"התשובה ארוכה, וזה רק החלק הראשון שלה.","cwdim"); } else { if(a || !m.rows) para(c, a ? cutAt(a,150) : m.eng ? "הסוכן כתב את התשובה באנגלית." : "אין כאן תשובה בכתב."); if(m.eng==="part") para(c,"חלק מהתשובה באנגלית.","cwdim"); } if(m.rows) para(c, "נוגעים בשורה כדי להמשיך ממנה."+(m.more ? " יש עוד "+(m.more===1 ? "שורה אחת" : m.more===2 ? "שתי שורות" : m.more+" שורות")+(m.wide ? " ועוד פרטים" : "")+" בתשובה." : m.wide ? " בתשובה המלאה יש עוד פרטים." : ""),"cwdim");
+      if(long) L.push(btn(ui.whole ? "להסתיר" : "לראות את התשובה","go",function(){ ui.whole=!ui.whole; redraw(); })); if(give) L.push(btn("להמשיך מכאן",long ? "" : "go",function(){ openForm(side(m.by),{ of:m.say }); })); L.push(btn("להחזיר למים","",closeWork)); return acts(c,L);
+    }
+    function formCard(f){
+      var c=card("","",""), ta=deskEl("textarea"), boss=T[f.who] && T[f.who].boss && !f.about; ta.dir="auto"; ta.maxLength=5000; ta.placeholder="מה לעשות, ומה נחשב גמור"; ta.setAttribute("aria-label","העבודה"); ta.dataset.typed="1"; ta.value=f.t||""; ta.oninput=function(){ f.t=ta.value; keep(f); }; c.appendChild(ta);
+      if(f.about) para(c, "המשך של: "+f.about.of+(f.about.name ? ", "+f.about.name : "")+". הולך ל"+T[side(f.who)].full+".","cwdim");
+      if(boss){ var p=deskEl("div","cwpick"); ["shop","proj"].forEach(function(k){ var b=fxBtn(T[k].n,f.who===k ? "on" : "",function(){ f.who=k; redraw(); },"לתת ל"+T[k].full); b.setAttribute("aria-pressed",f.who===k); p.appendChild(b); }); c.appendChild(p); }
+      return acts(c,[ btn("לשלוח","go",function(){ if(String(f.t||"").trim().length<3){ ta.focus(); fxToast("כתוב קודם מה לשלוח."); return; } send(); }), btn("לבטל","",function(){ forget(f); ui.form=null; ui.msg=""; redraw(); top0(); }) ]);
+    }
+    function closedSay(d){ return { soon:"הוא אמור להיפתח לבד תוך כמה דקות.", his:"סגרת אותו בעצמך, אז הוא נשאר סגור. כשתפתח אותו הצוות יחזור לכאן.", "gave up":"ניסיתי לפתוח אותו שלוש פעמים והוא לא נשאר פתוח. צריך לפתוח אותו במחשב." }[d.starnet_back||""]||"פתח אותו כדי לראות את הסוכנים."; }
+    function row(cls, color, name, small, val, act, label){ var b=fxBtn("","cwmem"+(cls ? " "+cls : ""),function(ev){ if(mine(ev)) act(); },label), i=deskEl("i"), p=deskEl("p"); i.style.setProperty("--c","rgb("+color.join(",")+")"); p.appendChild(deskEl("b","",name)); if(small){ p.appendChild(deskEl("small","",small)); } b.appendChild(i); b.appendChild(p); b.appendChild(deskEl("span","",val)); return b; }
+    function fold(name, val, open, flip){ var G=nbGlass("nbrows"), b=nbRow(name, open ? "לסגור" : val, function(){ flip(); redraw(); }); b.setAttribute("aria-expanded",String(open)); G.appendChild(b); return G; }
+    var KEY="", keyAt=0;
+    // a drawing that breaks gives its place to the window of before, at once and until the next opening of the page
+    function draw(body){ try{ return paint(body); }catch(e){ body.textContent=""; fxId("fxShop").hidden=false; fxId("fxTitle").textContent=FXN.bot; nbSay(""); fault(e); return false; } }
+    function paint(body){
+      if(!may()) return false; if(!make()){ if(!bad){ bad=true; dbg("crew","no lights here"); } return false; } show();
+      var d=shops.d, live=known(), dead=!stationOn() || shops.fail, b=live && d.starnet ? busy() : [], q=live && d.starnet && d.requests ? d.requests[0] : null, f=ui.form, R=ui.res, t="", L=[], key="", k=["shop","proj"].filter(function(x){ return live && wait(x).length; });
+      if(ui.sel && !T[ui.sel]) ui.sel=""; fxId("fxShop").hidden=true;
+      if(f){ var ag=T[f.who]; key="form"+(ag.boss ? "" : f.who)+(f.about ? "+" : ""); t=f.about ? (f.about.name ? "מה לעשות עם "+f.about.name+"?" : "איך להמשיך מכאן?") : ag.boss ? "מה צריך לעשות?" : "מה "+ag.n+" צריך לעשות?"; L.push(formCard(f)); }
+      else if(ui.line){ key="line"+ui.line; t=ui.line; }
+      else {
+        if(q){ key="ask"+q.promptId; t=q.agent+(q.question ? " שואל." : " מחכה לאישור."); L.push(reqCard(q, d.requests.length)); }
+        if(ui.sel){ key+="sel"+ui.sel+T[ui.sel].st; t=t||(T[ui.sel].full||T[ui.sel].n); L.push(selCard(T[ui.sel])); }
+        else if(R){ key+="res"+R.k+ui.row; t=t||(ui.row && R.rows ? rowName(R.rows[ui.row])||R.say : ui.fresh===R.k ? (T[R.by].boss ? "יש תשובה. " : "יש תוצאה. ")+R.say : R.say); L.push(resCard(R)); }
+        else if(!q && !live){ key="none"; t=!stationOn() ? "המסך עוד לא מחובר למחשב בבית." : shops.fail ? "המחשב בבית לא עונה." : !d ? "טוען…" : resting() ? "נבדק לאחרונה "+when(heard)+"." : "בודק מה קורה עכשיו…"; key+=t; if((dead || resting()) && MEM.length) L.push(card("","מה שעל המים נשאר כאן","אפשר לפתוח כל תשובה שחזרה. מה קורה עכשיו עם הצוות לא ידוע.")); }
+        else if(!q && b.length){ key="work"+b.map(function(a){ return a.id+a.st; }).join(); t=b.length===1 ? b[0].n+" עובד עכשיו." : b.length===2 ? b[0].n+" ו-"+b[1].n+" עובדים." : nbN(b.length)+" סוכנים עובדים."; b.slice(0,3).forEach(function(a){ L.push(workCard(a, b.length>1)); }); }
+        else if(!q && !d.starnet){ key="shut"+(d.starnet_back||""); t="StarNet סגור במחשב."; L.push(card("", closedSay(d), "בינתיים אין מידע על הסוכנים."+(MEM.length ? " את מה שכבר חזר אפשר לפתוח מהמים." : ""))); }
+        else if(!q && k.length){ key="wait"+k.join(); t=k.some(function(x){ return oldest(wait(x)).minutes>10; }) ? T[k.filter(function(x){ return oldest(wait(x)).minutes>10; })[0]].full+" עוד לא ענה." : "העבודה אצל "+T[k[0]].full+"."; }
+        else if(!q){ var free=mayGive(), kp=free ? open1()[0] : null; key="calm"+free; t=MEM.length ? "זה מה שחזר מהצוות." : free ? "הצוות פנוי." : "הצוות תפוס."; if(kp) L.push(acts(card(kp.about ? "המשך של "+kp.about.of : "",keptSay(kp),cutAt(kp.t.replace(/\s+/g," ").trim(),140)),[ btn("להמשיך לכתוב","go",function(){ resume(kp); }), btn("לוותר עליו","",function(){ forget(kp); ui.msg=""; redraw(); }) ])); else if(free) L.push(acts(card("","לתת עבודה לצוות",MEM.length ? "כל תמונה על המים היא תשובה שחזרה. נוגעים בה כדי לפתוח." : "כשתחזור תשובה, היא תופיע כאן על המים."),[ btn("לתת עבודה","go",function(){ openForm("shop"); }) ])); else L.push(card("","הצוות תפוס עכשיו בעבודה אחרת.","כשיתפנה אפשר יהיה לתת לו עבודה מכאן.")); }
+        if(!q && !ui.sel && !R && live) k.forEach(function(x){ L.push(waitCard(x)); });
+      }
+      if(key!==KEY){ KEY=key; keyAt=Date.now(); } var e0=Date.now()-keyAt; fxId("fxTitle").textContent=t; nbSay(ui.msg, ui.warm); L.forEach(function(c, i){ if(e0<800){ c.classList.add("cwup"); c.style.animationDelay=(i*70-e0)+"ms"; } body.appendChild(c); });
+      if(!f && !ui.line){
+        var k0=open1()[0]; if(k0 && !kp && !R && !ui.sel){ var g0=nbGlass("nbrows"); g0.appendChild(nbRow(keptSay(k0), cutAt(k0.t.replace(/\s+/g," ").trim(),18), function(){ resume(k0); })); body.appendChild(g0); }      // when no job can be given now his words are still named
+        if(!R && !ui.sel && MEM.length){ var g1=fold("מה שחזר לאחרונה", MEM.length===1 ? "אחת" : nbF(MEM.length,true), ui.did, function(){ ui.did=!ui.did; }); if(ui.did) MEM.forEach(function(m){ g1.appendChild(row("",T[m.by].c,m.say,m.name,day(m.at),function(){ openWork(m); })); }); body.appendChild(g1); }
+        var g2=fold("כל הצוות", nbN(Object.keys(T).filter(function(i){ return !T[i].gone; }).length), ui.team, function(){ ui.team=!ui.team; }); if(ui.team) each(function(a, i){ if(a.gone) return; g2.appendChild(row(a.st==="wait" ? "w" : a.st==="work" ? "on" : "",a.c,a.full||a.n,a.boss ? "" : a.q && a.q.role||"",a.boss ? (live && wait(i).length ? (wait(i).length===1 ? "עבודה אחת מחכה" : nbF(wait(i).length,true)+" מחכות") : "") : !a.q || !live ? "לא ידוע" : a.st==="work" ? "עובד" : a.st==="wait" ? "מחכה" : "פנוי",function(){ pick(i); })); }); body.appendChild(g2);
+        if(heard && d) body.appendChild(deskEl("p","nbnote mid",(live ? "נבדק ב-"+hm(new Date(heard)) : "נבדק לאחרונה "+when(heard))+"."));
+      }
+      stand(); return true;
+    }
+    function resting(){ return document.body.classList.contains("deskhide"); }      // ten minutes without a touch on the computer: the page no longer asks the home by itself
+
+    // ---- where things stand ----
+    // the phone: the horizon is the one of every screen of the board, and the water under it is the stage. The words begin below it and slide under its edge
+    function low(a, h){ var z=ui.form && h<560 ? 8 : h<500 ? h*.28 : lim(h*(h<650 ? .375 : .39),196,346); a0=a; Z0=z; low0=a+z; return Math.round(low0); }
+    // the computer: the water beside the panel, down to the writing line
+    function pc(w, h, cw){ var hy=h*.45; return { x:(w-40-cw)/2, hy:hy, s:Math.min(hy*.86,(w-40-cw)*.8) }; }
+    function geo(){
+      var w=window.innerWidth, h=window.innerHeight; if(!desk) return { w:w, H:Math.min(h,Math.round(low0)+44), hy:a0, s:a0*.84, cx:w/2, half:Math.min(w/2-14,230), Z:Z0, u:lim(Z0/300,.62,1.12), hw:Math.min(w/2-20,205,Z0*.555), low:low0 };
+      var W=w-40-Math.min(.4*w,640), hy=nl.hy, lo=h-80; [].forEach.call(document.querySelectorAll("main .bar,#muteSign,main .center>:is(.meetbar,.attach,.holo,.ownline)"),function(e){ var b=e.getBoundingClientRect(); if(b.height>2) lo=Math.min(lo,b.top); }); lo=Math.max(hy+200,lo-44); return { w:W, H:h, hy:hy, s:hy*.86, cx:W/2, half:Math.min(W/2-30,430), Z:lo-hy, u:lim((lo-hy)/330,.8,1.45), hw:Math.min(W/2-40,(lo-hy)*.565,300), low:lo };
+    }
+    function front(){ var b=busy(); return tell ? [] : ui.sel && T[ui.sel] ? [T[ui.sel]] : ui.res || ui.form ? [] : b.slice(0,4); }
+    function place(dt){
+      var f=front(), n=f.length, ez=function(v, to, k){ return v+(to-v)*(dt ? 1-Math.exp(-dt*k) : 1); }, d=shops.d, sure=known(), dark=!sure || !d.starnet, jump=!dt; calm=ez(calm, n || mat.on || tell ? 1 : 0, 1.5); if(splash && now-splash.t>3) splash=null;
+      each(function(a, i){
+        var k=f.indexOf(a), near=k>=0, s1=sure ? a.st : "idle", live=s1!=="idle" || sure && !!a.sp; a.f=ez(a.f,near ? 1 : 0,1.9); a.on=ez(a.on,live ? 1 : near ? .7 : 0,2.4); a.w=ez(a.w,s1==="wait" ? 1 : 0,3); a.dim=ez(a.dim,a.gone ? 1 : dark && !a.boss && !near ? .55 : 0,1.4);
+        // whoever has nothing to do drifts back towards the horizon and leaves the water to the one who works
+        var y0=mix(a.y>.3 ? .265+(a.y-.5)*.5 : .062+(a.y-.155)*.5, .075+(a.y>.3 ? .125 : (a.y-.155)*.4), calm), x0=a.x*mix(1,.96,calm), tx=G.cx+(near ? -(k-(n-1)/2)*(n>2 ? .56 : .95) : x0)*G.half, ty=G.hy+G.Z*(near ? .815 : y0), tr=(near ? (n>1 ? 28 : 35) : (a.boss ? 22 : mix(13,18,cl((a.y-.15)/.35)))*mix(1,.62,calm))*G.u;
+        if(a.px===undefined || jump){ a.px=tx; a.py=ty; a.r=tr; } a.px=ez(a.px,tx,1.9); a.py=ez(a.py,ty,1.9); a.r=ez(a.r,tr,1.9); var bob=still ? 0 : Math.sin(now*1.05+a.seed*2)*a.r*.07; bob+=wave(a.px,a.py,7*G.u);
+        a.jy=joy>0 ? Math.max(0,1-Math.abs((now-joy-.5)*230-Math.hypot(a.px-G.cx,(a.py-G.hy)*1.5))/70) : 0; a.x1=a.px; a.y1=a.py+bob-a.jy*8*G.u;
+        a.b.style.transform="translate("+(a.x1-29).toFixed(1)+"px,"+(a.y1-a.r-6).toFixed(1)+"px)"; var H=Math.round(a.r*2+26); if(a.H!==H){ a.H=H; a.b.style.height=H+"px"; a.b.firstChild.style.top=Math.round(a.r*2+(near ? 15 : 10))+"px"; } a.b.firstChild.style.opacity=(near ? 1 : 1-cl(calm*1.15)).toFixed(2); a.b.classList.toggle("big",near); a.b.classList.toggle("sel",ui.sel===i); a.b.hidden=!!a.gone;
+      });
+      // finished work: near and readable when it is quiet, a glint on the horizon when somebody works
+      var qt=!tell && !ui.job && !ui.sel && !ui.form && !ui.line && (!busy().length || !!ui.res) && !ui.res || typeof mat.at==="object" && mat.on && !ui.res, zz=desk ? 1.35 : G.Z/312;
+      MEM.forEach(function(m, i){
+        var s=SLOT[i]||[(rnd(i*3+1)-.5)*1.6,.40,30], v=qt && i<SLOT.length, gone=ui.res===m || mat.at===m && mat.on, tx=G.cx+s[0]*G.half, ty=G.hy+G.Z*(v ? s[1] : .03), tw=v ? s[2]*zz : 9; if(m.px===undefined || jump){ m.px=tx; m.py=v && !jump ? G.hy+G.Z*.03 : ty; m.pw=v && !jump ? 9 : tw; }
+        m.px=ez(m.px,tx,1.8); m.py=ez(m.py,ty,1.8); m.pw=ez(m.pw,tw,1.8); m.a=ez(m.a,gone ? 0 : v ? 1 : .55,gone ? 9 : 2.2); var bob=(still ? 0 : Math.sin(now*.8+m.q)*m.pw*.022)+wave(m.px,m.py,6); m.y1=m.py+bob;
+        var w=Math.max(48,m.pw), h=Math.max(44,m.pw*.41+(i<2 ? 20 : 6)), o=v && !gone, l=i<2 ? day(m.at) : "", e=m.b.firstChild; m.b.hidden=!o; if(!o) return; m.b.style.width=w+"px"; m.b.style.height=h+"px"; m.b.style.transform="translate("+(m.px-w/2).toFixed(1)+"px,"+(m.y1-m.pw*.205-(m.pw*.41<44 && i>1 ? (44-m.pw*.41)/2 : 0)).toFixed(1)+"px)"; if(e.textContent!==l) e.textContent=l; e.style.opacity=(m.a*m.a).toFixed(2);
+      });
+      var R=ui.res, up=R && R.rows && !ui.job && !ui.sel && mat.at==="water" && mat.key===R.k && mat.k>.9 && mat.vis>.8;      // the rows of a sheet that stands on the water can be touched
+      RB.forEach(function(b, i){ var z=up && R.rows[i+1], w=mat.s*2, h=w/PW, l; b.hidden=!z; if(!z) return; b.style.width=w+"px"; b.style.height=ROW*h+"px"; b.style.transform="translate("+(mat.x-w/2).toFixed(1)+"px,"+(mat.y+(3+(i+1)*ROW-mat.H/2)*h).toFixed(1)+"px)"; l=z.filter(Boolean).join(", "); if(b.dataset.l!==l){ b.dataset.l=l; b.setAttribute("aria-label",l); } b.setAttribute("aria-pressed",ui.row===i+1); });
+    }
+    var calm=0; function wave(x, y, amp){ if(!splash || still) return 0; var D=Math.hypot(x-splash.x,(y-splash.y)*2.6), q=(now-splash.t)*190-D; return q>0 && q<260 ? Math.sin(q*.05)*(1-q/260)*amp : 0; }
+    function pos(k){ return typeof k==="object" ? { x:k.px, y:k.y1 } : k==="atlas" ? { x:G.cx, y:G.hy-.12*G.s } : { x:T[k].x1, y:T[k].y1 }; }
+    // what stands on the water when nothing is on its way: the craft of whoever was touched or works, or the work he opened
+    function stand(){
+      if(ui.job || ui.line) return; var b=busy(), who=ui.sel ? T[ui.sel] && !T[ui.sel].boss && known() && shops.d.starnet ? ui.sel : "" : !ui.res && !ui.form && b.length ? b[0].id : "", R=who || ui.sel || ui.form ? null : ui.res;
+      if(who){ if(mat.key!==who || !mat.on){ mat.own=who; mat.go("stage", !mat.on); mat.to(T[who].sh||"seed",1.8); mat.key=who; } } else if(R){ if(mat.key!==R.k || !mat.on){ mat.own=""; mat.go("water", !mat.on); mat.to(R.shape,1.8,R); mat.key=R.k; } } else if(mat.on && typeof mat.at==="string"){ mat.off(); mat.key=""; }
+    }
+
+    // ---- the matter of the work: six thousand points of light. They are his words, then the work itself ----
+    function font(x, z, f){ x.font="400 "+z+"px \""+(f||"Secular One")+"\",Arial,sans-serif"; } function rr(x, a, b, w, h, q){ x.beginPath(); if(x.roundRect) x.roundRect(a,b,w,h,q); else x.rect(a,b,w,h); x.fill(); }
+    function fit(x, t, w, z, f){ t=String(t||""); font(x,z,f); while(z>19 && x.measureText(t).width>w){ z-=2; font(x,z,f); } while(t.length>3 && x.measureText(t).width>w) t=t.replace(/…$/,"").slice(0,-1).replace(/\s+$/,"")+"…"; return t; }
+    // a sheet that stands on the water has higher rows than its small picture, so that a finger finds the right one
+    var ROW=92, DRAW={
+      sheet:function(x, A, D, o, rh){ rh=rh||70;
+        var L=o.rows||[], n=(L[0]||[]).length, two=n<3, X0=two ? [PW-34,190] : [PW-34,292,120], W0=two ? [360,270] : [262,166,166]; for(var j=0, y0=rh>80 ? 8 : 8+Math.max(0,4-L.length)*rh/2;j<4;j++){ var y=y0+j*rh, z=L[j]; if(!z) break; x.fillStyle=rgba(A,j ? .22 : .42); rr(x,8,y,PW-16,rh-10,14); x.textBaseline="middle"; z.forEach(function(c, i){ if(i>=n) return; x.fillStyle=rgba([255,255,255],1); x.textAlign=i ? "center" : "right"; x.direction=/[א-ת]/.test(c) ? "rtl" : "ltr"; var t=fit(x,c,W0[i],(j ? 31 : 27)+(rh>80 ? 3 : 0),j ? "Varela Round" : ""); x.fillText(t,X0[i],y+rh/2-3); }); } },
+      text:function(x, A, D, o){
+        x.direction="rtl"; x.textAlign="center"; x.textBaseline="middle"; var s=String(o.say||"").replace(/\s+/g," ").trim().slice(0,96), w=s.split(" "), z=s.length>44 ? 46 : 62, L=[""]; font(x,z); w.forEach(function(v){ var q=(L[L.length-1]+" "+v).trim(); if(x.measureText(q).width>PW-50 && L[L.length-1]) L.push(v); else L[L.length-1]=q; }); var n=Math.min(4,L.length); if(L.length>4) L[3]+="…"; L.slice(0,n).forEach(function(v, i){ x.fillStyle=rgba(i%2 ? D : [214,240,255],1); x.fillText(v,PW/2,PH/2+(i-(n-1)/2)*z*1.2); }); }
+    };
+    // shapes that stand in depth. Every point: x, y, z, colour, and when it comes
+    function ball(i, R, k){ var y=1-2*(i+.5)/N, q=Math.sqrt(1-y*y), a=i*2.39996; return [Math.cos(a)*q*R,y*R*(k||1),Math.sin(a)*q*R]; }
+    var GLYPH={};
+    function glyph(ch){ if(GLYPH[ch]) return GLYPH[ch]; var c=deskEl("canvas"), S=[]; c.width=c.height=64; var x=c.getContext("2d",{ willReadFrequently:true }); x.fillStyle="#fff"; x.textAlign="center"; x.textBaseline="middle"; font(x,54); x.fillText(ch,32,35); var d=x.getImageData(0,0,64,64).data; for(var v=0;v<64;v+=2) for(var u=0;u<64;u+=2) if(d[(v*64+u)*4+3]>130) S.push([(u-32)/64,(v-32)/64]); return GLYPH[ch]=S.length ? S : [[0,0]]; }
+    function sign(list, at){ return function(i, q){ var j=i%list.length, S=glyph(list[j]), v=S[Math.floor(q(1)*S.length)%S.length], a=at(j); return [a[0]+v[0]*a[3],a[1]+v[1]*a[3],a[2]+(q(4)-.5)*.03,j%2 ? .85 : .1,j/list.length]; }; }
+    var SOLID={
+      seed:function(i, q){ var R=.35+.75*Math.pow(q(1),.5), p=ball(i,R); return [p[0],p[1],p[2],q(2),q(3)]; },
+      swarm:function(i, q){ var arm=i%3, v=Math.pow(q(1),.62), a=arm*2.094+v*4.4+(q(2)-.5)*(1.15-.5*v), R=.10+v*.92; return [Math.cos(a)*R,(q(4)-.5)*.13*(1.3-v)+(q(5)>.965 ? -.22*q(6) : 0),Math.sin(a)*R,v>.5 ? 1-q(3)*.5 : q(3)*.4,v]; },
+      scales:function(i, q){ var s=i%2 ? 1 : -1, y=1-2*(i+.5)/N, k=Math.sqrt(1-y*y), a=i*2.39996, R=.31*(q(1)>.75 ? q(2) : 1); return [s*.5+Math.cos(a)*k*R,y*R,Math.sin(a)*k*R*.4,s>0 ? .05 : .95,q(3)]; },
+      rings:function(i, q){ var n=1+Math.floor(q(1)*5), R=n/5*.98+(q(2)-.5)*.03, a=q(3)*6.2832; return [Math.cos(a)*R,(q(4)-.5)*.02,Math.sin(a)*R,n%2,n/5]; },
+      tower:function(i, q){ var j=i%5, R=.66-.105*j, rim=q(1)>.42, a=q(2)*6.2832, r=rim ? R : R*Math.sqrt(q(3)); return [Math.cos(a)*r,.30-.155*j+(rim ? (q(4)-.5)*.07 : 0),Math.sin(a)*r,j%2 ? .15+.2*q(5) : .8,j/5]; },
+      check:function(i, q){ if(q(1)>.45){ var a=q(2)*6.2832, R=.86+(q(3)-.5)*.05; return [Math.cos(a)*R,(q(4)-.5)*.03,Math.sin(a)*R,.95,.4+.6*q(5)]; } var p=ball(i,.36); return [p[0],p[1],p[2],.1+.3*q(6),q(5)*.4]; },
+      letters:sign("אבגדהלמנשת".split(""),function(j){ var a=j*2.4+.4; return [Math.cos(a)*(.30+.066*j),Math.sin(j*1.9)*.19,Math.sin(a)*.62,.20+.05*(j%3)]; }),
+      digits:sign("0123456789".split(""),function(j){ var a=(j/10-.25)*6.2832; return [Math.cos(a)*.84,-.03,-Math.sin(a)*.74,.20]; })
+    };
+    var TURN={ swarm:.55, rings:.16, seed:1.1, tower:.22, check:.34 };
+    function tint(m){ var a=T[m.by]||T.shop; return [a.c,a.d]; }
+    function thumb(m){
+      if(m.cv && m.cs===m.say) return m.cv; m.cs=m.say; var c=deskEl("canvas"), t=tint(m), x, o, y; c.width=PW; c.height=PH; x=c.getContext("2d"); x.shadowColor=rgba(t[0],.95); x.shadowBlur=26; DRAW[m.shape](x,t[0],t[1],m); x.globalAlpha=.6; DRAW[m.shape](x,t[0],t[1],m);
+      o=deskEl("canvas"); o.width=360; o.height=145; y=o.getContext("2d"); y.imageSmoothingQuality="high"; y.drawImage(c,0,0,360,145); return m.cv=o;
+    }
+    function memories(){
+      for(var i=MEM.length-1;i>=0;i--){ var m=MEM[i], w=m.pw, h=w*.403, a=m.a, t=tint(m); if(a<.02) continue; if(w<22){ pt(t[0],m.px,m.y1,2.1*G.u,a); pt(t[1],m.px,m.y1+5,1.5*G.u,a*.35); continue; }
+        var c=thumb(m), x=m.px-w/2, y=m.y1-h/2, bt=y+h+2, g0=X.createRadialGradient(m.px,m.y1,0,m.px,m.y1,w*.72); g0.addColorStop(0,rgba(t[0],night ? .26 : .20)); g0.addColorStop(1,rgba(t[0],0)); X.globalAlpha=a; X.fillStyle=g0; X.save(); X.translate(0,m.y1); X.scale(1,.62); X.translate(0,-m.y1); X.fillRect(m.px-w,m.y1-w,w*2,w*2); X.restore(); X.imageSmoothingQuality="high"; X.drawImage(c,x,y,w,h);
+        for(var j=0;j<9;j++){ var q=j/9, sw=still ? 0 : Math.sin(j*1.3-now*2+m.q)*(1+q*3)*w/110; X.globalAlpha=a*(i<2 ? .15 : .36)*(1-q)*(1-q*.4); X.drawImage(c,0,145*(1-q-1/9),360,145/9,x+sw,bt+q*h*.62,w,h*.62/9+.6); } }
+      X.globalAlpha=1;
+    }
+    var mat=(function(){
+      var m={ on:false, shape:"", at:"water", key:"", own:"", src:null, x:0, y:0, s:0, k:1, t0:0, dur:1, vis:0, A:[120,205,255], D:[214,240,255], turn:0, t2:0, age:0, pa:0, pk:0, w:0, H:PH }, P0=new Float32Array(N*4), P1=new Float32Array(N*4), DL=new Float32Array(N*2), cg=null, dirty=true, lx=0, ly=0, i; for(i=0;i<N;i++) DL[i*2+1]=rnd(i*2.7+3);
+      function paint(n, glow){ var c=deskEl("canvas"), x; c.width=PW; c.height=m.H; x=c.getContext("2d",{ willReadFrequently:!glow }); if(glow){ x.shadowColor=rgba(m.tA,.9); x.shadowBlur=9; } DRAW[n](x,m.tA,m.tD,m.src||{},ROW); return c; }
+      m.go=function(at, jump){ m.at=at; if(jump) m.age=0; }; m.off=function(){ m.on=false; }; m.clear=function(){ m.on=false; m.vis=0; m.key=m.own=m.shape=""; m.at="water"; m.src=null; cg=null; };
+      // a finished work comes back from its own place on the water
+      m.rise=function(o){ m.on=false; m.vis=0; m.own=""; m.to(o.shape,.01,o); m.key=o.k; m.at="water"; m.x=lx=o.px; m.y=ly=o.y1; m.s=o.pw/2; m.vis=.6; m.age=9; m.A=m.tA.slice(); m.D=m.tD.slice(); };
+      m.to=function(n, dur, o){
+        var was=m.on || m.vis>.05, i, j, e, d, a, R; for(i=0;i<N;i++){ d=DL[i*2]; e=was ? sm((m.k-d*.62)/.38) : 1; for(j=0;j<4;j++) P0[i*4+j]=was ? mix(P0[i*4+j],P1[i*4+j],e) : 0; }
+        m.prev=was ? m.shape : ""; m.shape=n; m.H=n==="sheet" ? 10+ROW*Math.min(4,(o.rows||[]).length) : PH; m.src=o||null; m.on=true; m.t0=now; m.dur=still ? .01 : dur||1.6; m.k=0; a=m.own && T[m.own]; R=a ? [a.c,a.d] : o && o.by ? tint(o) : [[96,190,255],[190,232,255]]; m.tA=R[0]; m.tD=R[1]; cg=null;
+        if(DRAW[n]){
+          var px=paint(n,false).getContext("2d").getImageData(0,0,PW,m.H).data, S=[], x, y, al, c, q, v; cg=paint(n,true); for(y=0;y<m.H;y+=2) for(x=0;x<PW;x+=2){ al=px[(y*PW+x)*4+3]; if(al>150 || al>20 && rnd(x*3.1+y*7.7)<.05) S.push(x,y); } c=S.length/2||1;
+          for(i=0;i<N;i++){ q=Math.floor(rnd(i*1.37+n.length)*c)*2; x=(S[q]||0)+rnd(i*3)*2; y=(S[q+1]||0)+rnd(i*5)*2; v=((y|0)*PW+(x|0))*4; P1[i*4]=(x/PW-.5)*2; P1[i*4+1]=(y-m.H/2)/PW*2; P1[i*4+2]=0; P1[i*4+3]=cl((px[v]+px[v+1]+px[v+2]-(m.tA[0]+m.tA[1]+m.tA[2]))/160); DL[i*2]=n==="sheet" ? y/m.H : 1-x/PW; }
+        } else for(i=0;i<N;i++){ v=SOLID[n](i,function(j){ return rnd(i*1.31+j*77.7); }); for(j=0;j<4;j++) P1[i*4+j]=v[j]; DL[i*2]=v[4]; }
+        if(!was){ m.vis=0; for(i=0;i<N;i++){ a=rnd(i)*6.28; R=.5+rnd(i*3)*.9; P0[i*4]=Math.cos(a)*R*1.2; P0[i*4+1]=.55+rnd(i*7)*.15; P0[i*4+2]=Math.sin(a)*R; P0[i*4+3]=rnd(i*4); } } m.t1=m.t2; m.t2=still ? 0 : TURN[n]||0; m.d1=m.d2||0; m.d2=still ? 0 : { letters:.055, digits:.018 }[n]||0; dirty=true;
+      };
+      m.step=function(dt){
+        if(!m.shape) return; var st=m.at==="stage" || m.at==="water", sd=m.shape==="seed", f=st ? { x:G.cx, y:G.hy+G.Z*(m.at==="stage" ? (desk ? .475 : .485) : (desk ? .52 : .56)) } : pos(m.at), sc=typeof m.at==="object" ? m.at.pw/2 : sd ? (st ? 30 : 15)*G.u : G.hw*({ swarm:1, rings:1, tower:.8, letters:.9 }[m.shape]||.98), e=function(k){ return m.age<2 || !dt ? 1 : 1-Math.exp(-dt*k); }, i;
+        m.age++; m.x+=(f.x-m.x)*e(3.4); m.y+=(f.y-m.y)*e(3.4); m.s+=(sc-m.s)*e(2.8); lx+=(m.x-lx)*e(2.6); ly+=(m.y-ly)*e(2.6); var see=m.on && !tell; m.vis+=((see ? 1 : 0)-m.vis)*(dt ? 1-Math.exp(-dt*(see ? 2.6 : 3.2)) : 1); m.k=cl((now-m.t0)/m.dur)||0; for(i=0;i<3;i++){ m.A[i]+=(m.tA[i]-m.A[i])*e(3); m.D[i]+=(m.tD[i]-m.D[i])*e(3); }
+        m.w+=((m.own && T[m.own] && T[m.own].st==="wait" && known() ? 1 : 0)-m.w)*e(2); m.turn+=dt*(1-.93*m.w); m.pa+=((ui.row && ui.res && !ui.job ? 1 : 0)-m.pa)*(dt ? 1-Math.exp(-dt*7) : 1); if(ui.row) m.pk=ui.row;
+      };
+      // once the points have settled, what they say can also be read
+      m.crisp=function(){
+        if(!cg || m.vis<.05) return; var w=m.s*2, h=w*m.H/PW, x=m.x-w/2, y=m.y-h/2; X.globalAlpha=m.vis;
+        if(m.shape==="sheet" && m.pa<.01){ var q=cl((m.k-.38)/.62); if(q>0) X.drawImage(cg,0,0,PW,m.H*q,x,y,w,h*q); }
+        else if(m.shape==="sheet" && m.k>=1) [0,1,2,3].slice(0,Math.round((m.H-10)/ROW)).sort(function(a, b){ return (a===m.pk)-(b===m.pk); }).forEach(function(j){ var on=j===m.pk, z=1+(on ? .075 : -.09)*m.pa, cy=y+h*(3+(j+.5)*ROW)/m.H, hh=h*ROW/m.H; X.globalAlpha=m.vis*(on ? 1 : 1-.66*m.pa); X.drawImage(cg,0,3+j*ROW,PW,ROW,m.x-w*z/2,cy-hh*z/2,w*z,hh*z); });
+        else { X.globalAlpha=m.vis*sm((m.k-.72)/.28)*.95; X.drawImage(cg,x,y,w,h); } X.globalAlpha=1;
+      };
+      var PV="attribute vec4 a,b;attribute vec2 d;uniform vec2 V,C,E;uniform float S,k,t,px,rf,wl,vis,sd,sp,sa,set,w,pk,pa,ph;uniform vec2 tn,dr;uniform vec3 A,D;varying vec4 c;"
+        +"vec3 turn(vec3 p,float s){if(s<.01)return p;float q=t*s/(.35+length(p.xz)),x=cos(q),y=sin(q);return vec3(p.x*x+p.z*y,p.y,p.z*x-p.x*y);}"
+        +"vec3 loose(vec3 p,float s){return p+s*vec3(sin(t*.62+p.z*7.),.8*cos(t*.47+p.z*5.),0.);}"
+        +"void main(){float e=smoothstep(d.x*.62,d.x*.62+.38,k),m=sin(e*3.1416);vec3 p=mix(loose(turn(a.xyz,tn.x),dr.x),loose(turn(b.xyz,tn.y),dr.y),e);float r=d.y,q=r*39.;"
+        +"p+=vec3(cos(q+t*1.7),sin(q*1.7+t*1.3)*.62,sin(q))*m*(.10+.22*fract(r*7.));p+=.006*vec3(sin(t*1.4+q),cos(t*1.1+q*2.),0.);"
+        +"float yr=p.y/ph+.5,in1=step(abs(yr-pk),"+(ROW/PW-.001).toFixed(4)+"/ph),pc=(pk-.5)*ph;if(pa>0.){p.y=mix(p.y,mix(p.y,pc+(p.y-pc)*1.075,in1),pa);p.x*=1.+pa*mix(-.09,.075,in1);}"
+        +"float f=1./(1.-p.z*.22);vec2 o=vec2(p.x*f,p.y*f+p.z*.30)*S+mix(C,E,fract(r*13.)*.9);float R=(.75+1.15*fract(r*31.))*(1.+.35*p.z)*px*(sd>.5?.8:1.);"
+        +"float tw=.62+.38*sin(t*(1.5+3.*fract(r*17.))+q);vec3 col=mix(A,D,mix(a.w,b.w,e));float al=vis*tw*mix(1.,.30,set*e)*mix(1.,sa,clamp(sd*e+sp*(1.-e),0.,1.));"
+        +"al*=mix(1.,mix(.28,1.3,in1),pa);col=mix(col,vec3(1.,.47,.30),w*step(.72,fract(r*23.))*(.6+.4*sin(t*9.+q)));"
+        +"if(rf>.5){float y=max(0.,wl-o.y);o.y=wl+y*.42;o.x+=sin(y*.12+t*2.2)*(1.+y*.05);al*=.34*exp(-y/(S*.9));}"
+        +"c=vec4(col,al);gl_Position=vec4(o.x/V.x*2.-1.,1.-o.y/V.y*2.,0.,1.);gl_PointSize=max(1.6,R*3.1);}";
+      var PF="precision mediump float;varying vec4 c;uniform float nt;void main(){float r=length(gl_PointCoord-.5)*2.;float a=(exp(-r*r*5.)-.0067)*c.a;if(a<.004)discard;gl_FragColor=vec4((c.rgb*a+vec3(1.)*a*exp(-r*r*22.)*.35),a*mix(.85,.25,nt));}", pr=null, L={}, B=null;
+      m.start=function(){ pr=prog(PV,PF,["a","b","d"]); ["V","C","E","S","k","t","px","rf","wl","vis","sd","sp","sa","set","w","pk","pa","ph","tn","dr","A","D","nt"].forEach(function(k){ L[k]=g.getUniformLocation(pr,k); }); B=[g.createBuffer(),g.createBuffer(),g.createBuffer()]; dirty=true; };
+      // the first pass is the reflection, under the lights. The second is the work itself
+      m.draw=function(under){
+        if(!m.shape || m.vis<.01 || under && m.at==="stage") return; g.useProgram(pr); [P0,P1,DL].forEach(function(v, i){ g.bindBuffer(g.ARRAY_BUFFER,B[i]); if(dirty) g.bufferData(g.ARRAY_BUFFER,v,g.DYNAMIC_DRAW); g.enableVertexAttribArray(i); g.vertexAttribPointer(i,i<2 ? 4 : 2,g.FLOAT,false,0,0); }); dirty=false;
+        var d=O.width/G.w, hh=m.shape==="seed" ? m.s*1.6 : m.s*m.H/PW, f=function(k, v){ g.uniform1f(L[k],v); }; g.uniform2f(L.V,G.w,G.H); g.uniform2f(L.C,m.x,m.y); g.uniform2f(L.E,lx,ly); f("S",m.s); f("k",m.k); f("t",still ? 0 : m.turn); f("px",d*(desk ? 1.25 : 1)); f("rf",under ? 1 : 0); f("wl",m.y+hh+8); f("vis",m.vis); f("sd",m.shape==="seed" ? 1 : 0); f("sp",m.prev==="seed" ? 1 : 0); f("sa",night ? .17 : .55); f("set",cg ? 1 : 0); f("w",m.w); f("pk",(3+(m.pk+.5)*ROW)/m.H); f("ph",2*m.H/PW); f("pa",m.pa<.01 ? 0 : m.pa); f("nt",night ? 1 : 0);
+        g.uniform2f(L.tn,m.t1||0,m.t2||0); g.uniform2f(L.dr,m.d1||0,m.d2||0); g.uniform3f(L.A,m.A[0]/255,m.A[1]/255,m.A[2]/255); g.uniform3f(L.D,m.D[0]/255,m.D[1]/255,m.D[2]/255); g.drawArrays(g.POINTS,0,N);
+      };
+      m.tA=m.A.slice(); m.tD=m.D.slice(); return m;
+    })();
+
+    // ---- one light: threads of light at several depths inside a ball, and the same light again in the water, drawn on the graphics card ----
+    function prog(vs, fs, at){ var p=g.createProgram(); [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]].forEach(function(z){ var o=g.createShader(z[0]); g.shaderSource(o,z[1]); g.compileShader(o); if(!g.getShaderParameter(o,g.COMPILE_STATUS) && !g.isContextLost()) throw new Error("light "+String(g.getShaderInfoLog(o)).slice(0,80)); g.attachShader(p,o); }); at.forEach(function(n, i){ g.bindAttribLocation(p,i,n); }); g.linkProgram(p); if(!g.getProgramParameter(p,g.LINK_STATUS) && !g.isContextLost()) throw new Error("light link"); return p; }
+    var VS="attribute vec2 p;uniform vec4 q;varying vec2 v;void main(){v=p;gl_Position=vec4(q.xy+p*q.zw,0.,1.);}";
+    // s: weave, awake, waiting, seed. m: small, night, joy, how much of it is seen
+    var FS="precision highp float;varying vec2 v;uniform vec3 A,D;uniform vec4 s;uniform vec4 m;uniform float t,wl;uniform vec2 ex;"
+      +"float h(vec3 p){p=fract(p*.3183099+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}"
+      +"float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}"
+      +"float th(vec3 p){vec3 q=p;if(s.x<.5){float a=p.y*2.6+t*.25;q=vec3(p.x*cos(a)-p.z*sin(a),p.y*1.3,p.x*sin(a)+p.z*cos(a));}else if(s.x<1.5)q=p*vec3(1.,2.5,1.);"
+      +"float w=mix(2.5,1.7,m.x);q=q*w+s.w;float d=n(q*.9+t*.16);float a=abs(n(q+d*1.5+vec3(0.,t*.2,0.))-.5)*2.;float k=mix(19.,9.,m.x);float r=exp(-a*k);"
+      +"if(m.x<.5){float b=abs(n(q*2.1-d+vec3(t*.13,4.,0.))-.5)*2.;r+=.55*exp(-b*19.);}return r;}"
+      +"vec4 orb(vec2 p){float r2=dot(p,p),r=sqrt(r2);vec3 W=mix(A,vec3(1.,.47,.33),s.z*(.72+.28*sin(t*2.6)));float e=s.y+m.z*.8;"
+      +"float g=exp(-max(r-.96,0.)*mix(5.2,3.4,e))*step(.9,r)*(.34+.42*e)*smoothstep(2.35,1.2,r);vec3 c=W*g*g*1.5;float al=g*g*.8;"
+      +"if(r<1.){float z=sqrt(max(0.,1.-r2)),an=t*(.22+.25*s.y),cs=cos(an),sn=sin(an);vec3 L=vec3(0.);"
+      +"for(int i=0;i<3;i++){float k=1.-float(i)*.24;if(r<k){float zz=sqrt(max(0.,k*k-r2));"
+      +"vec3 f=vec3(p,zz),b=vec3(p,-zz);f=vec3(f.x*cs+f.z*sn,f.y,f.z*cs-f.x*sn);b=vec3(b.x*cs+b.z*sn,b.y,b.z*cs-b.x*sn);float F=th(f*(1.+float(i)*.12)),K=i<2?th(b):0.;"
+      +"float hu=.5+.5*sin(f.x*2.4+f.y*3.1+t*.4+float(i)*1.7);vec3 C=mix(A,D,hu);L+=C*(F*(.95-.22*float(i))+K*.32)*(.72+.36*zz/k);}}"
+      +"float rim=pow(max(0.,1.-z),2.6);vec3 body=A*mix(mix(.46,.52,s.y),mix(.10,.17,s.y),m.y)+D*.10*(1.-r2);"
+      +"c=(body+L*(.78+.42*e)+mix(A,D,.5+.5*p.y)*rim*(.85+.35*e))*smoothstep(1.,.965,r)+c*smoothstep(.965,1.,r);"
+      +"c+=D*exp(-r2*5.)*.07*e;al=mix(al,mix(.88,.70,m.y),smoothstep(1.,.95,r));}"
+      +"float M=max(c.r,max(c.g,c.b));if(M>.9)c*=(.9+.1*(1.-exp(-(M-.9)*2.)))/M;return vec4(c,al);}"
+      +"void main(){vec2 p=vec2(v.x*ex.x,v.y*ex.y+ex.y-2.2);p.y=-p.y;vec4 o;"
+      +"o=orb(p);float y=p.y-wl;if(y>-.1){float dp=max(y,0.);float a=.045+.17*dp;vec2 q=vec2(p.x+a*sin(dp*11.-t*2.3+s.w)+a*.55*sin(dp*23.+t*3.1),wl-dp*1.55);float str=.62+.38*sin(dp*30.-t*3.+3.*sin(p.x*2.5+t));vec4 R=orb(q)*str*exp(-dp*1.15)*smoothstep(-.1,.08,y)*mix(.55,.72,s.y)*smoothstep(1.75,1.0,dp);o+=R*(1.-o.a);}"
+      +"gl_FragColor=o*m.w;}";
+    function start0(){ PO=prog(VS,FS,["p"]); ["q","A","D","s","m","t","wl","ex"].forEach(function(k){ U[k]=g.getUniformLocation(PO,k); }); g.bindBuffer(g.ARRAY_BUFFER,QB=g.createBuffer()); g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW); g.enable(g.BLEND); g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA); mat.start(); }
+    function size(c, d){ var w=Math.round(G.w*d), h=Math.round(G.H*d); if(c.width===w && c.height===h) return false; c.width=w; c.height=h; c.style.width=G.w+"px"; c.style.height=G.H+"px"; return true; }
+    function orbs(A){
+      if(!g || gone) return; if(size(O,Math.min(qual,window.devicePixelRatio||1))) g.viewport(0,0,O.width,O.height); g.clearColor(0,0,0,0); g.clear(g.COLOR_BUFFER_BIT); mat.draw(true); g.useProgram(PO); g.bindBuffer(g.ARRAY_BUFFER,QB); g.enableVertexAttribArray(0); g.disableVertexAttribArray(1); g.disableVertexAttribArray(2); g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+      A.forEach(function(a){ var see=1-a.dim; if(see<.02) return; var R=a.r, ex=2.2, ey=2.35, cy=a.y1+(ey-2.2)*R; g.uniform4f(U.q,a.x1/G.w*2-1,1-cy/G.H*2,ex*R/G.w*2,ey*R/G.H*2); g.uniform2f(U.ex,ex,ey); g.uniform3f(U.A,a.c[0]/255,a.c[1]/255,a.c[2]/255); g.uniform3f(U.D,a.d[0]/255,a.d[1]/255,a.d[2]/255); g.uniform4f(U.s,a.k%3,a.on,a.w,a.seed*3.1); g.uniform4f(U.m,R<27 ? 1 : 0,night ? 1 : 0,a.jy||0,see); g.uniform1f(U.t,(still ? 0 : now)+a.seed); g.uniform1f(U.wl,1.06+(a.py-a.y1)/R); g.drawArrays(g.TRIANGLE_STRIP,0,4); }); mat.draw(false);
+    }
+
+    // ---- the water ----
+    var DOT={}; function dot(c){ var k=c.join(), s=DOT[k], x, q; if(s) return s; s=DOT[k]=deskEl("canvas"); s.width=s.height=32; x=s.getContext("2d"); q=x.createRadialGradient(16,16,0,16,16,16); q.addColorStop(0,rgba(c.map(function(v){ return mix(v,255,.45); }),1)); q.addColorStop(.28,rgba(c,.95)); q.addColorStop(.5,rgba(c,.28)); q.addColorStop(1,rgba(c,0)); x.fillStyle=q; x.fillRect(0,0,32,32); return s; }
+    function pt(c, x, y, r, al){ if(al<=.01) return; X.globalAlpha=Math.min(1,al); X.drawImage(dot(c),x-r*2,y-r*2,r*4,r*4); }
+    function ell(x, y, a, b, c, w){ X.strokeStyle=c; X.lineWidth=w; X.beginPath(); X.ellipse(x,y,a,b,0,0,7); X.stroke(); }
+    function water(dt){
+      var d=Math.min(2,window.devicePixelRatio||1), L=Object.keys(T).map(function(i){ return T[i]; }).sort(function(a, b){ return a.y1-b.y1; }), i, u; size(V,d); X.setTransform(d,0,0,d,0,0); X.clearRect(0,0,G.w,G.H);
+      if(splash) for(i=0;i<3;i++){ u=(now-splash.t-i*.28)/2.4; if(u>0 && u<1) ell(splash.x,splash.y,190*u,46*u,rgba([170,215,255],.4*(1-u)*(1-u)),2); }
+      if(joy>0 && now-joy<3){ u=(now-joy-.4)/2.2; if(u>0 && u<1) for(i=0;i<120;i++){ var an=i/120*6.283, q=u*G.half*1.25; pt([140,215,255],G.cx+Math.cos(an)*q,G.hy+10+Math.max(0,Math.sin(an))*q*.8,1.6*G.u,(1-u)*.7*(Math.sin(an)>-.02 ? 1 : 0)); } X.globalAlpha=1; }
+      // rings on the water under whoever works, and one spark round a boss for every work that waits for him
+      var sure=known(); if(!still && sure) L.forEach(function(a){ if((a.st==="wait" || a.st==="work") && now-(a.rp||0)>(a.st==="wait" ? 1.1 : 2.6)){ a.rp=now; rips.push({ a:a, t:now }); } }); rips=rips.filter(function(p){ return now-p.t<3.4; }); X.globalCompositeOperation=night ? "lighter" : "source-over";
+      rips.forEach(function(p){ var u=(now-p.t)/3.4, a=p.a, R=a.r*(1+u*2.5); ell(a.x1,a.py+a.r*1.02,R,R*.24,rgba(a.w>.5 ? [255,170,130] : a.d,.42*(1-u)*(1-u)),1.5+a.r*.03); });
+      L.forEach(function(a){ var n=sure ? Math.min(8,a.sp||0) : 0, j, z; for(j=0;j<n;j++){ z=(still ? 0 : now*.7)+j/n*6.283; pt([214,238,255],a.x1+Math.cos(z)*a.r*1.55,a.y1+Math.sin(z)*a.r*.42,2.3*G.u,.95); } }); X.globalAlpha=1; X.globalCompositeOperation="source-over";
+      mat.step(dt); memories(); mat.crisp(); orbs(L);
+      // the drops of light: a job that was handed over
+      X.globalCompositeOperation="lighter"; var end=[]; drops.forEach(function(p){
+        var u=(now-p.t)/1.5, a=pos(p.a), b=pos(p.b), c=p.a==="atlas" ? ATLAS : T[p.a].c, e=p.b==="atlas" ? ATLAS : T[p.b].c, arc=Math.max(26,Math.hypot(a.x-b.x,a.y-b.y)*.28);
+        for(var i=0;i<34;i++){ var z=sm(u-i*.0095); if(z<=0 || z>=1) continue; var q=1-i/34, x=mix(a.x,b.x,z)+(rnd(i*5)-.5)*(1-q)*16*G.u, y=mix(a.y,b.y,z)-Math.sin(z*Math.PI)*arc+(rnd(i*9)-.5)*(1-q)*14*G.u, r=(i ? 1.2+3.4*q*q : 8)*G.u, co=c.map(function(v, n){ return mix(v,e[n],z); }); if(i<2){ var h=X.createRadialGradient(x,y,0,x,y,r*4); h.addColorStop(0,rgba(co,.8)); h.addColorStop(1,rgba(co,0)); X.fillStyle=h; X.beginPath(); X.arc(x,y,r*4,0,7); X.fill(); } if(i%2===0) pt(e,x,Math.max(y,mix(a.y,b.y,z))+Math.sin(z*Math.PI)*arc*.55+10,r*.7,.35*q); X.globalAlpha=1; X.fillStyle=rgba(co,i ? .75*q : 1); X.beginPath(); X.arc(x,y,r*(i ? 1 : .8),0,7); X.fill(); }
+        if(u>=1) end.push(p); });
+      X.globalCompositeOperation="source-over"; X.globalAlpha=1; drops=drops.filter(function(p){ return end.indexOf(p)<0; }); end.forEach(function(p){ if(T[p.b]) rips.push({ a:T[p.b], t:now }); if(p.then) p.then(); });
+    }
+
+    // ---- the pictures run only while this screen is open and seen ----
+    var gone=0, knew=false, thin=false, said="", tell=false, told="", toldAt=0, hisAt=0, css="";
+    // on the computer the words of Atlas are written over this water: while they stand there the works and whoever works give them the place, until he touches something here
+    function telling(){ var b=document.body.classList, t=b.contains("ndtell") ? ndS.say.textContent : ""; if(t!==told){ told=t; toldAt=now; } tell=!!t && toldAt>=hisAt; b.toggle("cwmine",!!t && !tell); }
+    function tick(dt){
+      now+=dt; plan.filter(function(p){ return p.t<=now; }).forEach(function(p){ var i=plan.indexOf(p); if(i>=0){ plan.splice(i,1); p.f(); } }); if(!vis) return; desk=deskOn(); night=!document.body.classList.contains("skyday"); G=geo(); if(desk){ telling(); var v=Math.round(G.hy+G.Z*.36)+"px "+Math.round(G.low+8)+"px"; if(v!==css){ css=v; document.body.style.setProperty("--cwt",v.split(" ")[0]); document.body.style.setProperty("--cws",v.split(" ")[1]); } } else { tell=false; var v2=Math.round(G.low)+"px"; if(v2!==css){ css=v2; document.body.style.setProperty("--cwl",v2); } } var t=G.Z<110; if(t!==thin){ thin=t; box.classList.toggle("thin",t); hit.classList.toggle("thin",t); } hit.style.height=Math.round(G.low)+"px"; hit.style.width=G.w+"px"; hit.firstChild.style.top=Math.round(G.hy+6)+"px"; place(still ? 0 : fx.down ? 1e-4 : dt); water(dt);      // what he touches does not move away under his finger
+      var c=document.getElementById("cwClock"), q=c && shops.d && shops.d.requests && shops.d.requests[0]; if(q){ var x=clock(q); if(x!==said || c.textContent!==x){ said=x; c.textContent=x; } }
+    }
+    function frame(t){
+      raf=requestAnimationFrame(frame); if(!on()){ var back=fx.open==="bot"; stop(); if(back) setTimeout(function(){ if(fx.open==="bot") fxFocus(true); },0); return; } if(document.hidden || last && t-last<(still ? 240 : 14)) return; var gap=last ? t-last : 0, dt=last ? Math.min(.1,Math.max(0,gap/1000)) : .016; last=t; slow=mix(slow,dt,.03); if(!still && slow>.03 && now>4 && qual>.9){ qual-=.35; slow=.016; }
+      if(gone && gap>1500) gone=performance.now();      // time behind another app does not count: the card comes back only when it is seen
+      if(gone && performance.now()-gone>5000){ lost=true; fault("card lost"); return; } var kn=known(); if(kn!==knew){ knew=kn; news(); } if(!kn && !resting() && !shops.busy && stationOn() && Date.now()-shops.at>14e3) shopsLoad();
+      try{ tick(dt); }catch(e){ fault(e); }
+    }
+    window.crewStage=function(){ return on(); };
+    function show(){ desk=deskOn(); night=!document.body.classList.contains("skyday"); if(vis) return; vis=true; if(gone) gone=performance.now(); box.hidden=hit.hidden=false; last=slow=0; if(!desk){ var h=window.innerHeight; low(Math.max(124,Math.min(180,h*.215)),h); } G=geo(); place(0); document.body.classList.add("cw"); if(!raf) raf=requestAnimationFrame(frame); dbg("crew","sea open works="+MEM.length); }
+    function stop(){
+      if(raf) cancelAnimationFrame(raf); raf=0; if(!vis) return; vis=false; J++; plan=[]; drops=[]; rips=[]; splash=null; if(ui.form) keep(ui.form); ui.form=ui.res=ui.job=null; ui.sel=ui.line=ui.src=ui.fresh=ui.msg=""; ui.row=0; ui.whole=ui.team=ui.did=false; KEY=""; mat.clear(); calm=0; MEM.forEach(function(m){ m.a=1; m.px=undefined; });
+      box.hidden=hit.hidden=true; V.width=V.height=O.width=O.height=1; document.body.classList.remove("cw","cwmine"); tell=false;
+    }
+    return { on:on, ask:ask, got:got, news:news, draw:draw, stay:function(){ return on() && stay(); }, low:low, pc:pc, stop:stop, may:may, lab:function(){ return { T:T, MEM:MEM, ui:ui, mat:mat, drops:drops, G:G, works:works, sig:sig, bad:bad, now:now, qual:qual, rips:rips, kept:kept, heard:heard, known:known(), tell:tell }; } };
+  })();
   // the shops' view of the same screen: asked for only while it is open, or while a job Atlas gave is running
   var shops={ on:false, d:null, at:0, busy:false, fail:false, form:"", msg:{}, until:0 };
   function shopsLoad(fresh){
     if(!(fxOn() || Date.now()<shops.until) || !stationOn() || shops.busy) return;
     shops.busy=true; shops.at=Date.now();
-    station("/shops/look", { fresh:!!fresh }, 60000).then(function(d){ shops.busy=false; shops.fail=!(d && d.ok); if(d && d.ok) shops.d=d; shopsDraw(); fxBoards(); if(fx.ph && fx.open==="all") fxFocus(); }, function(){ shops.busy=false; shops.fail=true; shopsDraw(); fxBoards(); });
+    station("/shops/look", Object.assign({ fresh:!!fresh }, crewSea.ask()), 60000).then(function(d){ shops.busy=false; shops.fail=!(d && d.ok); if(d && d.ok){ shops.d=d; crewSea.got(d); } shopsDraw(); fxBoards(); if(fx.ph && fx.open==="all") fxFocus(); }, function(){ shops.busy=false; shops.fail=true; shopsDraw(); fxBoards(); });
   }
   // The team as in the demo video: dotted balls and streams drawn on two canvases (behind the cards and over them). Draws only while seen.
   var crew={ raf:0, last:0 }, CREW_P=(function(){ function mk(n){ var p=[], g=Math.PI*(3-Math.sqrt(5)); for(var i=0;i<n;i++){ var y=1-(i/(n-1))*2, r=Math.sqrt(1-y*y), th=g*i; p.push([Math.cos(th)*r,y,Math.sin(th)*r]); } return p; } return { big:mk(900), small:mk(170) }; })();
@@ -10825,7 +11246,7 @@
   function shopsDraw(){
     if(!shops) return;
     var d=shops.d, n=d ? d.requests.length : 0;
-    if(!deskOn()) phAsk(); if(!shops.on || !fxOn() || shops.form) return;                    // what he is writing is never wiped
+    if(!deskOn()) phAsk(); if(shops.on && crewSea.on()){ crewSea.news(); return; } if(!shops.on || !fxOn() || shops.form) return;                    // what he is writing is never wiped
     var el=deskEl, box=function(id, title, cls){ var b=document.getElementById(id); b.textContent=""; b.className="dk dks"+(cls ? " "+cls : ""); b.appendChild(el("h2","",title)); return b; };
     var say=function(b, x, cls){ var p=el("p",cls||"",x); b.appendChild(p); return p; }, none=function(b, x){ say(b, !stationOn() ? "המסך עוד לא מחובר למחשב בבית." : shops.fail ? "המחשב בבית לא עונה." : d ? x : "טוען…"); };
     var press=function(label, cls, act){ var x=el("button",cls,label); x.type="button"; x.onclick=function(ev){ if(ev && ev.isTrusted!==false) act(x); }; return x; };
@@ -10925,7 +11346,7 @@
       return;
     }
     document.getElementById("deskNames").onclick=deskNames; fxId("deskHouse").onclick=function(){ fxShow("home"); }; winStart();
-    document.addEventListener("keydown", function(e){ if(e.key==="Escape" && fx.open && !shops.form && !document.querySelector(".modal.show,.modal.open")) fxHide(); });
+    document.addEventListener("keydown", function(e){ if(e.key==="Escape" && fx.open && !shops.form && !document.querySelector(".modal.show,.modal.open") && !crewSea.stay()) fxHide(); });
     // a press on an empty place closes the open window (his request, 2026-12-13). Both the press and the release must be on nothing, and a form he is in stays
     var bare=function(e){ return !!(e.target && e.target.matches && e.target.matches("html,body,main,header,aside.panel,section.center,.stage,.fxside,.chips,.log,#dkSky,#dkFx")); }, down0=false;
     document.addEventListener("pointerdown", function(e){ down0= !!fx.open && e.button===0 && bare(e); }, true);
@@ -11710,8 +12131,9 @@
   var trBox=null, trData=null, trPre=null;
   var MAP_TOOLS=[{ name:"month_map", description:"The living map of his month: a night map of Israel where each meeting of the month lights up its town and each drive between meetings runs as a line of light, with the count of meetings, towns and kilometres, in your own voice. When he asks for it (תכין לי מפה של איפה הייתי בפגישות החודש, המפה של החודש). which: this month (up to now) or last month. It takes a few seconds to prepare and starts on the screen by itself: say only a few words, like 'מכין את המפה'.", input_schema:{ type:"object", properties:{ which:{ type:"string", enum:["this","last"] } } } }];
   // ---------- the world of his memory (204, 205): islands, lights and days over the sea, from his own notes at home ----------
-  var WORLD_TOOLS=[{ name:"memory_world", description:"Open the world of your memory on the screen. There are two. The one with the islands: a sea where his projects are islands, people are lights and days are steps of light; he drags, comes closer and touches, and you tell in your own voice what you remember. And the new one: a sea where you tell him in your own voice one long true story out of his own notes, and then every light on the water is a memory he can go into. Which of the two opens by itself is his setting (settings_set memory_world). When he asks for it (עולם הזיכרון, תראה לי את הזיכרון שלך, תפתח את עולם הזיכרון). It opens by itself: say two or three words at most.", input_schema:{ type:"object", properties:{ which:{ type:"string", enum:["new","before"], description:"new when he asks for the new one or for the story (עולם הזיכרון החדש, הסיפור מהיומן, הסיפור מהזיכרונות), before when he asks for the one with the islands (עולם הזיכרון הקודם, האיים). Otherwise leave it out." } } } }];
+  var WORLD_TOOLS=[{ name:"memory_world", description:"Open the world of your memory on the screen. There are two. The one with the islands: a sea where his projects are islands, people are lights and days are steps of light; he drags, comes closer and touches, and you tell in your own voice what you remember. And the new one: a sea where you tell him in your own voice one long true story out of his own notes, and then every light on the water is a memory he can go into. In the new one there is also the ride through time: it goes by itself from day to day, you say the name of each day and tell what was in it, and he touches nothing. He wants all of it to work in the car and while he drives too (his decision): open it at once, never put it off because of the road. Which of the two opens by itself is his setting (settings_set memory_world). When he asks for it (עולם הזיכרון, תראה לי את הזיכרון שלך, תפתח את עולם הזיכרון). It opens by itself: say two or three words at most.", input_schema:{ type:"object", properties:{ which:{ type:"string", enum:["new","before"], description:"new when he asks for the new one or for the story (עולם הזיכרון החדש, הסיפור מהיומן, הסיפור מהזיכרונות), before when he asks for the one with the islands (עולם הזיכרון הקודם, האיים). Otherwise leave it out." }, ride:{ type:"string", enum:["on","start","stop"], description:"When he wants the ride through time (נסיעה בזמן, קח אותי לנסיעה בזמן, תיסע איתי יום אחרי יום, ספר לי את הימים האחרונים): on, from the day where he stopped, else from the oldest; start, when he asks for it from the beginning (מההתחלה); stop, when he wants the ride or the world of memory closed (תעצור את הנסיעה, תסגור את עולם הזיכרון)." } } } }];
   var wdBox=null, wdData=null;
+  function worldOn(){ return !!wdBox && wdBox._page==="tale.html"; }
   function wdForm(){ return cfg.coreDots!==false && cfg.coreSea===true && window.coreSea && window.coreSea.form ? window.coreSea.form() : ""; }
   function wdKind(){ return cfg.coreDots===false ? "orig" : cfg.coreSea===true ? (wdForm() ? "dots" : "sea") : "dots"; }
   // the dotted ball and the first core paint on this page's own canvas; the world shows that very picture
@@ -11750,22 +12172,34 @@
     if(!wdBox || !wdData || !wdBox._ready) return;
     var tries=0, go=function(){
       if(!wdBox || !wdData) return; if(core.getAttribute("data-state")!=="idle" && tries++<50) return setTimeout(go, 300);
-      wakeOff(); try{ wdBox.querySelector("iframe").contentWindow.postMessage({ type:"world", world:wdData, core:wdKind() }, "*"); }catch(e){} var lf=wdBox; setTimeout(function(){ lf.classList.add("lit"); }, wdBox._page==="tale.html" ? 15000 : 6000);
-      dbg("world", (wdBox._page==="tale.html" ? "open story chapters="+wdData.tale.parts.length+" lights="+(wdData.tale.lights||[]).length+(wdData.tale.skip ? " told already" : "") : "open islands="+wdData.isl.length+" people="+wdData.ppl.length+" days="+wdData.day.length)+" core="+wdKind());
+      wakeOff(); if(worldOn()) try{ if(hush && hush.low){ hush.low=false; window.NovaNative.mediaKey("pause"); } else if(!hush) musicHush(false); }catch(e){}
+      try{ wdBox.querySelector("iframe").contentWindow.postMessage({ type:"world", world:wdData, core:wdKind() }, "*"); }catch(e){} var lf=wdBox; setTimeout(function(){ lf.classList.add("lit"); }, wdBox._page==="tale.html" ? 15000 : 6000);
+      dbg("world", (wdBox._page==="tale.html" ? "open story chapters="+wdData.tale.parts.length+" lights="+(wdData.tale.lights||[]).length+(wdData.tale.ride ? " ride" : "")+(wdData.tale.skip ? " told already" : "") : "open islands="+wdData.isl.length+" people="+wdData.ppl.length+" days="+wdData.day.length)+" core="+wdKind());
     }; go();
   }
   window.addEventListener("message", function(e){
     var m=e.data; if(!m || !wdBox || e.source!==wdBox.querySelector("iframe").contentWindow) return;
     if(m.type==="world-ready"){ wdBox._ready=true; wdSend(); }
-    if(m.type==="world-sound" && Array.isArray(m.files)){ var wf=wdBox, put=function(a){ if(wdBox===wf) try{ wf.querySelector("iframe").contentWindow.postMessage({ type:"world-sound", id:m.id, audio:a }, "*"); }catch(e){} }; station("/world/sound", { files:m.files.slice(0,4) }, 15000).then(function(d){ put(d && d.audio || {}); }, function(){ dbg("world", "sound not brought"); put({}); }); }
+    if(m.type==="world-sound" && Array.isArray(m.files)){ var wf=wdBox, put=function(a, lost){ if(wdBox===wf) try{ wf.querySelector("iframe").contentWindow.postMessage({ type:"world-sound", id:m.id, audio:a, lost:!!lost }, "*"); }catch(e){} }; station("/world/sound", { files:m.files.slice(0,4) }, 15000).then(function(d){ if(!d || !d.ok || !d.audio) throw new Error("no answer"); put(d.audio); }).catch(function(){ dbg("world", "sound not brought"); put({}, true); }); }
     if(m.type==="world-shown"){ wdBox._shown=true; wdBox.classList.add("lit"); }
     if(m.type==="world-told" && wdBox._tale){ cfg.taleTold=wdBox._tale; save(); dbg("world", "the story was told"); }      // heard to its end: the next opening goes straight to the lights
-    if(m.type==="world-turn") wdBox.querySelector(".wrim").style.setProperty("--wl", Math.round(Number(m.deg)||0)+"deg"); if(m.type==="world-close") wdClose("escape");
+    if(m.type==="world-day" && /^\d{4}-\d\d-\d\d$/.test(m.iso||"")){ cfg.rideAt={ iso:m.iso, at:Date.now() }; save(); dbg("world", "ride day "+(Number(m.n)||0)+" "+m.iso); }
+    if(m.type==="world-ride"){ if(m.over){ cfg.rideAt=null; save(); } dbg("world", "ride "+String(m.said).slice(0,60)); wdBox._ride=/^from /.test(m.said||""); if(wdBox._ride){ convo=false; chain=0; silent=0; } }
+    if(m.type==="world-turn") wdBox.querySelector(".wrim").style.setProperty("--wl", Math.round(Number(m.deg)||0)+"deg"); if(m.type==="world-close") wdClose(m.why ? String(m.why).slice(0,30) : "escape");
     if(m.type==="world-start") dbg("world", "entered");
     if(m.type==="world-core") dbg("world", "core "+String(m.said).slice(0,40));
     if(m.type==="world-pace") dbg("world", "pace "+String(m.said).slice(0,40));
   });
-  function worldPlay(which){      // which: "new" or "before" when he asked for one of them, else his setting
+  var wdBusy=0;
+  setInterval(function(){
+    if(!wdBox || !(wdBox._ride || wdBox._held)) return;
+    var now=Date.now(); if(onCall() || convo || (listening || starting) && !passive || core.getAttribute("data-state")!=="idle") wdBusy=now;
+    var on=now-wdBusy<900; if(on===!!wdBox._held) return; wdBox._held=on; dbg("world", on ? "ride keeps quiet" : "ride goes on"); if(!on) wakeOff();
+    try{ wdBox.querySelector("iframe").contentWindow.postMessage({ type:"world-quiet", on:on }, "*"); }catch(e){}
+  }, 120);
+  function worldPlay(which, ride){      // which: "new" or "before" when he asked for one of them, else his setting. ride: "on" or "start", the ride through time, which lives in the new one
+    if(ride==="stop"){ if(!wdBox) return Promise.resolve({ ok:true, note:"It is not open." }); wdClose("his word"); return Promise.resolve({ ok:true, note:"It is closed. Say one or two words." }); }
+    if(ride) which="new"; if(ride==="start" && wdBox) wdClose("from the beginning");
     if(!stationOn()) return Promise.resolve({ error:"The home station is not paired on this device; the memory is kept there." });
     if(wdBox) return Promise.resolve({ playing:true });
     if(filmBox) filmClose("world"); if(trBox) trClose("world"); if(mpBox) mpClose("world");
@@ -11781,10 +12215,14 @@
       if(!d || !d.ok){ wdClose(d && d.making ? "still being made" : "no world"); return { error:(d && d.error) || "Home did not put the world together." }; }
       // one long story from his notes: it is told once, and after that the lights open at once
       var long=!!T["tale.html"] && !!d.tale && Array.isArray(d.tale.parts) && d.tale.parts.length>0; f._tale=long ? String(d.taleId||"") : "";
-      f._old=function(why){ if(wdBox!==f || f._page!=="tale.html") return; dbg("world", "the earlier world instead: "+why); clearTimeout(f._wait); f._tale=""; delete d.tale; page("world.html"); };
+      f._old=function(why){ if(wdBox!==f || f._page==="world.html") return; if(ride && driving()){ wdClose(why); return; } if(f._page!=="tale.html") return; dbg("world", "the earlier world instead: "+why); clearTimeout(f._wait); f._tale=""; delete d.tale; page("world.html"); };
+      // the ride through time (26 December 2026): from day to day by itself, with nothing to touch, in the car too. It goes on from the day where he stopped, for half a day
+      var days=long ? (d.tale.lights||[]).filter(function(l){ return l.day && l.day.say; }).length : 0, at=cfg.rideAt;
+      if(ride && days<3 && driving()){ wdClose("the ride is not ready"); return { error:"The ride through time is not ready at home yet, it waits for the names of the days in your voice. Nothing was opened, because he is driving: say so in one short sentence." }; }      // a window he would have to close by hand
+      if(long){ if(ride && days>2) d.tale.ride=1; if(ride!=="start" && at && at.iso && Date.now()-at.at<12*36e5) d.tale.rideFrom=at.iso; if(ride || driving()) d.tale.hands=1; }
       if(long){ if(f._tale && cfg.taleTold===f._tale) d.tale.skip=1; T["tale.html"].then(function(){ if(wdBox===f) page("tale.html"); }, function(){ f._page="tale.html"; f._old("its page did not come"); }); f._wait=setTimeout(function(){ if(!f._shown) f._old("it did not start"); }, 40000); }
       else page("world.html");
-      wdData=d; return { playing:true, note:(T["tale.html"] && !long ? "There is no long story at home yet, so the world with the islands opened: say so in one short sentence." : "It is on the screen now. Say nothing more than two or three words.") };
+      wdData=d; return { playing:true, note:(ride && days<3 ? "The ride through time is not ready at home yet, it waits for the names of the days in your voice, so the world opened without it: say so in one short sentence." : T["tale.html"] && !long ? "There is no long story at home yet, so the world with the islands opened: say so in one short sentence." : "It is on the screen now. Say nothing more than two or three words.") };
     }, function(){ if(wdBox===f) wdClose("home silent"); return { error:"Home did not answer; the memory is kept there." }; });
   }
   var mpBox=null, mpData=null, mpT=0;
@@ -12024,7 +12462,7 @@
   }, 60000);
   function runClientTool(name, inp){
     if(name==="year_film") return filmPlay();
-    if(name==="memory_world") return worldPlay(inp && inp.which);
+    if(name==="memory_world") return worldPlay(inp && inp.which, inp && /^(?:on|start|stop)$/.test(inp.ride||"") ? inp.ride : "");
     if(name==="day_trailer"){ mem.trailerDay=today(); memSave(); return trailerPlay(); }
     if(name==="month_map") return mapPlay(inp && inp.which==="last" ? "last" : "this");
     if(name==="client_photo") return stationOn() ? clientPhoto(inp||{}) : { error:"The home station is not paired on this device." };
@@ -13031,12 +13469,14 @@
 
     // is Atlas on the screen? The page itself is never told; the app knows
     function up(){ try{ var N=window.NovaNative; return !document.hidden && !(N && N.onScreen && !N.onScreen()); }catch(e){ return true; } }
+    // asked for by voice while another app stands in front, a map in the car: Atlas comes forward first. The pictures begin a moment after he is seen
+    function toFront(){ return new Promise(function(done){ var n=0, r=function(){ if(done){ var d=done; done=null; d(); } }; log("to the front"); try{ showMe(); }catch(e){} (function see(){ if(!up() && ++n<26){ setTimeout(see,160); return; } requestAnimationFrame(function(){ requestAnimationFrame(r); }); setTimeout(r,900); })(); }); }
     // "" when it may run now, or the reason why not
     function why(reh){
       var k, s=sea(), m=navigator.mediaDevices;
       if(cfg.showOpen===false) return "off"; if(!reh && cfg.showOpen!=="all") return "only in a rehearsal";
       if(!isHe()) return "hebrew"; if(!stationOn()) return "home"; if(!cfg.speak) return "voice"; if(deskOn() || vw()>=700 || vw()>vh() || vw()<300) return "screen";
-      if(driving() || onCall() || meet.on || window.worldHides && window.worldHides() || typeof filmBox!=="undefined" && (filmBox || trBox || mpBox)) return "busy";
+      if(onCall() || meet.on || window.worldHides && window.worldHides() || typeof filmBox!=="undefined" && (filmBox || trBox || mpBox)) return "busy";
       if(!up()) return "away"; if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "still"; if(dueSoon()) return "due"; if(cfg.introLook===false || !m || !m.getUserMedia) return "no camera";
       if(!s || !s.stage || !seaOn()) return "no sea"; if(cfg.seaDots===true || cfg.coreSilk===false && !cfg.coreAs) return "other ball"; k=s.look(); if(k.off || typeof k.silk==="string") return "no ball"; return s.stage().bad ? "stage" : "";
     }
@@ -13051,7 +13491,7 @@
 
     // in a rehearsal he reads why it did not come
     function told(no){
-      var x=[[/^off|^only|^hebrew/,""],[/,[^,]+,time|words/,"הטלפון לא הספיק להכין אותה. תנסה שוב."],[/camera/,"לא הגעתי למצלמה."],[/sound/,"הקולות שלה עוד לא הגיעו מהמחשב בבית. תנסה שוב בעוד דקה."],[/speaker/,"הרמקול לא נפתח."],[/busy|world/,"היא לא עולה בזמן נהיגה, שיחה או הקלטה."],[/screen/,"היא עולה רק בטלפון שעומד זקוף."],[/still/,"הטלפון מבקש פחות תנועה."],[/away/,"אטלס לא היה על המסך."],[/due/,"בעוד רגע מגיעה תזכורת או הודעה שתזמנת. תנסה שוב בעוד שתי דקות."],[/home/,"הקולות שלה נמצאים במחשב בבית, והטלפון לא מחובר אליו."],[/other ball|no sea/,"היא עולה רק עם ים של אור או עם אחת הליבות החדשות."],[/voice/,"הקול שלי כבוי."],[/card|time/,"הטלפון לא הספיק להכין אותה. תנסה שוב."],[/./,"הטלפון לא הצליח לצייר אותה."]].filter(function(x){ return x[0].test(no); })[0];
+      var x=[[/^off|^only|^hebrew/,""],[/,[^,]+,time|words/,"הטלפון לא הספיק להכין אותה. תנסה שוב."],[/camera/,"לא הגעתי למצלמה."],[/sound/,"הקולות שלה עוד לא הגיעו מהמחשב בבית. תנסה שוב בעוד דקה."],[/speaker/,"הרמקול לא נפתח."],[/busy|world/,"היא לא עולה בזמן שיחה או הקלטה."],[/screen/,"היא עולה רק בטלפון שעומד זקוף."],[/still/,"הטלפון מבקש פחות תנועה."],[/away/,"אטלס לא היה על המסך."],[/due/,"בעוד רגע מגיעה תזכורת או הודעה שתזמנת. תנסה שוב בעוד שתי דקות."],[/home/,"הקולות שלה נמצאים במחשב בבית, והטלפון לא מחובר אליו."],[/other ball|no sea/,"היא עולה רק עם ים של אור או עם אחת הליבות החדשות."],[/voice/,"הקול שלי כבוי."],[/card|time/,"הטלפון לא הספיק להכין אותה. תנסה שוב."],[/./,"הטלפון לא הצליח לצייר אותה."]].filter(function(x){ return x[0].test(no); })[0];
       return x && x[1] ? "הפתיחה החדשה לא עלתה הפעם: "+x[1] : "";
     }
 
@@ -13252,7 +13692,8 @@
     // the browser has things to learn too: a plate of glass that turns in the air, and water drawn by hand. Both once, too faint to see
     function dust(){ var d=document.createElement("div"), l=lay; d.className="opg loose"; d.style.cssText="position:fixed;left:40px;top:40%;width:260px;height:120px;opacity:.012;pointer-events:none;transform:perspective(1000px) translate3d(0,0,1px) rotateX(-6deg) rotateZ(5deg)"; l.appendChild(d); fx.style.opacity=.012; splash(vw()/2,140,.8); drawFx(.016); setTimeout(function(){ d.remove(); if(lay===l) fx.style.opacity=""; if(lay===l && !o.on){ DROPS=[]; RINGS=[]; dirty=true; drawFx(.016); } },300); }
     var slow=0, count=0, sinceQ=0, pace=16;      // pace: a phone that saves battery draws 30 pictures a second everywhere, and that is not a weak card
-    function watch(gap){ sinceQ+=gap; if(document.hidden || o.manual!==null || gap>120){ slow=count=0; return; } if(!S.on){ pace+=(Math.min(gap,34)-pace)*.03; slow=count=0; return; } count++; if(gap>Math.max(27,pace*1.3)) slow++; if(count>=45){ if(slow>26 && sea().stage().q<3 && sinceQ>1800){ sea().stage().q++; sinceQ=0; log("lighter "+sea().stage().q+" at "+t.toFixed(1)); } slow=count=0; } }
+    var pics=[0,0], took=[0,0];      // how many pictures a second each half really had, for the log
+    function watch(gap){ sinceQ+=gap; if(document.hidden || o.manual!==null || gap>120){ slow=count=0; return; } var h=t>108 ? 1 : 0; pics[h]++; took[h]+=gap; if(!S.on){ pace+=(Math.min(gap,34)-pace)*.03; slow=count=0; return; } count++; if(gap>Math.max(27,pace*1.3)) slow++; if(count>=45){ if(slow>26 && sea().stage().q<3 && sinceQ>1800){ sea().stage().q++; sinceQ=0; log("lighter "+sea().stage().q+" at "+t.toFixed(1)); } slow=count=0; } }
 
     // ---------- the show itself (idea 256, 25 December 2026): 139 seconds more on the same clock ----------
     // His words: "בוא נסדר את ההצגה עצמית עצמה", "תציע שינוי גם למילים שיהיה מרשים". It is decided at 95, once: when everything of it is there (the lights, the second music, every line,
@@ -13317,7 +13758,7 @@
     function ahead(){
       if(decided || cfg.showTwo===false) return; var s=sea(), L=s.lights && s.lights(), black=t>=C.impact+.25 && t<C.room-.05, g, q0; if(!L || L.bad) return;
       if(!L.ok){ if(t>1 && (black || ++stepN%3===0)) s.lightsAhead(book,black); return; } if(!black || fine) return;
-      g=s.stage(); q0=g.q; if(tq<q0) tq=q0; g.q=tq; if(turns.length) tryOne(turns.shift(),1); else { weight=tryOne(98,3); weights.push(Math.round(weight*10)/10); if(weight>15 && tq<3) tq++; else fine=true; } g.q=q0;
+      g=s.stage(); q0=g.q; if(tq<q0) tq=q0; g.q=tq; if(turns.length) tryOne(turns.shift(),1); else { weight=tryOne(98,3); weights.push(Math.round(weight*10)/10); if(weight>15 && tq<3) tq++; else { fine=true; weights.some(function(w, i){ if(w>weight*1.1+.5) return false; tq-=weights.length-1-i; weight=w; return true; }); } } g.q=q0;      // less sharp only as far as it makes the picture quicker
     }
     // at 95, once. Not later: at 98.5 the front camera closes for the show of today, and then his own words are asked for
     function choose(){
@@ -13469,7 +13910,7 @@
     }
     // the one way out. "end" and "fell": his own words go on from here. Anything else: he stopped it
     function off(how){
-      if(!o.busy) return false; var on=o.on, was=lv, kept=how==="end" || how==="fell", quiet=kept && (how==="end" ? !!o.two : /^(?:ear|ring|over)$/.test(was)), go=kept && !quiet, no=o.no2, W=waits, e=endOf; o.heard= go ? heardSoFar() : ""; if(ringing) hangUp(); lv=""; log((kept ? "over " : "stopped by ")+how+" at "+(on ? t.toFixed(1) : "start")); waits=[]; endOf=null;
+      if(!o.busy) return false; var on=o.on, was=lv, kept=how==="end" || how==="fell", quiet=kept && (how==="end" ? !!o.two : /^(?:ear|ring|over)$/.test(was)), go=kept && !quiet, no=o.no2, W=waits, e=endOf; o.heard= go ? heardSoFar() : ""; if(ringing) hangUp(); lv=""; log((kept ? "over " : "stopped by ")+how+" at "+(on ? t.toFixed(1) : "start")+(took[0]>3000 ? " pictures "+pics.map(function(n, i){ return took[i]>3000 ? Math.round(1000*n/took[i]) : "-"; }).join("/")+" q="+sea().stage().q : "")); pics=[0,0]; took=[0,0]; waits=[]; endOf=null;
       if(!looked){ looked=true; if(lookOf) lookOf(go ? introLook() : []); } lookOf=null; if(on){ window.seaFar=9; setTimeout(function(){ if(!nl.on) window.seaFar=undefined; },2500); } if(quiet){ home=false; nlHome(); } if(on) try{ navigator.vibrate && navigator.vibrate(0); }catch(x){} free(""); if(go) try{ nlTick(); if(on) window.seaFar=9; }catch(x){} else front=""; if(e) e(go); if(quiet) rest(); if(go && how==="end" && showRehearse && told2(no)) setTimeout(function(){ addMsg("error",told2(no)); },0); if(go) setTimeout(function(){ W.forEach(function(f){ try{ f(); }catch(x){} }); },0); return true;
     }
     // the recorded show has reached its end: no second music, no name in light, no old words. The home screen stands, and his next card stays hidden until somebody touches the screen: the guests are still there
@@ -13484,14 +13925,14 @@
     }
     window.addEventListener("resize",function(){ if(!lay) return; fit(); if(o.play && !o.on){ cur=null; place(0,"idle"); } });      // he typed it, and the keyboard goes only now
     again(12000);
-    return { o:o, why:why, asked:asked, prepare:prepare, play:play, off:off, holds:holds, frame:frame, warm:function(){ if(o.busy && !o.on && o.warm!==2) try{ warmStep(); }catch(e){ o.warm=2; log("fault "+String(e && e.message||e)); try{ if(S) S.on=false; }catch(x){} } }, panes:panes, mic:mic, on:function(){ return o.on; }, busy:function(){ return o.busy; }, shown:function(){ return !!(o.play && lay); }, may:may, grip:grip, told:told,
+    return { o:o, why:why, toFront:toFront, asked:asked, prepare:prepare, play:play, off:off, holds:holds, frame:frame, warm:function(){ if(o.busy && !o.on && o.warm!==2) try{ warmStep(); }catch(e){ o.warm=2; log("fault "+String(e && e.message||e)); try{ if(S) S.on=false; }catch(x){} } }, panes:panes, mic:mic, on:function(){ return o.on; }, busy:function(){ return o.busy; }, shown:function(){ return !!(o.play && lay); }, may:may, grip:grip, told:told,
       two:function(){ return !!o.past; }, heard:function(){ return o.heard||""; }, phase:function(){ return o.on ? lv : ""; }, goOn:goOn, tool:tool,
       keeps:function(){ return !!o.play && !(o.on && !o.two && t>101); },      // the new look stays under it until close to the end, so that nothing changes before the eyes of the guests
       step:function(x, dt){ o.manual=x; tick(dt); }, lay:lay1 };
   })();
 
   var INTRO_TOOLS=[
-    { name:"introduce_yourself", description:"He asks you to introduce or present yourself (תציג את עצמך, תציג את עצמו, ספר להם מי אתה, תראה להם מה אתה יודע): other people are in the room and the whole point is to impress them. Call this first; it puts the core on stage, and its answer gives you the outline to speak from. Do not use it when he, alone, simply asks what you can do. rehearsal true when he asks for a rehearsal or practice of the show (חזרה, תעשה חזרה על ההצגה, בוא נתאמן על ההצגה): the whole show runs, and nothing is sent and nobody is rung.",
+    { name:"introduce_yourself", description:"He asks you to introduce or present yourself (תציג את עצמך, תציג את עצמו, ספר להם מי אתה, תראה להם מה אתה יודע): other people are in the room and the whole point is to impress them. Call this first; it puts the core on stage, and its answer gives you the outline to speak from. Do not use it when he, alone, simply asks what you can do. He wants it to work in the car and while he drives too (his decision): asked for it there, call it at once, and never put it off because of the road. rehearsal true when he asks for a rehearsal or practice of the show (חזרה, תעשה חזרה על ההצגה, בוא נתאמן על ההצגה): the whole show runs, and nothing is sent and nobody is rung.",
       input_schema:{ type:"object", properties:{ rehearsal:{ type:"boolean" } }, required:[] } }
   ];
   // The show's music: the piece he wakes up to, fetched from the home computer, loud for a moment and then
@@ -13727,6 +14168,7 @@
     if(name!=="introduce_yourself") return null;
     var reh=!!(inp && inp.rehearsal), no=typeof opening!=="undefined" && opening ? opening.why(reh) : "none";
     if(typeof opening!=="undefined" && opening && opening.shown()) return Promise.resolve({ already:true, note:"It is on the stage right now. This second call did nothing; the first one brings you what to say." });
+    if(no==="away" && !(inp && inp.came)) return opening.toFront().then(function(){ return runIntroTool(name, Object.assign({}, inp, { came:true })); });
     if(no){ if(!/^only|^none/.test(no)) dbg("open", "not now: "+no); return introRunNow(inp, null, reh ? no : ""); }
     // his own song steps aside: the opening plays through the page, which asks the phone for no silence. It comes back by itself after the show. And a show that still runs is over
     try{ if(hush && hush.low){ hush.low=false; window.NovaNative.mediaKey("pause"); } else if(!hush) musicHush(false); }catch(e){}
@@ -16638,7 +17080,7 @@ void main(){vec3 c=texture(h,uv).rgb;float r=length((uv-uI.xy)*uRes)/min(uRes.x,
         },
         // only a slow picture while he is really looking counts. At night Android itself slows the page (80 ms a picture), and that says nothing about the card.
         watch:function(gap, quiet){
-          if(!on || window.__stage && (window.__stage.on || window.__stage.home) || !quiet || !(gap>0) || gap>=60 || document.hidden || fm.id!==fm.want){ sum=cnt=0; return; }
+          if(!on || window.__stage && (window.__stage.on || window.__stage.home) || window.crewStage && window.crewStage() || !quiet || !(gap>0) || gap>=60 || document.hidden || fm.id!==fm.want){ sum=cnt=0; return; }
           if(lv && Date.now()-downAt>900000){ lv--; downAt=Date.now(); return; }
           sum+=gap; if(++cnt<150) return; var ms=sum/cnt; sum=cnt=0; bad= ms>26 ? bad+1 : 0; if(bad<2) return; bad=0; downAt=Date.now();
           if(lv && fm.id && nw.see>0 && wet()){ fmFail(fm.id,"slow"); lv=0; fmSay(); } else if(lv && nw.see>0 && wet()){ nw.off="slow"; nw.see=0; lv=0; try{ dbg("core-sea","silk too slow, the ball of points is back"); }catch(e){} } else if(lv<levels().length-1) lv++; else if(as.core){ lv=0; asFail(as.id,"slow"); asSay(); } else if(SK && wet()){ wetOff=true; lv=0; dbg("core-sea","water too slow, the points are back"); } else { off="slow"; show(false); } try{ dbg("core-sea","slow ms="+Math.round(ms)+" n="+(off ? 0 : levels()[lv][1])); }catch(e){}
@@ -16667,6 +17109,7 @@ void main(){vec3 c=texture(h,uv).rgb;float r=length((uv-uI.xy)*uRes)/min(uRes.x,
       sea.nap=(sea.nap||0)+(nap-(sea.nap||0))*(dt ? 1-Math.exp(-dt*(nap ? .6 : 2.4)) : 1);
       if(state==="listening" && window.NovaNative && window.NovaNative.micLevel) try{ hear=Number(window.NovaNative.micLevel()); if(!isFinite(hear)) hear=-1; }catch(e){ hear=-1; }
       if(hear>.16) gather.loud=time;
+      if(state==="speaking" && !mini && window.crewStage && window.crewStage()){ sea.cw=(sea.cw||0)+(Math.min(1,talk*1.6)-(sea.cw||0))*(dt ? 1-Math.exp(-dt*(talk*1.6>(sea.cw||0) ? 26 : 10)) : 1); var g1=r.width*.1*sea.cw, by=r.top+r.height*1.068; r={ left:r.left-g1/2, right:r.right+g1/2, top:by-(r.height+g1)*1.068, width:r.width+g1, height:r.height+g1 }; r.bottom=r.top+r.height; state="idle"; talk=0; two=null; MB=0; } else sea.cw=0;
       var ok=sea.draw(dt, sea.args={ gather:gather.v, pic:FE, quiet:seaQuiet(), line:sea.line||0, board:board, state:state, mic:window.micState ? window.micState() : 0, talk:talk, low:two ? two[0] : -1, hear:hear, beat:MB, stage:!!(window.coreStage && Date.now()<window.coreStage), feel:fk, no:no, shake:fk==="no" ? Math.sin((fa-.25)*11)*fUp(.2,.45,1.9,2.3,fa) : 0, boom:boom, nap:sea.nap, sleep:!!window.coreSleep, rect:r, look:[look.x*.5,look.y*.25], finger:[finger.x-W/2,finger.y-H/2,finger.a], text:document.body.classList.contains("chat") && !document.body.classList.contains("nd"), desk:document.body.classList.contains("desk"), mini:(mini && board) || performance.now()-(window.crewSeaAt||-1e9)<400 }); if(ok && mini && sea.miniOk()) return true; return ok && !mini;
     }
     function dotsDraw(dt, state, talk, A, beatUp){

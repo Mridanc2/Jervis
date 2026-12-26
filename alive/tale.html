@@ -32,6 +32,10 @@ h1,h2,#go,#cap,#when b{font-family:"Secular One",Arial,sans-serif;font-weight:40
 #pick time{font-size:15px;line-height:1.4;color:rgb(206 226 248/.92)}#pick h2{font-size:clamp(30px,8.4vw,48px);line-height:1.12}
 #pick p{font-size:17px;line-height:1.45;color:rgb(226 238 252/.94);text-wrap:balance}
 #in{pointer-events:auto;justify-self:center;margin-top:12px;height:50px;padding:0 26px;border-radius:25px;background:#eaf5ff;color:#06131f;font:400 18px "Secular One",Arial,sans-serif}
+#ride{pointer-events:auto;position:relative;order:4;grid-column:1/-1;justify-self:center;margin-top:12px;height:50px;padding:0 28px;border-radius:25px;font:400 18px "Secular One",Arial,sans-serif;background:rgb(120 190 255/.16);box-shadow:inset 0 0 0 1.5px rgb(170 215 255/.62);overflow:hidden}
+#ride i{position:absolute;inset:0;background:rgb(120 195 255/.42);transform:scaleX(var(--k,0));transform-origin:100% 50%}#ride span{position:relative}
+#days{position:fixed;inset:calc(50px + var(--p)) 64px auto;display:flex;justify-content:center;gap:7px;transition:opacity .7s;pointer-events:none}
+#days i{width:6px;height:6px;border-radius:3px;background:rgb(200 225 255/.30);transition:background .6s,width .6s}#days i.was{background:rgb(200 225 255/.66)}#days i.now{width:20px;background:#fff}
 #pick .n{pointer-events:auto;width:52px;height:64px;display:grid;place-items:center;opacity:.85}#pick .n:disabled{opacity:.18}
 #pick .n svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 5px #000c)}
 #no{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:32px;background:#030914;font-size:19px}body.no #no{display:grid}
@@ -40,6 +44,7 @@ h1,h2,#go,#cap,#when b{font-family:"Secular One",Arial,sans-serif;font-weight:40
 </style></head><body>
 <canvas id="c" tabindex="-1" aria-label="ים לילי של אורות. כל אור הוא רגע אחד."></canvas>
 <div id="when" role="status"></div>
+<div id="days" class="off" aria-hidden="true"></div>
 <div id="cap" aria-live="polite"></div>
 <div id="ctl" class="off">
   <button id="back" aria-label="חזרה לעולם"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -54,6 +59,7 @@ h1,h2,#go,#cap,#when b{font-family:"Secular One",Arial,sans-serif;font-weight:40
 <section id="pick" class="off">
   <button class="n" id="prev" aria-label="האור הקודם"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   <div><time></time><h2></h2><p></p><button id="in">להיכנס</button></div>
+  <button id="ride"><i></i><span>נסיעה בזמן</span></button>
   <button class="n" id="next" aria-label="האור הבא"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 </section>
 <div id="no"><p>הדפדפן הזה לא מצליח לצייר את העולם. בכרום מעודכן זה אמור לעבוד.</p></div>
@@ -410,13 +416,13 @@ function rows(t){const w=t.split(" "),n=max(1,min(3,Math.ceil(t.length/12.5))),L
 function take(w){
   const X=window.LINES={},D=window.DUR={},F=window.FILE={},put=(n,l)=>{if(!l||!l.t)return n;X[n]=l.t;D[n]=[+l.a||0,(+l.a||0)+max(.5,+l.d||.5+l.t.length*.073)];F[n]=l.f||null;return n};
   for(const o of[SEG,QUOTE,HOME])for(const k in o)delete o[k];ISL.length=LINK.length=STORY.length=0;TALE=w;let held=false;
-  (w.open||[]).slice(0,4).forEach((l,i)=>put("i"+(i+1),l));put("a5",w.wait);put("h1",w.pick);put("h2",w.not);
+  (w.open||[]).slice(0,4).forEach((l,i)=>put("i"+(i+1),l));put("a5",w.wait);put("h1",w.pick);put("h2",w.not);put("yz",w.rideEnd);put("yx",w.rideGone);
   const part=(p,i,id)=>{const[pl,pre,mid,post]=AS[p.as],A=SLOTS[p.as]||[],nc=p.candles??(p.as==="eight"?2:0),has=[...(p.has||[]),...(p.as==="rain"?["rain"]:[]),...(nc?["candles"]:[])],o={cast:{...ALONE[pl],...p.cast},no:(ACTS[pl]||[]).filter(x=>!has.includes(x)),candles:nc,visits:p.visits||0,pulse:p.pulse||[],shut:p.shut||[]},g=SEG[id]={pl,as:p.as,eight:p.as==="eight"?1:0,night:p.as==="night"?1:0,o,set:pl+JSON.stringify([o.cast,o.no,o.candles,o.visits]),pre:p.pre??pre,post:p.post??post,d:p.when||"",ls:[],slot:{}},S=p.s||[];
     if(p.touch&&!held&&SPOT[pl]&&S.length&&!(pl==="table"&&not(o,"thermos"))&&!(pl==="kid"&&not(o,"globe"))){held=true;g.hold=1;g.spot=SPOT[pl]}
     S.forEach((l,j)=>{const n=put(id+"."+j,l),last=j===S.length-1;if(A[j])g.slot[n]=A[j];g.ls.push([n,last?(g.hold?.15:0):l.gap??mid]);if(l.q&&l.t.length<=42)QUOTE[n]={t:rows(l.t),c:C[l.c]||C.CY,from:MOUTH[pl][l.by]||Object.values(MOUTH[pl])[0]}})};
   (w.parts||[]).forEach((p,i)=>{const id=p.id||"p"+i;part(p,i,id);STORY.push(id)});
   const li=(w.lights||[]).slice(),f=li.findIndex(q=>(q.parts||[]).includes(STORY[0]));if(f>0)li.unshift(li.splice(f,1)[0]);
-  li.forEach((q,i)=>{let seg=(q.parts||[]).slice();(q.more||[]).forEach((p,j)=>{const id="m"+i+"."+j;part(p,j,id);seg.push(id);HOME[id]=i});seg=seg.filter(x=>SEG[x]);let r=seg[0];if(q.off){seg=[];r=STORY.find(x=>SEG[x].as==="future")}if(!r){r="o"+i;part({as:q.as||"future",cast:q.cast,has:q.has},i,r)}const[c,R,s]=SMALLER[SEG[r].pl];for(const x of q.parts||[])HOME[x]=i;ISL.push({pl:SEG[r].pl,rest:r,seg,off:q.off?1:0,d:q.when||"",n:q.n||"",t:q.t||"",c,r:R,s,col:C[q.c]||C.GO})});
+  li.forEach((q,i)=>{let seg=(q.parts||[]).slice();(q.more||[]).forEach((p,j)=>{const id="m"+i+"."+j;part(p,j,id);seg.push(id);HOME[id]=i});seg=seg.filter(x=>SEG[x]);let r=seg[0];if(q.off){seg=[];r=STORY.find(x=>SEG[x].as==="future")}if(!r){r="o"+i;part({as:q.as||"future",cast:q.cast,has:q.has},i,r)}const[c,R,s]=SMALLER[SEG[r].pl];for(const x of q.parts||[])HOME[x]=i;if(q.day)put("y"+i,q.day.say);ISL.push({day:q.day,cn:q.c,pl:SEG[r].pl,rest:r,seg,off:q.off?1:0,d:q.when||"",n:q.n||"",t:q.t||"",c,r:R,s,col:C[q.c]||C.GO})});
   let h=0;const of=ISL.findIndex(q=>q.off);for(const id of STORY){if(id in HOME)h=HOME[id];else HOME[id]=SEG[id].as==="future"&&of>=0?of:h}
   const T0=w.thread||[...new Set(STORY.map(id=>HOME[id]))].sort((a,b)=>a-b);LINK.push(...T0.filter(i=>ISL[i]))}
 if(WORLD)take(WORLD);
@@ -469,45 +475,136 @@ function drawSeg(p){                                             // the chapter 
 // ---- building, a little at a time, so that the opening never stops
 function smallOf(K,q,n=3600){const f=rnd(9),keep=[],rest=[];for(const p of K.P){if(hypot(p[0]-q.c[0],(p[1]-q.c[1]-.9)*.9,p[2]-q.c[2])>q.r)continue;const c=p.slice();if(c[10]===9)c[10]=0;(c[10]===12||c[10]===3||c[10]===6?keep:rest).push(c)}for(let i=rest.length-1;i>0;i--){const j=floor(f()*(i+1)),t=rest[i];rest[i]=rest[j];rest[j]=t}const O=[];for(let i=0;i<K.O.length;i+=12){const x=K.O[i],z=K.O[i+2],y=K.O[i+1];if(K.O[i+3]>0||hypot(x-q.c[0],(y-q.c[1]-.9)*.9,z-q.c[2])<q.r)O.push(...K.O.slice(i,i+12))}return pack({P:keep.concat(rest.slice(0,n)),O},4)}
 function threadK(){const K=kit(3),p=[];LINK.forEach((a,i)=>{if(!i)return;const A=ISL[LINK[i-1]].p,Z=ISL[a].p,d=sub(Z,A),n=LINK.length-1;for(let j=i>1?1:0;j<=26;j++){const t=j/26,s=sin(PI*t);p.push([A[0]+d[0]*t+s*(i%2?.55:-.62)*(abs(d[2])>9?1.5:.8),.05+.10*s,A[2]+d[2]*t])}});K.line(p,[1,.55,.15],{n:75,em:.75,s:1.4,along:1}).line(p,[1,.60,.20],{n:70,em:1.5,s:2.1,along:1,k:8});return K}
-const JOBS=[];function jobs(){JOBS.length=0;const all={};for(const id of[...ISL.map(q=>q.rest),...STORY,...ISL.flatMap(q=>q.seg)])all[setOf(id)]??=SEG[id];for(const k in all)JOBS.push(()=>{const K=PL[all[k].pl](all[k].o);let one=null;ISL.forEach((q,i)=>{if(setOf(q.rest)===k)SMALL[i]=one||(one=R.load(smallOf(K,q)))});G3[k]=R.load(pack(K))});JOBS.push(()=>{G3.thread=R.load(pack(threadK()))});for(const n in QUOTE)JOBS.push(()=>{const K=words(QUOTE[n].t,QUOTE[n].c);WORD[n]=R.load(pack(K));WORD[n].asp=K.asp});JOBS.total=JOBS.length}
+const JOBS=[];function jobs(){JOBS.length=0;const all={};for(const id of[...ISL.map(q=>q.rest),...STORY,...ISL.flatMap(q=>q.seg)])all[setOf(id)]??=SEG[id];for(const k in all)JOBS.push(()=>{const K=PL[all[k].pl](all[k].o);let one=null;ISL.forEach((q,i)=>{if(setOf(q.rest)===k)SMALL[i]=one||(one=R.load(smallOf(K,q)))});G3[k]=R.load(pack(K))});JOBS.push(()=>{G3.thread=R.load(pack(threadK()))});for(const n in QUOTE)JOBS.push(()=>{const K=words(QUOTE[n].t,QUOTE[n].c);WORD[n]=R.load(pack(K));WORD[n].asp=K.asp});rideJobs();JOBS.total=JOBS.length}
 // the core. The woven one is painted here; any other is lent by the page around, the way today's world takes it
 function lent(R,H){const gl=R.gl,n=420,el=document.createElement("canvas"),x=el.getContext("2d");el.width=el.height=n;let t=null,bad=0;const B={ok:false,has:false,half:1.6,g:.76,life:{s:0},talk(v){B.life.s=v},init(){t=B.t=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);B.ok=true},
   frame(){let r=null;try{r=H.core()}catch(e){}if(!r||!r.canvas||!r.canvas.width||!(r.size>4)){if(++bad===90&&!B.has){H.said&&H.said("own");BALL=mkBall(R,BALL_SRC);try{BALL.init()}catch(e){BALL=null}}return}x.clearRect(0,0,n,n);x.drawImage(r.canvas,r.x-r.size,r.y-r.size,r.size*2,r.size*2,0,0,n,n);B.half=r.size/r.ball;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.activeTexture(gl.TEXTURE0);if(!B.has&&H.said)H.said("lent");B.has=true}};return B}
 const core=()=>HOST&&HOST.core?lent(R,HOST):mkBall(R,BALL_SRC);
 function start(){try{R=mkGL(cv);if(!R)throw Error("no webgl2");R.init();R.q=matchMedia("(pointer:coarse)").matches?.8:1;R.size();jobs();try{BALL=core();BALL.init()}catch(e){BALL=null;console.warn("ball",e.message)}}catch(e){dead=true;console.error("draw",e.message);B.classList.add("no")}}
 cv.addEventListener("webglcontextlost",e=>{e.preventDefault();dead=true});cv.addEventListener("webglcontextrestored",()=>{dead=false;for(const k in G3)delete G3[k];SMALL.length=0;for(const k in WORD)delete WORD[k];try{R.init();jobs();BALL=core();BALL.init()}catch(e){B.classList.add("no")}});
-const ready=()=>JOBS.length===0&&G3.thread;
+const ready=()=>JOBS.length===0&&(G3.thread||!R||dead);
 const openCam=s=>{const L=OPEN.L;return key(s,[[0,[.2,1.05,5.6],[0,2.45,-3.4]],[L.i1[1]-.2,[.1,1.30,4.9],[0,2.25,-3.4]],[L.i2[0]+1.2,[-.5,3.3,6.6],[.1,.7,-8]],[L.i3[0]+1.2,[.2,3.7,5.9],[.2,.25,-9]],[L.i3[1]+.2,[.35,2.7,5.2],[.45,.55,-5]],[OPEN.dive+.4,FC(0).eye,FC(0).to]])};
 function draw(){if(dead||!R)return;R.size();
   if(!ready()||mode==="load"&&!TEST||mode==="title"){if(BALL){const c=CAM(spin(openCam(0)));if(BALL.ok)BALL.frame(.033,T);const b=ball([0,2.45,-3.4],1.05,1);R.begin();R.sea(c,{...MOOD,wv:[0,0,1],dim:1,sp:[],ball:b},T);if(b)R.ball(c,b,1);R.end({},T)}return}
+  if(V){drawRide();return}
   if(P&&P.phase==="open"){const s=P.t,L=OPEN.L,a=ISL.map((q,i)=>st(L.i2[0]+.15+i*.27,L.i2[0]+1.25+i*.27,s)*offA(i)),dk=clamp((s-OPEN.dive)/(OPEN.end-OPEN.dive)),bu=st(0,8,s),bp=mx([0,2.45,-3.4],wide()?[0,2.30,-3.5]:[0,2.75,-3.6],bu);camNow=drawWorld(openCam(s),{a,th:clamp((s-L.i3[0]-1.35)/2.3),ball:{p:bp,r:wide()?mix(1.05,.88,bu):1.05,a:1},dive:dk>0?{i:0,k:dk,id:P.tl[0].id,s:0,L:P.tl[0].L}:null})}
   else if(P&&P.phase==="seg")drawSeg(P);
   else{const d=W.dive;camNow=drawWorld(FC(W.f),{a:W.a,th:W.th,ball:{p:add(PATH(W.f),[.0,wide()?2.30:2.55,-3.5]),r:wide()?.88:.95,a:1},dive:d&&d.k>0?d:null})}}
+// ---- a ride through time (26.12.2026): from day to day by itself, the day is named and told on the way, and nothing to press.
+// The core flies ahead over the water and tells one day after the other, the oldest first. The name of the day stands in light and we go through it. Every sentence is a light beside the road.
+// The sky follows the hours of that day, and between two days the night races by. It works in the car too, with nothing to touch.
+let V=null,auto=0,hushed=false,ended=false;                    // the ride that goes on now, and the seconds until it begins by itself. hushed: Atlas himself talks, or the phone is taken. ended: the last ride came to its end
+const LOST=75;                                                 // so long it waits for a word from home, when there is no reception, before it says so and stops
+const RIDE=ISL.map((q,i)=>q.day&&q.day.iso&&TX["y"+i]&&q.seg.length?i:-1).filter(i=>i>=0).sort((a,b)=>ISL[a].day.iso<ISL[b].day.iso?-1:1),canRide=RIDE.length>2;
+const RV=2.7,RZ=4.1,RX=z=>1.2*sin(z*TAU/64)+.5*sin(z*TAU/32+1.1),RC=["BL","VI","CY","PK"],RG={},GW={};
+const NIGHT=[[.040,.046,.135],[.006,.012,.052],[.004,.009,.032],.7,0,1];
+const HOURS=[[0,...NIGHT],[5,...NIGHT],[5.8,[.17,.075,.17],[.012,.017,.078],[.008,.010,.040],1.5,.2,.65],[6.7,[.46,.21,.15],[.030,.044,.140],[.013,.017,.048],2.1,.5,.08],[8.2,[.24,.21,.25],[.028,.070,.195],[.009,.024,.060],1.3,.35,0],[12,[.155,.255,.36],[.024,.082,.215],[.007,.026,.064],.8,.1,0],[14.8,[.25,.24,.27],[.028,.074,.190],[.009,.024,.058],1.1,.3,0],[16.5,[.52,.22,.10],[.034,.040,.140],[.015,.014,.044],2.3,.6,0],[17.4,[.29,.090,.20],[.017,.018,.092],[.008,.009,.036],1.7,.4,.3],[19,...NIGHT],[24,...NIGHT]];
+const h24=h=>((h%24)+24)%24;
+function skyOf(h){h=h24(h);let i=0;while(i<HOURS.length-2&&h>=HOURS[i+1][0])i++;const a=HOURS[i],b=HOURS[i+1],k=sm((h-a[0])/(b[0]-a[0]));return{H:mx(a[1],b[1],k),Z:mx(a[2],b[2],k),D:mx(a[3],b[3],k),az:[0,-1,mix(a[4],b[4],k),mix(a[5],b[5],k)],stars:mix(a[6],b[6],k),wave:.5}}
+const lightOf=h=>{h=h24(h);return st(5.6,8.4,h)*(1-st(15.4,18.2,h))};
+// where the sun and the moon stand at that hour: from the right to the left, as time is written here
+const upAt=(u,hi,side)=>{const a=sin(PI*u)*hi-.03,z=mix(side,-side,u);return[72*cos(a)*sin(z),72*sin(a),-72*cos(a)*cos(z)]};
+const sunAt=h=>upAt((h24(h)-6.3)/10.7,1.05,.20),moonAt=h=>upAt(h24(h-17.4)/12.8,.66,.24);
+// one day: when each thing is said, how far we have come by then, and what hour it is
+function dayOf(n,first){
+  const i=RIDE[n],q=ISL[i],H=(q.day.h||[]).length?q.day.h:[9,20],was=n?ISL[RIDE[n-1]].day:null,fly=first?2.8:4.6,ts=fly-1,tp=ts+dur("y"+i)+1.15,Q=[{n:"y"+i,a:ts}],L=[];let t=tp-.1;
+  q.seg.flatMap(s=>SEG[s].ls).forEach(([m,g])=>{L.push({n:m,a:t,b:t+dur(m)});t+=dur(m)+max(.6,g||0)});Q.push(...L);const told=t;let end=t+.7;if(n===RIDE.length-1&&TX.yz){Q.push({n:"yz",a:t+.6});end=t+dur("yz")+2.2}
+  const push=first?4:13,wp=x=>st(0,1,x)*(1-st(fly*.5,fly+.2,x)),tab=[0];for(let x=0;x<tp;x+=.02)tab.push(tab[tab.length-1]+(RV+push*wp(x+.01))*.02);const all=tab[tab.length-1],T0=(tab.length-1)*.02;
+  const at=x=>{if(x>=T0)return all+RV*(x-T0);const k=max(0,x)/.02,j=floor(k);return mix(tab[j],tab[min(j+1,tab.length-1)],k-j)};
+  const gone=was?clamp(Math.round((Date.parse(q.day.iso)-Date.parse(was.iso))/864e5),1,2):0,h0=was?(was.h||[]).length?was.h[was.h.length-1]:20:H[0]-2.4,h1=H[0]+24*gone;
+  const hour=x=>{if(x<fly)return mix(h0,h1,sm((x-.2)/(fly-.4)));const k=clamp((x-fly)/(told-fly))*(H.length-1),j=min(H.length-2,floor(k));return h1-H[0]+(H.length>1?mix(H[j],H[j+1],k-j):H[0])};
+  return{i,n,Q,L,end,at,hour,warp:x=>x<tp?wp(x):0,ts,tp,gate:at(tp),c:max(0,RC.indexOf(q.cn)),c0:n?max(0,RC.indexOf(ISL[RIDE[n-1]].cn)):0}}
+// ---- what it is built from
+function roadK(){const K=kit(11),two=[-1.12,1.12];RC.forEach((c,g)=>{K.grp=g;for(let z=0;z<64;z+=.115)for(const s of two)if(K.f()<.92)K.put([RX(z)+s+(K.f()-.5)*.05,.035+.05*K.f(),z],null,mx(C[c],C.WH,.12*K.f()),{k:9,em:1.05,s:1.15+.9*K.f()})});K.grp=4;for(let z=0;z<64;z+=2)for(let j=0;j<26;j++)K.put([RX(z)+(K.f()-.5)*.09,.03,z+K.f()*.95],null,C.WH,{k:9,em:.60,s:1.0});
+  K.grp=5;for(let j=0;j<1500;j++){const s=K.f()<.5?-1:1,z=K.f()*64,x=2+pow(K.f(),1.6)*15;K.put([RX(z)+s*x,.04+1.7*pow(K.f(),2.4),z],null,K.f()<.12?C.GO:C[RC[floor(K.f()*3)]],{k:9,em:.50,s:.7+1.5*K.f()})}return K}
+function lampK(c){const K=kit(5+RC.indexOf(c)),k=C[c];K.grp=0;K.ball([0,1.02,0],.19,mx(k,C.WH,.42),{n:2600,em:.9,occ:false});K.glow([0,1.02,0],k,1.5);K.grp=1;K.line([[0,.03,0],[0,.88,0]],k,{n:80,em:.42,s:.8});K.cloud(130,f=>{const a=f()*TAU,r=.24+.5*pow(f(),2),y=.75+.62*f();return[r*cos(a),y,r*sin(a)]},mx(k,C.WH,.3),{em:.6,s:.9,k:5});K.grp=2;for(let j=0;j<260;j++)K.put([0,.02,0],null,k,{k:10,em:.9,s:1.1,ph:j/260});return K}
+function skyBodyK(sun){const K=kit(sun?21:22),c=sun?[1,.70,.34]:[.82,.90,1];for(let j=0;j<(sun?1500:900);j++){const a=K.f()*TAU,r=(sun?2.5:1.55)*sqrt(K.f());K.put([r*cos(a),r*sin(a),0],null,mx(c,C.WH,.35*K.f()),{em:1,s:7})}K.glow([0,0,0],c,sun?7.5:4.2);return K}
+function rideJobs(){if(!canRide)return;for(const k in GW)delete GW[k];JOBS.push(()=>{RG.road=R.load(pack(roadK()))});RC.forEach(c=>JOBS.push(()=>{RG[c]=R.load(pack(lampK(c)))}));JOBS.push(()=>{RG.sun=R.load(pack(skyBodyK(true)));RG.moon=R.load(pack(skyBodyK(false)))})}
+// the name of a day and its date, in light. Made one at a time while the day before is still told, never in the middle of the flight
+function gateK(txt,c){const cv=document.createElement("canvas"),g=cv.getContext("2d",{willReadFrequently:true});cv.width=960;cv.height=124;g.font='400 96px "Secular One",Arial,sans-serif';g.direction="rtl";g.textAlign="center";g.textBaseline="middle";g.fillStyle="#fff";const w=min(940,g.measureText(txt).width);g.fillText(txt,480,64,940);
+  const d=g.getImageData(0,0,960,124).data,f=rnd(5),P=[];for(let y=0;y<124;y++)for(let x=0;x<960;x++)if(d[(y*960+x)*4+3]>120)P.push(x,y);const K=kit(5),N=min(10500,P.length*.45);K.asp=124/w;for(let i=0;i<N;i++){const j=floor(f()*P.length/2)*2,x=(P[j]-480+f()-.5)/w,y=-(P[j+1]-62+f()-.5)/w,v=f();K.put([x,y,(f()-.5)*.012],null,v<.16?C.WH:mx(c,mx(c,C.WH,.5),f()*.7),{em:v<.16?1.1:.62,s:.42,ph:clamp((.5-x)*.72+.28*f()),k:0})}return K}
+const gateT=n=>{const q=ISL[RIDE[n]];return q?[["יום "+q.day.wd,C[q.cn]||C.CY],[q.day.dt,C.WH]]:[]},gateHas=n=>gateT(n).every(x=>GW[x[0]]),gateOne=n=>{for(const[t,c]of gateT(n))if(!GW[t]){const K=gateK(t,c);GW[t]=R.load(pack(K));GW[t].asp=K.asp;return}},gateOf=n=>{while(!gateHas(n))gateOne(n);return gateT(n).map(x=>GW[x[0]])};
+// ---- the picture
+function drawRide(){
+  const d=V.d,t=V.t,Z=V.z,x=z=>RX(z-Z),h=d?d.hour(t):V.h,w=d?d.warp(t):0,sk=skyOf(h),dl=lightOf(h),gz=d?RZ-(V.base+d.gate-Z):-99;V.h=h;
+  const hop=d?exp(-(((gz+5)/5.2)**2)):0,bp=[x(-3.6),2.72+1.05*hop+.05*sin(T*1.1),-3.6-2.6*w],br=wide()?.88:.95;
+  const c=spin({eye:[x(RZ),1.55+.04*sin(T*.7),RZ],to:[mix(x(-3),x(-9),.6),1.30,-7]}),cam=CAM(c),su=sunAt(h),mo=moonAt(h),sp=[],L=[];
+  if(su[1]>-1.5)sp.push({p:su,c:mul([1,.62,.28],1.5*st(-1.5,3,su[1])),r:3.4});if(mo[1]>-1&&dl<.7)sp.push({p:mo,c:mul([.55,.72,1],.62*(1-dl)*st(-1,3,mo[1])),r:2.2});
+  const lit=(d,base,t)=>d.L.forEach((q,j)=>{const z=RZ-(base+d.at(q.a)+8.6-Z);if(z<-46||z>RZ-.1)return;const s=j%2?1:-1,p=[x(z)+s*1.72,0,z],u=t-q.a,on=u>0?st(0,.35,u)*(1-.55*st(q.b-q.a,q.b-q.a+.8,u)):0;L.push([z,p,on,u,d.c]);if(sp.length<6&&z>-22)sp.push({p:[p[0],1.02,z],c:mul(C[RC[d.c]],.35+.9*on),r:.10})});if(V.old)lit(V.old.d,V.old.base,V.old.t+(d?t:V.wait));if(d)lit(d,V.base,t);
+  const bl=ball(bp,br,1),up=1+.55*dl;sk.H=mul(sk.H,1-.5*hop);R.begin();R.sea(cam,{...sk,wv:[0,Z,1],dim:1,sp:sp.slice(0,6),ball:bl&&bl.a>.02?bl:null},T);
+  const far=(g,p,k,b)=>{if(k>.01)R.scene(cam,{g,k:1,a:k,mo:[...p,1],G:ones(),am:[0,0,0],size:1,dof:0,focus:72,bright:b,mirror:false},T)};far(RG.sun,su,st(-2,1.2,su[1]),2.4);far(RG.moon,mo,st(-2,1.5,mo[1])*(1-dl),1.7);
+  const G=new Float32Array(16),k=d?st(.4,.9,clamp(t/max(.1,d.ts))):1;if(d){G[d.c0]+=1-k;G[d.c]+=k}else G[V.c||0]=1;G[4]=.8;G[5]=.75+.35*(1-dl);
+  const gate=d&&t>.35&&gz<RZ-.15&&gateOf(d.n),front=gz>bp[2],letters=()=>{if(!gate)return;const kf=st(.35,d.ts-.1,t),kb=1-st(-.3,3.3,gz),dist=RZ-gz;const vw=2*Math.tan(fov()/2)*R.W/R.H*max(3.1,dist);[[gate[0],1.45,1.80,.84,1.6],[gate[1],.62,.74,.60,1.15]].forEach(([g,h,y,f,z1])=>R.scene(cam,{g,k:min(kf,kb),a:1,mo:[mix(x(gz),mix(cam.eye[0],x(-3),.5),.6*(1-st(4,16,dist))),y,gz,min(h/g.asp,f*vw)],G:ones(),am:[0,0,0],size:z1,dof:0,focus:max(1,dist),mirror:true,mir:.15,bright:(kf<1?1.45:1.6)*up,go:kb<1?[0,.03,.34]:[0,-.10,-.10],talk:-1},T))};
+  const road=(o,a)=>R.scene(cam,{g:RG.road,k:1,a,mo:[0,0,0,1],G,am:[0,0,0],slide:Z-o,size:1,dof:.10,focus:7,mirror:true,mir:.30,bright:up,talk:-1},T);road(0,1);if(w>.12)for(let j=1;j<4;j++)road(j*.30*w,.62*w*(1-j*.2));
+  for(const[z,p,on,u,c]of L)if(z<bp[2])lamp(cam,p,on,u,c,up);if(!front)letters();if(bl&&bl.a>.01)R.ball(cam,bl,bl.a);if(front)letters();for(const[z,p,on,u,c]of L)if(z>=bp[2])lamp(cam,p,on,u,c,up);
+  R.end({glow:.42+.10*w,vig:.6,lum},T);camNow=cam}
+function lamp(cam,p,on,u,c,up){const G=ones();G[0]=.30+on*(1.9+1.9*talk);G[1]=.30+1.5*on;G[2]=u>0&&u<1.7?1.5:0;R.scene(cam,{g:RG[RC[c]],k:1,a:st(-46,-30,p[2])*(1-st(RZ-1.2,RZ-.1,p[2])),mo:[...p,1],G,am:[0,0,0],size:1.1+.5*on*(1+.5*talk),dof:.12,focus:7,mirror:true,mir:.4,bright:up,ring:u>0&&u<1.7?min(1,u/1.7):0,go:[0,.2,0]},T)}
+// ---- how it goes on
+const mark=()=>{const e=$("#days");if(e.children.length!==RIDE.length){e.textContent="";RIDE.forEach(()=>e.append(document.createElement("i")))}[...e.children].forEach((x,j)=>x.className=j===V.n?"now":j<V.n?"was":"")};
+const nameOf=n=>{const q=ISL[RIDE[n]].day;return"יום "+q.wd+", "+q.dt};
+function forget(i){for(const n in AU.buf)if(ISL[i].seg.some(id=>n.startsWith(id+".")))delete AU.buf[n];delete CAME[i]}      // a day that was told gives its sounds back, else ten minutes of voice stay in the memory of the phone
+function rideDay(n,first){const me=V,i=RIDE[n];V.n=n;if(V.d)V.old={d:V.d,base:V.base,t:V.t};V.d=null;V.wait=0;V.first=!!first;mark();const all=ISL[i].seg.flatMap(id=>SEG[id].ls.map(l=>l[0])),none=()=>AU.ac&&!TEST&&!all.some(k=>AU.buf[k]);
+  // no reception: it flies on over the water and asks again, and the day begins when its first words are here. A day home has no voice for is passed over
+  const ask=()=>memory(i).then(()=>{if(V!==me||V.n!==n||V.d||V.lost)return;if(none()){if(all.every(k=>NO[k]||!FILE[k])){if(n+1<RIDE.length)rideDay(n+1,first);else if(V.told)rideStop("its end");else rideLost()}else setTimeout(()=>{if(V===me&&V.n===n&&!V.d)ask()},1200);return}V.base=V.z;V.t=0;V.said={};V.late=0;V.told=1;V.d=dayOf(n,V.first)});ask()}
+// nothing comes from home any more: he says so in one sentence that he has with him, and stops. The day stays kept for the next time
+const noLine=()=>{$("#when").textContent="מחכה לקשר עם הבית…";$("#when").classList.add("on");whenT=0};
+function rideLost(){if(!V||V.lost)return;V.lost=1;hush();V.bye=.1;if(AU.buf.yx){say("yx");V.bye=dur("yx")+.6}}
+function rideStart(n,now){
+  if(!canRide||V||!now&&mode!=="free"||W.dive)return false;n=clamp(n|0,0,RIDE.length-1);auto=0;ended=false;wake();stay();hush();cap(null);when("");show("#pick",false);show("#ctl",true);$("#back").style.visibility="";mode="rise";
+  const go=()=>{P=null;W.dive=null;mode="ride";V={n,z:0,t:0,h:(ISL[RIDE[n]].day.h||[7])[0]-2.4,rate:1,hold:false,wait:0,d:null,base:0,said:{},c:max(0,RC.indexOf(ISL[RIDE[n]].cn))};show("#days",true);rideDay(n,true);lumTo=1;tell("world-ride",{said:"from "+(n+1)+" of "+RIDE.length})};
+  if(!AU.now||AU.now.k!=="world")music("world",0,1.6);if(now){lum=0;go()}else fadeTo(go);return true}
+function rideStep(dt){
+  const st0=V.hold||hushed;V.rate+=((st0?0:1)-V.rate)*(1-exp(-dt*7));if(st0&&V.rate<.02)V.rate=0;
+  if(V.lost){V.z+=RV*dt*V.rate;if(!st0&&(V.bye-=dt)<=0)rideStop("home is silent");return}
+  if(!V.d){V.z+=RV*dt*V.rate;if(!st0){const w=V.wait;V.wait+=dt;if(w<=6&&V.wait>6)noLine();if(V.wait>LOST)rideLost()}return}
+  const d=V.d,nx=d.Q.find(q=>!V.said[q.n]);let go=dt*V.rate;if(nx&&nx.n!=="yz"&&V.t+go>=nx.a&&AU.ac&&FILE[nx.n]&&!AU.buf[nx.n]&&!NO[nx.n]&&(memory(d.i),CAME[d.i])){go=0;if(!st0){const w=V.late;V.late+=dt;if(w<=6&&V.late>6)noLine();if(V.late>LOST){rideLost();return}}}      // the wait asks again by itself, and a pause in the middle of it loses no sentence
+  V.t+=go;V.z=V.base+d.at(V.t);
+  for(const q of d.Q)if(!V.said[q.n]&&V.t>=q.a){V.said[q.n]=1;if(V.late>6)$("#when").textContent=nameOf(d.n);V.late=0;say(q.n);if(q.n==="y"+d.i){$("#when").textContent=nameOf(d.n);$("#when").classList.add("on");whenT=0;tell("world-day",{iso:ISL[d.i].day.iso,n:d.n+1})}}
+  if(V.t>d.tp+2&&RIDE[d.n+1]!==undefined){if(!V.near){V.near=1;memory(RIDE[d.n+1])}if(R&&!dead&&V.t>d.tp+3+V.near*1.5&&V.near<4){V.near++;gateOne(d.n+1)}}
+  if(V.t>=d.end){V.near=0;const i=d.i,n=d.n+1;if(n<RIDE.length){V.c=d.c;V.h=d.hour(V.t);rideDay(n);setTimeout(()=>{if(!V||V.d&&V.d.i!==i)forget(i)},4000)}else rideStop("its end")}}
+// back to the lights, before the light of the day we came to
+function rideStop(why){const v=V;if(!v||mode!=="ride")return;const i=RIDE[v.n];ended=why==="its end";hush();cap(null);when("");if(AU.ac&&v.hold&&!hushed)AU.ac.resume();mode="rise";tell("world-ride",{said:ended?"to its end":"stopped at "+(v.n+1)+": "+why,over:ended});
+  fadeTo(()=>{V=null;show("#days",false);if((ended||why==="home is silent")&&TALE.hands){tell("world-close",{why:ended?"the ride ended":why});return}lumTo=1;toWorld(i,false);song();if(why==="home is silent"){$("#when").textContent="המחשב בבית לא עונה כרגע";$("#when").classList.add("on");whenT=6}})}
+// Atlas himself talks (a message in the car, a reminder) or the phone is taken: the page around asks for quiet. Not a word about it here, and it goes on by itself
+function rideQuiet(on){if(hushed===!!on)return;hushed=!!on;if(AU.ac)hushed||V&&V.hold?AU.ac.suspend():AU.ac.resume();if(!on)stay()}
+const held=()=>!!V&&mode==="ride"&&(V.hold||hushed);         // the words stand as long as the voice does
+function ridePause(){if(!V||mode!=="ride")return;V.hold=!V.hold;if(AU.ac)V.hold||hushed?AU.ac.suspend():AU.ac.resume();$("#when").textContent=V.hold?"עצרנו. נגיעה אחת ממשיכה.":V.d&&V.said["y"+V.d.i]?nameOf(V.n):"";$("#when").classList.toggle("on",!!$("#when").textContent);whenT=0;if(!V.hold){if((V.d?V.late:V.wait)>6)noLine();stay()}}
+function rideTurn(k){if(!V||V.lost||mode!=="ride")return;const n=V.n+k;if(n<0||n>=RIDE.length)return;if(V.hold)ridePause();hush();cap(null);V.near=0;const d=V.d;V.c=d?d.c:V.c;if(d)V.h=d.hour(V.t);rideDay(n,n===0||k<0)}
+// which day he stands before: from there, and after a ride to its end from the oldest again. Else where he stopped, else the oldest
+const rideFrom=()=>{const i=RIDE.indexOf(Math.round(W.to)),k=TALE&&TALE.rideFrom?RIDE.findIndex(j=>ISL[j].day.iso===TALE.rideFrom):-1;return i>=0?ended&&i===RIDE.length-1?0:i:k>0?k:0};
+// nothing touched for a while: it begins by itself. The button fills until then, and any touch stops that
+function autoStep(dt){if(!(auto>0)||mode!=="free"||V||CAP.n)return;auto-=dt;$("#ride").style.setProperty("--k",clamp(1-auto/7));if(auto<=0){auto=0;$("#ride").style.setProperty("--k",0);rideStart(rideFrom())}}
+const calmNow=()=>{if(auto>0){auto=0;$("#ride").style.setProperty("--k",0)}};
 // ---- sound: the voice, the music of every part, and small noises
 const AU={ac:null,buf:{},on:true,now:null,an:null,wave:null,name:"",vo:null,got:0};
 const STAT=(()=>{const m={};plan(STORY).forEach(s=>m[s.id]=s.a);const z=TALE?(TALE.music?+TALE.music.at||0:null):m.road-1.75;if(z===null)return null;for(const k in m)m[k]-=z;return m})();         // where every chapter stands in the long piece of music. A story that has none is told over the quiet bed of the room
 const HELD=STORY.some(id=>SEG[id].hold);
 const b64=b=>Uint8Array.from(atob(b),x=>x.charCodeAt(0)).buffer;
 async function fromHome(){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O||TEST)return;const oc=new O(2,1,44100),get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.arrayBuffer()}),F=window.FILE,A=TALE.audio||{};   // the sentences come from the home computer, a few at a time and in the order they are told
-  const put=async(n,b)=>{try{AU.buf[n]=await oc.decodeAudioData(b64(b))}catch(e){}},Q=[];for(const n in F){if(A[n])await put(n,A[n]);else if(F[n]&&!/^m\d+\.\d+\./.test(n))Q.push(n)}const first=n=>/^[iah]\d$/.test(n)?0:n.startsWith(STORY[0]+".")?1:STORY.some(id=>n.startsWith(id+"."))?2:3;Q.sort((a,b)=>first(a)-first(b));
-  const beds=Promise.all(["open","table"].map(k=>get("tale/"+k+".mp3").then(b=>oc.decodeAudioData(b)).then(b=>{AU.buf["m_"+k]=b}).catch(()=>{}))),more=async()=>{while(Q.length){const g=Q.splice(0,4),a=await HOST.sound(g.map(n=>F[n]))||{};await Promise.all(g.map(n=>a[F[n]]&&put(n,a[F[n]])))}};
-  const all=more();await beds;await Promise.race([all,(async()=>{while(Q.some(n=>first(n)<2))await new Promise(r=>setTimeout(r,60))})()]);
-  all.then(()=>{if(TALE.music&&TALE.music.f)HOST.sound([TALE.music.f]).then(a=>a&&a[TALE.music.f]&&late("story",oc,Promise.resolve(b64(a[TALE.music.f]))))});for(const k of["world","run"])late(k,oc,get("tale/"+k+".mp3"))}
-// a memory beside the story: its sentences come when he stands before its light, the first four before he is inside
-const CAME={};function memory(i){const q=ISL[i],F=window.FILE||{},O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!TALE||TEST||!O||!q||!HOST||!HOST.sound)return Promise.resolve();
-  if(!CAME[i]){const Q=Object.keys(F).filter(n=>F[n]&&!AU.buf[n]&&q.seg.some(id=>n.startsWith(id+"."))),oc=Q.length&&new O(2,1,44100),some=async g=>{const a=await HOST.sound(g.map(n=>F[n]))||{};await Promise.all(g.map(async n=>{if(a[F[n]])try{AU.buf[n]=await oc.decodeAudioData(b64(a[F[n]]))}catch(e){}}))};
-    CAME[i]=Q.length?some(Q.splice(0,4)).then(async()=>{(async()=>{while(Q.length)await some(Q.splice(0,4))})().catch(()=>{delete CAME[i]})}).catch(()=>{delete CAME[i]}):Promise.resolve()}return CAME[i]}
+  const told=TALE.skip||TALE.ride,put=async(n,b)=>{try{AU.buf[n]=await oc.decodeAudioData(b64(b))}catch(e){}},Q=[];for(const n in F){if(A[n])await put(n,A[n]);else if(F[n]&&!/^m\d+\.\d+\./.test(n)&&!(told&&STORY.some(id=>n.startsWith(id+"."))))Q.push(n)}      // a story that was told is a light like the others, and its sentences come when he stands before it
+  const first=n=>/^[iah]\d$/.test(n)?0:/^y/.test(n)?told?1:3:told?3:n.startsWith(STORY[0]+".")?1:STORY.some(id=>n.startsWith(id+"."))?2:3;Q.sort((a,b)=>first(a)-first(b));
+  const beds=Promise.all(["open","table"].map(k=>get("tale/"+k+".mp3").then(b=>oc.decodeAudioData(b)).then(b=>{AU.buf["m_"+k]=b}).catch(()=>{}))),more=async()=>{for(let t=0;Q.length;){const g=Q.splice(0,4),a=await HOST.sound(g.map(n=>F[n]));if(!a){Q.unshift(...g);if(++t>200)return;await new Promise(r=>setTimeout(r,1500));continue}t=0;await Promise.all(g.map(n=>a[F[n]]&&put(n,a[F[n]])))}};
+  const all=more();await beds;await Promise.race([all,(async()=>{while(Q.some(n=>first(n)<2))await new Promise(r=>setTimeout(r,60))})(),new Promise(r=>setTimeout(r,18000))]);
+  all.then(()=>{if(!(TALE.ride&&canRide))song()});for(const k of["world","run"])late(k,oc,get("tale/"+k+".mp3"))}
+// the music of the story, two megabytes. A ride does without it, so that on the road its line is free for the voice; it comes when he turns to the lights
+function song(){const f=TALE&&TALE.music&&TALE.music.f,O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!f||song.on||!O||!HOST||!HOST.sound)return;song.on=1;HOST.sound([f]).then(a=>{if(a&&a[f])late("story",new O(2,1,44100),Promise.resolve(b64(a[f])));else song.on=0})}
+// a memory beside the story: its sentences come when he stands before its light, the first four before he is inside. What was lost on the way (no reception) is asked for again, what home does not have is not
+const CAME={},NO={};function memory(i){const q=ISL[i],F=window.FILE||{},O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!TALE||TEST||!O||!q||!HOST||!HOST.sound)return Promise.resolve();
+  if(!CAME[i]){const N=["y"+i,...Object.keys(F).filter(n=>q.seg.some(id=>n.startsWith(id+".")))].filter(n=>F[n]),miss=()=>N.filter(n=>!AU.buf[n]&&!NO[n]).slice(0,4);let me,oc=null;
+    const some=async g=>{const a=await HOST.sound(g.map(n=>F[n]));if(!a)return false;oc=oc||new O(2,1,44100);await Promise.all(g.map(async n=>{if(a[F[n]])try{AU.buf[n]=await oc.decodeAudioData(b64(a[F[n]]))}catch(e){NO[n]=1}else NO[n]=1}));return true};
+    const rest=async()=>{for(let t=0,g;CAME[i]===me&&(g=miss()).length;)if(await some(g))t=0;else{if(++t>40){delete CAME[i];return}await new Promise(r=>setTimeout(r,2000))}},over=()=>{if(CAME[i]===me)delete CAME[i]},g=miss();
+    me=CAME[i]=g.length?some(g).catch(()=>false).then(()=>{rest().catch(over)}):Promise.resolve()}return CAME[i]}
 const late=(k,oc,p)=>p.then(b=>oc.decodeAudioData(b)).then(b=>{AU.buf["m_"+k]=b;if(AU.late&&AU.late.k===k){const l=AU.late;music(k,l.at+(performance.now()-l.t0)/1000,l.fade)}}).catch(()=>{});
 async function fetchAll(){if(TALE)return fromHome();const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O||TEST)return;const oc=new O(2,1,44100),get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.arrayBuffer()});
   const vo=get("voice.json").then(b=>JSON.parse(new TextDecoder().decode(b))).then(v=>Promise.all(Object.entries(v).map(async([k,b])=>{try{AU.buf[k]=await oc.decodeAudioData(Uint8Array.from(atob(b),x=>x.charCodeAt(0)).buffer)}catch(e){}}))).catch(()=>{});
   const mu=["open","table"].map(k=>get(k+".mp3").then(b=>oc.decodeAudioData(b)).then(b=>{AU.buf["m_"+k]=b}).catch(()=>{}));
   await Promise.all([vo,...mu]);for(const k of["story","world","run"])late(k,oc,get(k+".mp3"))}
-function wake(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!AU.ac){const a=AU.ac=new A({latencyHint:"interactive"});AU.out=a.createGain();const l=a.createDynamicsCompressor();l.threshold.value=-3;l.knee.value=2;l.ratio.value=12;l.attack.value=.002;l.release.value=.14;AU.out.connect(l);l.connect(a.destination);AU.v=a.createGain();AU.an=a.createAnalyser();AU.an.fftSize=512;AU.wave=new Float32Array(512);AU.v.connect(AU.out);AU.v.connect(AU.an);AU.m=a.createGain();AU.m.connect(AU.out)}AU.ac.resume();AU.out.gain.value=AU.on?1:0}catch(e){}}
+function wake(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!AU.ac){const a=AU.ac=new A({latencyHint:"interactive"});AU.out=a.createGain();const l=a.createDynamicsCompressor();l.threshold.value=-3;l.knee.value=2;l.ratio.value=12;l.attack.value=.002;l.release.value=.14;AU.out.connect(l);l.connect(a.destination);AU.v=a.createGain();AU.an=a.createAnalyser();AU.an.fftSize=512;AU.wave=new Float32Array(512);AU.v.connect(AU.out);AU.v.connect(AU.an);AU.m=a.createGain();AU.m.connect(AU.out)}if(!hushed)AU.ac.resume();AU.out.gain.value=AU.on?1:0}catch(e){}}
 const LOOPS={table:1,world:1};
 function music(k,at=0,fade=.9){if(!AU.ac)return;const a=AU.ac,t=a.currentTime,b=AU.buf["m_"+k];if(AU.now){const o=AU.now;o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+max(.25,fade));try{o.s.stop(t+max(.3,fade)+.05)}catch(e){}AU.now=null}AU.late=null;if(!k)return;if(!b){AU.late={k,at,fade,t0:performance.now()};return}if(!LOOPS[k]&&at>=b.duration-.1)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;if(LOOPS[k]){s.loop=true;s.loopStart=0;s.loopEnd=b.duration}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+fade);s.connect(g);g.connect(AU.m);s.start(t,max(0,at));AU.now={s,g,k,t0:t-at}}
 function voice(n){hush();const b=AU.buf[n];if(!AU.ac||!b)return;const s=AU.ac.createBufferSource(),g=AU.ac.createGain();s.buffer=b;s.connect(g);g.connect(AU.v);s.start(AU.ac.currentTime,max(0,DU[n][0]-.02));AU.vo={s,g}}
 function hush(){if(AU.vo){const o=AU.vo,t=AU.ac.currentTime;o.g.gain.setTargetAtTime(0,t,.03);try{o.s.stop(t+.2)}catch(e){}AU.vo=null}}
-function level(dt){let q=0;if(AU.an&&AU.vo&&AU.on){AU.an.getFloatTimeDomainData(AU.wave);let s=0;for(const x of AU.wave)s+=x*x;q=min(1,sqrt(s/512)*5.2)}else if(CAP.n&&CAP.k<1)q=.45+.35*sin(T*9)*sin(T*5.3);talk+=(q-talk)*(1-exp(-dt*(q>talk?22:9)))}
+function level(dt){let q=0;if(held());else if(AU.an&&AU.vo&&AU.on){AU.an.getFloatTimeDomainData(AU.wave);let s=0;for(const x of AU.wave)s+=x*x;q=min(1,sqrt(s/512)*5.2)}else if(CAP.n&&CAP.k<1)q=.45+.35*sin(T*9)*sin(T*5.3);talk+=(q-talk)*(1-exp(-dt*(q>talk?22:9)))}
 // ---- the words under the picture, lit as they are said
 const CAP={n:null,k:0,t:0,d:0,at:[],el:$("#cap")};
 function cap(n){CAP.n=n;CAP.t=0;CAP.k=0;if(!n||QUOTE[n]){CAP.el.classList.remove("on");return}CAP.d=dur(n);const w=TX[n].split(" ");let c=0;const all=w.reduce((a,x)=>a+x.length+(/[.,?:]$/.test(x)?4:1.5),0);CAP.at=w.map(x=>{const a=c/all;c+=x.length+(/[.,?:]$/.test(x)?4:1.5);return a});CAP.el.textContent="";w.forEach((x,i)=>{const s=document.createElement("span");s.textContent=x;CAP.el.append(s,i<w.length-1?" ":"")});CAP.el.classList.add("on")}
@@ -516,16 +613,16 @@ function say(n,o={}){if(!TX[n])return;CAP.stay=!!o.stay;cap(n);voice(n)}
 let whenT=0;function when(t){$("#when").textContent=t||$("#when").textContent;$("#when").classList.toggle("on",!!t);whenT=t?3.6:0}
 const shake=s=>{const g=SEG[s.id],L=full(s.id,s.L),o=g.o||{};if(g.night&&L.d3)return(o.pulse||[.13,.42,.60]).map(k=>[L.d3[0]+(L.d3[1]-L.d3[0])*k,[70,40,70]]);if(g.pl==="cabins"&&L.e4)return shuts(o,L.e4).map(t=>[t,22]);return[]};
 // ---- what happens now
-if(HOST)HOST.playing=()=>!!CAP.n&&CAP.k<1;        // the core of Atlas that is lent to this page speaks with it
-const show=(id,on)=>$(id).classList.toggle("off",!on),tell=m=>{if(HOST&&HOST.tell)HOST.tell(m)};
+if(HOST)HOST.playing=()=>!!CAP.n&&CAP.k<1&&!held();        // the core of Atlas that is lent to this page speaks with it
+const show=(id,on)=>$(id).classList.toggle("off",!on),tell=(m,o)=>{if(HOST&&HOST.tell)HOST.tell(m,o)};
 let lum=1,lumTo=1,after=null;const fadeTo=(fn)=>{lumTo=0;after=fn};
 const stay=()=>{try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}};
-function begin(){if(!ready()||mode!=="title")return;wake();stay();tell("world-start");if(TALE&&TALE.skip){show("#title",false);toWorld(0,true);return}mode="story";show("#title",false);show("#ctl",true);P={phase:"open",t:0,tl:plan(STORY),story:true,said:{},i:0};music("open",0,.4);cv.focus({preventScroll:true})}
+function begin(){if(!ready()||mode!=="title")return;wake();stay();tell("world-start");if(TALE&&TALE.ride&&canRide){show("#title",false);rideStart(rideFrom(),true);return}if(TALE&&(TALE.skip||TALE.ride)){show("#title",false);toWorld(0,true);auto=canRide?7:0;return}mode="story";show("#title",false);show("#ctl",true);P={phase:"open",t:0,tl:plan(STORY),story:true,said:{},i:0};music("open",0,.4);cv.focus({preventScroll:true})}
 function toWorld(i,said){P=null;mode="free";W.f=W.to=i;W.a=ISL.map((q,j)=>offA(j));W.th=1;when("");pick(true);show("#pick",true);show("#ctl",true);$("#back").style.visibility="hidden";music("world",0,1.6);if(said)setTimeout(()=>{if(mode==="free"&&!P)say("h1")},500)}
-function leave(natural){if(mode==="dive"&&W.dive){const i=W.dive.i;W.hold=null;mode="rise";hush();cap(null);music("world",0,1.4);W.done=()=>toWorldQuiet(i,false);return}if(mode==="rise"||!P||P.phase==="open"&&!P.story)return;hush();cap(null);when("");const p=P,s=p.phase==="open"?null:p.tl[max(0,p.tl.findIndex(x=>p.t<x.b))]||p.tl[p.tl.length-1],a=natural?p.tl[p.tl.length-1]:s,i=a?HOME[a.id]:0,first=p.story&&natural;if(first)tell("world-told");
+function leave(natural){if(V){rideStop("back");return}if(mode==="dive"&&W.dive){const i=W.dive.i;W.hold=null;mode="rise";hush();cap(null);music("world",0,1.4);W.done=()=>toWorldQuiet(i,false);return}if(mode==="rise"||!P||P.phase==="open"&&!P.story)return;hush();cap(null);when("");const p=P,s=p.phase==="open"?null:p.tl[max(0,p.tl.findIndex(x=>p.t<x.b))]||p.tl[p.tl.length-1],a=natural?p.tl[p.tl.length-1]:s,i=a?HOME[a.id]:0,first=p.story&&natural;if(first)tell("world-told");
   if(a&&setOf(a.id)===setOf(ISL[i].rest)&&!(p.t<a.a+1.4)){mode="rise";W.f=W.to=i;W.a=ISL.map((q,j)=>offA(j));W.th=1;W.dive={i,k:1,id:a.id,s:min(p.t-a.a,a.n),L:a.L};P=null;music("world",0,2.2);W.done=()=>{toWorldQuiet(i,first)}}
   else{mode="rise";fadeTo(()=>{lumTo=1;toWorld(i,first)})}}
-function toWorldQuiet(i,first){const keep=AU.now;mode="free";pick(true);show("#pick",true);$("#back").style.visibility="hidden";if(first)say("h1")}
+function toWorldQuiet(i,first){const keep=AU.now;mode="free";pick(true);show("#pick",true);$("#back").style.visibility="hidden";if(first){say("h1");auto=canRide?7:0}}
 function visit(i){if(mode!=="free"||W.dive)return;const q=ISL[i];if(!q.seg.length){say("h2");W.poke=1;W.pi=i;return}wake();hush();cap(null);mode="dive";show("#pick",false);$("#back").style.visibility="";const tl=plan(q.seg);W.to=i;W.dive={i,k:0,id:q.seg[0],s:0,L:tl[0].L};const g0=SEG[q.seg[0]],k=(g0.as||q.seg[0])==="run"?"run":g0.pl==="table"||!STAT||STAT[q.seg[0]]===undefined?"table":"story";music(k,k==="story"?max(0,STAT[q.seg[0]]-2.1):0,1.6);W.done=()=>{P={phase:"seg",t:0,tl,said:{},i};mode="mem"};const h=W.hold={};Promise.race([memory(i),new Promise(r=>setTimeout(r,6000))]).then(()=>{if(W.hold===h)W.hold=null})}
 function touch(){if(!P||!P.wait||P.go)return;P.go=1;hush();cap(null);if(STAT)music("story",0,.35)}
 const asked=()=>{const s=P&&P.phase==="seg"&&!P.go&&P.tl.find(x=>P.t<x.b);return s&&s.hold&&P.t>=s.a+s.L[s.hn][0]+.2&&s};
@@ -534,6 +631,7 @@ function step(dt){
   if(lum!==lumTo){lum+=Math.sign(lumTo-lum)*min(abs(lumTo-lum),dt/.45);if(lum===0&&after){const f=after;after=null;f()}}
   if(whenT>0&&(whenT-=dt)<=0)$("#when").classList.remove("on");
   if(W.dive&&(mode==="dive"||mode==="rise")){const d=W.dive,up=mode==="dive";d.k=clamp(d.k+(up?1:-1)*dt/(up?2.2:2.6));W.f+=(W.to-W.f)*(1-exp(-dt*7));if(up?d.k>=1&&!W.hold:d.k<=0){const f=W.done;if(!up)W.dive=null;W.done=null;f&&f();if(up)W.dive=null}}
+  if(V&&mode==="ride")rideStep(dt);autoStep(dt);
   if(mode==="free"){W.f+=(W.to-W.f)*(1-exp(-dt*4.2));if(W.poke>0)W.poke=max(0,W.poke-dt/1.6);if(W.pi>=0)W.a[W.pi]=.55+.35*sin(PI*(W.poke||0))}
   if(P){
     if(P.phase==="open"){P.t+=dt;for(const n in OPEN.L)if(TX[n]&&!P.said[n]&&P.t>=OPEN.L[n][0]){P.said[n]=1;say(n)}if(P.t>=OPEN.end){P.phase="seg";P.t-=OPEN.end;P.said={};if(!HELD){P.go=1;if(STAT)music("story",max(0,STAT[STORY[0]]),1.2)}}else if(!P.tb&&P.t>OPEN.dive+.6){P.tb=1;music("table",0,2.2)}}
@@ -544,41 +642,49 @@ function step(dt){
       if(s.hold&&l>=s.hold&&!P.go){P.wait=(P.wait||0)+dt;P.t=s.a+s.hold;if(P.wait>6.5&&!P.said.a5){P.said.a5=1;if(TX.a5)say("a5")}if(P.early||P.wait>8.1)touch()}
       else{P.t+=dt;const m=AU.now;if(m&&m.k==="story"&&AU.ac.state==="running"&&(P.go||mode==="mem")){const df=P.df=AU.ac.currentTime-m.t0-(STAT[s.id]??NaN)-(P.t-s.a);if(abs(df)>.12&&abs(df)<4)P.t+=clamp(df,-dt*.35,dt*2)}if(P.go&&s.hold)P.touch=clamp((P.t-s.a-s.hold)/(s.n-s.hold));if(P.t>=P.tl[P.tl.length-1].b)leave(true)}}}
   look[0]+=((drag?drag.x:0)-look[0])*(1-exp(-dt*(drag?14:2.2)));look[1]+=((drag?drag.y:0)-look[1])*(1-exp(-dt*(drag?14:2.2)));
-  capStep(dt);level(dt)}
+  capStep(held()?0:dt);level(dt)}
 // ---- the light that is in front, in the free world
 let picked=-1,near1=0;function pick(now){const Z=ISL.length-1,i=clamp(Math.round(W.to),0,Z),q=ISL[i],b=$("#pick");if(i===picked&&!now)return;picked=i;clearTimeout(near1);near1=setTimeout(()=>memory(i),450);const f=()=>{b.querySelector("time").textContent=q.d;b.querySelector("h2").textContent=q.n;b.querySelector("p").textContent=q.t;$("#in").style.visibility=q.seg.length?"":"hidden";$("#prev").disabled=i===0;$("#next").disabled=i===Z;b.classList.remove("sw")};if(now)f();else{b.classList.add("sw");setTimeout(f,200)}}
 const go=d=>{if(mode!=="free")return;W.to=clamp(Math.round(W.to)+d,0,ISL.length-1);hush();cap(null);pick()};
+$("#ride").onclick=()=>{if(mode==="free")rideStart(rideFrom())};if(!canRide)$("#ride").remove();for(const k of["pointerdown","keydown","wheel"])addEventListener(k,calmNow,{capture:true,passive:true});
 $("#go").onclick=begin;$("#in").onclick=()=>visit(Math.round(W.to));$("#prev").onclick=()=>go(-1);$("#next").onclick=()=>go(1);$("#back").onclick=()=>leave(false);
 $("#snd").onclick=()=>{AU.on=!AU.on;$("#snd").setAttribute("aria-pressed",AU.on);if(AU.out)AU.out.gain.setTargetAtTime(AU.on?1:0,AU.ac.currentTime,.05)};
 let dn=null;cv.addEventListener("pointerdown",e=>{dn={x:e.clientX,y:e.clientY,t:performance.now(),m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener("pointermove",e=>{if(!dn)return;const x=e.clientX-dn.x,y=e.clientY-dn.y;dn.m=max(dn.m,hypot(x,y));if(mode==="free")drag={x:clamp(-x/innerWidth*.35,-.3,.3),y:0};else if(mode!=="title")drag={x:clamp(-x/min(innerWidth,700)*1.5,-1.0,1.0),y:clamp(y/innerHeight*.9,-.35,.5)}});
-const dropd=e=>{if(!dn)return;const x=e.clientX-dn.x,m=dn.m,t=performance.now()-dn.t;dn=null;drag=null;if(e.type==="pointercancel")return;if(mode==="free"){if(m>38&&abs(x)>30)go(x>0?1:-1);else if(m<12)hit(e.clientX,e.clientY)}else if(m<16&&asked()){const p=camNow.to(SEG[asked().id].spot||SPOT.table),X=(p[0]*.5+.5)*innerWidth,Y=(.5-p[1]*.5)*innerHeight;if(hypot(X-e.clientX,Y-e.clientY)<max(95,min(innerWidth,innerHeight)*.24))tap()}};
+const dropd=e=>{if(!dn)return;const x=e.clientX-dn.x,m=dn.m,t=performance.now()-dn.t;dn=null;drag=null;if(e.type==="pointercancel")return;if(mode==="ride"){if(m>38&&abs(x)>30)rideTurn(x>0?1:-1);else if(m<14)ridePause();return}if(mode==="free"){if(m>38&&abs(x)>30)go(x>0?1:-1);else if(m<12)hit(e.clientX,e.clientY)}else if(m<16&&asked()){const p=camNow.to(SEG[asked().id].spot||SPOT.table),X=(p[0]*.5+.5)*innerWidth,Y=(.5-p[1]*.5)*innerHeight;if(hypot(X-e.clientX,Y-e.clientY)<max(95,min(innerWidth,innerHeight)*.24))tap()}};
 cv.addEventListener("pointerup",dropd);cv.addEventListener("pointercancel",dropd);
 function hit(x,y){let b=-1,bd=1e9;ISL.forEach((q,i)=>{const p=camNow.to(add(q.p,[0,.35,0]));if(p[2]<.3)return;const X=(p[0]*.5+.5)*innerWidth,Y=(.5-p[1]*.5)*innerHeight,r=max(46,min(150,innerHeight*.62/p[2])),d=hypot(X-x,Y-y)/r;if(d<1&&d<bd){bd=d;b=i}});if(b<0)return;if(b===Math.round(W.to))visit(b);else{W.to=b;pick()}}
-addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON"&&(e.key==="Enter"||e.key===" "))return;const k=e.key;if(mode==="free"){if(k==="ArrowLeft"||k==="ArrowUp")go(1);else if(k==="ArrowRight"||k==="ArrowDown")go(-1);else if(k==="Enter"||k===" ")visit(Math.round(W.to))}else if(k==="Enter"||k===" ")tap();if(k==="Escape"){if(P)leave(false);else tell("world-close")}});
+addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON"&&(e.key==="Enter"||e.key===" "))return;const k=e.key;if(mode==="ride"){if(k==="ArrowLeft")rideTurn(1);else if(k==="ArrowRight")rideTurn(-1);else if(k==="Enter"||k===" ")ridePause()}else if(mode==="free"){if(k==="ArrowLeft"||k==="ArrowUp")go(1);else if(k==="ArrowRight"||k==="ArrowDown")go(-1);else if(k==="Enter"||k===" ")visit(Math.round(W.to))}else if(k==="Enter"||k===" ")tap();if(k==="Escape"){if(P||V)leave(false);else tell("world-close")}});
 let wl=0;addEventListener("wheel",e=>{if(mode!=="free"||performance.now()-wl<420||abs(e.deltaY)<8)return;wl=performance.now();go(e.deltaY>0?1:-1)},{passive:true});
-document.addEventListener("visibilitychange",()=>{if(!AU.ac)return;if(document.hidden)AU.ac.suspend();else{AU.ac.resume();last=0;stay()}});
+window.__quiet=rideQuiet;
+document.addEventListener("visibilitychange",()=>{if(!AU.ac)return;if(document.hidden)AU.ac.suspend();else{if(!hushed&&!(V&&V.hold))AU.ac.resume();last=0;stay()}});
 // ---- the beat of the picture: fewer lights and a smaller picture when the device is slow
-let n0=0;function loop(t){requestAnimationFrame(loop);if(dead||!R)return;const raw=last?(t-last)/1000:.016;last=t;const dt=min(raw,.25);T+=min(dt,.05);
-  if(JOBS.length&&n0++>2){try{JOBS.shift()()}catch(e){console.error("build",e.message)}if(!JOBS.length){slow=fast=0}}
-  if(mode==="load"&&!JOBS.length&&AU.ready){mode="title";$("#go").disabled=false;$("#go").textContent="להיכנס";if(HOST&&HOST.auto){wake();setTimeout(()=>{if(mode==="title"&&AU.ac&&AU.ac.state==="running")begin()},260)}}
-  if(HOST&&!HOST.seen&&BALL&&BALL.ok&&BALL.has!==false&&n0>4){HOST.seen=1;tell("world-shown")}
-  step(dt);if(BALL&&BALL.ok&&(mode==="title"||mode==="load"||mode==="free"||mode==="dive"||mode==="rise"||P&&P.phase==="open")){BALL.on=mode!=="title"&&talk>.05;BALL.talk(talk);BALL.frame(min(raw,.05),T)}
+// Atlas may be behind another app, a map in the car: nothing is painted then and no picture is asked for, and the ride goes on by its voice. It may also begin there, and without a card at all
+let n0=0,seenAt=0;function loop(t){requestAnimationFrame(loop);seenAt=performance.now();beat(t,true)}
+setInterval(()=>{const t=performance.now();if(seenAt&&t-seenAt>900&&!document.hidden)beat(t,false)},150);
+// opened by his word: it begins as soon as the sound of the phone runs. A link in the car may need seconds to wake up; if it never does and he drives, nothing stays open
+function soon(t0){if(mode!=="title")return;if(AU.ac&&AU.ac.state==="running")begin();else if(performance.now()-t0<15000)setTimeout(()=>soon(t0),300);else if(TALE&&TALE.hands)tell("world-close",{why:"no sound"})}
+function beat(t,on){const blind=!R||dead;if(blind&&!V&&!(TALE&&TALE.ride&&canRide))return;if(blind)JOBS.length=0;const raw=last?max(0,t-last)/1000:.016;last=t;const dt=min(raw,on?.25:1.2);T+=min(dt,.05);
+  if(JOBS.length&&n0++>2){const t1=performance.now();do{try{JOBS.shift()()}catch(e){console.error("build",e.message)}}while(!on&&JOBS.length&&performance.now()-t1<60);if(!JOBS.length){slow=fast=0}}
+  if(mode==="load"&&!JOBS.length&&AU.ready){mode="title";$("#go").disabled=false;$("#go").textContent="להיכנס";if(HOST&&HOST.auto){wake();setTimeout(()=>soon(performance.now()),260)}}
+  if(HOST&&!HOST.seen&&(V||(on?BALL&&BALL.ok&&BALL.has!==false&&n0>4:!JOBS.length))){HOST.seen=1;tell("world-shown")}
+  step(dt);if(!on||blind)return;if(BALL&&BALL.ok&&(V||mode==="title"||mode==="load"||mode==="free"||mode==="dive"||mode==="rise"||P&&P.phase==="open")){BALL.on=mode!=="title"&&talk>.05;BALL.talk(talk);BALL.frame(min(raw,.05),T)}
   if(P)P.lum=lum;try{draw()}catch(e){dead=true;console.error("draw",e.message);B.classList.add("no")}
   if(!JOBS.length&&raw<.2){if(raw>.0235)slow++;else slow=max(0,slow-.6);if(raw<.0125)fast++;else fast=0;if(slow>26){slow=0;if(R.q>.5)R.q=max(.5,R.q-.13);else if(frac>.5)frac-=.17}}}
 if(TALE){$("#title p").textContent=TALE.sub||"";$("#title small").textContent=TALE.small||""}
-start();if(!TEST){fetchAll().catch(()=>{}).then(()=>{AU.ready=1});setTimeout(()=>{AU.ready=1},9000);requestAnimationFrame(loop)}
+start();if(!TEST){fetchAll().catch(()=>{}).then(()=>{AU.ready=1});setTimeout(()=>{AU.ready=1},9000);seenAt=performance.now();requestAnimationFrame(loop)}
 
 
-window.__end=()=>{if(P)leave(false)}}
+window.__end=()=>{if(P||V)leave(false)}}
 // inside Atlas: the same words between the page and the world as today's world.html, plus one field, world.tale
 (()=>{"use strict";const par=window.parent,EMBED=/[?&]embed=1/.test(location.search),up=(type,o)=>{if(EMBED)par.postMessage({type,...o},"*")},wait=new Map();let on=false,no=0;
 addEventListener("message",e=>{const m=e.data;if(e.source!==par||!m)return;
-  if(on&&m.type==="world-sound"){const r=wait.get(m.id);if(wait.delete(m.id))r(m.audio||{});return}
+  if(on&&m.type==="world-sound"){const r=wait.get(m.id);if(wait.delete(m.id))r(m.lost?null:m.audio||{});return}
+  if(on&&m.type==="world-quiet"){if(window.__quiet)window.__quiet(!!m.on);return}
   if(on&&m.type==="world-end"){if(window.__end)window.__end();return}
   if(!EMBED||on||m.type!=="world"||!m.world||!m.world.tale)return;on=true;
   let lend=null;try{if(/^(?:dots|orig)$/.test(m.core)&&par.worldCore)lend=()=>par.worldCore()}catch(_){}
-  const host={auto:true,core:lend,tell:t=>up(t),said:x=>up("world-core",{said:x}),sound:files=>new Promise(r=>{const id=++no;wait.set(id,r);up("world-sound",{id,files});setTimeout(()=>{if(wait.delete(id))r({})},20000)})};
+  const host={auto:true,core:lend,tell:(t,o)=>up(t,o),said:x=>up("world-core",{said:x}),sound:files=>new Promise(r=>{const id=++no;wait.set(id,r);up("world-sound",{id,files});setTimeout(()=>{if(wait.delete(id))r(null)},20000)})};
   boot({...m.world.tale},host);window.__w=window.__w||{};if(!window.__w.tale)window.__w.tale=()=>({playing:!!(host.playing&&host.playing())})});
 up("world-ready")})();
 
