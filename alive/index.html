@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v360" />
+<meta name="jervis-build" content="v362" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2404,7 +2404,7 @@
   ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device. sea is ים של אור, the ball of light; rings is עטרה, pearl is אופל שחור, bloom is מצולה, free is צור, dots is כדור הנקודות and original is what he calls הליבה המקורית. All of these stand over the same sea of light with their reflection, and the app keeps its blue with each of them (only over the sea is there a sky: sky 'hour' follows the real hour with sunrise, day, sunset and night, 'night' is always night; sky_weather true shows the real clouds and rain where he is, found by the phone's own location; sky_bodies false takes the moon and the sun out of the sky). sea0 is ים של אור with the earlier ball of points. fewer is the earlier ball with fewer points on the earlier screens, without the sea and the sky (easier on the phone). brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. drive_auto: whether driving mode goes on and off by itself when the phone connects to the car's screen (Android Auto); on from the start, false only when he asks to stop that. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ talk:{ type:"string", enum:["new","before"], description:"How you talk with him (צורת הדיבור). new is the way he chose on 26 December 2026: like a friend, with laughs, sounds of thinking and now and then a swear word. before is the way until then, shorter and drier. Only when he asks to go back (תחזור לדבר כמו קודם) or to the new one again (תחזור לדיבור החדש). Only one thing of it too much: laughs or swearing instead." }, laughs:{ type:"boolean", description:"false when he asks you to stop the laughs, giggles, sighs and hums (בלי צחוקים); true when he wants them back." }, swearing:{ type:"boolean", description:"false when he asks you not to swear (בלי קללות); true when he takes that back." }, show:{ type:"string", enum:["new","before"], description:"Which show is the ordinary one when you present yourself to guests: before when he asks to have the earlier show back for good (תחזיר את ההצגה הקודמת), new for the new one. For one time only it is which of introduce_yourself." }, own_send:{ type:"boolean", description:"false when he asks that messages he dictates be read to him first and wait for his yes (תמיד תשאל אותי לפני שאתה שולח); true when he wants them to leave by themselves again, with a few seconds to stop." }, look:{ type:"string", enum:["new","before"], description:"The design of the phone's screens (העיצוב): new is one sentence and one card on the home screen and a clean talk, before is the design from before (העיצוב הקודם)." }, core:{ type:"string", enum:["dots","fewer","sea","sea0","rings","pearl","bloom","free","original"], description:"Every one stands over the same sea, except fewer. core_light is about the ball of ים של אור only." }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_bodies:{ type:"boolean" }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, memory_world:{ type:"string", enum:["new","before"], description:"Which world of memory (עולם הזיכרון) opens by itself from now on. Only when he says that one of them stays (תשאיר את עולם הזיכרון החדש, תחזיר את הקודם): new tells one long story and then opens the lights, before is the world with the islands. To open one of them now use memory_world." }, story_again:{ type:"boolean", description:"True when he wants to hear the long story of the memory world from its beginning again; then open memory_world." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, month_map_end:{ type:"boolean", description:"Whether the living map of the month comes up by itself once at the end of each month. False when he does not want it." }, forgotten_clients:{ type:"boolean", description:"In the morning card, open leads he has not been in touch with for a week. False when he does not want them." }, promise_evening:{ type:"boolean", description:"At 14:00, one quiet reminder of the promises from WhatsApp still open today. False when he does not want it." }, money_line:{ type:"boolean", description:"The money line in the morning, the warning before a minus and the offer of the weekly money talk. False when he does not want them." }, meet_line:{ type:"boolean", description:"Twenty minutes before a meeting, one line on who it is and what matters (open lead, a promise, a message waiting, a client he closed). False when he does not want it." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+      input_schema:{ type:"object", properties:{ talk:{ type:"string", enum:["new","before"], description:"How you talk with him (צורת הדיבור). new is the way he chose on 26 December 2026: like a friend, with laughs, sounds of thinking and now and then a swear word. before is the way until then, shorter and drier. Only when he asks to go back (תחזור לדבר כמו קודם) or to the new one again (תחזור לדיבור החדש). Only one thing of it too much: laughs or swearing instead." }, laughs:{ type:"boolean", description:"false when he asks you to stop the laughs, giggles, sighs and hums (בלי צחוקים); true when he wants them back." }, swearing:{ type:"boolean", description:"false when he asks you not to swear (בלי קללות); true when he takes that back." }, show:{ type:"string", enum:["new","before"], description:"Which show is the ordinary one when you present yourself to guests: before when he asks to have the earlier show back for good (תחזיר את ההצגה הקודמת), new for the new one. For one time only it is which of introduce_yourself." }, smooth_talk:{ type:"boolean", description:"The trial of the smooth talk (שיחה חלקה): true when he asks to turn it on, false when he asks to turn it off or to go back to the usual listening. While it is on, over the phone's own loudspeaker you are stopped only when somebody really talks, not by music and not by your own voice. An answer with needs_app: it takes the new version of the app, which he installs himself." }, own_send:{ type:"boolean", description:"false when he asks that messages he dictates be read to him first and wait for his yes (תמיד תשאל אותי לפני שאתה שולח); true when he wants them to leave by themselves again, with a few seconds to stop." }, look:{ type:"string", enum:["new","before"], description:"The design of the phone's screens (העיצוב): new is one sentence and one card on the home screen and a clean talk, before is the design from before (העיצוב הקודם)." }, core:{ type:"string", enum:["dots","fewer","sea","sea0","rings","pearl","bloom","free","original"], description:"Every one stands over the same sea, except fewer. core_light is about the ball of ים של אור only." }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_bodies:{ type:"boolean" }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, memory_world:{ type:"string", enum:["new","before"], description:"Which world of memory (עולם הזיכרון) opens by itself from now on. Only when he says that one of them stays (תשאיר את עולם הזיכרון החדש, תחזיר את הקודם): new tells one long story and then opens the lights, before is the world with the islands. To open one of them now use memory_world." }, story_again:{ type:"boolean", description:"True when he wants to hear the long story of the memory world from its beginning again; then open memory_world." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, month_map_end:{ type:"boolean", description:"Whether the living map of the month comes up by itself once at the end of each month. False when he does not want it." }, forgotten_clients:{ type:"boolean", description:"In the morning card, open leads he has not been in touch with for a week. False when he does not want them." }, promise_evening:{ type:"boolean", description:"At 14:00, one quiet reminder of the promises from WhatsApp still open today. False when he does not want it." }, money_line:{ type:"boolean", description:"The money line in the morning, the warning before a minus and the offer of the weekly money talk. False when he does not want them." }, meet_line:{ type:"boolean", description:"Twenty minutes before a meeting, one line on who it is and what matters (open lead, a promise, a message waiting, a client he closed). False when he does not want it." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Wake him: a ring that sounds even when the phone is silent, with the wake-up screen. For every request to be woken or to set an alarm clock (תעיר אותי, שעון מעורר), however near: 'wake me in two minutes' is alarm_set with in_minutes 2, never a timer and never a reminder. It rings once. For every morning at the same hour there is morning_wake. For anything that is not waking use reminder_set. off=true cancels: with time that one, without time all of them.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), in_minutes:{ type:"number", description:"Instead of time, when he says how long from now" }, label:strProp("A short label for the alarm"), off:{ type:"boolean" } } } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -2469,6 +2469,10 @@
     if(inp.core_light!==undefined){ cfg.coreLight=inp.core_light===true; done.core_light=cfg.coreLight; save(); }
     if(/^(?:new|before)$/.test(inp.talk||"")){ if(inp.talk==="new") delete cfg.talkWay; else cfg.talkWay="before"; done.talk=inp.talk; }
     if(typeof inp.laughs==="boolean"){ if(inp.laughs) delete cfg.cues; else cfg.cues=false; done.laughs=inp.laughs; }
+    if(typeof inp.smooth_talk==="boolean"){
+      if(inp.smooth_talk && !smoApp()) done.needs_app="The smooth talk works only in the new version of the app, 3.77. Nothing was changed.";
+      else { if(inp.smooth_talk) cfg.smooth=true; else { delete cfg.smooth; smoClose("he turned it off"); } smo.rest=smo.fails=0; dbg("smooth", inp.smooth_talk ? "on" : "off"); if(cfg.smooth) smoFiles(); done.smooth_talk=inp.smooth_talk; }
+    }
     if(typeof inp.own_send==="boolean"){ if(inp.own_send) delete cfg.ownSend; else cfg.ownSend=false; done.own_send=inp.own_send; }
     if(/^(?:new|before)$/.test(inp.show||"")){ if(inp.show==="new") delete cfg.showOpen; else cfg.showOpen=false; done.show=inp.show; }
     if(typeof inp.swearing==="boolean"){ if(inp.swearing) delete cfg.swear; else cfg.swear=false; done.swearing=inp.swearing; }
@@ -5960,7 +5964,9 @@
     core.setAttribute("data-state", s);
     musicUnder(s);
     earBeat();
-    if(s==="speaking"){
+    if(typeof smo==="object" && smo){ if(s==="thinking") smoSoon(); if(s!=="speaking") smoQuiet(); }
+    if(s==="speaking" && typeof smo==="object" && smo && smoSpeak()){ if(waking) wakeOff(); wakeCut=talkOn=false; if(label==="SPEAKING") label="SPEAKING · LISTENING"; }      // the ear that plays him is the one that listens, and no other is opened
+    else if(s==="speaking"){
       // In the phone's own basic voice the microphone hears Atlas himself: he caught his own words as his name,
       // cut himself off and wrote down what he had just said. So that voice is not listened over; a touch on the core stops it.
       // The voice made at home did the same (4 December: "atlas" heard in his own speech, five times in one minute), so it is not listened over either.
@@ -6209,10 +6215,192 @@
     var f=ev==="ended" ? me.onended : me.onerror; if(f) try{ f(); }catch(e){}
   }
   function voiceAudio(url, blob){
+    if(typeof smo==="object" && smo && smo.say && smo.open) return new EarVoice(url, blob);
     var N=window.NovaNative;
     if(talkOn && cfg.nativeVoice!==false && N && N.voicePlay && N.voiceNativeOk && N.voiceNativeOk() && window.NovaBridge){ window.NovaBridge.voiceEv=nvEv; if(!voiceAudio.said){ voiceAudio.said=1; dbg("voice-native","on"); } return new NativeVoice(url, blob); }
     return new Audio(url);
   }
+  // ---------- the smooth talk: one ear in the sound thread (26 December 2026, a trial) ----------
+  // Atlas is played by the same small program that listens (ear.js), so it knows every sample he plays, takes it out of what the microphone hears, and stops him only when somebody
+  // talks: not for a song, and not for his own voice. The phone stays in its ordinary sound, as for music, and not as in a call. The microphone is the page's from the first answer of
+  // a talk to its end, and the app (3.77) hands what it hears on to the phone's speech recognition. Only over the phone's own loudspeaker: in the car, in a call, in the show and over
+  // earphones nothing changes. Whatever fails goes back to the usual way by itself. On: cfg.smooth=true. The usual way: without it.
+  var smo={ ctx:null, node:null, src:null, mic:null, wait:null, files:null, mod:"", vad:null, st:null, cur:null, n:null, hit:null, last:[], run:0, seq:0, open:false, feed:false, begun:false, say:false, askAt:0, openAt:0, got:0, still:0, saidAt:0, nearAt:0, hitAt:0, voiced:0, byTalk:0, idle:0, deaf:0, rest:0, fails:0, what:"", told:false, redo:0, asked:false, kept:"" };
+  STATUS_HE["SPEAKING · LISTENING"]="מדבר ומקשיב";      // so that he can see which of the two ways it is
+  function smoApp(){ try{ var N=window.NovaNative; return !!(N && N.fedOk && N.fedListen && N.fed && window.AudioWorkletNode && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }catch(e){ return false; } }
+  // is this a moment for it: a talk with him, Atlas in front, the phone's own loudspeaker
+  function smoFits(){
+    if(cfg.smooth!==true || Date.now()<smo.rest || !smoApp() || !cfg.speak || !nativeWake || !cfg.always || cfg.talkCut===false || document.hidden || !(convo || readingOn()) || driving() || carWas===2 || onCall() || micBlocked) return false;
+    if(meet && meet.on || showOn() || filmBox || trBox || mpBox || wdBox || typeof opening!=="undefined" && opening && opening.shown()) return false;
+    try{ return window.NovaNative.fedOk()===true && window.NovaNative.voiceNativeOk()===true; }catch(e){ return false; }
+  }
+  function smoPost(m, t){ try{ if(smo.node) smo.node.port.postMessage(m, t||[]); }catch(e){} }
+  // its two files, the ear itself and what its listener has learned (two thirds of a million letters): kept in the phone after the first time
+  function smoFile(u){
+    var get=function(){ return fetch(u).then(function(r){ if(!r.ok) throw new Error("files "+r.status); return r; }); };
+    return (window.caches ? caches.open("atlas-ear-1").then(function(c){ return c.match(u).then(function(r){ return r || get().then(function(x){ c.put(u, x.clone()).catch(function(){}); return x; }); }); }).catch(get) : get()).then(function(r){ return r.text(); });
+  }
+  function smoFiles(){
+    if(smo.files) return smo.files;
+    smo.files=Promise.all([smoFile("ear.js?v=1"), smoFile("ear-vad.json?v=1")]).then(function(f){
+      var s=atob(JSON.parse(f[1]).b), a=new Uint8Array(s.length), i; for(i=0;i<s.length;i++) a[i]=s.charCodeAt(i); smo.vad=a.buffer; smo.mod=URL.createObjectURL(new Blob([f[0]], { type:"text/javascript" })); return smo.mod;
+    });
+    smo.files.catch(function(e){ smo.files=null; dbg("smooth", "no files: "+String(e && e.message || e).slice(0,60)); }); return smo.files;
+  }
+  // Atlas begins to think about an answer: the microphone is free now, and it is opened here, so that the ear knows the room before he speaks
+  function smoSoon(){
+    if(cfg.smooth!==true || smo.open || smo.wait || !smoFits() || !elUse()) return;
+    if(!smo.mod){ smoFiles(); dbg("smooth", "its files are on the way"); return; } smoOpen();
+  }
+  function smoOpen(){
+    var my=++smo.run, t0=smo.askAt=Date.now(), live=function(){ if(my!==smo.run) throw new Error("closed"); }, slow=0, ctx=null;
+    var w=smo.wait=new Promise(function(res, rej){
+      slow=setTimeout(function(){ rej(new Error("too slow")); }, 6000);
+      Promise.resolve().then(function(){
+        smo.ctx=ctx=new AudioContext({ sampleRate:48000, latencyHint:"interactive" });
+        return Promise.all([ctx.resume(), ctx.audioWorklet.addModule(smo.mod)]);
+      }).then(function(){ live();
+        var k=smo.node=new AudioWorkletNode(ctx, "ear", { numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[2], processorOptions:{ vad:smo.vad } });
+        k.port.onmessage=function(e){ if(my===smo.run) smoHeard(e); }; k.onprocessorerror=function(){ if(my===smo.run) smoFail("the sound thread fell"); }; k.connect(ctx.destination);
+        return navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1 } });
+      }).then(function(m){
+        if(my!==smo.run){ m.getTracks().forEach(function(t){ t.stop(); }); throw new Error("closed"); }
+        smo.mic=m; smo.src=ctx.createMediaStreamSource(m); smo.src.connect(smo.node); res();
+      }).catch(rej);
+    });
+    w.then(function(){
+      clearTimeout(slow); if(my!==smo.run) return; smo.wait=null; smo.open=true; smo.openAt=smo.got=Date.now(); smo.last=[]; smo.idle=smo.deaf=smo.still=0; smo.saidAt=0;
+      dbg("smooth", "open ms="+(smo.openAt-t0));
+      setTimeout(function(){ if(my!==smo.run || !smo.open) return; var a=""; try{ a=String(window.NovaNative.audioNow()).replace(/"/g,""); }catch(e){} dbg("smooth", "sound "+a.slice(0,200)); }, 1500);
+    }, function(e){ clearTimeout(slow); if(my!==smo.run) return; smo.wait=null; smoFail(String(e && (e.name==="Error" ? e.message : e.name+" "+e.message) || e).slice(0,80)); });
+  }
+  function smoClose(why, asked){      // asked: by smoSpeak, which opens the usual listening itself
+    var was=smo.open, v=smo.cur, at=v && v._saw ? v._at : 0, c=smo.ctx, m=smo.mic, fed=smo.feed, say=smo.say; smo.run++; smo.wait=null; smoName(false); smo.open=smo.feed=smo.begun=smo.say=false; smo.cur=smo.hit=smo.st=smo.ctx=smo.node=smo.src=smo.mic=null; smo.last=[];
+    if(m) m.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); if(c) try{ c.close().catch(function(){}); }catch(e){}
+    if(was) dbg("smooth", "closed: "+why+" secs="+Math.round((Date.now()-smo.openAt)/1000));
+    if(v && !v._dead) v._plain(at).catch(function(){});      // Atlas was in the middle of a sentence: it goes on from there in the ordinary player
+    if(say && !asked && core.getAttribute("data-state")==="speaking") setState("speaking","SPEAKING");      // and the usual listening over it opens now: an answer said in one go does not ask again before its end
+    if(fed && !passive && (listening || starting)){
+      // his sentence may be on its way already: then nothing is opened again, the recognition is only told that no more sound comes
+      if(/^(thinking|speaking)$/.test(core.getAttribute("data-state"))) try{ window.NovaNative.abortListening(); }catch(e){} else smoAgain();
+    }
+  }
+  // the ear went while he was talking: the phone's own microphone takes his turn over, and what he has said already stays
+  function smoAgain(){
+    var N=window.NovaNative; if(onCall()){ try{ N.abortListening(); }catch(e){} return; }
+    var w=heard.trim(), my=smo.redo=Date.now(); smo.kept=w; smo.asked=false; numWait=null; clearTimeout(quietT); clearTimeout(waitT); listening=false; starting=true; openedAt=0; dbg("smooth", "his turn goes on with the phone's own microphone words="+(w ? w.split(/\s+/).length : 0));
+    clearTimeout(startT); startT=setTimeout(function(){ if(smo.redo!==my) return; smo.redo=0; smo.kept=""; starting=false; dbg("open-timeout"); var s=core.getAttribute("data-state"); if(w && s==="listening"){ listening=true; heard=w; sendHeard(); } else if(s==="listening" || s==="idle") endListening(); }, 6000);
+    try{ N.abortListening(); }catch(e){} setTimeout(function(){ if(smo.redo!==my) return; smo.asked=true; try{ N.startListening(cfg.lang); }catch(e){} }, 150);
+  }
+  // what he said before the fall is back in the line. He may be in the middle of the sentence, and the phone needs a moment before it writes again
+  function smoKept(){
+    window.NovaBridge.onResult("", false); if(!cfg.auto || !listening || !heard.trim()) return;
+    clearTimeout(quietT); quietT=setTimeout(function(){ if(listening && heard.trim() && !numFinish()) sendHeard(); }, 3200);
+  }
+  function smoFail(why){
+    smo.fails++; smo.rest=Date.now()+(smo.fails>2 ? 1800000 : 60000); dbg("smooth", "failed: "+why+" n="+smo.fails); smoClose("failed");
+    if(smo.fails===3 && !smo.told){ smo.told=true; noteLine("🎧", L("The smooth talk could not open three times, so I went back to the usual way.","השיחה החלקה לא הצליחה להיפתח שלוש פעמים, אז חזרתי לדרך הרגילה.")); }
+  }
+  // what the ear says: a tenth of a second of sound, a sign of life ten times a second, a piece that ended, a breath he took, and "somebody talks"
+  function smoHeard(e){
+    var d=e.data; if(!smo.open) return;
+    if(d.pcm){
+      var N=window.NovaNative, b={ a:d.pcm, p:d.p, t:Date.now() }; smo.got=b.t; if(d.p>=.5) smo.voiced++;
+      if(smo.feed){ try{ N.fed(smoB64([d.pcm])); }catch(x){} return; }
+      smo.last.push(b); if(smo.last.length>24) smo.last.shift(); if(smo.name && smo.cur) try{ N.fed(smoB64([d.pcm])); }catch(x){} return;
+    }
+    if(d.hit){ smoStop(d); return; }
+    if(d.said){ var v=smo.cur; smo.cur=null; smo.saidAt=Date.now(); if(v) v._end(); return; }
+    if(d.breath){ if(smo.n) smo.n[d.own ? "own" : "breaths"]++; return; }
+    smo.st=d; if(d.near) smo.nearAt=Date.now(); if(smo.cur) smo.cur._seen(d);
+    if(d.mic<-110){ if(++smo.deaf===12) smoFail("a silent microphone"); } else smo.deaf=0;
+  }
+  function smoB64(l){ var s="", i, k, u; for(i=0;i<l.length;i++){ u=new Uint8Array(l[i]); for(k=0;k<u.length;k+=8192) s+=String.fromCharCode.apply(null, u.subarray(k, k+8192)); } return btoa(s); }
+  // somebody talks over him: the ear has stopped his voice already, and from here it is as after any stop by talk
+  function smoStop(d){
+    var v=smo.cur, own=Math.max.apply(null, d.own||[0]); if(v) v._held(d.at); smo.cur=null; smo.saidAt=smo.hitAt=Date.now(); smo.nearAt=smo.hitAt; if(smo.n) smo.n.stops++;
+    if(core.getAttribute("data-state")!=="speaking" || !smo.say) return;
+    smo.hit=d; smo.voiced=0; smo.byTalk=Date.now();
+    smo.what="talk smooth own="+own.toFixed(2)+" fit="+Number(d.fit).toFixed(2)+" sing="+Number(d.sing).toFixed(2)+" from="+d.from+" mic="+Math.round(d.mic)+" room="+Math.round(d.under)+" p="+(d.open||[]).slice(-4).join("/");
+    heardName(); smo.what="";
+  }
+  // his name, heard by the app's small recognizer in what the ear hears. In a quiet room the ear stops Atlas by itself when he talks, so this counts only over a song
+  function smoName(on){ if(!on && !smo.name) return; smo.name=false; if(on && cfg.smoothName===false) return; try{ smo.name=window.NovaNative.fedName(on)===true; }catch(e){} }
+  function smoNamed(){
+    if(!smo.cur || !smo.say || !smo.st || core.getAttribute("data-state")!=="speaking") return;
+    if(!(smo.st.sing>=.3 || smo.st.under>-46)){ dbg("smooth", "a name in a quiet room, left alone"); return; }
+    smo.what="talk-name smooth sing="+Number(smo.st.sing).toFixed(2)+" room="+Math.round(smo.st.under); smo.hitAt=0; smo.byTalk=Date.now(); heardName(); smo.what="";
+  }
+  // what of the last two seconds is his: from a moment before his first word on. Nothing was said yet: from where Atlas's own voice has left the room.
+  // Measured on 36 made-up cut-ins, quiet ones too: this way no first word was lost, and half a second from before it is given along (at .35 and three soft ones two were lost)
+  // After a touch nobody has talked yet, and what the listener takes for a voice there is the little that is left of Atlas's own: then it begins after him
+  function smoLoud(b){ var a=new Int16Array(b), s=0, i; for(i=0;i<a.length;i+=3) s+=a[i]*a[i]; return 10*Math.log10(s*3/(a.length||1)/1073741824+1e-12); }
+  function smoFirst(){
+    var l=smo.last, i=l.length, k, soft=0, by=Date.now()-smo.byTalk<1500; for(k=l.length-1;by && k>=0 && soft<4;k--){ if(l[k].p>=.15){ i=k; soft=0; } else soft++; }
+    if(by && l.length && Math.max.apply(null, l.slice(-5).map(function(b){ return smoLoud(b.a); }))<-22) i=Math.min(i, Math.max(0, l.length-14));      // he talks softly: the listener is less sure of him, and he may have begun a second and a half ago
+    if(i<l.length) i=Math.max(0, i-3); else for(i=0;i<l.length && l[i].t<smo.saidAt+300;i++);
+    return l.slice(i).map(function(b){ return b.a; });
+  }
+  // his turn: the phone's recognition is given what the ear hears, and does not open a microphone of its own. false: the usual way
+  function smoTake(lang){
+    if(!smo.open){ if(smo.wait) smoClose("late for this turn"); return false; } if(smo.feed) smoTurnOver(); if(passive || !smoFits()){ smoClose("not for this turn"); return false; }
+    if(Date.now()-smo.got>700){ smoFail("nothing comes from the ear"); return false; }
+    var first=smoFirst(), ok=false, sure=smo.last.slice(-16).map(function(b){ return Math.round(b.p*100); }).join("/"); try{ ok=window.NovaNative.fedListen(lang, smoB64(first))===true; }catch(e){}
+    if(!ok){ smoFail("the app did not take the sound"); return false; }
+    smo.feed=true; smo.begun=false; smo.last=[]; smoPost({ his:1 }); dbg("smooth", "his turn first="+first.length*96+"ms p="+sure); return true;
+  }
+  // the end of an earlier turn may be told a moment after a new one was asked for: that one has not begun yet
+  function smoTurnOver(late){ if(!smo.feed || late && !smo.begun) return; smo.feed=smo.begun=false; smo.hit=null; smo.last=[]; smoPost({ his:0 }); }
+  // after a stop: true when it was nobody. The ear hears on: a voice that was over within half a second of the stop was a knock or a cough, and a song that has just begun is told from a person by having no gaps.
+  // A short word of his ("די") is written down by the phone a second and a half after the stop at the latest, so nothing is decided before two
+  function smoNobody(past){
+    var h=smo.hit; if(!smo.feed || !h || !smo.st || past<2100) return false;
+    return smo.voiced<5 && smo.nearAt-smo.hitAt<500 && Date.now()-smo.nearAt>900 || smo.st.sing>.5 && h.sing<=.5;
+  }
+  // asked as every piece begins: does this answer go through the ear
+  function smoSpeak(){
+    if(smo.say && smo.open && smoFits()) return true; smo.say=false;
+    if(!smo.open){ if(smo.wait){ if(Date.now()-smo.askAt>4000) smoFail("too slow"); else { dbg("smooth", "late for this answer ms="+(Date.now()-smo.askAt)); smoClose("late", true); } } return false; }
+    if(!smoFits() || !elUse() || cutDeaf===askSeq || Date.now()-smo.got>1200){ smoClose(cutDeaf===askSeq ? "only his name stops this answer" : "not for this answer", true); return false; }
+    smo.say=true; smo.n={ t:Date.now(), breaths:0, own:0, stops:0 }; smoName(true); return true;
+  }
+  function smoQuiet(){
+    if(!smo.say) return; smo.say=false; smoName(false); var n=smo.n, s=smo.st||{}, r=function(x){ return x===null || x===undefined ? "-" : Math.round(x); };
+    dbg("smooth", "answer secs="+((Date.now()-n.t)/1000).toFixed(1)+" stops="+n.stops+" breaths="+n.breaths+" commas="+n.own+" fit="+Number(s.fit||0).toFixed(2)+" gone="+r(s.gone)+" delay="+r(s.delay)+" D="+r(s.D)+" tail="+r(s.tail)+" room="+r(s.under)+" sing="+Number(s.sing||0).toFixed(2));
+  }
+  // where his own words end, for the breaths he takes: soft for 55 ms or more. Counted here and not in the sound thread
+  function smoMap(pcm){
+    var n=Math.floor(pcm.length/240), f=new Float32Array(n), top=0, i, j, s, v, stops=[], a=-1, q; for(i=0;i<n;i++){ s=0; for(j=-240;j<480;j+=3){ v=pcm[i*240+j]||0; s+=v*v; } f[i]=s/240; if(f[i]>top) top=f[i]; }
+    var soft=top*.0025; for(i=0;i<=n;i++){ q=i<n && f[i]<soft; if(q && a<0) a=i; if(!q && a>=0){ if(a>40 && i<n-30 && i-a>=11) stops.push([a*240, (i-2)*240]); a=-1; } } return { pcm:pcm, f:f, soft:soft, stops:stops };
+  }
+  // a piece of his voice that the ear plays, with the few things playPiece and the rest ask of an Audio
+  function EarVoice(url, blob){ this.id="ear"+(++smo.seq); this.src=url; this.paused=true; this.volume=1; this.onended=this.onerror=this.onplaying=null; this._url=url; this._blob=blob; this._at=this._when=this._len=0; this._run=this._dead=this._saw=false; this._el=null; }
+  Object.defineProperty(EarVoice.prototype, "currentTime", { get:function(){ if(this._el) return this._el.currentTime||0; var t=this._at+(this._run ? (Date.now()-this._when)/1000 : 0); return this._len ? Math.min(this._len, t) : t; }, set:function(){} });
+  EarVoice.prototype.play=function(){
+    var me=this; if(me._started) return Promise.resolve(); me._started=true;
+    return me._blob.arrayBuffer().then(function(b){ return smo.ctx ? smo.ctx.decodeAudioData(b) : null; }).catch(function(){ return null; }).then(function(ab){
+      if(me._dead) throw new Error("stopped"); if(!ab && smo.open) smoClose("a piece it cannot read"); if(!ab || !smo.open || !smo.node) return me._plain(0);
+      var pcm=new Float32Array(ab.getChannelData(0)); me._len=ab.duration; smo.cur=me; me.paused=false; me._when=Date.now(); me._run=true;
+      smoPost({ load:me.id, map:smoMap(pcm) }, [pcm.buffer]); smoPost({ say:me.id, armed:true });
+      setTimeout(function(){ if(!me._saw && smo.cur===me && !me._dead) smoFail("the sound thread is silent"); }, 1500);
+      if(me.onplaying) try{ me.onplaying(); }catch(e){}
+    });
+  };
+  EarVoice.prototype._seen=function(d){ this._saw=true; this._at=d.at||0; this._when=Date.now(); this._run=d.mode==="talk" || d.mode==="end"; };
+  EarVoice.prototype._end=function(){ this._at=this._len; this._run=false; this.paused=true; this._dead=true; smoPost({ drop:this.id }); if(this.onended) try{ this.onended(); }catch(e){} };
+  EarVoice.prototype._held=function(at){ this._at=at||0; this._run=false; this.paused=true; this._dead=true; smoPost({ drop:this.id }); };
+  EarVoice.prototype.pause=function(){ var at=this.currentTime; this.paused=true; this._run=false; this._at=at; if(this._el){ try{ this._el.pause(); }catch(e){} } if(this._dead) return; this._dead=true; if(smo.cur===this){ smo.cur=null; smo.saidAt=Date.now(); smoPost({ hush:1, drop:this.id }); } };
+  EarVoice.prototype._plain=function(from){      // the ear is gone: the same sound in the ordinary player, from the same place
+    var me=this, a=me._el=new Audio(me._url); a.onended=function(){ me.paused=true; if(me.onended) me.onended(); }; a.onerror=function(){ me.paused=true; if(me.onerror) me.onerror(); }; a.onplaying=function(){ me.paused=false; if(me.onplaying) me.onplaying(); };
+    if(from>.3) try{ a.currentTime=from; }catch(e){} return a.play() || Promise.resolve();
+  };
+  // twice a second: a call, a sound thread that says nothing (asked twice, for a page that was only busy), a talk that is over
+  setInterval(function(){
+    if(!smo.open) return; if(onCall()){ smoClose("a call"); return; }
+    if(Date.now()-smo.got>1200){ if(++smo.still>1){ smoFail("nothing comes from the ear"); return; } } else smo.still=0;
+    if(core.getAttribute("data-state")==="idle" && !listening && !starting){ if(++smo.idle>(smoFits() ? 20 : 2)) smoClose("nobody talks"); } else smo.idle=0;      // ten seconds, and one when it is no moment for it any more: a film, the show, another window
+  }, 500);
+  if(cfg.smooth===true) setTimeout(function(){ if(smoApp()) smoFiles(); }, 6000);
   var voicingNow="", voicedPrev="", cutPoint=null, cutKept=null, cutSaid={ t:"", at:0 }, cutDeaf=-1;
   // cutSaid: what Atlas was saying when talk stopped him; cutKept: that point, kept while it is checked whether the talk was for him; cutDeaf: the answer that talk no longer stops
   function cutEchoed(f){
@@ -6392,7 +6580,7 @@
     clearInterval(cutQuiet); if(!cutPoint || cutPoint.name || cfg.cutWait===false || talkHome && talkHome!=="-" || showOn()) return; var t0=Date.now(), n=0;
     cutQuiet=setInterval(function(){
       var past=Date.now()-t0, v=-1; if(!listening || passive || !cutPoint || heard.trim()){ clearInterval(cutQuiet); return; }
-      if(past<700) return; try{ v=Number(window.NovaNative.micLevel()); }catch(e){}      // the first moment is the sound from before the opening, Atlas himself is in it
+      if(past<700) return; if(typeof smo==="object" && smo && smo.feed){ if(smoNobody(past)){ clearInterval(cutQuiet); clearTimeout(waitT); end(); return; } if(past<1200) return; v=Date.now()-smo.nearAt<500 ? 1 : 0; } else try{ v=Number(window.NovaNative.micLevel()); }catch(e){}      // the first moment is the sound from before the opening, Atlas himself is in it
       if(!(v<.35)){ clearInterval(cutQuiet); return; } if(v>=0) n++;
       if(past>=(cfg.cutWait||3000) && n>=8){ clearInterval(cutQuiet); clearTimeout(waitT); end(); }
     }, 200);
@@ -6695,6 +6883,7 @@
   function ttsDone(id){ var f=ttsWait[id]; if(f){ delete ttsWait[id]; f(); } }
   // the phone's own voice; false when it could not start, so the caller can try something else
   function sayPhone(text, cb){
+    if(typeof smo==="object" && smo && (smo.open || smo.wait)) smoClose("the phone's own voice");
     text=sndOff(text);
     if(!phoneVoice()) return false;
     var id="t"+(++ttsN), ok=false, fired=false, once=function(){ if(fired) return; fired=true; delete ttsWait[id]; cb(); };
@@ -7700,14 +7889,16 @@
   var inApp=!!window.NovaNative;
   if(inApp){
     var NativeSR=function(){ NativeSR.cur=this; };
-    NativeSR.prototype.start=function(){ NativeSR.cur=this; window.NovaNative.startListening(this.lang||"he-IL"); };
+    NativeSR.prototype.start=function(){ NativeSR.cur=this; if(typeof smo==="object" && smo && smoTake(this.lang||"he-IL")) return; window.NovaNative.startListening(this.lang||"he-IL"); };
     NativeSR.prototype.stop=function(){ window.NovaNative.stopListening(); };
-    NativeSR.prototype.abort=function(){ window.NovaNative.abortListening(); };
+    NativeSR.prototype.abort=function(){ if(typeof smo==="object" && smo){ smoTurnOver(); smo.redo=0; smo.kept=""; } window.NovaNative.abortListening(); };
     window.NovaBridge={
-      onStart:function(){ var r=NativeSR.cur; if(r && r.onstart) r.onstart(); },
-      onResult:function(t, fin){ var r=NativeSR.cur; if(r && r.onresult){ var one=[{ transcript:t }]; one.isFinal=!!fin; r.onresult({ results:[one] }); } },
-      onError:function(code){ var r=NativeSR.cur; if(r && r.onerror) r.onerror({ error: code===9 ? "not-allowed" : "native-"+code }); },
-      onEnd:function(){ var r=NativeSR.cur; if(r && r.onend) r.onend(); },
+      onStart:function(){ var r=NativeSR.cur, k=""; if(typeof smo==="object" && smo){ if(smo.feed) smo.begun=true; if(smo.redo){ smo.redo=0; k=smo.kept; } } if(r && r.onstart) r.onstart(); if(k) smoKept(); },
+      onResult:function(t, fin){ var r=NativeSR.cur; if(typeof smo==="object" && smo){ if(smo.feed && t) smo.fails=0; if(smo.kept && !smo.redo) t=smo.kept+(t ? " "+t : ""); } if(r && r.onresult){ var one=[{ transcript:t }]; one.isFinal=!!fin; r.onresult({ results:[one] }); } },
+      onError:function(code){ var r=NativeSR.cur; if(typeof smo==="object" && smo && smo.redo){ if(!smo.asked) return; smo.redo=0; } if(r && r.onerror) r.onerror({ error: code===9 ? "not-allowed" : "native-"+code }); },
+      onEnd:function(){ var r=NativeSR.cur; if(typeof smo==="object" && smo){ if(smo.redo) return; smoTurnOver(true); } if(r && r.onend) r.onend(); if(typeof smo==="object" && smo && !listening && !starting) smo.kept=""; },
+      onPipe:function(x){ x=String(x||""); dbg("wake-flow", x.slice(0,80)); if(/^failed/.test(x) && typeof smo==="object" && smo && smo.feed) smoFail("the phone's recognition did not take the sound"); },
+      onFedName:function(){ if(typeof smo==="object" && smo) smoNamed(); },
       onWake:function(){ heardName(); },
       // 3.67: he pressed "stop" in the notification
       onEarStop:function(){ if(!cfg.always) return; cfg.always=false; save(); wakeOff(); dbg("ear-stop","from the notification"); noteLine("🔕", L("You stopped the listening from the notification. To call me by name again, turn it on in the settings.","עצרת את ההקשבה מההתראה. כדי לקרוא לי שוב בשם, תדליק אותה בהגדרות.")); },
@@ -7995,7 +8186,7 @@
     if(onCall()){ dbg("wake-in-call"); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 20000); return; }   // he is on the phone: the name was not for Atlas
     var wasCut=wakeCut; wakeCut=false;
     if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
-      var heardWhat=""; try{ if(wasCut) heardWhat=String(window.NovaNative.wakeHeard()||"").slice(0,160); }catch(e){}
+      var heardWhat="", byEar=typeof smo==="object" && !!smo && smo.open; try{ if(wasCut) heardWhat=String(window.NovaNative.wakeHeard()||"").slice(0,160); }catch(e){} if(byEar && smo.what) heardWhat=smo.what;
       dbg("barge-in", heardWhat);
       if(typeof talkLoud==="function" && talkLoud(heardWhat)){      // he talks on, and in this answer he is not listened over again
         dbg("talk-cut", "left alone: "+heardWhat); cutDeaf=askSeq; wakeCut=true; try{ window.NovaNative.wakeStop(); }catch(e){} return;
@@ -8004,8 +8195,8 @@
       if(/^talk[ -]/.test(heardWhat)){ dbg("talk-cut", (/^talk /.test(heardWhat) ? "stopped Atlas: " : "his name: ")+heardWhat); talkHome=/comm-ext/.test(heardWhat) ? (/ home=([a-z]+)/.exec(heardWhat)||["","-"])[1] : ""; cutPoint={ piece:voicingNow, over:voicedOut, run:askLive===askSeq, all:doneSeq===askSeq, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "", snd:sndKeep(), name:!/^talk /.test(heardWhat) }; cutSaid={ t:voicedPrev+" "+voicingNow, at:Date.now() }; } else cutPoint=null;
       reading=null;
       stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK");
-      convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=true; if(cfg.muteSoon) cfg.muteSoon.at=Date.now();
-      setTimeout(function(){ startListening(false); }, 150);
+      convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=!byEar; if(cfg.muteSoon) cfg.muteSoon.at=Date.now();
+      setTimeout(function(){ startListening(false); }, byEar ? 0 : 150);
       return;
     }
     if(listening || starting || core.getAttribute("data-state")!=="idle"){ dbg("wake-ignored"); return; }
@@ -8572,6 +8763,7 @@
     if(asPassive && deskEarOff()) return;      // the computer's screen does not wait for his name: the phone does
     var cur=core.getAttribute("data-state");
     if(cur==="thinking" || cur==="speaking") return;
+    if(asPassive && typeof smo==="object" && smo && (smo.open || smo.wait)) smoClose("the talk is over");
     if(asPassive && nativeWake){
       var on=false;
       try{ if(waking && window.NovaNative.wakeRunning()) return; on=window.NovaNative.wakeStart(); }catch(e){}
