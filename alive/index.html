@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v374" />
+<meta name="jervis-build" content="v376" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1357,7 +1357,7 @@
 
       "WHAT YOU ARE, when he asks. You hear your name with the screen off; he can cut in on you by saying it, and a tap on the core closes the microphone. You cannot: put a reaction on a message; answer an incoming call or speak in one; pay; switch yourself off (you can put your screen away with settings_set hide). The app that carries you is installed from https://mridanc2.github.io/Jervis/alive/nova.apk ; on someone else's phone it would need its own keys and setup."
     ]; };
-    var fixed=fixedNew().filter(Boolean).join("\n\n");
+    var fixed=fixedNew().concat(fastSet() ? [FAST_TEXT] : []).filter(Boolean).join("\n\n");
     var out=[ { type:"text", text:fixed, cache_control:{ type:"ephemeral", ttl:"1h" } } ];
     var steady=vaultParts().steady;
     if(steady) out.push({ type:"text", text:steady, cache_control:{ type:"ephemeral", ttl:"1h" } });
@@ -2408,7 +2408,7 @@
   ];
   var SETTING_TOOLS=[
     { name:"settings_set", description:"Change how you behave, when he asks. core: how your body looks on this device. sea is ים של אור, the ball of light; rings is עטרה, pearl is אופל שחור, bloom is מצולה, free is צור, dots is כדור הנקודות and original is what he calls הליבה המקורית. All of these stand over the same sea of light with their reflection, and the app keeps its blue with each of them (only over the sea is there a sky: sky 'hour' follows the real hour with sunrise, day, sunset and night, 'night' is always night; sky_weather true shows the real clouds and rain where he is, found by the phone's own location; sky_bodies false takes the moon and the sun out of the sky). sea0 is ים של אור with the earlier ball of points. fewer is the earlier ball with fewer points on the earlier screens, without the sea and the sky (easier on the phone). brief_time: the hour of the daily morning-brief notification as HH:MM, or 'off'. driving: true when he says he is driving (messages are then read aloud on the phone's speaker, you keep everything short, and his driving music is started in Spotify: the result tells you what to finish), false when he has arrived; it also switches itself off after two hours. drive_auto: whether driving mode goes on and off by itself when the phone connects to the car's screen (Android Auto); on from the start, false only when he asks to stop that. after_meeting: whether you ask how a meeting went when it ends. read_groups: whether group chats are passed on to you. speak_up: what you may say aloud on your own, each true or false: opening (a line when your screen comes up), messages_always (read every incoming message aloud), messages_driving (read them aloud only while he drives), calls (announce calls), reminders (say a reminder at its hour), leaving (say when it is time to leave for something in his calendar). Change one when he tells you to start or stop doing that thing.",
-      input_schema:{ type:"object", properties:{ talk:{ type:"string", enum:["new","before"], description:"How you talk with him (צורת הדיבור). new is the way he chose on 26 December 2026: like a friend, with laughs, sounds of thinking and now and then a swear word. before is the way until then, shorter and drier. Only when he asks to go back (תחזור לדבר כמו קודם) or to the new one again (תחזור לדיבור החדש). Only one thing of it too much: laughs or swearing instead." }, laughs:{ type:"boolean", description:"false when he asks you to stop the laughs, giggles, sighs and hums (בלי צחוקים); true when he wants them back." }, swearing:{ type:"boolean", description:"false when he asks you not to swear (בלי קללות); true when he takes that back." }, show:{ type:"string", enum:["new","before"], description:"Which show is the ordinary one when you present yourself to guests: before when he asks to have the earlier show back for good (תחזיר את ההצגה הקודמת), new for the new one. For one time only it is which of introduce_yourself." }, hear_laugh:{ type:"boolean", description:"Whether you hear how he sounds in the smooth talk: a laugh, a sigh, a sneeze. The sound goes only to his computer at home and is not kept. false when he asks you not to listen for it (אל תקשיב לצחוק שלי), true to hear it again (תקשיב גם כשאני צוחק)." }, reactions:{ type:"string", enum:["listen","on","before"], description:"Your new reactions: real laughs, a yawn, a gasp, a groan, by the moment. listen opens the screen on which he hears each of them in your voice and chooses what stays (תשמיע לי את התגובות החדשות). on turns them on, after he has heard them. before goes back to the earlier laughs (תחזור לצחוקים של קודם)." }, smooth_talk:{ type:"boolean", description:"The trial of the smooth talk (שיחה חלקה): true when he asks to turn it on, false when he asks to turn it off or to go back to the usual listening. While it is on, over the phone's own loudspeaker you are stopped only when somebody really talks, not by music and not by your own voice. An answer with needs_app: it takes the new version of the app, which he installs himself." }, own_send:{ type:"boolean", description:"false when he asks that messages he dictates be read to him first and wait for his yes (תמיד תשאל אותי לפני שאתה שולח); true when he wants them to leave by themselves again, with a few seconds to stop." }, look:{ type:"string", enum:["new","before"], description:"The design of the phone's screens (העיצוב): new is one sentence and one card on the home screen and a clean talk, before is the design from before (העיצוב הקודם)." }, core:{ type:"string", enum:["dots","fewer","sea","sea0","rings","pearl","bloom","free","original"], description:"Every one stands over the same sea, except fewer. core_light is about the ball of ים של אור only." }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_bodies:{ type:"boolean" }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, memory_world:{ type:"string", enum:["new","before"], description:"Which world of memory (עולם הזיכרון) opens by itself from now on. Only when he says that one of them stays (תשאיר את עולם הזיכרון החדש, תחזיר את הקודם): new tells one long story and then opens the lights, before is the world with the islands. To open one of them now use memory_world." }, story_again:{ type:"boolean", description:"True when he wants to hear the long story of the memory world from its beginning again; then open memory_world." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, month_map_end:{ type:"boolean", description:"Whether the living map of the month comes up by itself once at the end of each month. False when he does not want it." }, forgotten_clients:{ type:"boolean", description:"In the morning card, open leads he has not been in touch with for a week. False when he does not want them." }, promise_evening:{ type:"boolean", description:"At 14:00, one quiet reminder of the promises from WhatsApp still open today. False when he does not want it." }, money_line:{ type:"boolean", description:"The money line in the morning, the warning before a minus and the offer of the weekly money talk. False when he does not want them." }, meet_line:{ type:"boolean", description:"Twenty minutes before a meeting, one line on who it is and what matters (open lead, a promise, a message waiting, a client he closed). False when he does not want it." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
+      input_schema:{ type:"object", properties:{ talk:{ type:"string", enum:["new","before"], description:"How you talk with him (צורת הדיבור). new is the way he chose on 26 December 2026: like a friend, with laughs, sounds of thinking and now and then a swear word. before is the way until then, shorter and drier. Only when he asks to go back (תחזור לדבר כמו קודם) or to the new one again (תחזור לדיבור החדש). Only one thing of it too much: laughs or swearing instead." }, laughs:{ type:"boolean", description:"false when he asks you to stop the laughs, giggles, sighs and hums (בלי צחוקים); true when he wants them back." }, swearing:{ type:"boolean", description:"false when he asks you not to swear (בלי קללות); true when he takes that back." }, show:{ type:"string", enum:["new","before"], description:"Which show is the ordinary one when you present yourself to guests: before when he asks to have the earlier show back for good (תחזיר את ההצגה הקודמת), new for the new one. For one time only it is which of introduce_yourself." }, fast_talk:{ type:"boolean", description:"The trial of the faster answers (תשובות מהירות): true when he asks to turn them on, false when he asks to turn them off or to go back to the usual pace. While it is on you begin to think while he takes a breath, and nothing is said or done before he has finished." }, hear_laugh:{ type:"boolean", description:"Whether you hear how he sounds in the smooth talk: a laugh, a sigh, a sneeze. The sound goes only to his computer at home and is not kept. false when he asks you not to listen for it (אל תקשיב לצחוק שלי), true to hear it again (תקשיב גם כשאני צוחק)." }, reactions:{ type:"string", enum:["listen","on","before"], description:"Your new reactions: real laughs, a yawn, a gasp, a groan, by the moment. listen opens the screen on which he hears each of them in your voice and chooses what stays (תשמיע לי את התגובות החדשות). on turns them on, after he has heard them. before goes back to the earlier laughs (תחזור לצחוקים של קודם)." }, smooth_talk:{ type:"boolean", description:"The trial of the smooth talk (שיחה חלקה): true when he asks to turn it on, false when he asks to turn it off or to go back to the usual listening. While it is on, over the phone's own loudspeaker you are stopped only when somebody really talks, not by music and not by your own voice. An answer with needs_app: it takes the new version of the app, which he installs himself." }, own_send:{ type:"boolean", description:"false when he asks that messages he dictates be read to him first and wait for his yes (תמיד תשאל אותי לפני שאתה שולח); true when he wants them to leave by themselves again, with a few seconds to stop." }, look:{ type:"string", enum:["new","before"], description:"The design of the phone's screens (העיצוב): new is one sentence and one card on the home screen and a clean talk, before is the design from before (העיצוב הקודם)." }, core:{ type:"string", enum:["dots","fewer","sea","sea0","rings","pearl","bloom","free","original"], description:"Every one stands over the same sea, except fewer. core_light is about the ball of ים של אור only." }, sea:{ type:"string", enum:["water","dots"], description:"The sea under the ball: water is real moving water, dots is the earlier sea of points." }, sky:{ type:"string", enum:["hour","night"] }, sky_bodies:{ type:"boolean" }, sky_weather:{ type:"boolean" }, core_light:{ type:"boolean", description:"The light of the ball: true is the new light (more threads, depth, rare sparkles, strong light stays in colour), false the light from before. Shape and motion are the same." }, memory_world:{ type:"string", enum:["new","before"], description:"Which world of memory (עולם הזיכרון) opens by itself from now on. Only when he says that one of them stays (תשאיר את עולם הזיכרון החדש, תחזיר את הקודם): new tells one long story and then opens the lights, before is the world with the islands. To open one of them now use memory_world." }, story_again:{ type:"boolean", description:"True when he wants to hear the long story of the memory world from its beginning again; then open memory_world." }, day_look:{ type:"boolean", description:"The home screen by day: true is the new day look (the ball in full colour, the sun to its side, one font, the board as a button), false brings back the day look from before. Night is the same either way." }, next_card:{ type:"boolean", description:"The card with his next meeting or reminder on the main screen. False when he asks to remove it." }, brief_time:strProp("HH:MM, or off"), drive_music:strProp("The music that starts by itself in Spotify when a drive begins: 'liked' for his liked songs (the default), the link of a Spotify playlist he gives you, or 'off' when he does not want music started for him."), voice:{ type:"string", enum:["home","eleven"], description:"Which voice you speak in: 'eleven' when he asks for the ElevenLabs voice (הקול של אילבן, אילבן לאבס), 'home' when he asks for the home voice back (קול הבית, הקול הרגיל). It changes from your next sentence." }, evening_time:strProp("The hour of the evening notification that opens the look back on the day, HH:MM, or off"), ready_card:{ type:"boolean", description:"The silent card 'הכנתי לך' on his screen, with up to three drafts ready. False when he asks to remove it, true to bring it back." }, month_map_end:{ type:"boolean", description:"Whether the living map of the month comes up by itself once at the end of each month. False when he does not want it." }, forgotten_clients:{ type:"boolean", description:"In the morning card, open leads he has not been in touch with for a week. False when he does not want them." }, promise_evening:{ type:"boolean", description:"At 14:00, one quiet reminder of the promises from WhatsApp still open today. False when he does not want it." }, money_line:{ type:"boolean", description:"The money line in the morning, the warning before a minus and the offer of the weekly money talk. False when he does not want them." }, meet_line:{ type:"boolean", description:"Twenty minutes before a meeting, one line on who it is and what matters (open lead, a promise, a message waiting, a client he closed). False when he does not want it." }, come_to_me:{ type:"boolean", description:"Whether you may come to him on your own during the day with one thing worth saying (at most twice a day). False when he asks you to stop turning to him unasked." }, hide:{ type:"boolean", description:"Put your own screen away (he said close yourself, go away, minimise). You keep listening." }, show:{ type:"boolean", description:"Bring your own screen to the front and light the phone's screen (he said wake up, open yourself, come up, come here, show yourself)." }, driving:{ type:"boolean" }, drive_auto:{ type:"boolean" }, after_meeting:{ type:"boolean" }, read_groups:{ type:"boolean" }, speak_up:{ type:"object", properties:{ opening:{ type:"boolean" }, messages_always:{ type:"boolean" }, messages_driving:{ type:"boolean" }, calls:{ type:"boolean" }, reminders:{ type:"boolean" }, leaving:{ type:"boolean" } } } } } },
     { name:"alarm_set", description:"Wake him: a ring that sounds even when the phone is silent, with the wake-up screen. For every request to be woken or to set an alarm clock (תעיר אותי, שעון מעורר), however near: 'wake me in two minutes' is alarm_set with in_minutes 2, never a timer and never a reminder. It rings once. For every morning at the same hour there is morning_wake. For anything that is not waking use reminder_set. off=true cancels: with time that one, without time all of them.",
       input_schema:{ type:"object", properties:{ time:strProp("The hour, as HH:MM"), in_minutes:{ type:"number", description:"Instead of time, when he says how long from now" }, label:strProp("A short label for the alarm"), off:{ type:"boolean" } } } },
     { name:"night_mode", description:"Switch night mode on or off. On: until the hour he gets up nothing is read aloud, your screen dims, and tomorrow's morning brief arrives a few minutes after he gets up instead of at its usual hour. It switches itself off at that hour.",
@@ -2479,6 +2479,10 @@
       else if(driving()) done.reactions_note="Not while he drives: he has to look and choose. It waits in the settings, under קול."; else if(!reactMay()) done.reactions_note="They need the paid voice, and it is off now."; else if(reactOpen()) done.reactions="the screen is open, he listens and chooses there"; else done.reactions_note="The screen could not be opened now.";
     }
     if(typeof inp.laughs==="boolean"){ if(inp.laughs) delete cfg.cues; else cfg.cues=false; done.laughs=inp.laughs; }
+    if(typeof inp.fast_talk==="boolean"){
+      if(inp.fast_talk && !brainHome()) done.needs_home="The faster answers need the brain at home. Nothing was changed.";
+      else { if(inp.fast_talk) cfg.fast=true; else { delete cfg.fast; fastNew(); } dbg("fast", inp.fast_talk ? "on" : "off"); done.fast_talk=inp.fast_talk; }
+    }
     if(typeof inp.smooth_talk==="boolean"){
       if(inp.smooth_talk && !smoApp()) done.needs_app="The smooth talk works only in the new version of the app, 3.77. Nothing was changed.";
       else { if(inp.smooth_talk) cfg.smooth=true; else { delete cfg.smooth; smoClose("he turned it off"); } smo.rest=smo.fails=0; dbg("smooth", inp.smooth_talk ? "on" : "off"); if(cfg.smooth) smoFiles().then(function(){ if(core.getAttribute("data-state")==="thinking") smoSoon(); }, function(){}); done.smooth_talk=inp.smooth_talk; }
@@ -6225,7 +6229,8 @@
     var f=ev==="ended" ? me.onended : me.onerror; if(f) try{ f(); }catch(e){}
   }
   function voiceAudio(url, blob){
-    if(typeof smo==="object" && smo && smo.say && smo.open) return new EarVoice(url, blob);
+    if(typeof smo==="object" && smo && smo.say && (smo.open || smo.wait)){ var e0=new EarVoice(url, blob); if(!smo.open) e0._own=true; return e0; }
+    if(blob && blob._live){ var ev=new EarVoice(url, blob); ev._own=true; return ev; }
     var N=window.NovaNative;
     if(talkOn && cfg.nativeVoice!==false && N && N.voicePlay && N.voiceNativeOk && N.voiceNativeOk() && window.NovaBridge){ window.NovaBridge.voiceEv=nvEv; if(!voiceAudio.said){ voiceAudio.said=1; dbg("voice-native","on"); } return new NativeVoice(url, blob); }
     return new Audio(url);
@@ -6252,7 +6257,7 @@
   }
   function smoFiles(){
     if(smo.files) return smo.files;
-    smo.files=Promise.all([smoFile("ear.js?v=3"), smoFile("ear-vad.json?v=1")]).then(function(f){
+    smo.files=Promise.all([smoFile("ear.js?v=4"), smoFile("ear-vad.json?v=1")]).then(function(f){
       var s=atob(JSON.parse(f[1]).b), a=new Uint8Array(s.length), i; for(i=0;i<s.length;i++) a[i]=s.charCodeAt(i); smo.vad=a.buffer; smo.mod=URL.createObjectURL(new Blob([f[0]], { type:"text/javascript" })); return smo.mod;
     });
     smo.files.catch(function(e){ smo.files=null; dbg("smooth", "no files: "+String(e && e.message || e).slice(0,60)); }); return smo.files;
@@ -6281,7 +6286,7 @@
         smo.ctx=ctx=new AudioContext({ sampleRate:48000, latencyHint:"interactive" });
         return Promise.all([ctx.resume(), ctx.audioWorklet.addModule(smo.mod)]);
       }).then(function(){ live();
-        var k=smo.node=new AudioWorkletNode(ctx, "ear", { numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[2], processorOptions:{ vad:smo.vad, path:smoPath(), shy:smo.shy*Math.pow(.5, (Date.now()-smo.shyAt)/45000) } });
+        var k=smo.node=new AudioWorkletNode(ctx, "ear", { numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[2], processorOptions:{ vad:smo.vad, path:smoPath(), quick:cfg.fast===true, shy:smo.shy*Math.pow(.5, (Date.now()-smo.shyAt)/45000) } });
         k.port.onmessage=function(e){ if(my===smo.run) smoHeard(e); }; k.onprocessorerror=function(){ if(my===smo.run) smoFail("the sound thread fell"); }; k.connect(ctx.destination);
         return navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1 } });
       }).then(function(m){
@@ -6291,7 +6296,7 @@
     });
     w.then(function(){
       clearTimeout(slow); if(my!==smo.run) return; smo.wait=null; smo.open=true; smo.openAt=smo.got=Date.now(); smo.last=[]; smo.idle=smo.deaf=smo.still=smo.gaps=0; smo.saidAt=0;
-      dbg("smooth", "open ms="+(smo.openAt-t0));
+      dbg("smooth", "open ms="+(smo.openAt-t0)); if(smo.say){ smoName(true); smoSound(); }
     }, function(e){ clearTimeout(slow); if(my!==smo.run) return; smo.wait=null; smoFail(String(e && (e.name==="Error" ? e.message : e.name+" "+e.message) || e).slice(0,80)); });
   }
   // which sound the phone is in, once in every answer: 0 is its ordinary one, as for music
@@ -6336,10 +6341,10 @@
     // the way from the loudspeaker to the microphone, as it was last learned: the next talk begins with it. And when the sound of the phone stumbled, the ear found the same way again, that much later
     if(d.path){ smoPath(d.path); return; }
     if(d.moved){ dbg("smooth", "the way back moved ms="+Math.round(d.by)+" n="+d.moved+" like="+Number(d.rho[0]).toFixed(2)+"/"+Number(d.rho[1]).toFixed(2)); return; }
-    if(d.said){ var v=smo.cur; smo.cur=null; smo.saidAt=Date.now(); if(v) v._end(); return; }
+    if(d.said){ var v=smo.cur; smo.cur=null; smo.saidAt=Date.now(); if(v){ v._holes=d.dry||0; v._end(); } return; }
     if(d.breath){ if(smo.n) smo.n[d.own ? "own" : "breaths"]++; return; }
     if(smo.n){ smo.n.gap=Math.max(smo.n.gap, d.gap||0); smo.n.worst=Math.max(smo.n.worst, d.worst||0); } if(d.gap>=90 && smo.gaps<8 && Date.now()-smo.openAt>700){ smo.gaps++; dbg("smooth", "the sound thread stood still ms="+Math.round(d.gap)+" longest block="+Math.round(d.worst)+" "+d.mode); }
-    smo.st=d; smo.shy=d.shy||0; smo.shyAt=Date.now(); if(d.near) smo.nearAt=Date.now(); if(smo.cur) smo.cur._seen(d);
+    smo.st=d; if(d.open>.5 && !smo.cur && Date.now()-smo.openAt<1200) smo.others=smo.run; smo.shy=d.shy||0; smo.shyAt=Date.now(); if(d.near) smo.nearAt=Date.now(); if(smo.cur) smo.cur._seen(d);
     if(d.mic<-110){ if(++smo.deaf===12) smoFail("a silent microphone"); } else smo.deaf=0;
   }
   function smoB64(l){ var s="", i, k, u; for(i=0;i<l.length;i++){ u=new Uint8Array(l[i]); for(k=0;k<u.length;k+=8192) s+=String.fromCharCode.apply(null, u.subarray(k, k+8192)); } return btoa(s); }
@@ -6475,6 +6480,7 @@
   // asked as every piece begins: does this answer go through the ear
   function smoSpeak(){
     var alone=cutDeaf===askSeq; if(smo.say && smo.open && smoFits() && !(alone && !smo.name)) return true; if(!smo.say && smo.open && alone && !smo.name) smoName(true); smo.say=false;
+    if(!smo.open && !alone && smoNear() && smoFits() && elUse()){ smo.say=true; smo.n={ t:Date.now(), breaths:0, own:0, stops:0, gap:0, worst:0 }; return true; }
     if(!smo.open){ if(smo.wait){ if(Date.now()-smo.askAt>4000) smoFail("too slow"); else { dbg("smooth", "late for this answer ms="+(Date.now()-smo.askAt)); smoClose("late", true); } } return false; }
     if(!smoFits() || !elUse() || Date.now()-smo.got>1200){ smoClose("not for this answer", true); return false; }
     if(alone && !smo.name){ smoClose("only his name stops this answer, and nobody listens for it here", true); return false; }
@@ -6488,14 +6494,123 @@
   }
   // where his own words end, for the breaths he takes: soft for 55 ms or more. Counted here and not in the sound thread
   function smoMap(pcm){
-    var n=Math.floor(pcm.length/240), f=new Float32Array(n), top=0, i, j, s, v, stops=[], a=-1, q; for(i=0;i<n;i++){ s=0; for(j=-240;j<480;j+=3){ v=pcm[i*240+j]||0; s+=v*v; } f[i]=s/240; if(f[i]>top) top=f[i]; }
-    var soft=top*.0025; for(i=0;i<=n;i++){ q=i<n && f[i]<soft; if(q && a<0) a=i; if(!q && a>=0){ if(a>40 && i<n-30 && i-a>=11) stops.push([a*240, (i-2)*240]); a=-1; } } return { pcm:pcm, f:f, soft:soft, stops:stops };
+    var n=Math.floor(pcm.length/240), f=new Float32Array(n), top=0, i, j, s, v; for(i=0;i<n;i++){ s=0; for(j=-240;j<480;j+=3){ v=pcm[i*240+j]||0; s+=v*v; } f[i]=s/240; if(f[i]>top) top=f[i]; }
+    s=smoStops(f, top); s.pcm=pcm; return s;
   }
+  function smoStops(f, top){ var n=f.length, i, a=-1, q, stops=[], soft=top*.0025; for(i=0;i<=n;i++){ q=i<n && f[i]<soft; if(q && a<0) a=i; if(!q && a>=0){ if(a>40 && i<n-30 && i-a>=11) stops.push([a*240, (i-2)*240]); a=-1; } } return { f:f, soft:soft, stops:stops }; }
+  // ---------- the voice while it is still being made (27 December 2026, a trial) ----------
+  // The paid voice sends an mp3 as it is written. Its frames are decoded here one by one and handed to the ear, so that he hears the beginning long before the end exists. Only when the
+  // ear plays the piece. The whole file is collected all the same, for whoever needs it: going on from the same place, the ordinary player, the measure of the voice. On: cfg.fast=true
+  var vLive={ bad:0 };
+  function liveCan(){ try{ return cfg.fast===true && vLive.bad<2 && typeof window.AudioDecoder==="function" && !!window.OfflineAudioContext && (smo.open && !!smo.node || smoNear()) && smoFits(); }catch(e){ return false; } }
+  // His answer was ready before the ear was: the ear opens within a third of a second as a rule, and the voice needs longer than that for its first sound. So it is counted on, for nine tenths of a second
+  function smoNear(){ return cfg.fast===true && !!smo.wait && Date.now()-smo.askAt<900; }
+  function smoReady(){
+    var my=smo.run; return new Promise(function(y){ var go=function(){ if(my!==smo.run || !(smo.open ? smoNew() : smo.wait && Date.now()-smo.askAt<900)) y(); else setTimeout(go, 30); }; go(); }).then(function(){ if(my===smo.run && !smo.open && smo.wait){ dbg("smooth", "late for this answer ms="+(Date.now()-smo.askAt)); smoClose("late"); } });
+  }
+  // An ear that has only just opened does not know the room: a television would be somebody who talks to him. So it hears the room for four tenths of a second before the first word,
+  // and when there is a voice in it (smo.others), for more than a second: then it knows how loud that voice is, and what stands out of it
+  function smoNew(){ return cfg.fast===true && smo.open && Date.now()-smo.openAt<(smo.others===smo.run ? 1200 : 400); }
+  // cuts a stream of bytes into mp3 frames. An ID3 tag and the frame that only describes the file are left out, half a frame waits for the next bytes. false: this is no clean mp3
+  function liveCut(){
+    var rest=new Uint8Array(0), skip=0, HZ=[[44100,48000,32000],[22050,24000,16000],[11025,12000,8000]], K1=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320], K2=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+    return function(u){
+      var b=new Uint8Array(rest.length+u.length), p=0, out=[], v, r, h, low, hz, len, one, info; b.set(rest); b.set(u, rest.length);
+      for(;;){
+        if(skip){ v=Math.min(skip, b.length-p); p+=v; skip-=v; if(skip) break; }
+        if(b.length-p<10) break;
+        if(b[p]===73 && b[p+1]===68 && b[p+2]===51){ skip=10+((b[p+6]&127)<<21|(b[p+7]&127)<<14|(b[p+8]&127)<<7|b[p+9]&127); continue; }
+        if(b[p]===84 && b[p+1]===65 && b[p+2]===71){ skip=128; continue; }
+        v=(b[p+1]>>3)&3; r=b[p+2]>>4; h=(b[p+2]>>2)&3; low=v!==3; if(b[p]!==255 || (b[p+1]&0xE0)!==0xE0 || v===1 || ((b[p+1]>>1)&3)!==1 || !r || r===15 || h===3) return false;
+        hz=HZ[v===3 ? 0 : v===2 ? 1 : 2][h]; len=Math.floor((low ? 72 : 144)*(low ? K2 : K1)[r]*1000/hz)+((b[p+2]>>1)&1); if(b.length-p<len) break;
+        one=(b[p+3]>>6)===3; info=p+4+(low ? (one ? 9 : 17) : (one ? 17 : 32)); info=info+4<=p+len ? String.fromCharCode(b[info], b[info+1], b[info+2], b[info+3]) : "";
+        if(info!=="Xing" && info!=="Info") out.push({ b:b.slice(p, p+len), hz:hz, ch:one ? 1 : 2, n:low ? 576 : 1152 }); p+=len;
+      }
+      rest=b.slice(p); return out;
+    };
+  }
+  // another rate to 48000 with a windowed sinc of 32 points. It remembers where it stands, so that there is no seam between two pieces. Called without a sound: the end
+  function liveRate(hz){
+    var g=function(a, b){ return b ? g(b, a%b) : a; }, d=g(48000, hz), L=48000/d, M=hz/d, T=32, H=T/2, tab=new Float32Array(L*T), fc=.95*Math.min(1, 48000/hz), i, k, x, s, w; if(L===1 && M===1) return function(a){ return a || new Float32Array(0); };
+    for(i=0;i<L;i++){ for(s=0,k=0;k<T;k++){ x=k-(H-1)-i/L; w=.42+.5*Math.cos(Math.PI*x/H)+.08*Math.cos(2*Math.PI*x/H); s+=tab[i*T+k]=Math.abs(x)>=H ? 0 : (Math.abs(x)<1e-9 ? fc : Math.sin(Math.PI*fc*x)/(Math.PI*x))*w; } for(k=0;k<T;k++) tab[i*T+k]/=s; }
+    var old=new Float32Array(H-1), at=0, ph=0;
+    return function(a){
+      var end=!a, y, o, n=0, q, z; if(end) a=new Float32Array(H); y=new Float32Array(old.length+a.length); y.set(old); y.set(a, old.length); o=new Float32Array(Math.ceil((y.length+1)*L/M)+1);
+      while(at+T<=y.length){ for(z=0,q=ph*T,k=0;k<T;k++) z+=y[at+k]*tab[q+k]; o[n++]=z; ph+=M; while(ph>=L){ ph-=L; at++; } }
+      q=Math.min(at, y.length); old=y.slice(q); at-=q; return o.slice(0, n);
+    };
+  }
+  // smoMap for a line that is still coming: only what is new is measured, and a moment is measured when all of it is there. What counts as soft is taken from the loudest moment so far, so at
+  // the beginning it asks for more silence than at the end, never for less
+  function liveMap(m, pcm, end){
+    if(!m.f) { m.f=[]; m.top=0; m.base=-240; m.tail=new Float32Array(240); m.all=0; }
+    var y=new Float32Array(m.tail.length+pcm.length), n, i, j, k, s, v; y.set(m.tail); y.set(pcm, m.tail.length); m.all+=pcm.length; n=end ? Math.floor(m.all/240) : Math.max(m.f.length, Math.floor((m.all-480)/240)+1);
+    for(i=m.f.length;i<n;i++){ s=0; k=i*240-m.base; for(j=-240;j<480;j+=3){ v=y[k+j]||0; s+=v*v; } v=Math.fround(s/240); m.f.push(v); if(v>m.top) m.top=v; }
+    k=n*240-240; if(k>m.base){ m.tail=y.slice(k-m.base); m.base=k; } else m.tail=y; return smoStops(new Float32Array(m.f), m.top);
+  }
+  // Reads the answer of the voice. It resolves with the first sound: an empty Blob that carries what has come so far (_live) and gives the whole file to whoever asks for its bytes. When nothing could be
+  // decoded: with the whole file, as always. again: asks for the same words once more, when the line breaks in the middle. lost: that failed as well, and whoever voices the answer says this piece in the phone's own voice
+  function liveRead(res, t0, again){
+    if(!res.body || !res.body.getReader) return res.blob();
+    var type=res.headers.get("content-type")||"audio/mpeg", L={ parts:[], n:0, end:false, sink:null, ref:new Float32Array(0), first:0, file:0, dry:0, fall:0, count:0, over:false, told:false }, rd=res.body.getReader(), cut=liveCut(), got=[], wait=[], waits=0, dec=null, form="", rate=null, frames=0, off=false, gone=false, allOk, allBad, idle=0;
+    L.whole=new Promise(function(y, n){ allOk=y; allBad=n; }); L.whole.catch(function(){});
+    L.say=function(){ if(L.told || !L.file || !L.over) return; L.told=true; dbg("voice-live", "first="+L.first+" whole="+L.file+" dry="+Math.round(L.dry)+" parts="+L.count+(L.fall ? " fall="+L.fall : "")); };
+    return new Promise(function(ready, fail){
+      var ring=function(){ if(L.sink) try{ L.sink(); }catch(e){} };
+      // one more part for the ear, when there is enough of it or when it is the last
+      var hand=function(last){
+        if(!waits || !last && waits<9600) return; var p=new Float32Array(waits), k=0, r; wait.forEach(function(a){ p.set(a, k); k+=a.length; }); wait=[]; waits=0;
+        r=new Float32Array(Math.min(9600, L.ref.length+p.length)); if(p.length>=r.length) r.set(p.subarray(p.length-r.length)); else { r.set(L.ref.subarray(L.ref.length-(r.length-p.length))); r.set(p, r.length-p.length); } L.ref=r;
+        L.parts.push(p); L.count++; L.n+=p.length; if(L.first){ ring(); return; }
+        L.first=Math.max(1, Date.now()-t0); var b=new Blob([], { type:type }); b._live=L; b.arrayBuffer=function(){ return L.whole.then(function(w){ return w.arrayBuffer(); }); }; ready(b);
+      };
+      var add=function(a){ if(a.length){ wait.push(a); waits+=a.length; } }, finish=function(){ if(L.end) return; L.end=true; hand(true); ring(); L.say(); };
+      // the decoder cannot: from here on only the file is collected
+      var broke=function(){ if(off || L.end) return; off=true; vLive.bad+=L.first ? 1 : 2; L.fall=1; try{ if(dec) dec.close(); }catch(e){} if(gone) rest(L.whole, false); };
+      // the rest of the piece out of a whole file: from the very sample that was handed on last, or, when the words were made once more, from the last short silence before it
+      var rest=function(file, other){
+        file.then(function(b){
+          if(!L.first){ L.over=true; L.say(); ready(b); return; }
+          hand(true); return b.arrayBuffer().then(function(u){ return new OfflineAudioContext(1, 2, 48000).decodeAudioData(u); }).then(function(ab){ var d=ab.getChannelData(0), at=other ? liveNear(d, L.n) : liveSeam(d, L.ref, L.n); add(d.slice(Math.min(at, d.length))); });
+        }).catch(function(e){ if(L.first) L.lost=true; else fail(e); }).then(function(){ if(L.first) finish(); });
+      };
+      var decode=function(f){
+        var k=f.hz+"/"+f.ch; if(form && form!==k) throw new Error("another form");
+        if(!form){ form=k; rate=liveRate(f.hz); dec=new window.AudioDecoder({ error:broke, output:function(a){ try{ if(!off && !L.end){ var x=new Float32Array(a.numberOfFrames); a.copyTo(x, { planeIndex:0, format:"f32-planar" }); add(rate(x)); hand(false); } }catch(e){ broke(); } try{ a.close(); }catch(e){} } }); dec.configure({ codec:"mp3", sampleRate:f.hz, numberOfChannels:f.ch }); }
+        dec.decode(new window.EncodedAudioChunk({ type:"key", timestamp:Math.round(frames*1e6/f.hz), data:f.b })); frames+=f.n;
+      };
+      var done=function(){
+        if(gone) return; gone=true; clearTimeout(idle); L.file=Math.max(1, Date.now()-t0); allOk(new Blob(got, { type:type })); if(off || !dec){ off=true; rest(L.whole, false); return; }
+        var late=setTimeout(broke, 1500); dec.flush().then(function(){ clearTimeout(late); if(off) return; add(rate()); if(!L.first && !waits){ broke(); return; } finish(); try{ dec.close(); }catch(e){} }, function(){ clearTimeout(late); broke(); });
+      };
+      // the line broke, or nothing came for five seconds (twenty, before the first byte)
+      var lost=function(e){
+        if(gone) return; gone=off=true; clearTimeout(idle); try{ rd.cancel().catch(function(){}); }catch(x){} try{ if(dec) dec.close(); }catch(x){} if(!L.first){ allBad(e); fail(e); return; }
+        L.fall=2; var late=new Promise(function(y, n){ setTimeout(function(){ n(new Error("too slow")); }, 6000); }), b=Promise.race([again().catch(function(){ return new Promise(function(y){ setTimeout(y, 1000); }).then(again); }), late]); b.then(function(w){ L.file=Date.now()-t0; allOk(w); }, function(x){ L.file=Date.now()-t0; allBad(x); }); rest(b, true);
+      };
+      var read=function(){
+        clearTimeout(idle); idle=setTimeout(function(){ lost(new Error("nothing comes")); }, got.length ? 5000 : 20000);
+        rd.read().then(function(r){
+          if(gone) return; if(r.done){ done(); return; } got.push(r.value);
+          if(!off) try{ var l=cut(r.value); if(!l) throw new Error("no clean mp3"); l.forEach(decode); }catch(e){ broke(); } read();
+        }).catch(lost);
+      };
+      read();
+    });
+  }
+  // where in the whole file the last sound that was handed on stands: the two decoders begin a few hundredths of a second apart
+  function liveSeam(d, ref, n){
+    var R=ref.length, p=n-R, best=0, at=p, go=function(from, to, step, thin){ for(var l=from;l<=to;l+=step){ if(l<0) continue; var c=0, e=1e-9, i, v; for(i=0;i<R;i+=thin){ v=d[l+i]||0; c+=v*ref[i]; e+=v*v; } c=c/Math.sqrt(e); if(c>best){ best=c; at=l; } } };
+    go(p-4800, p+4800, 2, 4); go(at-2, at+2, 1, 1); return Math.max(0, at+R);
+  }
+  // the same words made once more are not said at the same pace: a moment back, to the last short silence, so that no word is lost
+  function liveNear(d, n){ var l=smoMap(d).stops, k, at=Math.max(0, n-48000); for(k=0;k<l.length;k++) if(l[k][1]<n-14400 && l[k][1]>n-154000) at=l[k][1]; return at; }
   // a piece of his voice that the ear plays, with the few things playPiece and the rest ask of an Audio
   function EarVoice(url, blob){ this.id="ear"+(++smo.seq); this.src=url; this.paused=true; this.volume=1; this.onended=this.onerror=this.onplaying=null; this._url=url; this._blob=blob; this._at=this._when=this._len=0; this._run=this._dead=this._saw=false; this._el=null; }
   Object.defineProperty(EarVoice.prototype, "currentTime", { get:function(){ if(this._el) return this._el.currentTime||0; var t=this._at+(this._run ? (Date.now()-this._when)/1000 : 0); return this._len ? Math.min(this._len, t) : t; }, set:function(){} });
   EarVoice.prototype.play=function(){
-    var me=this; if(me._started) return Promise.resolve(); me._started=true;
+    var me=this; if(me._started) return Promise.resolve(); me._started=true; if(smo.say && (smo.wait || smoNew())) return smoReady().then(function(){ if(me._dead) throw new Error("stopped"); me._started=false; return me.play(); });
+    if(me._blob && me._blob._live) return me._flow(me._blob._live);
     return me._blob.arrayBuffer().then(function(b){ return smo.ctx ? smo.ctx.decodeAudioData(b) : null; }).catch(function(){ return null; }).then(function(ab){
       if(me._dead) throw new Error("stopped"); if(!ab && smo.open) smoClose("a piece it cannot read"); if(!ab || !smo.open || !smo.node) return me._plain(0);
       var pcm=new Float32Array(ab.getChannelData(0)); me._len=ab.duration; smo.cur=me; me.paused=false; me._when=Date.now(); me._run=true;
@@ -6504,12 +6619,29 @@
       if(me.onplaying) try{ me.onplaying(); }catch(e){}
     });
   };
-  EarVoice.prototype._seen=function(d){ this._saw=true; this._at=d.at||0; this._when=Date.now(); this._run=d.mode==="talk" || d.mode==="end"; };
-  EarVoice.prototype._end=function(){ this._at=this._len; this._run=false; this.paused=true; this._dead=true; smoPost({ drop:this.id }); if(this.onended) try{ this.onended(); }catch(e){} };
-  EarVoice.prototype._held=function(at){ this._at=at||0; this._run=false; this.paused=true; this._dead=true; smoPost({ drop:this.id }); };
-  EarVoice.prototype.pause=function(){ var at=this.currentTime; this.paused=true; this._run=false; this._at=at; if(this._el){ try{ this._el.pause(); }catch(e){} } if(this._dead) return; this._dead=true; if(smo.cur===this){ smo.cur=null; smo.saidAt=Date.now(); smoPost({ hush:1, drop:this.id }); } };
+  // a piece that is still coming: what is there goes to the ear now, and the rest as it comes. In a hole the place stands still (_dry), and nobody takes that for a player that is stuck
+  EarVoice.prototype._flow=function(L){
+    var me=this; if(L.used) return L.whole.then(function(b){ me._blob=b; me._started=false; if(me._dead) throw new Error("stopped"); return me.play(); });
+    return Promise.resolve().then(function(){
+      if(me._dead) throw new Error("stopped"); if(!smo.open || !smo.node || !smo.say) return me._plain(0);
+      L.used=true; smo.cur=me; me.paused=false; me._when=Date.now(); me._run=true; me._k=me._n=0; me._m={}; L.sink=function(){ me._more(L); }; me._more(L); smoPost({ say:me.id, armed:cutDeaf!==askSeq });
+      setTimeout(function(){ if(!me._saw && smo.cur===me && !me._dead) smoFail("the sound thread is silent"); }, 1500);
+      if(me.onplaying) try{ me.onplaying(); }catch(e){}
+    });
+  };
+  EarVoice.prototype._more=function(L){
+    if(this._dead || smo.cur!==this || this._all) return; var l=L.parts.slice(this._k), n=0, k, p, from=this._n; for(k=0;k<l.length;k++) n+=l[k].length; if(!n && !L.end) return;
+    if(l.length===1) p=l[0]; else { p=new Float32Array(n); n=0; l.forEach(function(a){ p.set(a, n); n+=a.length; }); } for(k=this._k;k<L.parts.length;k++) L.parts[k]=null;
+    this._k=L.parts.length; this._n+=n; this._all=L.end; if(L.end) this._len=this._n/48000; smoPost({ more:this.id, from:from, map:liveMap(this._m, p, L.end), pcm:p, end:L.end }, [p.buffer]);
+  };
+  EarVoice.prototype._told=function(){ var L=this._blob && this._blob._live; if(!L || L.over) return; L.over=true; L.dry=this._holes||0; L.say(); };
+  EarVoice.prototype._seen=function(d){ this._saw=true; this._at=d.at||0; this._when=Date.now(); this._run=(d.mode==="talk" || d.mode==="end") && !d.hole; this._dry=!!d.hole; this._holes=d.dry||0; };
+  EarVoice.prototype._end=function(){ this._told(); this._dry=false; this._at=this._len; this._run=false; this.paused=true; this._dead=true; smoPost({ drop:this.id }); if(this.onended) try{ this.onended(); }catch(e){} };
+  EarVoice.prototype._held=function(at){ this._told(); this._dry=false; this._at=at||0; this._run=false; this.paused=true; this._dead=true; smoPost({ drop:this.id }); };
+  EarVoice.prototype.pause=function(){ this._told(); this._dry=false; var at=this.currentTime; this.paused=true; this._run=false; this._at=at; if(this._el){ try{ this._el.pause(); }catch(e){} } if(this._dead) return; this._dead=true; if(smo.cur===this){ smo.cur=null; smo.saidAt=Date.now(); smoPost({ hush:1, drop:this.id }); } };
   EarVoice.prototype._plain=function(from){      // the ear is gone: the same sound in the ordinary player, from the same place
-    var me=this, a=me._el=new Audio(me._url); a.onended=function(){ me.paused=true; if(me.onended) me.onended(); }; a.onerror=function(){ me.paused=true; if(me.onerror) me.onerror(); }; a.onplaying=function(){ me.paused=false; if(me.onplaying) me.onplaying(); };
+    var me=this, L=me._blob && me._blob._live, a; if(L){ me._told(); me._run=false; me._at=from; me._dry=true; return L.whole.then(function(b){ me._dry=false; if(me._dead) throw new Error("stopped"); me._blob=b; me._url=URL.createObjectURL(b); return me._plain(from); }, function(e){ me._dry=false; throw e; }); }
+    a=me._el=from || !me._own ? new Audio(me._url) : voiceAudio(me._url, me._blob); if(/^nv/.test(a.id||"")) voiceLearn(a, me._blob); a.onended=function(){ me.paused=true; if(me.onended) me.onended(); }; a.onerror=function(){ me.paused=true; if(me.onerror) me.onerror(); }; a.onplaying=function(){ me.paused=false; if(me.onplaying) me.onplaying(); };
     if(from>.3) try{ a.currentTime=from; }catch(e){} return a.play() || Promise.resolve();
   };
   // twice a second: a call, a sound thread that says nothing (asked twice, for a page that was only busy), a talk that is over
@@ -6657,6 +6789,7 @@
   function sndBreath(at){
     var e=voiceEnv && voiceEnv.a===elAudio ? voiceEnv.env : null, k, q=0; if(at<1) return 0;
     if(e) for(k=Math.floor((at-.5)/VSTEP);k>=0 && k*VSTEP>at-3.2;k--){ if(e[k]===0){ if(++q===3) return Math.max(0, (k+2)*VSTEP); } else q=0; }
+    var m=!e && elAudio && elAudio._m, l=m && m.f && m.f.length ? smoStops(new Float32Array(m.f), m.top).stops : []; for(k=l.length-1;k>=0;k--){ q=l[k][1]/48000; if(q<at-.5 && q>at-3.2) return q; }
     return at-1;
   }
   // the pieces whose words are the same keep their sounds, also those that were on their way; what had not been cut into pieces is cut now
@@ -6670,7 +6803,7 @@
     if(left) list=list.concat(splitSpeech(left)); if(snd.list.list) list.list=true;
     return { list:list, jobs:jobs, from:snd.from };
   }
-  function sndAgain(j, t){ if(!j) return undefined; var p=j.catch(function(){ return elFetch(t); }); p.catch(function(){}); return p; }
+  function sndAgain(j, t){ if(!j) return undefined; var p=j.then(function(b){ return b && b._live ? b._live.whole : b; }).catch(function(){ return elFetch(t); }); p.catch(function(){}); return p; }
   // The same sound from a given second on. An mp3 is a row of short frames, each with its length written at its head: it is cut between two of them. Anything that is not cleanly so comes back whole
   function soundFrom(blob, sec){
     if(!(sec>.3) || !blob || !blob.arrayBuffer) return Promise.resolve(blob);
@@ -6741,7 +6874,7 @@
     iv=setInterval(function(){
       if(over) return;
       if(elAudio!==a){ over=true; clearInterval(iv); return; }        // he was stopped: whoever stopped him goes on from there
-      var at=a.currentTime||0;
+      var at=a.currentTime||0; if(a._dry){ still=0; return; }
       if(at!==last){ last=at; still=0; return; }
       still++;
       if(last>0 && still===2 && a.paused){ dbg("voice-held", "at="+last.toFixed(1)); try{ a.play().catch(function(){}); }catch(e){} }
@@ -6763,7 +6896,7 @@
       if(kept){ chunks=kept.list; jobs=kept.jobs; skip=kept.from; dbg("talk-cut", "with its own sound from="+skip.toFixed(1)+" kept="+jobs.filter(Boolean).length+" of="+chunks.length); }
       if(chunks.list) dbg("speak", "list n="+chunks.length);
       var job=function(i){
-        if(i<chunks.length && !jobs[i]){ jobs[i]=elFetch(chunks[i]); jobs[i].catch(function(){}); }
+        if(i<chunks.length && !jobs[i]){ jobs[i]=elFetch(chunks[i], 1); jobs[i].catch(function(){}); }
         return jobs[i];
       };
       var play=function(i){
@@ -6777,6 +6910,7 @@
           var next=function(){
             URL.revokeObjectURL(url); if(run!==speakRun) return;
             if(whole && !began && !(a && a.currentTime>.1)){ dbg("talk-cut", "the rest of the sound did not play, the piece from its beginning"); sndMark(chunks, jobs, i, 0); go(whole); return; }
+            if(blob && blob._live && blob._live.lost){ elAudio=null; browserSpeak(chunks.slice(i).join(" ")); return; }
             voicedOut=true; elAudio=null; if(chunks.list && i+1<chunks.length) setTimeout(function(){ play(i+1); }, 380); else play(i+1);
           };
           a=elAudio=voiceAudio(url, blob); if(whole) a.onplaying=function(){ began=true; }; voiceLearn(a, blob); playPiece(a, next);
@@ -6882,19 +7016,19 @@
   function otherVoice(){ try{ return !!(window.NovaNative && window.NovaNative.ttsCan && window.NovaNative.ttsCan(cfg.lang)) || (!window.NovaNative && !!window.speechSynthesis); }catch(e){ return false; } }
   function elUse(){ return hUse() || gUse() || (!!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice())); }
   function elAllowed(){ return !!(cfg.elOn && cfg.elKey && cfg.elVoice) && (voiceToday().chars<voiceCap() || !otherVoice()); }
-  function elFetch(text){
+  function elFetch(text, live){
     // he asked for the ElevenLabs voice: it goes first, and the voice from home stands behind it
-    if(cfg.voicePick==="eleven" && elAllowed()) return elOnly(text).catch(function(err){
+    if(cfg.voicePick==="eleven" && elAllowed()) return elOnly(text, live).catch(function(err){
       dbg("voice-el", "failed "+String((err && err.message) || err).slice(0,100));
       if(hUse()) return hFetch(text);
       throw err;
     });
-    if(hUse()) return hFetch(text).catch(function(err){ return elFetchRest(text, err); });
-    return elFetchRest(text);
+    if(hUse()) return hFetch(text).catch(function(err){ return elFetchRest(text, err, live); });
+    return elFetchRest(text, undefined, live);
   }
-  function elFetchRest(text, why){
-    if(gUse()) return gFetch(text).catch(function(err){ if(elAllowed()) return elOnly(text); throw err; });
-    if(elAllowed()) return elOnly(text);
+  function elFetchRest(text, why, live){
+    if(gUse()) return gFetch(text).catch(function(err){ if(elAllowed()) return elOnly(text, live); throw err; });
+    if(elAllowed()) return elOnly(text, live);
     return Promise.reject(why || new Error("no voice"));
   }
   // What is left of the ElevenLabs plan this month, in characters, as ElevenLabs itself reports it.
@@ -6926,12 +7060,12 @@
   }
   function elWordsPlan(){ return elQ.left==null ? null : Math.round(elQ.left/5.5); }      // the whole month, for what he is told when he asks
   setTimeout(function(){ try{ elQuota(true); }catch(e){} }, 4000);
-  function elOnly(text){
-    var plain=sndOff(text), cued=cueIn(text); text=plain;
+  function elOnly(text, live){
+    var asked=text, t0=0; live=!!live && liveCan(); var plain=sndOff(text), cued=cueIn(text); text=plain;
     var list= elModels || (isHe() ? ["eleven_v4_turbo","eleven_v4","eleven_v3_conversational","eleven_v3"] : ["eleven_flash_v2_5","eleven_multilingual_v2"]);
     var attempt=function(k){
       text= cued && /^eleven_v(?:4|4_turbo|3)$/.test(list[k]) ? cued : plain;      // only the models whose documents speak of such cues
-      return fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(cfg.elVoice),{
+      t0=Date.now(); return fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(cfg.elVoice)+(live ? "/stream?output_format=mp3_44100_128" : ""),{
         method:"POST",
         headers:{ "xi-api-key":cfg.elKey, "Content-Type":"application/json", "Accept":"audio/mpeg" },
         body:JSON.stringify({
@@ -6945,7 +7079,7 @@
           var v=voiceToday(); v.chars+=String(text||"").length; try{ localStorage.setItem(MEM_KEY, JSON.stringify(mem)); }catch(e){}
           if(elQ.left!=null){ elQ.left=Math.max(0, elQ.left-String(text||"").length); } try{ elQuota(false); renderHud(); }catch(e){}
           if(v.chars>=voiceCap() && !v.said){ v.said=1; dbg("voice-cap", String(v.chars)); }
-          return r.blob();
+          return live ? liveRead(r, t0, function(){ return elOnly(asked); }) : r.blob();
         }
         dbg("voice-el", list[k]+" refused "+r.status);
         if(k+1<list.length && r.status!==401 && r.status!==429) return attempt(k+1);     // not a key or quota problem: try the next model
@@ -7087,9 +7221,9 @@
   // The home voice needs about a second even for one word, so these few words are made ahead, in a quiet moment, and kept.
   var sayKept={}, sayMaking=false;
   function homeFirst(){ return hUse() && !(cfg.voicePick==="eleven" && elAllowed()); }
-  function fetchSay(t){
+  function fetchSay(t, live){
     if(homeFirst() && sayKept[t]) return Promise.resolve(sayKept[t]);
-    return elFetch(t);
+    return elFetch(t, live);
   }
   setInterval(function(){
     if(cfg.ack===false || sayMaking || !isHe() || !homeFirst() || convo || core.getAttribute("data-state")!=="idle") return;
@@ -7118,7 +7252,7 @@
     stopSpeaking();
     var base=0;
     var run=speakRun, buf="", chunks=[], jobs=[], i=0, busy=false, ended=false, useEL=elUse();
-    function job(k){ if(useEL && k<chunks.length && !jobs[k]){ jobs[k]=fetchSay(chunks[k]); jobs[k].catch(function(){}); } return jobs[k]; }
+    function job(k){ if(useEL && k<chunks.length && !jobs[k]){ jobs[k]=fetchSay(chunks[k], 1); jobs[k].catch(function(){}); } return jobs[k]; }
     function done(){ voicedOut=true; busy=false; i++; pump(); }
     function pump(){
       if(run!==speakRun || busy) return;
@@ -7130,7 +7264,7 @@
       job(i+1);
       job(i).then(function(blob){
         if(run!==speakRun) return;
-        var url=URL.createObjectURL(blob), next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; done(); };
+        var url=URL.createObjectURL(blob), next=function(){ URL.revokeObjectURL(url); if(run!==speakRun) return; elAudio=null; if(blob && blob._live && blob._live.lost){ useEL=false; busy=false; pump(); return; } done(); };
         elAudio=voiceAudio(url, blob); elAudio.onplaying=function(){ markAudio(); try{ introCue(cueText); }catch(e){} }; voiceLearn(elAudio, blob); playPiece(elAudio, next);
       }).catch(function(err){
         if(run!==speakRun) return;
@@ -7421,7 +7555,137 @@
     if(!t || !(cueWent && /laugh|chuckle|giggle|snort|think|sigh|exhale|yawn|gasp|groan|inhale|throat/.test(cueWent.c) && t.indexOf(cueWent.t)>=0) && !talkWords(t).some(no)) return f;
     return f.split(/\s+/).filter(function(w){ return !no(w); }).join(" ");
   }
-  function claudeStream(body, onText, onTool, backup){
+  // ---------- faster answers (27 December 2026, a trial: cfg.fast, off when absent) ----------
+  // The brain at home is asked while he only stops for breath. Its answer is collected, and nothing of it is heard, shown, kept or done before
+  // the pause that ends a sentence (endPause) is over. When he goes on, it is dropped at home and the whole sentence is asked for instead.
+  // When he has plainly not finished, the brain says so itself with the one sign "…" (FAST_TEXT): then he is listened to for a while longer.
+  // At the wheel the pauses stay as they are.
+  // line: what was asked for in this sentence and dropped because he went on (wasF: the words of the last). used: how long he was listened to beyond his pauses in this sentence. sure: the wake that home confirmed late.
+  // drops: answers that are not wanted, told: actions the page has begun. Both stand here until home has the word of it, and every request carries them along
+  var fastT={ live:null, line:[], wasF:"", drops:[], told:[], key:"", t:0, hold:0, from:0, used:0, sure:0, n:0 }, FAST_SIGN=/^[^\p{L}\p{N}]*$/u;      // no letter of any alphabet and no number: only then it can be the sign
+  var FAST_TEXT="HIS PAUSES. His words reach you the moment he stops for breath, so sometimes he is still in the middle. Look only at whether the words can stand as all he meant to say.\n"+
+    "- Plainly not finished (they stop at a word that needs a next one, or open something that has not come yet): answer with the one sign \u2026 and nothing else. He will go on, and the rest comes to you.\n"+
+    "- Otherwise answer him at once, as always. A short sentence, a single word, a statement with no question: all of these are finished.\n"+
+    "A message that opens with [\u05d4\u05de\u05e9\u05da] is the rest of what he was saying: he never heard your last answer. Answer the whole of it as one sentence, and never mention that it came in two.\n"+
+    "A message that is only [\u05d6\u05d4 \u05d4\u05db\u05dc] means he did stop there after all: answer his last words as they stand, the way a friend would.";
+  function fastSet(){ return cfg.fast===true && brainHome(); }
+  function fastOn(){ return fastSet() && !driving(); }
+  function fastKey(s){ return String(s||"").replace(/[^0-9a-z\u05d0-\u05ea]+/gi," ").trim().toLowerCase(); }
+  // what sendHeard hands to the brain: his name, and what stood before it, are off
+  function fastBare(t){ var f=String(t||"").trim(), m=WAKE.exec(f); if(m && m.index<=12) f=f.slice(m.index+m[0].length).replace(/^[\s,.:;!?]+/,"").trim(); return heardOnce(f); }
+  // "" when it is a plain sentence for the brain. Everything the page itself answers, stops, counts or asks about goes the usual way
+  function fastNot(f){
+    if(nameGate && !nameSure && !sureCall && !(fastT.sure && fastT.sure===wokeAt)) return "nobody is sure yet that he was called";      // it may be a television, and not one word of that goes to the brain
+    if(passive || nowEar || numWait || openedNow || pending.length || cutPoint || askLive || onCall()) return "state";
+    if(nowGoing && !nowGoing.off || handsLive && Date.now()-handsLive.at<120000) return "something waits for his word";
+    if(showLive() || stagePhase() || wdBox || typeof opening!=="undefined" && opening && (opening.shown() || opening.asked(f))) return "not a talk";
+    if(f.length<2 || STOP_WORDS.test(f) || STOP_ALL.test(f) || OPEN_ME.test(f) || OPEN_NOW.test(f) || SHOW_END.test(f) || VOICE_BACK.test(f) || MUTE_ME.test(f) || numSaid(f) || numberOpen(f.replace(/\s+/g," "))) return "a word for the page";
+    if(checkAsked(f) || muteAsked(f) || trailerWants(f) || /\u05ea\u05d7\u05e9\u05d5\u05d1 (\u05e2\u05dc \u05d6\u05d4 )?(\u05d8\u05d5\u05d1|\u05d7\u05d6\u05e7|\u05dc\u05e2\u05d5\u05de\u05e7|\u05d4\u05d9\u05d8\u05d1|\u05e8\u05e6\u05d9\u05e0\u05d9)|\u05ea\u05e4\u05e2\u05d9\u05dc \u05d0\u05ea \u05d4\u05de\u05d5\u05d7 \u05d4\u05d7\u05d6\u05e7|think hard/i.test(f)) return "the page answers";
+    if(directOf(f) || isEcho(f) || selfEcho(f)) return "done here, or his own voice";
+    if(hasLater && laterDone().some(function(m){ return m.when>(mem.laterSeen||0); })) return "news to tell";
+    return "";
+  }
+  function fastNew(){ var T=fastT; clearTimeout(T.t); clearTimeout(T.hold); T.t=T.hold=T.from=T.used=0; T.key=""; if(T.live) fastDrop("a new sentence"); fastOver(); }      // the first word of a sentence
+  function fastOver(){ fastT.line=[]; fastT.wasF=""; }      // nothing goes on from what was dropped
+  // Does he go on from it? Only when half of its words are here too: a line that he types after a sentence the page did by itself does not
+  function fastGoes(now){ var w=fastT.line.length ? fastT.wasF.split(" ") : []; now=" "+now+" "; return w.length>0 && w.filter(function(x){ return now.indexOf(" "+x+" ")>=0; }).length*2>=w.length; }
+  function fastTell(o){ var T=fastT; if(T.drops.length) o.drop=T.drops.slice(); if(T.told.length) o.done=T.told.slice(); return o; }
+  function fastKnown(o){ var T=fastT, left=function(a, b){ return b ? a.filter(function(x){ return b.indexOf(x)<0; }) : a; }; T.drops=left(T.drops, o.drop); T.told=left(T.told, o.done); }      // home has it
+  // at every result of the phone while he talks: new words drop what was thought ahead, and a short quiet asks again
+  function fastWords(t){
+    var T=fastT, k=fastKey(t), s=String(t||"").replace(/\s+/g," ").trim(); if(k===T.key) return;
+    if(T.from) T.used+=performance.now()-T.from; T.key=k; clearTimeout(T.t); clearTimeout(T.hold); T.t=T.hold=T.from=0;
+    if(T.live) fastDrop("he went on");
+    if(!fastOn()) return; var floor=endPause(t, inFlow()); if(floor<=700) return;
+    T.t=setTimeout(function(){ T.t=0; try{ fastGo(); }catch(e){ dbg("fast", "failed "+String(e && e.message).slice(0,60)); } }, NOT_DONE.test(s) ? 1200 : floor>=3000 ? 1500 : floor>=2400 ? 1000 : 500);      // a long story has many breaths, and a longer pause at its end
+  }
+  function fastGo(){
+    var T=fastT, f; if(!fastOn() || !listening || T.live || fastKey(heard)!==T.key) return; f=fastBare(heard); var why=fastNot(f); if(why){ dbg("fast", "not ahead: "+why); return; }
+    if(typeof smoFar==="function") smoFar();      // sendHeard asks the same: a television, and nobody near the phone
+    // the same request that ask() makes, without touching anything: what it takes away on its way (saidAlone) is put back
+    var keep=saidAlone, text=saidLately()+f+talkTold()+smoTold(), m=modelNow(), tl=toolsFor(m, m!==cfg.model && !overHard()); saidAlone=keep;
+    var h=history.map(function(x){ return Array.isArray(x.content) ? { role:x.role, content:(x.content[x.content.length-1].text||"")+" [they showed you a file here earlier]" } : x; }); h.push({ role:"user", content:text }); if(h.length>16) h=h.slice(-16);
+    var L=T.live={ id:"a"+Date.now().toString(36)+(++T.n), f:f, text:fastKey(text), n:h.length, at:performance.now(), parts:[], buf:"", say:"", verdict:"", done:false, err:null, wake:null, dead:false, rd:null, dec:new TextDecoder(), guard:0 };
+    var body={ model:m, max_tokens:4096, system:systemPrompt(), messages:h, stream:true, home_strong:false, ahead:L.id, ahead_text:f }; if(/-5-5$/.test(m)) body.output_config={ effort:"low" }; if(tl && tl.length) body.tools=tl.slice();
+    if(!fastGoes(fastKey(f))) fastOver(); if(T.line.length){ body.cont=true; body.line=T.line.slice(); } L.body=fastTell(body);
+    dbg("fast", "ahead words="+f.split(/\s+/).length+(body.cont ? " goes on" : ""));
+    fastSend(L, body);
+    // nobody asked for it in the end (he closed the microphone, the name was not his): it is dropped
+    L.guard=setInterval(function(){ if(T.live!==L){ clearInterval(L.guard); return; } if(listening && heard.trim() || core.getAttribute("data-state")==="thinking") return; fastDrop("nobody asked"); fastOver(); }, 700);
+  }
+  function fastSend(L, body){
+    squeeze(JSON.stringify(body)).then(function(out){
+      if(L.dead) return null; return fetch(cfg.stationUrl.replace(/[/]+$/,"")+"/brain/messages",{ method:"POST", headers:{ "Content-Type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" }, body:out });
+    }).then(function(r){
+      if(!r) return; if(!r.ok || !r.body || !r.body.getReader) throw new Error("status "+r.status); fastKnown(body); L.rd=r.body.getReader(); if(L.dead){ fastShut(L); return; }
+      var pump=function(){ return L.rd.read().then(function(x){ if(L.dead) return; if(x.value){ L.parts.push(x.value); fastLook(L, x.value); } if(x.done){ L.done=true; fastLook(L, null); } if(L.wake) L.wake(); if(!x.done) return pump(); }); }; return pump();
+    }).catch(function(e){ if(L.dead) return; L.err=e||new Error("no answer"); fastSays(L, "error"); if(L.wake) L.wake(); });
+  }
+  function fastShut(L){ try{ var c=L.rd && L.rd.cancel(); if(c && c.catch) c.catch(function(){}); }catch(e){} }
+  // only as much of the answer is read here as tells what it is: words, an action, or the sign that he has not finished
+  function fastLook(L, bytes){
+    if(L.verdict) return; var at, sign=function(){ return /[.\u2026]/.test(L.say); }; if(bytes) L.buf+=L.dec.decode(bytes,{ stream:true }).replace(/\r/g,"");
+    while(!L.verdict && (at=L.buf.indexOf("\n\n"))>=0){
+      var raw=L.buf.slice(0,at); L.buf=L.buf.slice(at+2);
+      raw.split("\n").forEach(function(line){
+        if(line.indexOf("data:")!==0) return; var ev=null; try{ ev=JSON.parse(line.slice(5)); }catch(e){} if(!ev) return; var b=ev.content_block||{}, d=ev.delta||{};
+        if(ev.type==="error") fastSays(L, "error");
+        else if(ev.type==="tool_hint" || ev.type==="content_block_start" && b.type==="tool_use") fastSays(L, "action");
+        else if(ev.type==="content_block_start" || ev.type==="content_block_delta"){ L.say+=b.text||d.text||""; if(!FAST_SIGN.test(L.say)) fastSays(L, "words"); }
+        else if(ev.type==="message_delta" && d.stop_reason) fastSays(L, sign() ? "unfinished" : "words");
+      });
+    }
+    if(!bytes && !L.verdict) fastSays(L, sign() ? "unfinished" : "error");
+  }
+  function fastSays(L, what){
+    if(L.verdict) return; L.verdict=what; L.heard=performance.now(); if(L!==fastT.live) return;
+    if(what==="unfinished" || what==="error") dbg("fast", (what==="error" ? "no answer" : "unfinished")+" after="+Math.round(L.heard-L.at)); if(fastT.from) fastFloor();
+  }
+  function fastFloor(){ if(listening && heard.trim() && !numFinish() && !fastHold()) sendHeard(); }
+  // The pause that ends a sentence is over. true: listened to a little longer, two and a half seconds at the most, because the brain has not said a word yet or said that he has not finished.
+  // In one sentence that is all there is for a brain that says nothing, and three times as much when it says again and again that he has not finished: people who talk in the room must not keep it open
+  function fastHold(){
+    var T=fastT, L=T.live, now=performance.now(); clearTimeout(T.hold); T.hold=0;
+    if(!L || L.dead || T.key!==fastKey(heard) || L.verdict && L.verdict!=="unfinished"){ T.from=0; return false; }
+    if(!T.from) T.from=now; var left=T.from+Math.min(2500, (L.verdict ? 7500 : 2500)-T.used)-now; if(left<=0){ dbg("fast", L.verdict ? "that is all" : "no word yet"); T.from=0; return false; }
+    T.hold=setTimeout(fastFloor, left+5); return true;
+  }
+  function fastDrop(why){
+    var T=fastT, L=T.live; if(!L) return; T.live=null; T.line.push(L.id); T.wasF=fastKey(L.f); T.drops=T.drops.concat(L.id).slice(-20); L.dead=true; clearInterval(L.guard);
+    dbg("fast", "dropped "+why+" after="+Math.round(performance.now()-L.at)+" had="+(L.verdict||"nothing"));
+    station("/brain/drop", { id:L.id }, 6000).then(function(o){ if(o && o.ok) fastKnown({ drop:[L.id] }); }, function(){}); fastShut(L);
+  }
+  // ask() has made its request. The same words and the same talk: { res } is the answer that is already on its way. Else { add }, what home has to know, or null.
+  function fastTake(body){
+    var T=fastT, L=T.live, m=body.messages[body.messages.length-1], c=m && m.role==="user" ? m.content : "", t; if(!L && !T.line.length && !T.drops.length && !T.told.length) return null;
+    t= typeof c==="string" ? c : ((c||[]).filter(function(b){ return b.type==="text"; }).pop()||{}).text||""; if(!t) return null;
+    clearTimeout(T.t); clearTimeout(T.hold); T.t=T.hold=T.from=0;
+    if(L && typeof c==="string" && L.verdict!=="error" && !L.err && L.n===body.messages.length && L.text===fastKey(t)){
+      T.live=null; fastOver(); clearInterval(L.guard); if(L.verdict==="unfinished") return { add:fastTell({ that_all:true, after:L.id, ahead_text:L.f }) };
+      dbg("fast", "taken age="+Math.round(performance.now()-L.at)+" first="+(L.heard ? Math.round(L.heard-L.at) : "none yet"));
+      var i=0; return { res:{ ok:true, status:200, body:{ getReader:function(){ return { cancel:function(){ fastShut(L); return Promise.resolve(); }, read:function(){ return new Promise(function(ok, no){ var go=function(){ L.wake=null; if(i<L.parts.length) ok({ value:L.parts[i++], done:false }); else if(L.err && L.verdict==="error" && !L.twice && navigator.onLine!==false) fastTwice(L, go); else if(L.err) no(L.err); else if(L.done) ok({ value:undefined, done:true }); else L.wake=go; }; go(); }); } }; } } } };
+    }
+    if(L) fastDrop(L.err || L.verdict==="error" ? "it failed" : "other words"); var add=fastTell({});
+    if(fastGoes(fastKey(t))){ add.cont=true; add.line=T.line.slice(); if(hisNow && t.indexOf(hisNow)>=0) add.ahead_text=hisNow; } fastOver(); return { add:add };
+  }
+  // it was taken, and the line fell before a word of it came: once more, as a request that was not ahead gets a second try
+  function fastTwice(L, go){ L.twice=true; L.err=null; L.done=false; L.verdict=L.buf=L.say=""; L.dec=new TextDecoder(); L.wake=go; dbg("fast", "the line fell, asked once more"); setTimeout(function(){ fastSend(L, Object.assign({}, L.body, { cont:true, line:(L.body.line||[]).concat(L.id), drop:(L.body.drop||[]).concat(L.id), ahead:undefined })); }, 350); }
+  // The sign never leaves here. A request whose pause was over anyway gets it only by mistake: the brain is told that this was all
+  function fastAsk(body, onText, onTool){
+    var last=(body.messages[body.messages.length-1]||{}).content; if(Array.isArray(last) && last.some(function(b){ return b.type==="tool_result"; }))return claudeStream1(body, onText, onTool).then(function(d){ if(d && !d.error) fastKnown({ done:last.map(function(b){ return b.tool_use_id; }) }); return d; });      // the result of an action, not his words
+    var held="", free=false, out=function(t){ if(free){ onText(t); return; } held+=t; if(FAST_SIGN.test(held)) return; free=true; t=held; held=""; onText(t); }, rest=function(d){ if(!free && held && d && !d.error){ free=true; onText(held); } return d; };      // rest: an answer that is only a face
+    var bare=function(d){ if(free || !d || d.error || !d.content) return false; var s=d.content.map(function(b){ return b.type==="text" ? b.text : ""; }).join(""), act=d.content.some(function(b){ return b.type==="tool_use"; }); if(!/[.\u2026]/.test(s) || !FAST_SIGN.test(s)) return false; d.content=d.content.filter(function(b){ return b.type!=="text"; }); held=""; return !act; };
+    return claudeStream1(body, out, onTool).then(function(d){
+      if(!bare(d)) return rest(d); dbg("fast", "only the sign, asked once more");
+      return claudeStream1(Object.assign({}, body, { that_all:true }), out, onTool).then(function(e){ if(bare(e)) dbg("fast", "the sign twice"); else rest(e); return e; });
+    });
+  }
+  // The page begins to do them. Their result goes to the brain as a rule. When it does not (he said something new meanwhile, the line fell, the page told him by itself), the brain must not think that nothing was done
+  function fastRan(uses){ if(fastSet()) fastT.told=fastT.told.concat(uses.map(function(b){ return b.id; })).slice(-20); }
+  // the page has told him about it already: home closes that turn now, and not when he speaks next
+  function fastTold(uses){ if(!fastOn()) return; var ids=uses.map(function(b){ return b.id; }); station("/brain/done", { ids:ids }, 6000).then(function(o){ if(o && o.ok) fastKnown({ done:ids }); }, function(){}); }
+  function claudeStream(body, onText, onTool, backup){ return !backup && body.tools && fastSet() ? fastAsk(body, onText, onTool) : claudeStream1(body, onText, onTool, backup); }
+  function claudeStream1(body, onText, onTool, backup){
     body.stream=true; var gates={}, cues=cueLog;
     var sentAt=performance.now();
     // With the brain at home, the same request goes to his computer (Claude Code on his subscription) and the
@@ -7429,8 +7693,9 @@
     if(backup && body.tools){ var seenT={}; body.tools=body.tools.filter(function(x){ if(seenT[x.name]) return false; seenT[x.name]=1; return true; }); }      // a name given twice is refused by the service
     var home=brainHome() && !backup, addUp= backup ? backupAdd : spendAdd;
     if(home) dbg("brain-home", "ask tools="+((body.tools||[]).length)+" msgs="+((body.messages||[]).length));
-    var bodyText=JSON.stringify(home ? Object.assign({}, body, { home_strong: homeStrong }) : body);
-    return (home ? squeeze(bodyText) : Promise.resolve(bodyText)).then(function(out){ var go=function(){ return fetch(home ? cfg.stationUrl.replace(/[/]+$/,"")+"/brain/messages" : "https://api.anthropic.com/v1/messages",{
+    var took= home && body.tools ? fastTake(body) : null, ready=took && took.res;      // it was asked for while he was still taking a breath
+    var bodyText= ready ? "" : JSON.stringify(home ? Object.assign({}, body, { home_strong: homeStrong }, took && took.add) : body);
+    return (home && !ready ? squeeze(bodyText) : Promise.resolve(bodyText)).then(function(out){ if(ready) return ready; var go=function(){ return fetch(home ? cfg.stationUrl.replace(/[/]+$/,"")+"/brain/messages" : "https://api.anthropic.com/v1/messages",{
       method:"POST", backupBrain: backup===true,
       headers: home ? { "Content-Type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" } : {
         "Content-Type":"application/json",
@@ -7443,6 +7708,7 @@
       if(Date.now()-t0>4000 || navigator.onLine===false) throw e;
       return new Promise(function(r){ setTimeout(r,350); }).then(go).then(function(r){ dbg("home-again", "ok "+r.status); return r; }, function(e2){ dbg("home-again", "no"); throw e2; });
     }); }).then(function(r){
+      if(took && took.add && r.ok) fastKnown(took.add);
       if(home && !r.ok) return r.json().then(function(j){ return { error:{ message:String((j && j.error) || "The brain at home did not answer.") } }; }, function(){ return { error:{ message:"The brain at home did not answer." } }; });
       if(!r.ok || !r.body || !r.body.getReader) return r.json();
       var reader=r.body.getReader(), dec=new TextDecoder(), buf="", data={ content:[], stop_reason:null }, parts={};
@@ -7835,7 +8101,7 @@
           if(up && canClimb){ if(voice && voice.reset) voice.reset(); climb((up.input||{}).reason); return; }
           if(uses.length){
             offerMany=uses.filter(function(b){ return b.name==="offer_action"; }).length>1;
-            hops++;
+            hops++; fastRan(uses);
             var unsettled=false, dones=[], tells=[];
             if(!acked && !streamed && !hidden && voice && hops===1){
               var ak=ackFor(uses);
@@ -7895,10 +8161,10 @@
               }catch(e){}
               if(!unsettled && (clean(hopSaid).trim().length>1 || (!dones.length && quietIn(data) && !owed())) && cfg.fastDone!==false){ fast=true;
                 if(tells.length && clean(hopSaid).trim().length>1){ var hadS=clean(hopSaid).trim(), more=tells.map(function(o){ return lockCovers(o.text, hadS, .95) && hwFull(o.to, hadS) ? L("Say stop if you regret it.","תגיד עצור אם התחרטת.") : o.hear; }).join(" "); quick=hadS+" "+more; if(streamed && voice) voice.push(" "+more); }
-                dbg("fast-done", uses.map(function(b){ return b.name; }).join(",")+(quick ? " and to whom" : "")); finish(); return; }
+                dbg("fast-done", uses.map(function(b){ return b.name; }).join(",")+(quick ? " and to whom" : "")); fastTold(uses); finish(); return; }
               if(!unsettled && !streamed && !hidden && dones.length && dones.every(Boolean) && cfg.fastDone!==false){
                 fast=true; quick=dones.join(" "); streamed=true; markText(); if(voice) voice.push(quick);
-                dbg("fast-done", uses.map(function(b){ return b.name; }).join(",")+" own line"); finish(); return;
+                dbg("fast-done", uses.map(function(b){ return b.name; }).join(",")+" own line"); fastTold(uses); finish(); return;
               }
               turn.push({role:"assistant", content:data.content.filter(function(b){ return b.type!=="text" || String(b.text||"").trim(); })});
               turn.push({role:"user", content:results});
@@ -8422,7 +8688,7 @@
     lateT=setInterval(function(){
       var v=0; try{ v=Number(window.NovaNative.wakeLate())||0; }catch(e){}
       if(!v && ++n<28 && wokeAt===mine) return;
-      clearInterval(lateT); if(v===1 && wokeAt===mine) overEnd("his call");
+      clearInterval(lateT); if(v===1 && wokeAt===mine){ fastT.sure=mine; overEnd("his call"); }
       if(v!==2 || wokeAt!==mine) return;
       for(var k in earsWait){ var f=earsWait[k]; if(f && f.drop) f.drop(); }      // his words are waiting for the second check: the answer is here
       if(core.getAttribute("data-state")!=="listening" && core.getAttribute("data-state")!=="idle") return;
@@ -8513,7 +8779,7 @@
       var st=core.getAttribute("data-state");
       if(passive ? st!=="idle" : st!=="listening") return;      // anything heard while she thinks or talks is her own voice
       var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
-      if(!heard.trim()) breath=0;
+      if(!heard.trim()){ breath=0; if(!passive) fastNew(); }
       if(t.trim()!==heard.trim()){ var nowW=performance.now(); if(heard.trim() && wordAt) breath=Math.max(breath, nowW-wordAt); wordAt=nowW; }
       var lastPart=e.results[e.results.length-1].isFinal;
       if(numWait){                                        // the phone was asked to finish: only its finished text ends the wait
@@ -8527,7 +8793,7 @@
       if(passive){
         var wm=WAKE.exec(t);
         if(wm && wm.index<=12){
-          passive=false; woke=true; convo=true; silent=0; chain=0; quickFails=0;
+          passive=false; woke=true; convo=true; silent=0; chain=0; quickFails=0; fastNew();
           micBtn.classList.add("live"); setState("listening","LISTENING…"); blip(); dbg("woke-in-place"); try{ overSound=!!(window.NovaNative && window.NovaNative.musicPlaying && window.NovaNative.musicPlaying()); }catch(e){} musicHush(overSound);
         }
       }
@@ -8538,7 +8804,8 @@
       if(e.results[e.results.length-1].isFinal){ sendHeard(); return; }
       if(passive && t.length>220 && !WAKE.test(t)){ closeMic(); return; }   // long background chatter without his name: drop it
       // With music or noise around, the phone never decides you have finished. So: no new words for a moment = send.
-      numExt=0; quietT=setTimeout(function(){ if(listening && heard.trim() && !numFinish()) sendHeard(); }, endPause(t, inFlow()));
+      if(!passive) fastWords(t);
+      numExt=0; quietT=setTimeout(function(){ if(listening && heard.trim() && !numFinish() && !fastHold()) sendHeard(); }, endPause(t, inFlow()));
     };
   }
   // How long without a new word means he has finished. One pause for everything was wrong both ways: "תכבה את המוזיקה" is
