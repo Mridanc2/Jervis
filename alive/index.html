@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v376" />
+<meta name="jervis-build" content="v378" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2117,6 +2117,24 @@
     if(m30.data && now-m30.at<10*60000) go(m30.data); else { m30.busy=true; m30Fetch().then(function(d){ m30.busy=false; go(d); }, function(){ m30.busy=false; }); }
   }
   setInterval(m30Run, 10000);
+  // ---- a message whose hour came and that did not go out: he hears it at the first moment he can, once
+  function missOpen(){ if(!hasLater || cfg.missLine===false) return []; var now=Date.now(), told=ownMem().miss||{}; return laterDone().filter(function(m){ return (m.how==="handed" || m.how==="late") && now-m.when<6*3600000 && !told[m.id] && !(m.when<=(mem.laterSeen||0)); }); }
+  function missBlock(now){
+    var h=new Date(now).getHours(); if(!window.NovaNative || !isHe()) return "not here";
+    if(h<7 || h>=23 || nightOn()) return "hour"; if(showOn() || (typeof stageRests==="function" && stageRests()) || guestsHere()) return "guests"; if(onCall()) return "call"; if(meet && meet.on) return "meeting";
+    if(convo || (listening && !passive) || core.getAttribute("data-state")!=="idle") return "talking";
+    if(nowGoing && !nowGoing.off) return "sending";
+    return ownLoud() || ownSeen() ? "" : "nobody hears";
+  }
+  function missSay(l){ return l.length===1 ? "ההודעה ל"+m30Cut(l[0].to,40)+" לא יצאה בזמן. תגיד לי אם לשלוח אותה עכשיו." : l.length+" הודעות שתזמנת לא יצאו בזמן: ל"+l.slice(0,3).map(function(m){ return m30Cut(m.to,40); }).join(", ל")+". תגיד לי אם לשלוח אותן עכשיו."; }
+  function missRun(){
+    var now=Date.now(), l=missOpen().filter(function(m){ return now-m.when>15000; }); if(!l.length || missBlock(now)) return;      // fifteen seconds: he may be touching the notification right now
+    var m=ownMem(), line=missSay(l), loud=ownLoud(); m.miss=m.miss||{}; Object.keys(m.miss).forEach(function(k){ if(now-m.miss[k]>3*864e5) delete m.miss[k]; }); l.forEach(function(x){ m.miss[x.id]=now; });
+    if(!Array.isArray(mem.did)) mem.did=[]; mem.did.push({ t:now, s:"Told him on your own: \""+line+"\"" }); if(mem.did.length>25) mem.did=mem.did.slice(-25); memSave();
+    dbg("own", "missed told "+(loud ? "aloud" : "on the screen")+" n="+l.length); if(loud){ sayAloud(line); return; }
+    var d=document.createElement("div"), p=document.createElement("div"); d.className="ownline"; d.dir="rtl"; d.setAttribute("role","status"); p.className="owntext"; p.dir="auto"; p.textContent=line; d.appendChild(p); ownClear(); var box=document.getElementById("ready"); if(box && box.parentNode) box.parentNode.insertBefore(d, box); setTimeout(function(){ if(d.parentNode) d.remove(); }, 10*60000); noteSaid(line);
+  }
+  setInterval(missRun, 10000);
   // ---- his money: one line in the morning, a warning before a minus, the weekly talk offered on Friday (idea 216, his yes 19 December)
   var mn={ busy:false, at:0 };
   function mnBlock(now){
@@ -14020,15 +14038,15 @@
   // What happened to his timed messages since he last spoke to Atlas, said to Atlas once, so he knows it and never denies it.
   function laterNews(){
     if(!hasLater) return "";
-    var seen=mem.laterSeen||0, top=seen, out=[];
+    var seen=mem.laterSeen||0, top=seen, out=[], miss=[], told=cfg.missLine===false ? null : ownMem().miss||{};
     laterDone().forEach(function(m){
       if(!(m.when>seen)) return;
       if(m.when>top) top=m.when;
-      out.push("your timed WhatsApp message to "+m.to+" (\""+String(m.text).slice(0,200)+"\", set for "+whenText(m.at)+"): "+laterHow(m.how));
+      (told && m.how!=="sent" ? miss : out).push("your timed WhatsApp message to "+m.to+" (\""+String(m.text).slice(0,200)+"\", set for "+whenText(m.at)+"): "+laterHow(m.how)+(told && m.how!=="sent" && told[m.id] ? "; you told him so already at "+whenText(told[m.id]) : ""));
     });
-    if(!out.length) return "";
+    if(!out.length && !miss.length) return "";
     mem.laterSeen=top; try{ memSave(); }catch(e){}
-    return "[For you to know, not to announce unless he asks: "+out.join("; ")+".] ";
+    return (miss.length ? "[DID NOT GO OUT: "+miss.join("; ")+". If you have not told him yet, tell him in this very reply, in one short sentence, after what he asked for: to whom, and that it did not go out; and ask whether to send it now. If you told him already, do not repeat it, but his words now may be the answer to it. Send only on his clear yes: message_now with the same person and the same words; it leaves only while his phone is unlocked, so say that in a few words when he says yes. If he does not want it any more, message_later, action cancel, with its id from list.] " : "")+(out.length ? "[For you to know, not to announce unless he asks: "+out.join("; ")+".] " : "");
   }
   function runLaterTool(name, inp){
     if(name!=="message_later") return null;
