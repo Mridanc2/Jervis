@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v386" />
+<meta name="jervis-build" content="v388" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -724,6 +724,12 @@
   :is(body.nl.fxph,body.nd) .dya{grid-column:1/3;padding:0 12px 14px} :is(body.nl.fxph,body.nd) #fxFocus .dya .facts{padding-top:4px} :is(body.nl.fxph,body.nd) #fxFocus .dya .fp{background:rgb(120 180 240/.15)} :is(body.nl.fxph,body.nd) .dya .nbnote{margin:10px 6px 4px;text-align:right} :is(body.nl.fxph,body.nd) .dya textarea{margin-top:8px}
   :is(body.nl.fxph,body.nd) .dyt.nbok{background:rgb(var(--nl)/.2)} :is(body.nl.fxph,body.nd) .dyres{display:grid;gap:12px} :is(body.nl.fxph,body.nd) .dyres>[hidden]{display:none}
   :is(body.nl.fxph,body.nd) #fxBody .dyone h3{font-size:25px;line-height:1.28;margin:8px 0 6px;overflow-wrap:anywhere} :is(body.nl.fxph,body.nd) #fxBody .dyend h3{font-size:30px;margin:4px 0} :is(body.nl.fxph,body.nd) #fxFocus .dyone .facts{padding-top:20px;gap:8px} :is(body.nl.fxph,body.nd) #fxFocus .dyone .fp:not(.go){background:rgb(120 180 240/.15)} :is(body.nl.fxph,body.nd) #fxFocus .dyb{justify-self:start;color:rgb(var(--nl))}
+  /* the sign of WhatsApp at the end of a line and in the corner of a card, and the day he picks from the phone's calendar (v388) */
+  :is(body.nl.fxph,body.nd) .dyt.wa{grid-template-columns:58px minmax(0,1fr) 58px} :is(body.nl.fxph,body.nd) .dyt.wa .dya{grid-column:1/4} :is(body.nl.fxph,body.nd) .dyt.wa .dytx{padding-left:4px}
+  :is(body.nl.fxph,body.nd) .dyw{width:58px;min-height:60px;padding:0;border:0;background:none;color:#4fdc86;display:grid;place-items:center;cursor:pointer} :is(body.nl.fxph,body.nd) .dyw svg{width:27px;height:27px;fill:currentColor;display:block} :is(body.nl.fxph,body.nd) .dyw:active svg{filter:drop-shadow(0 0 10px currentColor)}
+  :is(body.nl.fxph,body.nd) .dyone.wa{position:relative} :is(body.nl.fxph,body.nd) .dyone.wa .dyw{position:absolute;left:8px;top:8px} :is(body.nl.fxph,body.nd) .dyone.wa .dyw svg{width:32px;height:32px} :is(body.nl.fxph,body.nd) .dyone.wa .nbcap,:is(body.nl.fxph,body.nd) #fxBody .dyone.wa h3{padding-left:58px}
+  :is(body.nl.fxph,body.nd) .dywb{display:inline-grid;place-items:center;min-width:56px;color:#4fdc86} :is(body.nl.fxph,body.nd) .dywb svg{width:25px;height:25px;fill:currentColor;display:block}
+  :is(body.nl.fxph,body.nd) #fxFocus .dyd{position:relative;overflow:hidden;display:inline-grid;place-items:center} :is(body.nl.fxph,body.nd) #fxFocus .dyd input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer} :is(body.nl.fxph,body.nd) #fxFocus .dyd:focus-within{outline:2px solid rgb(var(--nl));outline-offset:2px}
   :is(body.nl.fxph,body.nd) .fpr.on{padding-bottom:12px;background:rgb(255 255 255/.05)} :is(body.nl.fxph,body.nd) .nbrows .fpr.on:first-child{border-radius:16px 16px 0 0} :is(body.nl.fxph,body.nd) .fprp{padding:2px 18px 0} :is(body.nl.fxph,body.nd) .fprp>.q{margin:0 0 10px!important;font-size:14px;line-height:1.45;color:rgb(222 236 250/.84)}
   :is(body.nl.fxph,body.nd) .fwho.open{margin:0;padding:0;border-radius:0;background:none} :is(body.nl.fxph,body.nd) .fwhol{padding:0} :is(body.nl.fxph,body.nd) .fwhol .fprb{padding-inline-start:66px!important} :is(body.nl.fxph,body.nd) .fwhol .fprp{padding-inline-start:66px} :is(body.nl.fxph,body.nd) .fwho:not(.open) .fprb>small{color:rgb(var(--nl))}
   :is(body.nl.fxph,body.nd) .nbbig{padding:18px 0 14px} :is(body.nl.fxph,body.nd) #fxFocus .nbbig .fprb{grid-template-columns:auto minmax(0,1fr)!important;gap:0 8px;padding:0 18px} :is(body.nl.fxph,body.nd) .nbbig .fprb>small{grid-column:1/3;grid-row:1;line-height:1.4;text-align:right} :is(body.nl.fxph,body.nd) .nbbig .fprb>small:empty{display:none} :is(body.nl.fxph,body.nd) .nbbig .fprb b[hidden]+span{grid-row:2} :is(body.nl.fxph,body.nd) .nbbig .fprb>span{grid-column:1/3;grid-row:2;font:400 21px/1.3 "Secular One",Arial,sans-serif;-webkit-line-clamp:4} :is(body.nl.fxph,body.nd) #fxBody .nbbig .fprb .face{grid-row:3;--fs:26px;margin-top:6px} :is(body.nl.fxph,body.nd) .nbbig .fprb b bdi{grid-row:3;font-size:17px;margin-top:6px}
@@ -11058,19 +11064,31 @@
   function dyFrom(x){ return x.said ? "כתבת: ״"+x.said+"״" : x.asked ? "ביקשו ממך את זה בוואטסאפ." : x.src==="bot" ? "נמצא בשיחה שלכם בוואטסאפ." : x.src==="atlas" ? "משימה שנתת לאטלס." : x.src==="lead" ? "הצעד הבא שכתבת על הליד. בוצע מוריד אותו רק מכאן." : x.src==="when" ? "ביקשת שאזכיר לך כשזה יקרה." : x.until ? "" : "משימה מאפליקציית הלידים."; }
   function dyMark(x, act, from, until){ if(dy.busy===x.id+act) return; dy.busy=x.id+act; setTimeout(function(){ if(dy.busy===x.id+act) dy.busy=""; }, 2500); return fxMark(x, act, from, until); }
   function dyDone(x, r){ if(r){ r.classList.add("bye"); r.inert=true; } setTimeout(function(){ if(r) setTimeout(function(){ if(r.isConnected){ r.classList.remove("bye"); r.inert=false; } }, 6000); dyMark(x,"done",r); }, r ? 380 : 0); }
+  // the talk with this person in WhatsApp, one touch on the sign (his request, 30 December 2026: it helps him find who it is and see what was written). The number is the one that is known, or the one written in the task itself
+  var DYNUMB=/(?:\+?972[ -]?|0)5\d(?:[ -]?\d){7}(?!\d)/;
+  function dyPhone(x){ var p=String(x.phone||"").replace(/\D/g,""), m; if(p.length>8) return x.phone; m=DYNUMB.exec(String(x.what||"")); return m ? m[0].replace(/\D/g,"") : ""; }
+  function dyWa(x, cls, text){
+    var p=dyPhone(x), who=fxIsName(x.name) ? x.name : p, b, s, i; if(!p) return null; b=fxBtn("",cls,function(){ dbg("day","whatsapp"); fxWa(p, text ? text() : ""); },"לפתוח את השיחה בוואטסאפ: "+who); s=document.createElementNS("http://www.w3.org/2000/svg","svg"); i=document.createElementNS("http://www.w3.org/2000/svg","path"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("aria-hidden","true"); i.setAttribute("d",DYWA); s.appendChild(i); b.appendChild(s); return b;
+  }
+  var DYWA="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z";
+  // "תאריך": the phone's own calendar opens at once, and the day he picks is saved. The field itself lies over the button, unseen
+  function dyDate(x, go){
+    var b=deskEl("span","fp dyd","תאריך"), i=deskEl("input"); i.type="date"; i.min=today(); i.setAttribute("aria-label","לבחור תאריך: "+x.what); i.onclick=function(){ try{ i.showPicker(); }catch(e){} };
+    i.onchange=function(){ var v=i.value; if(!v || v<today() || i._sent) return; i._sent=true; dbg("day","date picked"); fxPut(); go(v===today() ? "today" : "later", v===today() ? undefined : v); }; b.appendChild(i); return b;
+  }
   // one line: the circle is "done", the words open what else can be done with it
   function dyRow(x, own){
     if(fx.form==="p"+x.id) return fxPromForm(x);
     var el=deskEl, on=fx.row===x.id, r=el("article","dyt"+(on ? " on" : "")), c=fxBtn("","dyck",function(){ dyDone(x, r); },"בוצע: "+x.what), t=fxBtn("","dytx",function(){ fx.row=on ? "" : x.id; fx.more=false; fx.dt=""; fxPut(); fxFocus(true); var q=[].filter.call(document.querySelectorAll("#fxBody .dytx"),function(z){ return z.dataset.id===x.id; })[0]; if(q){ q.focus({ preventScroll:true }); q.closest(".dyt").scrollIntoView({ block:"nearest" }); } }), s=el("span","",x.what), w=[own ? "" : dyWho(x), dyWhen(x), dyPl(x)==="new" ? "מחכה לאישור שלך" : ""].filter(Boolean).join(", ");
-    c.appendChild(el("i")); nbDir(s,x.what); t.dataset.id=x.id; t.setAttribute("aria-expanded", on ? "true" : "false"); t.appendChild(s); if(w){ s=el("small",x.late ? "w" : "",w); s.dir="auto"; t.appendChild(s); } r.appendChild(c); r.appendChild(t); r._nbx=x; if(on) r.appendChild(dyActs(x, r)); return r;
+    c.appendChild(el("i")); nbDir(s,x.what); t.dataset.id=x.id; t.setAttribute("aria-expanded", on ? "true" : "false"); t.appendChild(s); if(w){ s=el("small",x.late ? "w" : "",w); s.dir="auto"; t.appendChild(s); } r.appendChild(c); r.appendChild(t); s=dyWa(x,"dyw"); if(s){ r.appendChild(s); r.classList.add("wa"); } r._nbx=x; if(on) r.appendChild(dyActs(x, r)); return r;
   }
   function dyActs(x, r){
     var el=deskEl, b=el("div","dya"), a=[], put=function(t, act, until, label){ a.push(fxBtn(t,"fp",function(){ dyMark(x,act,null,until); },(label||t)+": "+x.what)); };
-    if(x.src!=="when"){ if(x.place!=="today") put("להיום","today"); if(x.until!==fxInDays(1) && !(x.place==="later" && x.due===fxInDays(1))) put("מחר","later",fxInDays(1)); put("בעוד שבוע","later",fxInDays(7)); } put("להוריד","drop",undefined,"להוריד בלי לשלוח הודעה");
+    if(x.src!=="when"){ if(x.place!=="today") put("להיום","today"); if(x.until!==fxInDays(1) && !(x.place==="later" && x.due===fxInDays(1))) put("מחר","later",fxInDays(1)); put("בעוד שבוע","later",fxInDays(7)); a.push(dyDate(x,function(act, v){ dyMark(x,act,null,v); })); } put("להוריד","drop",undefined,"להוריד בלי לשלוח הודעה");
     if(x.src!=="when" && !fx.more) a.push(fxBtn("עוד","fp",function(){ fx.more=true; fxPut(); fxFocus(true); },"עוד אפשרויות: "+x.what)); fxActs(b,a); if(!fx.more) return b;
     var q=dyFrom(x), t={ value:"" }, m=[]; if(q){ q=el("p","nbnote",q); q.dir="auto"; b.appendChild(q); } if(x.phone && !x.until){ t=fxText(b,"p"+x.id,x.draft||"","הודעה ל"+(fxIsName(x.name) ? x.name : x.phone)); t.rows=2; t.placeholder="הודעה, אם רוצים לכתוב"; t.classList.add("nbbub"); }
-    if(x.phone) m.push(fxBtn("וואטסאפ","fp",function(){ if(fxWa(x.phone,t.value)) fxToast(t.value ? "ההודעה פתוחה בוואטסאפ, ואתה לוחץ שלח." : "השיחה פתוחה בוואטסאפ."); },"פתח בוואטסאפ")); m.push(fxBtn("בחר תאריך","fp"+(fx.dt===x.id ? " on" : ""),function(){ fx.dt=fx.dt===x.id ? "" : x.id; fx.dtv=""; fxPut(); fxFocus(true); })); if(x.src!=="lead" && !x.until) m.push(fxBtn("ערוך","fp",function(){ fxFormGo("p"+x.id); },"ערוך: "+x.what));
-    fxActs(b,m); if(fx.dt===x.id) fxDayPick(b,x); return b;
+    if(x.phone && !x.until) m.push(dyWa(x,"fp dywb",function(){ return t.value; })); if(x.src!=="lead" && !x.until) m.push(fxBtn("ערוך","fp",function(){ fxFormGo("p"+x.id); },"ערוך: "+x.what));
+    if(m.length) fxActs(b,m); return b;
   }
   function dyFull(){ return dyOn() && dyOf("today").length>=(fx.p.day.max||5); }
   // a new thing for today when five already wait: it goes to tomorrow, and he is told. With an hour in it ("היום בשש") it stays as he said
@@ -11107,22 +11125,24 @@
       x=l[0]; var who=fxIsName(x.name) ? x.name : x.phone||"", ahead=x.due && x.due>today(), b=function(t, act, until, go){ var e=fxBtn(t,"fp"+(go ? " go" : ""),function(){ dyMark(x,act,act==="done" ? c : null,until); },t+": "+x.what); a.appendChild(e); };
       if(fx.form==="p"+x.id){ body.appendChild(fxPromForm(x)); return; }
       c=nbCard(who ? (x.asked ? "בקשה מ"+(fxIsName(who) ? "" : "-")+who : "מצאתי בשיחה עם "+who) : "מצאתי בשיחה", x.what, x.said ? "כתבת: ״"+x.said+"״" : ""); a=el("div","facts"); if(x.due) c.insertBefore(el("p","nbcap"+(x.late || x.today ? " w" : ""), x.today ? "להיום" : dyWhen(x)), c.children[2]||null);
-      if(ahead) b("כן, "+(x.due===fxInDays(1) ? "מחר" : fxDayLong(x.due)),"later",x.due,true); b("כן, להיום","today",undefined,!ahead); if(x.due!==fxInDays(1)) b("כן, מחר","later",fxInDays(1)); b("כבר טיפלתי","done"); b("לא שלי","drop"); a.appendChild(fxBtn("דלג","fp",function(){ dy.skip[x.id]=1; fxFocus(true); },"לדלג, זה יישאר כאן")); a.appendChild(fxBtn("ערוך","fp",function(){ fxFormGo("p"+x.id); },"ערוך: "+x.what));
+      if(ahead) b("כן, "+(x.due===fxInDays(1) ? "מחר" : fxDayLong(x.due)),"later",x.due,true); b("כן, להיום","today",undefined,!ahead); if(x.due!==fxInDays(1)) b("כן, מחר","later",fxInDays(1)); a.appendChild(dyDate(x,function(act, v){ dyMark(x,act,null,v); })); b("כבר טיפלתי","done"); b("לא שלי","drop"); a.appendChild(fxBtn("דלג","fp",function(){ dy.skip[x.id]=1; fxFocus(true); },"לדלג, זה יישאר כאן")); a.appendChild(fxBtn("ערוך","fp",function(){ fxFormGo("p"+x.id); },"ערוך: "+x.what));
     }
-    c.classList.add("dyone"); c.appendChild(a); body.appendChild(c); body.appendChild(dyBack());
+    dyHead(c, x); c.appendChild(a); body.appendChild(c); body.appendChild(dyBack());
   }
+  function dyHead(c, x){ var w=x && dyWa(x,"dyw"); c.classList.add("dyone"); if(w){ c.classList.add("wa"); c.appendChild(w); } }
   // ---- a minute of order: what has no day, one after another. He answers aloud or by a touch
   function dyNext(){ return dyOf("none").filter(function(x){ return !dy.skip[x.id]; })[0]||null; }
   function dyNone(body){
     var x=dyNext(), n=dyOf("none").length, sk, c, a, b, t=dyOf("today").length; if(!x){ nbSay(""); dyEnd(body,"מסודר",n ? (n===1 ? "אחד נשאר בלי יום." : n+" נשארו בלי יום.") : "לכל דבר יש עכשיו יום."+(t ? " היום "+(t===1 ? "מחכה לך דבר אחד." : "מחכים לך "+t+" דברים.") : "")); return; }
     sk=dyOf("none").filter(function(y){ return !dy.skip[y.id]; }).length; nbSay(sk===1 ? "האחרון." : "נשארו "+sk+"."); if(fx.form==="p"+x.id){ body.appendChild(fxPromForm(x)); return; }
-    c=nbCard(dyWho(x)||"", x.what, dyLive() ? "מתי נוח לך? אפשר לענות בקול: היום, מחר, שבוע הבא, תוריד." : "מתי נוח לך?"); a=deskEl("div","facts"); b=function(t, act, until, go){ a.appendChild(fxBtn(t,"fp"+(go ? " go" : ""),function(){ dyDo(x,act,until); },t+": "+x.what)); };
-    b("היום","today",undefined,true); b("מחר","later",fxInDays(1)); b("בעוד שבוע","later",fxInDays(7)); b("להוריד","drop"); b("בוצע","done"); b("דלג","skip"); c.classList.add("dyone"); c.appendChild(a); body.appendChild(c); body.appendChild(dyBack());
+    c=nbCard(dyWho(x)||"", x.what, dyLive() ? "מתי נוח לך? אפשר לענות בקול: היום, מחר, שבוע הבא, 5 בינואר, תוריד." : "מתי נוח לך?"); a=deskEl("div","facts"); b=function(t, act, until, go){ a.appendChild(fxBtn(t,"fp"+(go ? " go" : ""),function(){ dyDo(x,act,until); },t+": "+x.what)); };
+    b("היום","today",undefined,true); b("מחר","later",fxInDays(1)); b("בעוד שבוע","later",fxInDays(7)); a.appendChild(dyDate(x,function(act, v){ dyDo(x,act,v); })); b("להוריד","drop"); b("בוצע","done"); b("דלג","skip"); dyHead(c, x); c.appendChild(a); body.appendChild(c); body.appendChild(dyBack());
   }
   function dySay(line, q){ closeMic(); addMsg("jervis", line); lastSpoken=line; asksBack=!!q; askLive=0; chain=0; if(q){ convo=true; if(dy.talk) dy.talk.line=line; } if(cfg.speak){ speak(line); return; } setState("idle","TAP THE CORE TO SPEAK"); afterSpeak(); }
   function dyLive(){ return !!dy.talk && lastSpoken===dy.talk.line && Date.now()-Math.max(dy.talk.at, spokeEndAt||0)<60000; }
+  function dyAloud(x){ return String(x.what).replace(DYNUMB," ").replace(/\s+/g," ").replace(/[.,:\s-]+$/,"").trim()||String(x.what); }
   function dyAsk(pre){
-    var x=dyNext(), w; if(!x){ dyClose(pre); return; } w=dyWho(x); dy.talk={ id:x.id, at:Date.now(), line:"", again:0 }; dySay((pre ? pre+" " : "")+(w ? "עם "+w+": " : "")+String(x.what).replace(/[.\s]+$/,"")+". מתי נוח לך?", true); fxFocus(true);
+    var x=dyNext(), w; if(!x){ dyClose(pre); return; } w=dyWho(x); dy.talk={ id:x.id, at:Date.now(), line:"", again:0 }; dySay((pre ? pre+" " : "")+(w ? "עם "+w+": " : "")+dyAloud(x)+". מתי נוח לך?", true); fxFocus(true);
   }
   function dyClose(pre){ var n=dyOf("none").length, t=dyOf("today").length; dy.talk=null; dySay((pre ? pre+" " : "")+(n ? "זהו, "+(n===1 ? "אחד נשאר" : n+" נשארו")+" בלי יום." : "זהו, לכל דבר יש יום.")+(t ? " היום "+(t===1 ? "מחכה לך דבר אחד." : "מחכים לך "+t+" דברים.") : "")); fxFocus(true); }
   // opened by a touch or by his words ("בוא נעשה דקה של סדר"). Without the voice it goes on by touch alone
@@ -11133,13 +11153,20 @@
   function dyFree(){ return !showOn() && /^(idle|listening)$/.test(core.getAttribute("data-state")); }
   function dyWants(t){ return cfg.myDay!==false && stationOn() && String(t).trim().split(/\s+/).length<=9 && /(^|\s)(ל?דק(ה|ת)|קצת)\s+(של\s+)?סדר(\s|[.!?]|$)/.test(t); }
   var DYD=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"], DYNUM={ "יומיים":2, "מחרתיים":2, "שבועיים":14, "חודש":30, "שלושה":3, "ארבעה":4, "חמישה":5, "שישה":6, "עשרה":10 };
+  var DYMON=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+  var DYONE={ "אחד":1,"ראשון":1,"שני":2,"שניים":2,"שלושה":3,"שלישי":3,"ארבעה":4,"רביעי":4,"חמישה":5,"חמישי":5,"שישה":6,"שישי":6,"שבעה":7,"שביעי":7,"שמונה":8,"שמיני":8,"תשעה":9,"תשיעי":9,"עשרה":10,"עשירי":10 };
+  function dyDay(t){
+    var N=Object.keys(DYONE).join("|"); t=t.replace(new RegExp("(^|\\s)([בלה]?)(?:(עשרים|שלושים)(?:\\s+ו("+N+"))?|("+N+"))(?=\\s+[בל]?("+DYMON.join("|")+")(\\s|$|[.,!?]))"),function(a, b, c, ten, one, lone){ return b+(lone ? DYONE[lone] : (ten==="עשרים" ? 20 : 30)+(one ? DYONE[one] : 0)); });
+    var m=/(?:^|[\s-])(?:ב|ל|ה)?-?(\d{1,2})\s*(?:[./]\s*(\d{1,2})|\s(?:ב|ל)?(ינואר|פברואר|מרץ|מרס|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר)|\s(?:ל|ב)(חודש))(?=\s|$|[.,!?])/.exec(t), n=new Date(), z=new Date(n.getFullYear(),n.getMonth(),n.getDate()), d, k; if(!m) return null;
+    k=m[4] ? n.getMonth() : m[3] ? DYMON.indexOf(m[3].replace("מרס","מרץ")) : +m[2]-1; if(k<0 || k>11) return null; d=new Date(n.getFullYear(),k,+m[1]); if(d<z) d=m[4] ? new Date(n.getFullYear(),k+1,+m[1]) : new Date(n.getFullYear()+1,k,+m[1]); if(d.getDate()!==+m[1]) return null; return Math.round((d-z)/864e5);
+  }
   // his short answer: what to do and when, or nothing when it is not an answer to this
   function dyRead(text){
     var t=String(text).replace(/[.,!?;:"'׳״]/g," ").replace(/\s+/g," ").trim().replace(/^(אטלס|טוב|אוקיי|אוקי|אז|נו|יאללה|תשים|שים|את זה|תעביר|בוא נגיד|כן|אה|אמ+)(?=\s)/g,"").trim(), w=t.split(" "), m; if(!t || w.length>7 || /^(מה|מתי|איך|למה|מי|איפה|כמה|האם|איזה|תגיד|תזכיר|תשלח|תתקשר|תפתח)(\s|$)/.test(t)) return null;
     if(/^(די|עצור|תעצור|תפסיק|מספיק|סיימנו|זהו|נעצור|נמשיך אחר כך)(\s|$)/.test(t)) return { act:"stop" }; if(/^(לא\s+)?(בטל|תבטל|תחזיר|טעות)(\s|$)/.test(t)) return { act:"undo" };
     if(/(^|\s)(תוריד|להוריד|תמחק|למחוק|תסיר|להסיר|לא רלוונטי|לא צריך|עזוב|ירד)(\s|$)/.test(t)) return { act:"drop", say:"ירד." }; if(/(^|\s)(כבר\s+)?(עשיתי|טיפלתי|בוצע|נעשה|סגרתי|סיימתי)(\s|$)/.test(t)) return { act:"done", say:"סימנתי שבוצע." };
     if(/(^|\s)(דלג|תדלג|הלאה|הבא|הבאה|אחר כך|לא יודע|לא עכשיו|בהמשך)(\s|$)/.test(t) && !/שבוע|יום/.test(t)) return { act:"skip", say:"" };
-    if(/(^|\s)לא(\s|$)/.test(t)) return null;      // "לא היום" is no day yet: he is asked again
+    if(/(^|\s)לא(\s|$)/.test(t)) return null; m=dyDay(String(text)); if(m!==null) return m ? { act:"later", n:m } : { act:"today", say:"היום." };      // "לא היום" is no day yet: he is asked again
     if((m=/(^|\s)(?:ב|ל|מ)?(מחרתיים|יומיים|שבועיים|חודש)(\s|$)/.exec(t))) return { act:"later", n:DYNUM[m[2]] }; if((m=/עוד\s+(\S+)\s+ימים/.exec(t)) && (DYNUM[m[1]] || +m[1]>0 && +m[1]<100)) return { act:"later", n:DYNUM[m[1]]||+m[1] };
     if(/(^|\s)(?:ב|ל)?שבוע(\s+ה?בא)?(\s|$)/.test(t)) return { act:"later", n:7, say:"בעוד שבוע." }; if(/(^|\s)(?:ל|ב)?מחר(\s|$)/.test(t)) return { act:"later", n:1, say:"מחר." };
     m=/(^|\s)(?:ב|ל)?(?:יום\s+)?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)(\s|$)/.exec(t); if(m && (/יום|שבת/.test(t) || w.length<=2)){ var k=DYD.indexOf(m[2])-new Date().getDay(); return { act:"later", n:k>0 ? k : k+7 }; }
@@ -11155,7 +11182,7 @@
     if(!r){ if(String(text).trim().split(/\s+/).length>5 || dy.talk.again){ dy.talk=null; dbg("day","went on to something else"); return false; } closeMic(); addMsg("user",text); dy.talk.again=1; dy.talk.at=Date.now(); dySay("היום, מחר, שבוע הבא, או להוריד?", true); return true; }
     closeMic(); addMsg("user",text); lastAskAt=Date.now(); dbg("day","answer "+r.act+(r.n ? " "+r.n : ""));
     if(r.act==="stop"){ var n=dyOf("none").length; dy.talk=null; dySay("בסדר, עוצרים. "+(n===1 ? "אחד נשאר" : n+" נשארו")+" בלי יום."); fxFocus(true); return true; }
-    if(r.act==="undo"){ var y=dy.last; if(!y){ dy.talk.at=Date.now(); dySay("אין מה להחזיר. מה עם "+x.what+", מתי נוח לך?", true); return true; } dy.last=null; station("/promises",{ do:"back", id:y.id },20000).then(function(){ return station("/promises",{ limit:200, todo:true },20000); }).then(function(d){ if(d && d.ok) fx.p=d; fxFocus(true); dyAsk("החזרתי."); }, function(){ dySay("המחשב בבית לא ענה."); }); return true; }
+    if(r.act==="undo"){ var y=dy.last; if(!y){ dy.talk.at=Date.now(); dySay("אין מה להחזיר. מה עם "+dyAloud(x)+", מתי נוח לך?", true); return true; } dy.last=null; station("/promises",{ do:"back", id:y.id },20000).then(function(){ return station("/promises",{ limit:200, todo:true },20000); }).then(function(d){ if(d && d.ok) fx.p=d; fxFocus(true); dyAsk("החזרתי."); }, function(){ dySay("המחשב בבית לא ענה."); }); return true; }
     dyDo(x, r.act, r.act==="later" ? fxInDays(r.n) : undefined, r.say); return true;
   }
   // ---- everything else: by person, what waits for its day too, and "maybe done" last. A search goes over all of it, also today and what is new
