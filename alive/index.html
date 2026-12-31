@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v392" />
+<meta name="jervis-build" content="v394" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -1365,7 +1365,7 @@
 
       "THE FIXED MOMENTS, which are the only places, besides a decision he asked you to help with or an argument he asked for, where you say more than he asked. "+
       "MORNING, when he greets you for the first time in the morning or asks for his brief: under a minute, no lists. What the day holds from the calendar and when to leave for the first thing away from home; what home gives you for the morning, if anything; on a working day the one or two moves that matter most for the target. Then set day_moments: at most three moments of this particular day that nothing else will remind him of (a leaving time, a shifted hour), never duplicating his fixed alarms or the calendar's own alerts. "+
-      "GOOD NIGHT. When he says good night, or that he is going to sleep: unless he already said, ask one short question, what time he is getting up. Then set the alarm for that hour with alarm_set and switch night mode on with night_mode and the same hour, without describing either, and say good night in one short sentence that carries the hour, the way a person would ('good night, I am waking you at seven', in his language). Nothing else: no hour to be asleep by, nothing about tomorrow, no further question, no summary of what you set. He chose this on 5 December 2026, after the longer routine made you sound like a bot. ONE STEP, NOT TWO. Every extra step costs him seconds of silence. When what he asked for is an alarm (alarm_set), night mode (night_mode), a reminder (reminder_set) or a new task (task_add), write your short spoken line first and call the tool in that same step: if it goes through you are not called again and your line stands, and if it fails you get another step to put it right. The same for the silent notes remember, set_inner_state and report_problem: say what you have to say to him first, then call them in the same step, because nothing comes back from them that you need. Only for these. A result that carries not_done, held or error means it did not happen, whatever you said before it: say so in your next sentence. Wherever what you say depends on what a tool returns, call the tool first and speak after. "+
+      "GOOD NIGHT. When he says good night, or that he is going to sleep: unless he already said, ask one short question, what time he is getting up. Then set the alarm for that hour with alarm_set and switch night mode on with night_mode and the same hour, without describing either, and say good night in one short sentence that carries the hour, the way a person would ('good night, I am waking you at seven', in his language). Nothing else: no hour to be asleep by, nothing about tomorrow, no further question, no summary of what you set. He chose this on 5 December 2026, after the longer routine made you sound like a bot. ONE STEP, NOT TWO. Every extra step costs him seconds of silence. When what he asked for is an alarm (alarm_set), night mode (night_mode), a reminder (reminder_set) or a new task (task_add), write your short spoken line first and call the tool in that same step: if it goes through you are not called again and your line stands, and if it fails you get another step to put it right. The same for the silent notes remember, set_inner_state and report_problem: say what you have to say to him first, then call them in the same step, because nothing comes back from them that you need. Only for these. A result that carries not_done, held or error means it did not happen, whatever you said before it: say so in your next sentence, and in it what you did do, what you did not, and the one thing you need from him to finish it (a yes, a name, an hour). An action that was held is never left out of the answer. Wherever what you say depends on what a tool returns, call the tool first and speak after. SEVERAL THINGS TOGETHER. When you need two or more looks or actions and none of them needs what another brings back (the chats of three people, two notes, two roads, the calendar and the leads), ask for all of them in ONE message: they run side by side, while each step by itself costs him three or four seconds. Only what needs an earlier result waits for the next step. "+
       "WHAT IS NEW, when he asks: in one go and briefly, what piled up since he last asked: messages marked new, missed calls, tasks you suggested, what you filed for him.",
 
       "YOUR FACE. The glowing core on his screen can turn for a few seconds into a picture made of its own points. You choose the picture by putting exactly one emoji at the very start of your reply, before the first word. It is never read aloud and never written; it only shapes the core. Use it when the reply is about something that has a picture: a drive (🚗), a call (📞), a message (💬), a reminder or an hour (⏰), the calendar (📅), a deal closed (🏆), money (💰), food (🍽️), coffee (☕), rain (🌧️), sun (☀️), the children (👧), home (🏠), the office (🏢), a doctor (🩺), sleep (🌙), music (🎵), a film (🎬), a flight (✈️), a birthday (🎂), a laugh (😄), and anything else that fits what you are talking about: pick the one that says it best. One only. None for a plain answer with no picture in it, and none when the matter is heavy. "+
@@ -1476,6 +1476,7 @@
     var mc=msgContext(); if(mc) out.push(mc);
     var shc=showContext(); if(shc) out.push(shc);
     var dc=didContext(); if(dc) out.push(dc);
+    var yd=yesDaily(); if(yd) out.push(yd);
     var cc=calContext(); if(cc) slow.push(cc);
     var vc=vaultParts().moving; if(vc) out.push(vc);
     out.push("What you have cost him: about "+spendToday().nis.toFixed(1)+" shekels today (his daily limit for you is "+dayCap()+") and about "+spendMonth().nis.toFixed(0)+" shekels so far this month. These are your own estimates; say so if he asks, and do not bring it up yourself.");
@@ -2277,7 +2278,7 @@
     var p=proofOf(name, inp, out);
     if(p==="no") return "failed";
     if(name==="offer_action") return p==="yes" ? "done" : "asked";
-    if(out.waiting===true || LEADQ.test(name) || (/^(?:message_(?:later|now)|send_reply)$/.test(name) && out.set) || (name==="shops_do" && inp.do==="job")) return "queued";
+    if(out.waiting===true || LEADQ.test(name) || (/^(?:message_(?:later|now)|send_reply)$/.test(name) && out.set) || (name==="shops_do" && inp.do==="job")) return LEADQ.test(name) && LH() && !out.later && out.waiting!==true ? "done" : "queued";
     if(p==="look") return "";
     return KEPT.test(name) || name==="music" ? "checked" : "done";
   }
@@ -4552,16 +4553,16 @@
     else if(name==="voice_mute") line= out.same ? "" : out.muted ? "Turned his own voice off until "+cut(out.until,20) : "Turned his own voice on again";
     else if(name==="night_mode") line= out.night ? "Switched night mode on until "+cut(out.until,8) : "Switched night mode off";
     else if(name==="shops_do" && out.ok) line= inp.do==="job" ? "Passed a job to "+(out.passed_to||"the boss")+", not running yet: "+cut(inp.text,120) : inp.do==="stop" ? "Stopped "+(out.stopped||[]).join(", ") : inp.do==="answer" ? out.done : (inp.do==="undo" ? "Brought back" : "Changed")+" Etsy listing "+inp.listing_id+": "+(out.changed||[]).join(", ");
-    else if(st==="queued" && LEADQ.test(name)) line=(LH() ? "Written in his client files: " : "Left for the leads app: ")+(name==="leads_task_add" ? "a task, "+cut(inp.task) : name==="leads_lead_add" ? "a new lead, "+cut(inp.name,60) : "an update about "+cut(out.lead||inp.name||inp.phone,60)+", "+cut(inp.note||inp.summary||inp.task||inp.status));
+    else if((st==="queued" || st==="done" && LH()) && LEADQ.test(name)) line=(LH() ? "Written in his client files: " : "Left for the leads app: ")+(name==="leads_task_add" ? "a task, "+cut(inp.task) : name==="leads_lead_add" ? "a new lead, "+cut(inp.name,60) : "an update about "+cut(out.lead||inp.name||inp.phone,60)+", "+cut(inp.note||inp.summary||inp.task||inp.status));
     else if(st==="queued" && /^message_(?:later|now)$/.test(name)) line="Timed a message to "+cut(out.to,60)+" for "+cut(out.at,40)+": \""+cut(inp.text,160)+"\"";
     else if(st==="queued" && name==="send_reply") line="His reply to "+cut(out.to,60)+" is on its way and leaves in a few seconds: \""+cut(inp.text,160)+"\"";
     if(!line) return;
     if(st==="queued"){
       var ref=LEADQ.test(name) ? out.id : /^(?:message_(?:later|now)|send_reply)$/.test(name) ? out.id : name==="vault_write" ? String(inp.path||"") : "";
-      var qh=LEADQ.test(name) ? ["מחכה שתפתח את הלידים", inp.task||inp.name||out.lead||""] : name==="message_now" || name==="send_reply" ? ["הודעה בדרך", out.to] : name==="message_later" ? ["תזמנתי הודעה", out.to] : name==="vault_write" ? ["מחכה למחשב בבית", String(inp.path||"").replace(/\.md$/,"")] : ["העברתי עבודה "+(({ shop1:"לצ'אט חנות 1", atlas:"לצ'אט של אטלס", page:"לצ'אט שווה בדיקה", projects:"לבוס הפרויקטים" })[inp.to]||"לבוס"), inp.text];
+      var qh=LEADQ.test(name) ? [LH() ? "מחכה למחשב בבית" : "מחכה שתפתח את הלידים", inp.task||inp.name||out.lead||""] : name==="message_now" || name==="send_reply" ? ["הודעה בדרך", out.to] : name==="message_later" ? ["תזמנתי הודעה", out.to] : name==="vault_write" ? ["מחכה למחשב בבית", String(inp.path||"").replace(/\.md$/,"")] : ["העברתי עבודה "+(({ shop1:"לצ'אט חנות 1", atlas:"לצ'אט של אטלס", page:"לצ'אט שווה בדיקה", projects:"לבוס הפרויקטים" })[inp.to]||"לבוס"), inp.text];
       deedKeep({ t:Date.now(), n:name, st:st, ref:ref||undefined, s0:line+".", s:line, h:qh[0], d:cut(qh[1],110) }); return;
     }
-    var HE={ shops_do:[{ job:/^(?:shop1|atlas|page)$/.test(inp.to) ? "העברתי עבודה לצ'אט "+(inp.to==="atlas" ? "של אטלס" : inp.to==="page" ? "שווה בדיקה" : "חנות 1") : "העברתי עבודה לבוס", stop:"עצרתי סוכן", answer:"עניתי לבקשה של סוכן", edit:"שיניתי מוצר ב-Etsy", undo:"החזרתי מוצר ב-Etsy" }[inp.do]||"פעולה בחנות", ""], send_reply:["שלחתי תשובה", out.to], mail_send:["שלחתי מייל", inp.to], mail_draft:["הכנתי טיוטת מייל", inp.subject], mail_organize:["סידרתי מיילים",""], mail_trash:["העברתי מיילים לאשפה",""],
+    var HE={ leads_task_add:["רשמתי משימה", inp.task], leads_lead_add:["פתחתי תיק לליד", inp.name], leads_update:["עדכנתי ליד", inp.name||out.lead||""], call_summary:["עדכנתי ליד", inp.name||out.lead||""], shops_do:[{ job:/^(?:shop1|atlas|page)$/.test(inp.to) ? "העברתי עבודה לצ'אט "+(inp.to==="atlas" ? "של אטלס" : inp.to==="page" ? "שווה בדיקה" : "חנות 1") : "העברתי עבודה לבוס", stop:"עצרתי סוכן", answer:"עניתי לבקשה של סוכן", edit:"שיניתי מוצר ב-Etsy", undo:"החזרתי מוצר ב-Etsy" }[inp.do]||"פעולה בחנות", ""], send_reply:["שלחתי תשובה", out.to], mail_send:["שלחתי מייל", inp.to], mail_draft:["הכנתי טיוטת מייל", inp.subject], mail_organize:["סידרתי מיילים",""], mail_trash:["העברתי מיילים לאשפה",""],
       task_add:["הוספתי משימה", inp.text], task_done:["סימנתי שבוצע", (out.done||[]).map(function(x){ return x.text; }).join(", ")], task_remove:["מחקתי משימה", (out.removed||[]).map(function(x){ return x.text; }).join(", ")],
       reminder_set:["קבעתי תזכורת", inp.text], reminder_cancel:out.skipped ? ["דילגתי על פעם אחת", out.goes_on.text] : ["ביטלתי תזכורת", (out.cancelled||{}).text], calendar_add:["הוספתי ליומן", inp.title||inp.summary], calendar_remove:["מחקתי אירוע מהיומן",""],
       my_clients:[({ save:"רשמתי פרטי לקוח", remove:"הסרתי לקוח מהרשימה", back:"החזרתי לקוח לרשימה" })[inp["do"]]||"הלקוחות שלי", inp.name||inp.who||""], goal_aim:[({ save:"רשמתי על הכוונת", sold:"סימנתי שנמכר", lost:"סימנתי שלא נמכר", back:"החזרתי לרשימה" })[inp["do"]]||"על הכוונת", inp.client||inp.who||""], goal_add:["הוספתי עסקה ליעד",""], goal_remove:[inp.undo===true ? "החזרתי עסקה ליעד" : "הסרתי עסקה מהיעד",""], goal_target:["קבעתי יעד", Number(out.target||0).toLocaleString("en-US")+" ₪"+(out.month ? " ל"+out.month : "")], vault_write:["רשמתי בפנקס", String(inp.path||"").replace(/\.md$/,"")], offer_action:["הכנתי לך כפתור", inp.label||""], settings_set:["שיניתי הגדרה",""], watch_add:["התחלתי לעקוב", inp.what],
@@ -4570,6 +4571,20 @@
     mem.did.push({ t:Date.now(), n:name, st:st||undefined, s:line, h:HE[0], d:cut(HE[1],110) }); if(mem.did.length>40) mem.did=mem.did.slice(-40);
     memSave();
     if(deskOn()) deskDraw();
+  }
+  // Something waits for his yes: once a day, in his first talk after ten, one line and only about the most important. Nothing here speaks by itself
+  var YDK="nova.yesday", yesIn=null;
+  function yesDaily(){
+    yesIn=null; if(cfg.yesDaily===false || new Date().getHours()<10 || nightOn() || showOn() || stagePhase()) return "";
+    var st={}; try{ st=JSON.parse(localStorage.getItem(YDK)||"{}")||{}; }catch(e){} if(st.day===today() && (st.told || st.tries>1)) return "";
+    var rank=function(o){ return o.tool==="calendar_add" ? new Date(o.inp.start).getTime() : o.tool==="leads_lead_add" ? 4e12+o.at : 5e12+o.at; }, o=offers().filter(function(x){ return Date.now()-(x.last||x.at)>30*60000; }).sort(function(a,b){ return rank(a)-rank(b); })[0];
+    if(!o) return ""; yesIn=o;
+    return "ONE THING STILL WAITS FOR HIS YES, since "+dayOfTs(o.at)+": \""+o.text+"\" ("+o.tool+", "+JSON.stringify(o.inp).slice(0,500)+"). After you have answered what he asked now, end with one short line that reminds him of it and asks yes or no. This is the one reminder of the day: only this thing, and never when he is upset, in a hurry, driving a hard stretch, with other people, or only wants quiet. On his yes call the tool with these details; on his no leave it.";
+  }
+  function dayOfTs(t){ var d=new Date(t); return d.toDateString()===new Date().toDateString() ? "earlier today" : d.getDate()+"."+(d.getMonth()+1); }
+  function yesTold(how, chars){
+    var o=yesIn; yesIn=null; if(!o || how!=="end_turn" || !chars) return; var st={}; try{ st=JSON.parse(localStorage.getItem(YDK)||"{}")||{}; }catch(e){} if(st.day!==today()) st={ day:today(), tries:0 };
+    var w=lockWords(o.text).filter(function(x){ return x.length>2; }), r=" "+lockWords(lastSpoken||"").join(" ")+" "; st.tries=(st.tries||0)+1; st.told=w.some(function(x){ return r.indexOf(x)>=0; }); try{ localStorage.setItem(YDK, JSON.stringify(st)); }catch(e){} dbg("yes-daily", st.told ? "told" : "not said "+st.tries);
   }
   function didContext(){
     if(!Array.isArray(mem.did)) return "";
@@ -4585,6 +4600,7 @@
   var turnTrace=[], turnT0=0, lastTurn=null, turnUse={ n:0, full:0, read:0, write:0 };
   function turnEnd(how, chars){
     if(!turnT0) return;
+    try{ yesTold(how, chars); }catch(e){}
     lastTurn={ how:how, at:Date.now(), ms:Math.round(performance.now()-turnT0), use:turnUse, chars:chars||0, tools:turnTrace.slice(0,40) };
     dbg("turn", JSON.stringify(lastTurn).slice(0,560));
     try{ renderHud(); }catch(e){}
@@ -7769,8 +7785,8 @@
     if(home) dbg("brain-home", "ask tools="+((body.tools||[]).length)+" msgs="+((body.messages||[]).length));
     var took= home && body.tools ? fastTake(body) : null, ready=took && took.res;      // it was asked for while he was still taking a breath
     var bodyText= ready ? "" : JSON.stringify(home ? Object.assign({}, body, { home_strong: homeStrong }, took && took.add) : body);
-    return (home && !ready ? squeeze(bodyText) : Promise.resolve(bodyText)).then(function(out){ if(ready) return ready; var go=function(){ return fetch(home ? cfg.stationUrl.replace(/[/]+$/,"")+"/brain/messages" : "https://api.anthropic.com/v1/messages",{
-      method:"POST", backupBrain: backup===true,
+    return (home && !ready ? squeeze(bodyText) : Promise.resolve(bodyText)).then(function(out){ if(ready) return ready; var go0=function(sig){ return fetch(home ? cfg.stationUrl.replace(/[/]+$/,"")+"/brain/messages" : "https://api.anthropic.com/v1/messages",{
+      method:"POST", backupBrain: backup===true, signal: sig,
       headers: home ? { "Content-Type":"application/json", "x-nova-token":cfg.stationToken, "ngrok-skip-browser-warning":"1" } : {
         "Content-Type":"application/json",
         "x-api-key": backup ? cfg.backupKey : cfg.apiKey,
@@ -7778,8 +7794,12 @@
         "anthropic-dangerous-direct-browser-access":"true"
       },
       body:out
-    }); }, t0=Date.now(); return !home || cfg.homeAgain===false ? go() : go().catch(function(e){
-      if(Date.now()-t0>4000 || navigator.onLine===false) throw e;
+    }); }, stuck=0, go=function(){
+      if(!home || cfg.homeWait===false) return go0();
+      var c=new AbortController(), w=setTimeout(function(){ stuck++; dbg("home-wait", "no sign "+stuck); c.abort(); }, stuck ? 8000 : 12000);
+      return go0(c.signal).then(function(r){ clearTimeout(w); return r; }, function(e){ clearTimeout(w); throw e; });
+    }, t0=Date.now(); return !home || cfg.homeAgain===false ? go() : go().catch(function(e){
+      if(stuck!==1 && Date.now()-t0>4000 || navigator.onLine===false) throw e;
       return new Promise(function(r){ setTimeout(r,350); }).then(go).then(function(r){ dbg("home-again", "ok "+r.status); return r; }, function(e2){ dbg("home-again", "no"); throw e2; });
     }); }).then(function(r){
       if(took && took.add && r.ok) fastKnown(took.add);
