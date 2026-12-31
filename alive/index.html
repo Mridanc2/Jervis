@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v388" />
+<meta name="jervis-build" content="v390" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -730,6 +730,9 @@
   :is(body.nl.fxph,body.nd) .dyone.wa{position:relative} :is(body.nl.fxph,body.nd) .dyone.wa .dyw{position:absolute;left:8px;top:8px} :is(body.nl.fxph,body.nd) .dyone.wa .dyw svg{width:32px;height:32px} :is(body.nl.fxph,body.nd) .dyone.wa .nbcap,:is(body.nl.fxph,body.nd) #fxBody .dyone.wa h3{padding-left:58px}
   :is(body.nl.fxph,body.nd) .dywb{display:inline-grid;place-items:center;min-width:56px;color:#4fdc86} :is(body.nl.fxph,body.nd) .dywb svg{width:25px;height:25px;fill:currentColor;display:block}
   :is(body.nl.fxph,body.nd) #fxFocus .dyd{position:relative;overflow:hidden;display:inline-grid;place-items:center} :is(body.nl.fxph,body.nd) #fxFocus .dyd input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer} :is(body.nl.fxph,body.nd) #fxFocus .dyd:focus-within{outline:2px solid rgb(var(--nl));outline-offset:2px}
+  /* thank-yous and referral asks (v390) */
+  :is(body.nl.fxph,body.nd) #fxFocus .txc textarea.nbbub{width:100%;margin:12px 0 2px;box-sizing:border-box;max-height:16em} :is(body.nl.fxph,body.nd) #fxFocus .txc textarea[readonly]{background:rgb(120 180 240/.1);color:rgb(236 244 252/.86)}
+  :is(body.nl.fxph,body.nd) #fxFocus .txc .txn{width:100%;box-sizing:border-box;margin:8px 0 2px;text-align:left} :is(body.nl.fxph,body.nd) .txc .txs{margin:10px 4px 0}
   :is(body.nl.fxph,body.nd) .fpr.on{padding-bottom:12px;background:rgb(255 255 255/.05)} :is(body.nl.fxph,body.nd) .nbrows .fpr.on:first-child{border-radius:16px 16px 0 0} :is(body.nl.fxph,body.nd) .fprp{padding:2px 18px 0} :is(body.nl.fxph,body.nd) .fprp>.q{margin:0 0 10px!important;font-size:14px;line-height:1.45;color:rgb(222 236 250/.84)}
   :is(body.nl.fxph,body.nd) .fwho.open{margin:0;padding:0;border-radius:0;background:none} :is(body.nl.fxph,body.nd) .fwhol{padding:0} :is(body.nl.fxph,body.nd) .fwhol .fprb{padding-inline-start:66px!important} :is(body.nl.fxph,body.nd) .fwhol .fprp{padding-inline-start:66px} :is(body.nl.fxph,body.nd) .fwho:not(.open) .fprb>small{color:rgb(var(--nl))}
   :is(body.nl.fxph,body.nd) .nbbig{padding:18px 0 14px} :is(body.nl.fxph,body.nd) #fxFocus .nbbig .fprb{grid-template-columns:auto minmax(0,1fr)!important;gap:0 8px;padding:0 18px} :is(body.nl.fxph,body.nd) .nbbig .fprb>small{grid-column:1/3;grid-row:1;line-height:1.4;text-align:right} :is(body.nl.fxph,body.nd) .nbbig .fprb>small:empty{display:none} :is(body.nl.fxph,body.nd) .nbbig .fprb b[hidden]+span{grid-row:2} :is(body.nl.fxph,body.nd) .nbbig .fprb>span{grid-column:1/3;grid-row:2;font:400 21px/1.3 "Secular One",Arial,sans-serif;-webkit-line-clamp:4} :is(body.nl.fxph,body.nd) #fxBody .nbbig .fprb .face{grid-row:3;--fs:26px;margin-top:6px} :is(body.nl.fxph,body.nd) .nbbig .fprb b bdi{grid-row:3;font-size:17px;margin-top:6px}
@@ -3434,8 +3437,8 @@
     { name:"goal_target", description:"His sales target for a month, when he says what it is or changes it (היעד שלי לינואר הוא 120 אלף, תשנה את היעד ל-130 אלף). amount is the yearly premium he means to reach, the full number in shekels exactly as he says it (120 אלף = 120000), never multiplied. next_month:true only when he names the coming month before it began; otherwise it is the target of this month. A later month cannot be set yet: say so and write nothing. Not for a deal he closed (goal_add), and never write a target into the goal note with vault_write. Afterwards say the month, the target and what is left, in one short line.", input_schema:{ type:"object", properties:{ amount:{ type:"number", description:"The whole target in shekels." }, next_month:{ type:"boolean" } }, required:["amount"] } },
     { name:"tone_set", description:"How he wants you to be with him, only when he asks for it in his own words: tough (תהיה קשוח איתי, אל תרחם עליי), calm (תהיה רגוע, בלי עקיצות, תוריד הילוך), usual (תחזור להיות רגיל, די עם זה). It holds on the phone and on the computer and goes back to usual by itself at night; always true only when he says from now on or always (מעכשיו, תמיד). Never switch it because of his mood or on your own idea. Follow from_now_on from this very reply, which is three words at most and already in the new tone.",
       input_schema:{ type:"object", properties:{ how:{ type:"string", enum:["tough","calm","usual"] }, always:{ type:"boolean" } }, required:["how"] } },
-    { name:"board_open", description:"Show him one of his windows on the screen in front of him, on the phone and on the computer alike, only when he says show, open or close (תראה לי את היעד, תפתח את הלקוחות, תראה לי את הסוכנים, תסגור את הלוח). A question (מה יש לי היום, כמה נשאר ליעד, מה עם הסוכנים) is answered in words from the tool that knows, never by this. The windows: all = the whole board, prom = what needs him and what he promised, day = calendar and tasks, msg = who wrote to him in WhatsApp and waits for his answer, cli = clients and open leads, the ones that did not move for days too, goal = the month's target, disc = discounts he promised, bot = the agents, shop = the shop, home = whether the home works and lessons. close = close it. It only shows; for an answer in words use the tool that reads the thing.",
-      input_schema:{ type:"object", properties:{ window:{ type:"string", enum:["all","prom","day","msg","cli","goal","disc","bot","shop","home","close"] } }, required:["window"] } },
+    { name:"board_open", description:"Show him one of his windows on the screen in front of him, on the phone and on the computer alike, only when he says show, open or close (תראה לי את היעד, תפתח את הלקוחות, תראה לי את הסוכנים, תסגור את הלוח). A question (מה יש לי היום, כמה נשאר ליעד, מה עם הסוכנים) is answered in words from the tool that knows, never by this. The windows: all = the whole board, prom = what needs him and what he promised, day = calendar and tasks, msg = who wrote to him in WhatsApp and waits for his answer, cli = clients and open leads, the ones that did not move for days too, goal = the month's target, disc = discounts he promised, bot = the agents, shop = the shop, home = whether the home works and lessons, thx = the ready thank-you messages and referral asks to clients, each with a button that sends it (המלצות ותודות). close = close it. It only shows; for an answer in words use the tool that reads the thing.",
+      input_schema:{ type:"object", properties:{ window:{ type:"string", enum:["all","prom","day","msg","cli","goal","disc","bot","shop","home","thx","close"] } }, required:["window"] } },
     { name:"advisor_meeting", description:"The monthly meeting about all his money, home and business together, a talk of five to eight minutes; his work and leads are one part of it. Only when he asks for it (פגישת יועץ, בוא נעשה פגישה חודשית, תהיה היועץ שלי, בוא נעבור על החודש בכסף); never offer it and never start it yourself. It is not the weekly review of his work and not the short weekly talk about money (money_talk). Steps: do=start at once, before you say anything; do=facts after he told you how it went; do=close when he chose ONE decision for the month, with thing in his words, atlas_does = what you will do for it, only things you really can do, and check = what is looked at next time; or none:true when he prefers no decision. Follow next in each answer, and wait for his answer after each question. Every number comes from the answer; what is in not_known you do not know and never fill in. If he stops or moves to another subject, drop it at once. do=business with name (a shop or a category exactly as the answer calls it) when he says it belongs to the business, off:true when it does not, none:true when nothing does; it is asked once. Two small records for it, at any time, only when he says so himself: do=offer with name (and day) when he tells you he sent a client an offer, do=why with name and why when he tells you why a deal fell. Do not ask for these two on your own outside the meeting.",
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["start","facts","close","business","offer","why"] }, thing:strProp("close: his decision, in his words"), atlas_does:strProp("close: what you do for it"), check:strProp("close: what is looked at in the next meeting"), none:{ type:"boolean", description:"close: no decision this month. business: nothing is for the business" }, off:{ type:"boolean", description:"business: take the mark off" }, name:strProp("offer, why: the client's full name. business: the shop or category"), day:strProp("offer: YYYY-MM-DD, today if not given"), why:{ type:"string", enum:["מחיר","הצעה מאוחרת","סוכן אחר","לא עונה","בריאות","לא צריך","אחר"] } }, required:["do"] } },
     { name:"week_review", description:"His weekly review, a talk of about five minutes, only when he asks for it (סיכום שבוע, בוא נסכם את השבוע, weekly review); never offer it and never start it yourself. Three steps. 1) do=start at once, before you say anything; it returns the one thing he chose last time and what to ask. He speaks first: ask, and let him talk. One short question each turn, about what he just said, two or three turns at the most. In this step state no numbers and no facts of your own. 2) do=facts when he has told you how the week was. Say only the one or two facts that matter most, above all where they differ from his story (he said a strong week and one deal closed; he forgot a promise that is late), plainly and without scolding; if the week was hard on him (illness at home, tired, bad news) no jab at all and only one fact; and ask one question about it. Never read a list. If he decided something one to four weeks ago with a reason (it is in WHAT HE DECIDED) ask once whether it worked. 3) Then ask what is the ONE thing for next week. If he gives several, make him choose one. If he asks you, give your own opinion on one and say why in a few words, and wait for his yes. When it is settled call do=close with thing in his words, said = the week as he told it in one line, and last_done if he told you whether last week's thing happened. If he says enough, stop, or goes to another subject, drop it at once, without pulling him back and without closing; when he skips a question, go to the next step. Anything else he asks in the middle you do, and then return with one short question. Advice on investments, medicine or law stays out of it here too.",
@@ -9935,8 +9938,8 @@
   // His screen on the computer. What is marked can be undone from the line at the bottom, and what he put aside stays in a
   // list inside its window. The look itself is further down, under "the windows".
   var fx={ open:"", p:null, pAt:0, pFail:false, pBusy:false, cli:null, cliFail:false, cliAt:0, stage:-1, form:"", moved:{}, edit:{}, toastT:0 };
-  var FXN={ all:"הלוח", prom:"דורש אותך", msg:"הודעות", goal:"היעד", cli:"לקוחות", shop:"החנות", bot:"סוכנים", day:"היום", disc:"הנחות", home:"הבית", set:"הגדרות" };
-  var FXH={ all:"sky", bot:"blue", prom:"coral", msg:"pink", goal:"teal", cli:"sky", shop:"blue", day:"sun", disc:"teal", home:"teal", set:"sky" };
+  var FXN={ all:"הלוח", prom:"דורש אותך", msg:"הודעות", goal:"היעד", cli:"לקוחות", shop:"החנות", bot:"סוכנים", day:"היום", disc:"הנחות", home:"הבית", set:"הגדרות", thx:"המלצות ותודות" };
+  var FXH={ all:"sky", bot:"blue", prom:"coral", msg:"pink", goal:"teal", cli:"sky", shop:"blue", day:"sun", disc:"teal", home:"teal", set:"sky", thx:"teal" };
   var FXC={ a:[84,224,255], b:[120,190,230], c:[232,242,250] };
   function fxId(i){ return document.getElementById(i); }
   function fxBtn(label, cls, act, title){ var b=deskEl("button",cls,label); b.type="button"; if(title) b.setAttribute("aria-label",title); b.onclick=act; return b; }
@@ -9960,7 +9963,7 @@
     if(d.waiting.length){ fxSec(body,"למדתי ממך, נכון?"); d.waiting.forEach(function(x){ row(x,[fxBtn("נכון, תזכור","fp go",function(){ fxLesDo(x,"keep"); }), fxBtn("לא נכון","fp",function(){ fxLesDo(x,"drop"); })]); }); }
     if(d.learned.length){ fxSec(body,"מה שכבר למדתי"); d.learned.slice(0,8).forEach(function(x){ row(x,[fxBtn("תשכח","fp",function(){ fxLesDo(x,"drop"); })]); }); }
   }
-  function fxPromLoad(){
+  function fxPromLoad(){ txLoad();
     if(!fxOn() || !stationOn() || fx.pBusy) return; fxLesLoad(); fx.pBusy=true; fx.pAt=Date.now();
     station("/promises", { limit:200, todo:true }, 20000).then(function(d){ fx.pBusy=false; fx.pFail=!(d && d.ok); if(d && d.ok){ fx.p=d; if(d.reading_now) fx.pAt=Date.now()-8*60000; } deskDraw(); }, function(){ fx.pBusy=false; fx.pFail=true; deskDraw(); });
   }
@@ -10771,7 +10774,7 @@
     nl.left=!!logEl.querySelector(".msg.act:not(.side) button:not(:disabled)");      // a request that stood in the talk before the look came on: a line tells of it
     // the talk opens when something is written in it: by him, by Atlas, or a card. A note of the phone goes to the drawer, and the greeting stays where it is.
     // While the page opens, and right after he went home, a card is only told of. Not so the morning's stop button, an urgent word, a client's form and what goes out in a moment
-    new MutationObserver(function(l){ var his=false, any=false, cards=true, must=false; l.forEach(function(x){ [].forEach.call(x.addedNodes, function(n){ if(n.nodeType!==1 || !n.classList.contains("msg") || n.classList.contains("side") || n.classList.contains("ab") || n===greetEl) return; any=true; if(!n.classList.contains("act")) cards=false; if(n.matches(".clcard,.stopcard,.nowcard")) must=true; if(n.classList.contains("you")) his=true; }); }); nlText(); if(!any) return; nl.at=Date.now(); if(!nl.on) return; if(his || must) nl.away=false;
+    new MutationObserver(function(l){ var his=false, any=false, cards=true, must=false; l.forEach(function(x){ [].forEach.call(x.addedNodes, function(n){ if(n.nodeType!==1 || !n.classList.contains("msg") || n.classList.contains("side") || n.classList.contains("ab") || n.classList.contains("thxcard") || n===greetEl) return; any=true; if(!n.classList.contains("act")) cards=false; if(n.matches(".clcard,.stopcard,.nowcard")) must=true; if(n.classList.contains("you")) his=true; }); }); nlText(); if(!any) return; nl.at=Date.now(); if(!nl.on) return; if(his || must) nl.away=false;
       if(must || his || !nl.away && !(cards && performance.now()<8000)) nlTalk(true); else if(cards) nl.left=true; nbNow(l); }).observe(logEl, { childList:true });
     logEl.addEventListener("scroll", function(){ nl.at=Date.now(); }, { passive:true }); inputEl.addEventListener("input", nlText); inputEl.addEventListener("focus", function(){ if(nl.on){ nl.away=false; nlTalk(true); } });
     new MutationObserver(function(){ if(nl.on){ nlSay(); nlPlace(); } }).observe(core, { attributes:true, attributeFilter:["data-state"] }); new MutationObserver(function(){ if(nl.on) nlSay(); }).observe(statusEl, { attributes:true, childList:true, characterData:true, subtree:true }); window.addEventListener("resize", function(){ if(nl.on) nlPlace(); });
@@ -11013,7 +11016,7 @@
     if(!nb.bad["skin-"+k]) try{ nbSkin(k, body); }catch(e){ nbErr("skin-"+k, e); }
     var p=fxId("nbSub"), t=nb.sub||""; if(p.textContent!==t) p.textContent=t; p.className=nb.warm ? "w" : ""; nbVar(f,"--nbe",Math.min(1500,Date.now()-nb.t0)+"ms"); [].forEach.call(body.children, function(e, i){ e.style.setProperty("--i", Math.min(i,8)); }); if(f.scrollTop!==was) f.scrollTop=was; nlPlace();
   }
-  function nbOwn(k, body){ var F={ prom:nbProm, day:nbDay, home:nbHome, goal:nbGoal, cli:nbCli, disc:nbDisc, set:nbSet, bot:crewSea.draw }[k]; if(!F || nb.bad[k]) return false; try{ return F(body)!==false; }catch(e){ nbErr(k, e, body); return false; } }
+  function nbOwn(k, body){ var F={ prom:nbProm, day:nbDay, home:nbHome, goal:nbGoal, cli:nbCli, disc:nbDisc, set:nbSet, bot:crewSea.draw, thx:txPage }[k]; if(!F || nb.bad[k]) return false; try{ return F(body)!==false; }catch(e){ nbErr(k, e, body); return false; } }
   // ---- the pieces ----
   function nbGlass(cls, to){ var g=deskEl("div","nbg "+(cls||"")); if(to) to.appendChild(g); return g; }
   function nbDir(e, t){ e.dir=/[א-ת\uE000]/.test(t) ? "rtl" : "auto"; }      // "StarNet סגור" is a Hebrew sentence, though it begins with a foreign word
@@ -11035,8 +11038,8 @@
     nbSay(fxOld() ? "המחשב בבית לא ענה מאז. המספרים "+fxOld()+"." : desk.fail || !stationOn() ? "המחשב בבית לא עונה." : !desk.d || !fx.p ? "טוען…" : late ? (late===1 ? "דבר אחד באיחור. כל השאר בזמן." : nbN(late)+" דברים באיחור.") : sure.length ? (sure.length===1 ? "דבר אחד להיום. אין איחורים." : nbN(sure.length)+" דברים להיום. אין איחורים.") : "אין איחורים.", !!fxOld() || desk.fail || !stationOn()); if(c){ c.dataset.k=hero; body.appendChild(c); }
     // a fault first, then a sale and an agent that waits, then the day. What is quiet stands below
     var asks=S && S.requests && S.requests.length, L=nbGlass("nbrows",body), used={}, row=function(k){ if(used[k]) return; used[k]=1; var t=rows[k](), hot=red(k), val=(Array.isArray(t) ? t[0] : t)||(desk.fail || !stationOn() ? "המחשב בבית לא עונה" : "טוען…"); if(k==="disc" && has(k)) val=one(top.filter(function(x){ return x[0]===k; })[0][1]); if(k==="shop") val=sold===1 ? "מכירה חדשה" : sold+" מכירות חדשות"; L.appendChild(nbRow(FXN[k], val, go(k), k, hot)); if(k==="goal" && d.goal && d.goal.target){ var tr=el("div","nbline"), fi=el("i"); fi.style.width=Math.max(1,Math.min(100,100*d.goal.sum/d.goal.target))+"%"; tr.appendChild(fi); L.appendChild(tr); } };
-    (fault || !desk.d ? ["home"] : []).concat(sold ? ["shop"] : [], asks ? ["bot"] : [], hero!=="prom" || fxReqs().length || dyHot() ? ["prom"] : [], hero!=="day" ? ["day"] : [], hero!=="msg" ? ["msg"] : [], ["cli","bot"], has("disc") && hero!=="disc" ? ["disc"] : [], ["goal"]).forEach(function(k){ if(k!==hero || k==="prom") row(k); });
-    var G=nbGlass("nbdoors",body), door=function(t, act, k){ var b=fxBtn(t,"nbdoor",act); if(k) b.dataset.k=k; G.appendChild(b); }; if(hero==="day") door("היום",go("day"),"day"); if(hero==="msg") door("הודעות",go("msg"),"msg"); ["disc","shop","home"].forEach(function(k){ if(!used[k]) door(FXN[k], go(k), k); }); door("עולם הזיכרון", worldTouch, "world"); door("הגדרות", function(){ if(!nsMay()) fxPhOff(); openSettings(); }, "set"); door(deskOn() ? "מה שהצטבר" : "הגיעו לטלפון", function(){ if(deskOn()){ ndTalk(true); showSide(true); return; } fxPhOff(); nlTalk(true); showSide(true); }, "side"); if(G.children.length%2) G.classList.add("odd");
+    (fault || !desk.d ? ["home"] : []).concat(sold ? ["shop"] : [], asks ? ["bot"] : [], hero!=="prom" || fxReqs().length || dyHot() ? ["prom"] : [], hero!=="day" ? ["day"] : [], hero!=="msg" ? ["msg"] : [], txWaits() ? ["thx"] : [], ["cli","bot"], has("disc") && hero!=="disc" ? ["disc"] : [], ["goal"]).forEach(function(k){ if(k!==hero || k==="prom") row(k); });
+    var G=nbGlass("nbdoors",body), door=function(t, act, k){ var b=fxBtn(t,"nbdoor",act); if(k) b.dataset.k=k; G.appendChild(b); }; if(hero==="day") door("היום",go("day"),"day"); if(hero==="msg") door("הודעות",go("msg"),"msg"); ["disc","shop","home","thx"].forEach(function(k){ if(!used[k]) door(FXN[k], go(k), k); }); door("עולם הזיכרון", worldTouch, "world"); door("הגדרות", function(){ if(!nsMay()) fxPhOff(); openSettings(); }, "set"); door(deskOn() ? "מה שהצטבר" : "הגיעו לטלפון", function(){ if(deskOn()){ ndTalk(true); showSide(true); return; } fxPhOff(); nlTalk(true); showSide(true); }, "side"); if(G.children.length%2) G.classList.add("odd");
   }
   // ---- what waits for him: the late one large, the others as rows with the day at the end ----
   function nbThing(x, big){
@@ -11195,6 +11198,93 @@
     var seek=function(){ var q=(fx.dyQ||"").toLowerCase(), dg=q.replace(/\D/g,""), n=0; R.forEach(function(r){ var hit=q ? r.t.indexOf(q)>=0 || dg.length>2 && r.d.indexOf(dg)>=0 : !r.out; r.e.hidden=!hit; if(hit) n++; }); [].forEach.call(G.children,function(z){ var l=R.filter(function(r){ return r.g===z; }); if(l.length) z.hidden=l.every(function(r){ return r.e.hidden; }); var ac=z.querySelector(".nbpad"); if(ac) ac.hidden=!!q; }); none.hidden=!!n; };
     f.oninput=function(){ fx.dyQ=f.value.trim(); seek(); }; seek(); body.appendChild(none); body.appendChild(dyBack());
     body.appendChild(el("p","nbnote","נקרא "+(P.read_at ? "ב-"+P.read_at : "עוד לא")+" מהשיחות הפרטיות של 14 הימים האחרונים. הקלטות וקבוצות לא נקראות."));
+  }
+  // ---- ready thank-yous and referral asks (287, his request of 31 December 2026): each one stands here with its words open to change and a button that sends it. Nothing leaves without his touch ----
+  // The messages live at home with the WhatsApp bot. On the phone "שלח" takes the same way as every message of his: twenty seconds in which עצור stops it. On the computer the chat opens with the words, and he presses send there
+  var tx={ at:0, busy:false, fail:false, q:[], g:{}, num:{}, out:{}, t:0 }; try{ tx.out=JSON.parse(localStorage.getItem("nova.thx")||"{}")||{}; }catch(e){}
+  function txKeep(){ try{ localStorage.setItem("nova.thx",JSON.stringify(tx.out)); }catch(e){} }
+  function txHome(b){ return station("/work/queue", { thanks:b }, 15000).then(function(d){ if(!d || d.box!==true) throw new Error("home"); return d; }); }
+  function txBoards(){ try{ fxBoards(); }catch(e){ dbg("thanks","board "+String(e && e.message).slice(0,60)); } }      // a fault in another window is never told as if this one failed
+  function txOf(id){ return (fx.tx||[]).filter(function(x){ return x.id===id; })[0]; }
+  function txName(x){ return String(x.name||"").replace(DYNUMB," ").replace(/\s+/g," ").trim()||"הלקוח"; }
+  function txPhone(x){ var m; if(String(x.phone||"").replace(/\D/g,"").length>8) return x.phone; m=DYNUMB.exec(String(x.name||"")); return m ? m[0].replace(/\D/g,"") : ""; }
+  function txWaits(){ return (fx.tx||[]).length; }
+  function txCount(){ var n=txWaits(); return !fx.tx ? "" : !n ? "אין הודעות שמחכות" : n===1 ? "אחת מחכה לשליחה" : n+" מחכות לשליחה"; }
+  function txLoad(force, now){      // now: drawn also while a box is open for writing, what he wrote stays in it
+    if(!stationOn() || tx.busy || !force && Date.now()-tx.at<55000) return; tx.busy=true; tx.at=Date.now();
+    txHome({ do:"list" }).then(function(d){
+      tx.busy=false; tx.fail=false; var was=JSON.stringify(fx.tx||0), l=d.items||[], has={}; l.forEach(function(x){ has[x.id]=1; });
+      Object.keys(tx.out).forEach(function(id){ if(!has[id]) delete tx.out[id]; else if(tx.out[id].st==="sent") txGone(id); }); txKeep();
+      fx.tx=l.filter(function(x){ return !(tx.out[x.id] && tx.out[x.id].st==="sent"); }); if(JSON.stringify(fx.tx)!==was){ if(fx.open==="thx" || fx.open==="all") fxFocus(now===true); txBoards(); } txTick();
+    }, function(){ tx.busy=false; tx.fail=true; if(fx.open==="thx" && !fx.tx) fxFocus(); });
+  }
+  // it went out: it leaves the list here at once, and at home when home answers. Until then it is kept as sent, so that nothing is sent twice
+  function txGone(id){ txHome({ do:"done", id:id, how:"sent" }).then(function(){ delete tx.out[id]; txKeep(); }, function(){}); }
+  function txSent(id){ var x=txOf(id); tx.out[id]={ st:"sent", at:Date.now() }; txKeep(); delete tx.g[id]; delete fx.edit["x"+id]; fx.tx=(fx.tx||[]).filter(function(y){ return y.id!==id; }); txGone(id); dbg("thanks","sent"); txSwap(id); if(x) fxToast("נשלחה ל"+txName(x)+"."); txBoards(); }
+  function txDrop(x){
+    txHome({ do:"done", id:x.id, how:"drop" }).then(function(d){ if(!d.ok){ fxToast(FXNO); return; } dbg("thanks","dropped"); fx.tx=(fx.tx||[]).filter(function(y){ return y.id!==x.id; }); txSwap(x.id);
+      fxToast("ירדה מהרשימה, ולא נשלחה.", function(){ txHome({ do:"back", id:x.id }).then(function(){ tx.busy=false; txLoad(true, true); }, function(){ fxToast(FXNO); }); }); txBoards(); }, function(){ fxToast(FXNO); });
+  }
+  function txSave(x, o){ var ch={}; if(o.draft && o.draft!==x.draft) ch.draft=o.draft; if(o.phone && o.phone!==x.phone) ch.phone=o.phone; if(!ch.draft && !ch.phone) return; Object.assign(x,ch); if(ch.draft) delete fx.edit["x"+x.id]; txHome(Object.assign({ do:"save", id:x.id }, ch)).then(function(d){ dbg("thanks", d.ok ? "kept" : "not kept"); }, function(){ fx.edit["x"+x.id]=x.draft; }); }
+  function txWords(x){ var e=fx.edit["x"+x.id]; return String(e!==undefined ? e : x.draft||"").trim(); }
+  function txSend(id){
+    var x=txOf(id), text, p, n; if(!x || tx.out[id] || tx.q.indexOf(id)>=0) return; text=txWords(x); p=txPhone(x);
+    if(!text){ fxToast("ההודעה ריקה. צריך לכתוב משהו לפני ששולחים."); return; }
+    if(!p){ n=tx.num[id]||""; if(!fxTelOk(n)){ fxToast(n ? "מספר הטלפון לא תקין." : "חסר מספר טלפון. לכתוב אותו כאן, ואז לשלוח."); var i=document.querySelector('#fxBody .txc[data-id="'+id+'"] .txn'); if(i) i.focus(); return; } p=n; }
+    txSave(x,{ draft:text, phone:p });
+    if(!hasLater){ if(!fxWa(p,text)) return; dbg("thanks","opened by hand"); tx.out[id]={ st:"hand", at:Date.now() }; txKeep(); txSwap(id); return; }
+    tx.q.push(id); txNext(); txSwap(id);
+  }
+  function txNext(){
+    if(!tx.q.length){ return; } txTick(); if(nowGoing && !nowGoing.off) return; var id=tx.q.shift(), x=txOf(id), r; if(!x) return txNext();
+    try{ r=runNowTool("message_now", { action:"send", to:txName(x), number:txPhone(x), text:txWords(x) }); }catch(e){ r=null; }
+    if(!r || !r.set){ dbg("thanks","not taken"); fxToast("הטלפון לא לקח את ההודעה, והיא לא יצאה."); txSwap(id); return; }
+    try{ nowLast.p.parentNode.classList.add("thxcard"); }catch(e){}
+    tx.g[id]=nowLast; tx.out[id]={ st:"go", id:r.id, at:nowLast.at, to:txName(x) }; txKeep(); dbg("thanks","on its way"); txSwap(id);
+  }
+  function txStop(id){
+    var o=tx.out[id], r; if(!o || o.st!=="go") return; r=nowStop(tx.g[id]||{ id:o.id, to:o.to, text:"", at:o.at, born:0 }); if(r.how==="sent"){ txSent(id); return; }
+    if(r.how==="stopped"){ delete tx.out[id]; delete tx.g[id]; txKeep(); fxToast("עצרתי. ההודעה לא יצאה."); } else fxToast(r.say||r.error||""); txSwap(id);
+  }
+  // what became of those that left: the app itself says it
+  function txTick(){
+    clearTimeout(tx.t); var now=Date.now(), any=tx.q.length>0, done=null;
+    Object.keys(tx.out).forEach(function(id){
+      var o=tx.out[id], g=tx.g[id], e, was=o.st; if(o.st!=="go" && o.st!=="bell" && o.st!=="lost") return; done=done||laterDone(); e=done.filter(function(y){ return y.id===o.id; })[0];
+      if(e && g && nowGoing===g) nowGoing=null;      // the app has said how it ended, the next one may leave
+      if(e && e.how==="sent"){ txSent(id); return; } if(g && g.off && !e){ delete tx.out[id]; delete tx.g[id]; txKeep(); txSwap(id); return; }
+      if(e) o.st="bell"; else if(now>o.at+45000) o.st="lost"; if(o.st!==was){ txKeep(); txSwap(id); } else if(o.st==="go"){ var s=document.querySelector('#fxBody .txc[data-id="'+id+'"] .txs'); if(s) s.textContent=txLine(o); } if(o.st!=="lost") any=true;
+    });
+    if(any) tx.t=setTimeout(function(){ txTick(); txNext(); }, 1000);
+  }
+  function txLine(o){ var s=Math.ceil((o.at-Date.now())/1000); return s>0 ? "יוצאת בעוד "+(s===1 ? "שנייה" : s+" שניות")+". וואטסאפ ייפתח לרגע." : "יוצאת עכשיו…"; }
+  function txSwap(id){
+    if(fx.open!=="thx") return; if(typeof ndHid==="function" && ndHid()){ fxFocus(); return; } var c=document.querySelector('#fxBody .txc[data-id="'+id+'"]'), x=txOf(id); if(!c || !txWaits()){ fxFocus(true); return; }
+    if(x) c.replaceWith(txCard(x)); else c.remove(); var p=fxId("nbSub"); if(p) p.textContent=txSay();
+  }
+  // his own phone book: only when one single person is saved by exactly this name
+  function txGuess(x){
+    if(tx.num[x.id]!==undefined || !window.NovaNative || !window.NovaNative.contactsFind) return; var w=lockWords(txName(x)).sort().join(" "), s={}, k; (w.indexOf(" ")>0 ? hwBook(txName(x))||[] : []).forEach(function(y){ if(lockWords(y.name||"").sort().join(" ")===w) (y.numbers||[y.number||y.phone]).forEach(function(n){ n=n && (n.number||n); if(n) s[nowTail(n)]=n; }); });
+    k=Object.keys(s); tx.num[x.id]= k.length===1 && fxTelOk(s[k[0]]) ? String(s[k[0]]) : ""; if(tx.num[x.id]) tx.found=Object.assign(tx.found||{}, { [x.id]:1 });
+  }
+  function txCard(x){
+    var el=deskEl, hid=typeof ndS!=="undefined" && ndS.mask, id=x.id, o=tx.out[id], qd=tx.q.indexOf(id)>=0, nm=txName(x), p=txPhone(x), c=nbCard(x.kind==="thank" ? "תודה על הסגירה" : "לבקש המלצה", nm), a=el("div","facts"), t, i, s, b=function(l, go, act, say){ a.appendChild(fxBtn(l,"fp"+(go ? " go" : ""),act,say)); }, note=function(w){ s=el("p","nbtx txs",w); c.appendChild(s); };
+    c.classList.add("txc"); c.dataset.id=id; if(!hid) dyHead(c, p ? { phone:p, name:nm, what:"" } : null); else c.classList.add("dyone");
+    if(hid || o || qd){ t=el("textarea"); t.value=hid ? x.draft : txWords(x); t.readOnly=true; t.dir="auto"; t.setAttribute("aria-label","ההודעה ל"+nm); c.appendChild(t); } else { t=fxText(c,"x"+id,x.draft||"","ההודעה ל"+nm+", אפשר לשנות"); t.onblur=function(){ var y=txOf(id), v=t.value.trim(); if(y && v) txSave(y,{ draft:v }); }; } t.rows=2; t.classList.add("nbbub");
+    if(hid) return c;
+    if(!p && !o && !qd){ txGuess(x); i=el("input","txn"); i.type="tel"; i.dir="ltr"; i.placeholder="מספר טלפון"; i.value=tx.num[id]||""; i.setAttribute("aria-label","מספר הטלפון של "+nm); i.oninput=function(){ tx.num[id]=i.value.trim(); }; if(tx.found && tx.found[id] && i.value) note("המספר מאנשי הקשר שלך. לוודא שזה הלקוח."); else note("אין לי מספר שלו. לכתוב אותו כאן, ואז לשלוח."); c.appendChild(i); }
+    if(qd){ note("בתור, אחרי ההודעה שיוצאת עכשיו."); b("להוציא מהתור",0,function(){ tx.q=tx.q.filter(function(y){ return y!==id; }); txSwap(id); }); }
+    else if(!o){ b("שלח",1,function(){ txSend(id); },"לשלוח ל"+nm); b("לא לשלוח",0,function(){ txDrop(txOf(id)||x); },"להוריד מהרשימה בלי לשלוח: "+nm); }
+    else if(o.st==="go"){ note(txLine(o)); b("עצור",1,function(){ txStop(id); },"לעצור את ההודעה ל"+nm); }
+    else { note(o.st==="hand" ? "השיחה נפתחה עם ההודעה. אחרי שלחצת שם שלח, לסמן כאן." : o.st==="bell" ? "היא לא יצאה לבד. נגיעה בהתראה בטלפון שולחת אותה." : "לא ראיתי אם היא יצאה. לבדוק בשיחה.");
+      b("נשלחה",1,function(){ txSent(id); },"ההודעה ל"+nm+" נשלחה"); if(o.st!=="bell") b("לא נשלחה",0,function(){ delete tx.out[id]; delete tx.g[id]; txKeep(); txSwap(id); },"ההודעה ל"+nm+" לא נשלחה"); }
+    c.appendChild(a); return c;
+  }
+  function txSay(){ var n=txWaits(); return n===1 ? "הודעה אחת מוכנה. היא יוצאת רק כשתיגע בשלח." : n ? n+" הודעות מוכנות. יוצאת רק זו שתיגע בה בשלח." : ""; }
+  function txPage(body){
+    if(!fx.tx){ nbSay(!stationOn() || tx.fail ? "המחשב בבית לא עונה." : "טוען…"); return; }
+    if(!txWaits()){ nbSay(""); body.appendChild(nbCard("","אין הודעות שמחכות","אחרי סגירה אכין לך כאן תודה, ושבוע אחריה בקשה להמלצה.")); return; }
+    nbSay(txSay()); fx.tx.forEach(function(x){ body.appendChild(txCard(x)); });
   }
   function nbProm(body){
     if(dyOn()){ dyPage(body); return; }
@@ -11376,7 +11466,7 @@
   }
   // an urgent word, the morning's stop button, a question that runs out in seconds, a card he asked for: the board makes room for them. Not while something he typed is not saved
   function nbNow(l){
-    if(!nbOn() || !l.some(function(x){ return [].some.call(x.addedNodes, function(n){ return n.nodeType===1 && n.matches && (n.matches(".nowcard,.clcard") || n.matches(".stopcard") && /דחוף|הכול/.test(n.textContent)); }); })) return;
+    if(!nbOn() || !l.some(function(x){ return [].some.call(x.addedNodes, function(n){ return n.nodeType===1 && n.matches && (n.matches(".nowcard:not(.thxcard),.clcard") || n.matches(".stopcard") && /דחוף|הכול/.test(n.textContent)); }); })) return;
     if([].some.call(fxId("fxFocus").querySelectorAll("[data-typed]"),function(x){ return x.offsetParent && String(x.value).trim(); })){ fxToast("משהו דחוף מחכה לך בשיחה."); return; } dbg("look","board makes room"); fxPhOff(); nlShow();
   }
   // the seconds a request still has, warm for the last thirty
@@ -11549,9 +11639,9 @@
   }
   // draws something while every source of names is replaced by its covered copy. Whatever happens, the real ones are back in place at the end
   function ndMasked(draw){
-    if(ndS.mask){ draw(); return; } var o=[desk.d, fx.p, fx.cli, fx.book, fx.les, fx.bookQ, fx.cliQ, desk.show]; ndS.d=o[0]; ndS.mask=true;
-    try{ desk.d=ndCover(o[0]); fx.p=ndCover(o[1]); fx.cli=ndCover(o[2]); fx.book=ndCover(o[3]); fx.les=ndCover(o[4]); fx.bookQ=fx.cliQ=""; desk.show=true; draw(); }
-    finally{ desk.d=o[0]; fx.p=o[1]; fx.cli=o[2]; fx.book=o[3]; fx.les=o[4]; fx.bookQ=o[5]; fx.cliQ=o[6]; desk.show=o[7]; ndS.d=null; ndS.mask=false; }
+    if(ndS.mask){ draw(); return; } var o=[desk.d, fx.p, fx.cli, fx.book, fx.les, fx.bookQ, fx.cliQ, desk.show], tx0=fx.tx; ndS.d=o[0]; ndS.mask=true;
+    try{ desk.d=ndCover(o[0]); fx.p=ndCover(o[1]); fx.cli=ndCover(o[2]); fx.book=ndCover(o[3]); fx.les=ndCover(o[4]); fx.tx=ndCover(tx0); fx.bookQ=fx.cliQ=""; desk.show=true; draw(); }
+    finally{ desk.d=o[0]; fx.p=o[1]; fx.cli=o[2]; fx.book=o[3]; fx.les=o[4]; fx.tx=tx0; fx.bookQ=o[5]; fx.cliQ=o[6]; desk.show=o[7]; ndS.d=null; ndS.mask=false; }
   }
   // every mark in what was drawn becomes a bar. In a box he could write in, and in what a screen reader says, only the word that it is hidden
   function ndBars(root){
@@ -11592,7 +11682,7 @@
     h.id="ndHi"; h.dir="rtl"; ndS.hi1=deskEl("span"); ndS.hi2=deskEl("span"); h.appendChild(ndS.hi1); h.appendChild(ndS.hi2); s.id="ndSay"; s.dir="rtl"; s.setAttribute("aria-label","לפתוח את השיחה"); [n,h,s].forEach(function(e){ document.body.appendChild(e); }); ndS.nav=n; ndS.say=s;
     // the talk opens when he or Atlas says something from the home screen. In another screen the screen stays: the words stand under the ball, and only what cannot wait opens the talk
     new MutationObserver(function(l){
-      var his=false, any=false, cards=true, must=false; l.forEach(function(x){ [].forEach.call(x.addedNodes,function(n){ if(n.nodeType!==1 || !n.classList.contains("msg") || n.classList.contains("side") || n===greetEl) return; any=true; if(!n.classList.contains("act")) cards=false; if(n.matches(".clcard,.nowcard") || n.matches(".stopcard") && (!fx.open || /דחוף|הכול/.test(n.textContent))) must=true; if(n.classList.contains("you")) his=true; if(n.classList.contains("jervis")){ ndS.last=n; ndS.lastAt=Date.now(); } }); });
+      var his=false, any=false, cards=true, must=false; l.forEach(function(x){ [].forEach.call(x.addedNodes,function(n){ if(n.nodeType!==1 || !n.classList.contains("msg") || n.classList.contains("side") || n.classList.contains("thxcard") || n===greetEl) return; any=true; if(!n.classList.contains("act")) cards=false; if(n.matches(".clcard,.nowcard") || n.matches(".stopcard") && (!fx.open || /דחוף|הכול/.test(n.textContent))) must=true; if(n.classList.contains("you")) his=true; if(n.classList.contains("jervis")){ ndS.last=n; ndS.lastAt=Date.now(); } }); });
       if(!any) return; ndS.at=Date.now(); if(!ndOn()) return; if(his || must) ndS.away=false;
       if(fx.open){ if(must || cards && signCards().length) ndUrgent(); else { ndS.fresh=true; ndLit(); } return; }
       if(must || his || !ndS.away && !(cards && performance.now()<8000)) ndTalk(true); else { if(cards) ndS.left=true; ndS.fresh=true; ndLit(); }
@@ -11689,7 +11779,7 @@
     }
     if(k==="rows"){
       var E=fxNext(), M=fxLive(), P=fxUrgent().filter(function(y){ return !y.unsure; }), t=P.filter(function(y){ return y.late; }).length, n=t||P.length; row("היום", !d.phone ? no : !d.phone.calendar ? "היומן לא מחובר" : E.length ? "הבא ב-"+hm(new Date(E[0].begin))+(E.length===1 ? "" : E.length===2 ? ", ועוד אחד" : ", ועוד "+ndN(E.length-1)) : "אין עוד להיום","day");
-      row("הודעות", !M ? no : !M.length ? "אין שמחכות" : M.length===1 ? "אחת מחכה לתשובה" : nbF(M.length,true)+" מחכות לתשובה","msg"); row(t || !n ? "באיחור" : "להיום", !fx.p ? (fx.pFail ? "המחשב בבית לא עונה" : no) : !n ? "אין" : n===1 ? "דבר אחד" : nbN(n)+" דברים","prom",t>0);
+      row("הודעות", !M ? no : !M.length ? "אין שמחכות" : M.length===1 ? "אחת מחכה לתשובה" : nbF(M.length,true)+" מחכות לתשובה","msg"); row(t || !n ? "באיחור" : "להיום", !fx.p ? (fx.pFail ? "המחשב בבית לא עונה" : no) : !n ? "אין" : n===1 ? "דבר אחד" : nbN(n)+" דברים","prom",t>0); if(txWaits()) row("המלצות ותודות", txCount(), "thx");
     }
     if(k==="goal"){
       var G=d.goal, now=new Date(), all=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(), left=all-now.getDate(), rest=G ? Math.max(0,G.target-G.sum) : 0, r, i, w; c.appendChild(el("p","nbcap", G && G.month ? "יעד "+G.month : "היעד"));
@@ -11927,7 +12017,7 @@
       msg:function(){ var l=fxLive(); return !l ? "" : l.length ? [n(l.length,"הודעה אחת מחכה","הודעות מחכות"),1] : "אין הודעות שמחכות"; },
       cli:function(){ var L=d.leads; return !L ? "" : L.by_status.reduce(function(m,x){ return m+x[1]; },0)+" פתוחים"+(L.late ? ", "+n(L.late,"מעקב אחד שעבר זמנו","מעקבים שעבר זמנם") : ""); },
       goal:function(){ var G=d.goal; return !G ? "" : !G.target ? Math.round(G.sum).toLocaleString("en-US")+" ₪, "+fxNoGoal(G) : Math.round(G.sum).toLocaleString("en-US")+" ₪ מתוך "+Math.round(G.target).toLocaleString("en-US"); },
-      disc:function(){ return "מה הבטחת ללקוחות"; },
+      disc:function(){ return "מה הבטחת ללקוחות"; }, thx:txCount,
       bot:function(){ if(!S) return ""; if(!S.starnet) return "StarNet סגור במחשב"; var w=0; S.rooms.forEach(function(r){ r.agents.forEach(function(a){ if(a.status!=="idle") w++; }); }); return S.requests.length ? "סוכן מחכה לבוס" : S.boss && S.boss.waiting.length ? "עבודה מחכה לבדיקה של הבוס" : w ? n(w,"סוכן אחד עובד","סוכנים עובדים") : "כולם פנויים"; },
       shop:function(){ var s=S && S.shop; return !s || !s.ok ? "" : n(s.shop.sales,"מכירה אחת","מכירות")+", "+s.listings.reduce(function(m,x){ return m+x.views; },0)+" צפיות"; },
       home:function(){ var b=fxHouse().filter(function(x){ return !x[1]; }), l=fx.les && fx.les.waiting.length; return !desk.d && !desk.fail ? "" : b.length ? [b[0][0]+" לא עובד",1] : l ? "הכול עובד, "+n(l,"לקח אחד לאישור","לקחים לאישור") : "הכול עובד"; } };
@@ -11995,7 +12085,7 @@
     var rest=FXK.filter(function(k){ return k!==hero && line.indexOf(k)<0; }); if(!rest.length) return; body.appendChild(el("p","phq","שקט עכשיו")); var q=el("div","phqs"); rest.forEach(function(k){ var b=fxBtn(FXN[k],"fp",function(){ fxShow(k); }); b.dataset.k=k; q.appendChild(b); }); body.appendChild(q);
   }
   function fxShow(k, from){
-    var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if(typeof nbOn==="function" && nbOn()){ r=null; nbEnter(); if(deskOn()) ndFront(k); } if(fx.form) fxFormEnd(fx.form); fx.row=""; fx.more=fx.all=false; fx.open=k; if(k==="day") dayOwn(desk.d); if(k==="shop") fxShopSeen(true); shops.on= k==="shop" || k==="bot"; shops.form=""; if(shops.on){ shops.msg={}; shopsLoad(); } if(k==="cli"){ fxCliLoad(); fxBookLoad(); }
+    var f=fxId("fxFocus"), r=from && from.getBoundingClientRect ? from.getBoundingClientRect() : null; if(typeof nbOn==="function" && nbOn()){ r=null; nbEnter(); if(deskOn()) ndFront(k); } if(fx.form) fxFormEnd(fx.form); fx.row=""; fx.more=fx.all=false; fx.open=k; if(k==="day") dayOwn(desk.d); if(k==="shop") fxShopSeen(true); shops.on= k==="shop" || k==="bot"; shops.form=""; if(shops.on){ shops.msg={}; shopsLoad(); } if(k==="cli"){ fxCliLoad(); fxBookLoad(); } if(k==="thx") txLoad(true);
     dbg("desk", k==="shop" ? "shops" : "open "+k); document.body.classList.add("fxf"); f.hidden=false; fxFocus(true); f.scrollTop=0;
     if(r && r.width && f.animate){ var t=f.getBoundingClientRect(); f.animate([{ transform:"translate("+(r.left-t.left)+"px,"+(r.top-t.top)+"px) scale("+r.width/t.width+","+r.height/t.height+")", transformOrigin:"0 0", opacity:.2 },{ transform:"none", transformOrigin:"0 0", opacity:1 }],{ duration:460, easing:"cubic-bezier(.2,.8,.2,1)" }); }
     if(typeof ndOn==="function" && ndOn()){ if(document.activeElement!==inputEl){ f.tabIndex=-1; f.focus({ preventScroll:true }); } } else fxId("fxBack").focus({ preventScroll:true });
@@ -12059,6 +12149,7 @@
     if(k==="shop" || k==="bot"){ shopsDraw(); return; }
     var say=function(x, cls){ var p=el("p",cls||"fnote",x); body.appendChild(p); return p; }, grid=function(){ var g=el("div","fcards"); body.appendChild(g); return g; }, sec=function(x){ body.appendChild(el("h3","sec",x)); }, g;
     if(!nm.hidden && !open && k!=="goal"){ say("השמות והתוכן מוסתרים, כי המחשב משותף."); return; }
+    if(k==="thx"){ txPage(body); return; }
 
     if(k==="prom"){
       var Of=fxReqs(); if(Of.length){ sec("מחכה לכן או לא"); Of.forEach(function(o){ var r=el("div","frow foffer"), s=el("span","",o.text), y=fxBtn("כן","fp go",function(){ fxOffer(o, true, r); },"כן: "+o.text), n=fxBtn("לא","fp",function(){ fxOffer(o, false, r); },"לא: "+o.text); s.dir="auto"; r.appendChild(s); r.appendChild(y); r.appendChild(n); body.appendChild(r); }); }
