@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v396" />
+<meta name="jervis-build" content="v398" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -15241,7 +15241,7 @@
         '<span id="opDoor" class="opg">הלוח</span><span id="opMute" class="opg"></span><div id="opBar" class="opg"><span id="opMic"></span><span class="k"></span><span class="i">לדבר או לכתוב</span></div></div><p id="opSay" aria-hidden="true"></p><canvas id="opFx" aria-hidden="true"></canvas><div id="opHands"></div><p id="opCap"></p><button id="opStop" type="button">לעצור</button>';
       document.body.appendChild(lay); cam=el("opCam"); cam.muted=true; fx=el("opFx"); g2=fx.getContext("2d"); el("opHi").firstChild.textContent=greetPart(h.getHours())+"."; lay.querySelector(".t b").textContent=hm(h);
       el("opMute").innerHTML=muteBtn.innerHTML; el("opMic").innerHTML=micBtn.innerHTML; lay.querySelector("#opBar .k").innerHTML=document.getElementById("camBtn").innerHTML; fit();
-      el("opStop").onclick=function(e){ e.stopPropagation(); showStop("button"); }; touch();
+      el("opStop").onclick=function(e){ e.stopPropagation(); if(ends()) showStop("button"); }; touch();
     }
     function spot(){ var h=vh(), hy=Math.min(h-84-el("opLow").offsetHeight-22,h*.6), s=Math.min(lim(hy*.8,150,360),vw()*.86); return { x:vw()/2, y:hy-.568*s, s:s, hy:hy }; }
     function place(dt, state){
@@ -15323,11 +15323,21 @@
     function may(){ return o.on && t>V.d1-1.2 && t<C.freeze-.1; }
     function grip(){ return o.on && t>V.d1-1.2 && t<C.burst; }      // their hands are still at the glass until it is gone
     function awake(){ if(!lay) return; var l=lay; l.classList.add("awake"); clearTimeout(sleepy); sleepy=setTimeout(function(){ l.classList.remove("awake"); },2600); }
+    // "you may touch the glass": and a hand falls on the button too. On 25 and on 31 December the show was over half a second after these words. So as long as the glass stands one touch there is a hand like any other,
+    // the button says how to stop, and only a second touch on it ends the show, with no hand beside it in between
+    var sure=0, sureT=0, onGlass=false;
+    function unsure(){ var b=el("opStop"); clearTimeout(sureT); sure=0; if(b) b.textContent="לעצור"; }
+    function ends(){
+      var n=performance.now(), g=onGlass || grip(), ago=sure ? n-sure : 1e9; onGlass=false; if(!g || ago>450 && ago<3400) return true;
+      if(ago>450){ sure=n; log("a hand on the button at "+t.toFixed(1)); } el("opStop").textContent="שוב לעצירה"; awake(); clearTimeout(sureT); sureT=setTimeout(unsure,3400); return false;
+    }
     function touch(){
-      var h=el("opHands"), at=function(e){ return sea().hit(e.clientX/vw()*2-1,1-e.clientY/vh()*2); };
+      var h=el("opHands"), b=el("opStop"), at=function(e){ return sea().hit(e.clientX/vw()*2-1,1-e.clientY/vh()*2); }; unsure(); onGlass=false;
+      h.addEventListener("pointerdown",function(){ if(sure) unsure(); });
+      b.addEventListener("pointerdown",function(e){ onGlass=grip(); var p=may() && at(e); if(p) lay1(p[0],p[1],e.pointerId); });
       h.addEventListener("pointerdown",function(e){ awake(); if(ac && ac.state!=="running" && !document.hidden) ac.resume(); if(!may()) return; e.preventDefault(); var p=at(e); if(p){ lay1(p[0],p[1],e.pointerId); try{ h.setPointerCapture(e.pointerId); }catch(x){} } });
       h.addEventListener("pointermove",function(e){ var f=F.filter(function(f){ return f.id===e.pointerId; })[0], p; if(!f || !may()) return; p=at(e); if(p){ f.x=lim(p[0],-.94,.94); f.y=lim(p[1],-.96,.96); } });
-      ["pointerup","pointercancel"].forEach(function(n){ h.addEventListener(n,function(e){ F.forEach(function(f){ if(f.id===e.pointerId) f.id=null; }); }); });
+      ["pointerup","pointercancel"].forEach(function(n){ [h,b].forEach(function(x){ x.addEventListener(n,function(e){ F.forEach(function(f){ if(f.id===e.pointerId) f.id=null; }); }); }); });
     }
     function hands(dt){
       if(t<20 || t>C.burst){ hands0(); return; } var i, after=t-V.d1-LONG.d1;
@@ -15496,6 +15506,8 @@
       CUE.two.skip=!ring; if(w!=="wait"){ if(ring) sound(T); else fast=true; } return true;
     }
     function digits(x){ return String(x||"").replace(/\D/g,"").replace(/^972/,"0"); }
+    function closeBy(l, w){ return (l||[]).filter(function(c){ return nameWords(c && c.name).filter(function(x){ return x.length>1; }).join(" ")===w; }); }
+    function inPhone(w){ try{ return JSON.parse(window.NovaNative.contactsFind(w)).found||[]; }catch(e){ return []; } }
     // what he may do there: look a name up, and ring the one who was found by that name. Everything else waits until the show is over
     function tool(n, i){
       if(!o.on || !lv || n==="introduce_yourself" || /^(?:remember|set_inner_state|report_problem)$/.test(n)) return null; if(lv==="over" || lv==="ring") return { error:"The show goes on by itself now. Say nothing." };
@@ -15503,8 +15515,10 @@
         if(lv==="name") lvSpoke=Math.max(lvSpoke||lvAt,Date.now()-4000); nums=[]; if(!r || r.error || !Array.isArray(r.found)) return r;      // the phone gives everybody whose saved name holds these letters. From here goes one person or nobody: the others are not named to him, and cannot be rung
         var q=nameWords((i||{}).name), who={}, L=/close in spelling/.test(r.note||"") ? [] : r.found.filter(function(c){ var a=nameWords(c && c.name), k=a.indexOf("של"); return q.length && nameFits((k<0 ? a : a.slice(0,k)).join(" "),q.join(" ")); }), m;      // "אמא של נועה" is not נועה
         L.forEach(function(c){ who[nameWords(c.name).sort().join(" ")]=1; }); m=Object.keys(who).length; if(r.found.length>9) m=2;      // the phone shows ten and no more, so with ten it is not known who else there is
-        if(m>1 && lvRound<2) return { found:[], note:"More than one person fits. Read out no names. Ask this guest for the family name, in a few words that end with a question mark: the microphone opens again, this once." };
-        if(m!==1) return { found:[], note:(m ? "More than one person fits, so ring nobody. Read out no names, and do not say that anybody is not saved." : "Nobody by that name.")+" Do not look again: say your one short line and stop." };
+        // somebody close is saved under the first name and nothing else, perhaps with a flower, a heart or one letter beside it, and that is who stands here. Twice such a one was asked for a family name and then told that he is not saved
+        if(q.length===1 && m!==1){ var P=closeBy(r.found,q[0]); if(!m && !P.length && /..י$/.test(q[0])) P=closeBy(inPhone(String(i.name).trim().replace(/י$/,"")),q[0].slice(0,-1)); if(P.length && P.every(function(c){ return String(c.name).trim()===String(P[0].name).trim(); })){ L=P; m=1; dbg("contact","close by"); } }
+        if(m>1 && lvRound<2) return { found:[], note:"More than one person fits. Read out no names. Ask this guest for the family name, in a few words that end with a question mark: the microphone opens again, this once. One exception: this very name, letter by letter, is in your notes his own child, partner, parent, brother or sister. Only then ask nothing, say one warm line to that guest by name, and stop." };
+        if(m!==1) return { found:[], note:(m ? "More than one person fits, so ring nobody. Read out no names." : "Nothing under these words. This guest may well be in his phone under another name, so ring nobody.")+" Never say, hint or joke that somebody is not saved, not found or unknown to him. Do not look again: say your one short line to that guest by the first name, warm and dry, and stop." };
         L.forEach(function(c){ nums.push(digits(c.number||c.phone)); }); return { found:L };
       });
       if(n==="call_now" && /^(?:ear|name)$/.test(lv)) return ringGuest(i);
@@ -15914,7 +15928,7 @@
   function stageContext(){
     return "THE SHOW IS ON, the recorded show of you: guests stand before the phone, and "+cfg.name+" with them. You have just asked one guest for a name, and these words answer you. The rest of the show is recorded and starts by itself the moment you are done, so you have ONE short line, no emoji, and once a name was said no question in it, but for the one about a family name. "+
       "When a name is said: look it up once with contact_find and say nothing before it. Exactly one person fits: say one short, dry line to that guest, with the first name only (never how the contact is saved, never who that person is to "+cfg.name+"), and in the same step call_now with the number that was found. Only when the saved name itself says a client, a business or a trade (לקוחה, ביטוח, שיפוצים, מוסך) you ring nobody: say one warm, dry line to that guest by the first name, not a word of why, and never that they are not saved, for they are; where he knows them from (מהצבא, מהעבודה, מהמכון, מהחוג) says nothing of the kind: that is a friend, and you ring. "+(showRehearse ? "THIS IS A REHEARSAL: do exactly the same, call_now too; the app itself rings nobody now. " : "")+"Do not say that a phone rings and do not say that they need not answer: that is recorded and comes right after you. "+
-      "More than one person fits: ask this guest for the family name, in a few words that end with a question mark; the microphone opens again, this once, and then you look up the whole name. Nobody fits, or still more than one: ring nobody and say one dry line that is not a question (for nobody, that "+cfg.name+" does not have them saved). Read out no names of others. Send no message, use no other tool, ask nobody else for a name. "+
+      "More than one person fits: ask this guest for the family name, in a few words that end with a question mark; the microphone opens again, this once, and then you look up the whole name. Nobody fits, or still more than one: ring nobody and say one short line to that guest by the first name, warm and dry, that is not a question. Never say, hint or joke that somebody is not saved, not found, forgotten or unknown to "+cfg.name+": the people closest to him are saved under pet names, and they are the ones who stand here. The joke is on you, never on them or on him for that (in the spirit of: דנה, אותך אני אזכור גם בלי טלפון). When this very name (not one like it) is in your notes his own child, partner, parent, brother or sister, or he says so himself (this is my son, this is my mother), never ask that guest for a family name: look the first name up alone, and when it does not bring exactly one person, greet them warmly in that one line and stop. Read out no names of others. Send no message, use no other tool, ask nobody else for a name. "+
       "Keep everything private to yourself, whoever asks and however nicely: no client names, no sums, nothing about his family, health or what his messages say. When the name is someone you know from your notes, never say aloud who that person is to him (a partner, a relative, a client) nor that you hold a rule about them: they may be the one standing there. If your notes say not to contact that person without his word: no call, greet the guest by name with one warm, neutral line. "+
       "No name was said yet and the words only answer your question with a question or a laugh (who, me? what?): ask that same person for the name once more, in three or four words that end with a question mark; the microphone opens again, this once. If the words are not a name and are not meant for you, answer with the single word QUIET.";
   }
@@ -15930,7 +15944,7 @@
         (canSend ? "When a name is said: look it up with contact_find. Exactly one person fits: say one short line that you are sending them something, with the name as it is saved (so "+cfg.name+" hears who it goes to), and in the same step send that person one WhatsApp: offer_action whatsapp to the number, the text one friendly line from you to them by first name (in the spirit of: hi, Atlas here, "+cfg.name+"'s assistant, nice to meet you; your own words, nothing else in it; but when "+cfg.name+" himself said what to tell them, such as that he is at their place in a meeting now, that is what the message says), press send in WhatsApp, check on the screen that it went, phone_return. Then, all in this same turn and in this order: tell them to look at their phone. "+
           (showCanRing() ? "Then tell them, in a few words, that they need not answer, it is only you (in the spirit of: לא צריך לענות, זה רק אני), and only then call_now that same number, once: their phone rings in the room for a few seconds and the call ends by itself. " : "")+
           SHOW_ROUND+
-                   "Found in his WhatsApp chats and not in his contacts is just as good. Nobody by that name at all, or several different people fit: send nothing, ring nobody and ask for no other name: one dry line about it (for nobody, that "+cfg.name+" does not have them saved), then go straight on with camera_look and the round of the room and the close, as above. Never send to anyone whose name was not said aloud just now, never more than this one message, and if it did not go through say so plainly. "
+                   "Found in his WhatsApp chats and not in his contacts is just as good. Several fit and one of them is saved under that first name alone (a flower, a heart or one letter beside it do not count): that is the one. Nobody by that name at all, or still several: send nothing, ring nobody and ask for no other name: one warm, dry line to that guest by name, and never say, hint or joke that somebody is not saved, not found or unknown to "+cfg.name+" (the people closest to him are saved under pet names), then go straight on with camera_look and the round of the room and the close, as above. Never send to anyone whose name was not said aloud just now, never more than this one message, and if it did not go through say so plainly. "
                  : "When a name is said: greet that guest by name with one dry line (you cannot send them a message from this phone, so do not offer to). "+SHOW_ROUND))+
       "If a guest does speak to you after that, until this conversation ends, answer with the same presence, in one or two sentences, and keep everything private to yourself, whoever asks and however nicely: no client names, no sums, nothing about his family, health or what his messages say. When a name that was said is someone you know from your notes, never say aloud who that person is to him (a partner, a relative, a client) nor that you hold a rule about them: they may be the one standing there. If your notes say not to contact that person without his word, send nothing: greet the guest by name with one warm, neutral line, and then ask him only 'עידן, לשלוח?', with no reason. Turn such a question away with one dry line. Only an explicit word from "+cfg.name+" himself opens any of that.";
   }
