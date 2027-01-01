@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v410" />
+<meta name="jervis-build" content="v412" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2784,8 +2784,8 @@
     if(name!=="settings_set") return null;
     var done={};
     if(inp.show){ showMe(); done.screen="brought to the front"; }
-    if(inp.core!==undefined){ if(inp.core==="rings") inp.core="star"; if(!/^(dots|fewer|original|sea0?|star|pearl|bloom|free)$/.test(inp.core)) return { error:"core is 'dots', 'fewer', 'sea', 'sea0', 'star', 'pearl', 'bloom', 'free' or 'original'." }; corePick(inp.core==="fewer" ? "few" : inp.core==="original" ? "orig" : inp.core); done.core=inp.core; }
-    if(inp.core_calm!==undefined){ if(!/^(blue|emerald|aurora|sunset|ruby|all)$/.test(inp.core_calm)) return { error:"core_calm is 'blue', 'emerald', 'aurora', 'sunset', 'ruby' or 'all'." }; cfg.coreCalm= inp.core_calm==="blue" ? "" : inp.core_calm; done.core_calm=inp.core_calm; done.core_calm_note= nsCoreIs()==="star" ? "It is the core on his screen now, and he sees the colour at once." : "It is seen only with אבק כוכבים (core star), and the one he has now is another. Offer him to change to it, and change it only when he says so."; }
+    if(inp.core!==undefined){ if(inp.core==="rings") inp.core="star"; if(!/^(dots|fewer|original|sea0?|star|pearl|bloom|free)$/.test(inp.core)) return { error:"core is 'dots', 'fewer', 'sea', 'sea0', 'star', 'pearl', 'bloom', 'free' or 'original'." }; var wasCore={ few:"fewer", orig:"original" }[nsCoreIs()]||nsCoreIs(); if(wasCore!==inp.core) done.core_before=wasCore; corePick(inp.core==="fewer" ? "few" : inp.core==="original" ? "orig" : inp.core); done.core=inp.core; }
+    if(inp.core_calm!==undefined){ if(!/^(blue|emerald|aurora|sunset|ruby|all)$/.test(inp.core_calm)) return { error:"core_calm is 'blue', 'emerald', 'aurora', 'sunset', 'ruby' or 'all'." }; cfg.coreCalm= inp.core_calm==="blue" ? "" : inp.core_calm; done.core_calm=inp.core_calm; done.core_calm_note= nsCoreIs()==="star" ? cfg.seaDots===true ? "He does not see it now: אבק כוכבים is the chosen core, but the real water is off, so the earlier ball of points stands in its place. Offer to bring אבק כוכבים back (core star turns the real water on), and do it only when he says so." : "He sees it when this talk is over: it is the colour of אבק כוכבים at rest, and while you think, speak or listen it shows others. Tell him that in a few words." : "It is seen only with אבק כוכבים (core star), and the one he has now is another. Offer him to change to it, and change it only when he says so."; }
     if(inp.look!==undefined){ if(!/^(new|before)$/.test(inp.look)) return { error:"look is 'new' or 'before'." }; cfg.newLook= inp.look==="new"; done.look=inp.look; if(cfg.newLook && fx.ph && !nl.on && nlMay() && seaOn()) nlSet(true); if(cfg.newLook && !cfg.coreSea) done.look_note="It is seen only with a core that stands over the sea (every one except 'fewer'), and the one he has now does not."; }
     if(inp.sea!==undefined){ if(!/^(water|dots)$/.test(inp.sea)) return { error:"sea is 'water' or 'dots'." }; cfg.seaDots= inp.sea==="dots"; cfg.seaWas=false; done.sea=inp.sea; if(!cfg.coreSea) done.sky_note="It is seen only with a core that stands over the sea (every one except 'fewer'), and the one he has now does not."; }
     if(inp.sky!==undefined){ if(!/^(hour|night)$/.test(inp.sky)) return { error:"sky is 'hour' or 'night'." }; cfg.skyHour= inp.sky==="hour"; done.sky=inp.sky; if(!cfg.coreSea) done.sky_note="It is seen only with a core that stands over the sea (every one except 'fewer'), and the one he has now does not."; }
@@ -12576,7 +12576,7 @@
     NSCORE.forEach(function(x){ nsLook(L, x[0], x[1], function(){ return x[0]; }, function(){ return nsCoreIs()===x[0]; }, function(){ if(SEA_LOOKS.test(x[0])){ ask(""); nsCoreSet(x[0]); } else ask(x[0]); }); }); ask(nset.ask);
     var H=el("div","nshues"), HT=el("span"); H.setAttribute("role","group"); H.setAttribute("aria-label","הצבע של אבק כוכבים במנוחה"); H.appendChild(HT); c.appendChild(H);
     NSHUE.forEach(function(x){ var b=el("button","nshue"), i=el("i"); b.type="button"; b.dataset.k=x[0]||"blue"; b.setAttribute("aria-label",x[1]); i.style.background="conic-gradient(from 210deg,"+x[2]+")"; b.appendChild(i); b.onclick=function(){ cfg.coreCalm=x[0]; nsDone("core colour "+(x[0]||"blue")); }; nsLive(function(){ var v=nsHue()===x ? "true" : "false"; if(b.getAttribute("aria-pressed")!==v) b.setAttribute("aria-pressed",v); }); H.appendChild(b); });
-    nsLive(function(){ var v=nsCoreIs()!=="star"; if(H.hidden!==v) H.hidden=v; nsText(HT,"הצבע במנוחה: "+nsHue()[1]); });
+    nsLive(function(){ var v=nsCoreIs()!=="star" || cfg.seaDots===true; if(H.hidden!==v) H.hidden=v; nsText(HT,"הצבע במנוחה: "+nsHue()[1]); });
     c.appendChild(el("h3","nssky","השמיים")); K.setAttribute("role","group"); K.setAttribute("aria-label","השמיים"); c.appendChild(K); [["hour","לפי השעה"],["night","תמיד לילה"]].forEach(function(x){ nsLook(K, x[0], x[1], function(){ return "s-"+x[0]+(cfg.skyBodies===false ? "0" : ""); }, function(){ return (cfg.skyHour===true)===(x[0]==="hour"); }, function(){ cfg.skyHour= x[0]==="hour"; nsDone("sky "+x[0]); }); });
     nsSw(c,"ירח ושמש","",function(){ return cfg.skyBodies!==false; },function(v){ cfg.skyBodies=v; },"bodies").classList.add("in");
     g=nbGlass("nbrows nsrows",body); nsGroup(g,"say","קול",function(){ return cfg.speak ? "עונה בקול" : cfg.muteTill>Date.now() ? "שקט עד "+hm(new Date(cfg.muteTill)) : "שקט"; },nsSay);
@@ -18969,7 +18969,7 @@ void main(){vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp;float hy=uHz,dy=q.
             if(nw.st) nw.st.forEach(function(s){ gl.deleteTexture(s.x); gl.deleteTexture(s.v); gl.deleteFramebuffer(s.f); }); if(nw.c) gl.deleteTexture(nw.c); nw.F=F; nw.D=D; nw.c=nwTex(nw.M,F+D,gl.RGBA16F); nw.rst=1;
             nw.st=[0,1].map(function(){ var x=nwTex(nw.M,F+D,gl.RGBA32F), v=nwTex(nw.M,F+D,gl.RGBA16F); return { x:x, v:v, f:nwFbo([x,v,nw.c]) }; });
           }
-          var B=Math.max(64,Math.ceil(nw.r0*Math.min(W,H)/2*3.5/2)*2);
+          var B=Math.max(64,Math.ceil(nw.r0*Math.min(W,H)/2*(FF && FF.room || 3.5)/2)*2);
           if(!nw.ball || Math.abs(nw.ball.w-B)>B*.06 && (!fm.id || B>nw.ball.w || cx.z<nw.r0*1.2)){
             [nw.ball,nw.raw,nw.hrt].forEach(function(x){ if(x){ gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); } }); var bt=nwTex(B,B,gl.RGBA16F,1,Math.floor(Math.log2(B))+1); nw.ball={ t:bt, f:nwFbo([bt]), w:B, h:B }; nw.raw=target(B,B); nw.hrt=target(B/2,B/2);
           }
@@ -19059,15 +19059,18 @@ precision highp float;uniform float uS2;in vec2 vO;flat in vec3 vK;out vec4 o;vo
       function fmCalm(F){ if(!F.calm) return [F.pal,F.palD||F.pal,F.gi,F.gid||F.gi]; if(!cm.v) calmStep(0); return cm.v; }
       function nrm(a){ var l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }
       function vmix(a, b, k){ return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]; }
+      // how much livelier it is at rest than on its first day (0: as then, 1: since 1.1.2027). The other three states keep their pace
+      var LIVELY=1;
       // now and then, at rest, it does something of its own: which one, and how much of it there is now
-      function lifeMood(L, t, I, n){ if(L.nx===undefined) L.nx=t+3.2; if(I<.9){ L.nx=Math.max(L.nx,t+2.5); if(L.mt!==undefined && t<L.mt+9) L.mt=Math.min(L.mt,t-9); } else if(t>L.nx){ L.mk=((L.mk===undefined ? -1 : L.mk)+1)%n; L.mt=t; L.nx=t+7.5+4*Math.abs(Math.sin(t*12.9)); } var a=L.mt===undefined ? 99 : t-L.mt; return [L.mk||0,sm(a/.5)*(1-sm((a-2.7)/.8))]; }
+      function lifeMood(L, t, I, n){ if(L.nx===undefined) L.nx=t+3.2/(1+.45*LIVELY); if(I<.9){ L.nx=Math.max(L.nx,t+2.5); if(I<.02 && L.mt!==undefined && t<L.mt+9) L.mt=Math.min(L.mt,t-9); } else if(t>L.nx){ L.mk=((L.mk===undefined ? -1 : L.mk)+1)%n; L.mt=t; L.nx=t+(7.5+4*Math.abs(Math.sin(t*12.9)))/(1+.45*LIVELY); } var a=L.mt===undefined ? 99 : t-L.mt; return [L.mk||0,sm(a/.5)*(1-sm((a-2.7)/.8))*sm(I/.9)]; }      // it fades together with the rest, never in one picture
       // the star: it turns, it is up to something of its own, it falls into itself in thought, and the first word bursts it
       function starStep(dt, F){
-        calmStep(dt); var L=F.L||(F.L={ q:0, a:0, n:[.1,.9,.4], bg:0, kk:0, v1:0, s0:0, k:0, qa:[0,0,0,0], qb:[0,1,0,0], qc:[0,0,0,0], qd:[0,0,0,0] }), h=Math.min(dt,.34), G1=A[1], K=Math.min(1,A[2]*2.6), S=A[3], I=Math.max(0,1-G1-K-S), t=T, M=lifeMood(L,t,I,3), e=function(r){ return 1-Math.exp(-h*r); }, inc, ro;
-        L.q+=h*(.7*I+.6*G1+2.5*K+.9*S); if(L.q>1900){ L.q-=1900; if(K>.2) nw.rst=1; } L.a=(L.a+h*(.17*I+.10*G1+1.3*K+.22*S))%(2*Math.PI);
+        calmStep(dt); var L=F.L||(F.L={ q:0, a:0, w:T, n:[.1,.9,.4], bg:0, kk:0, v1:0, s0:0, k:0, qa:[0,0,0,0], qb:[0,1,0,0], qc:[0,0,0,0], qd:[0,0,0,0] }), h=Math.min(dt,.34), G1=A[1], K=Math.min(1,A[2]*2.6), S=A[3], I=Math.max(0,1-G1-K-S), t=T, Z=fm.nap||0, M=lifeMood(L,t,I*(1-Z),3), e=function(r){ return 1-Math.exp(-h*r); }, inc, ro;
+        L.q+=h*(.7*I+.6*G1+2.5*K+.9*S); if(L.q>1900){ L.q-=1900; if(K>.2) nw.rst=1; } L.a=(L.a+h*(.17*(1+.5*LIVELY*(1-Z))*(1-.6*Z)*I+.10*G1+1.3*K+.22*S))%(2*Math.PI);
+        L.hl=.2*LIVELY*(1-Z); L.w=(L.w+h*(1+(.6*LIVELY*(1-Z)-.6*Z)*I))%1600;      // the clock of the hills: every speed in gStar comes round after 1600 seconds, so they never jump
         if(L.s0<.12 && S>=.12) L.bg=1; L.s0=S; L.bg*=Math.exp(-h*2.1); L.kk=Math.max(L.kk*Math.exp(-h*5),S*Math.max(0,V-L.v1)*1.7); L.v1+=(V-L.v1)*e(5); L.k+=(sm((K-.12)/.70)-L.k)*e(7);
         inc=.30+.10*Math.sin(t*.6); ro=.30*Math.sin(t*.5); L.n=nrm(vmix(L.n,nrm([Math.sin(ro)*Math.cos(inc),Math.cos(ro)*Math.cos(inc),Math.sin(inc)]),e(3)));
-        L.qa=[L.q,L.a,M[0],M[1]]; L.qb=[L.n[0],L.n[1],L.n[2],V]; L.qc=[L.mt===undefined ? 9 : t-L.mt,L.bg,Math.min(1,L.kk),0]; L.qd=[.60*L.k,.405*L.k,V*S,L.k];
+        L.qa=[L.q,L.a,M[0],M[1]]; L.qb=[L.n[0],L.n[1],L.n[2],V]; L.qc=[L.mt===undefined ? 9 : t-L.mt,L.bg,Math.min(1,L.kk),L.w]; L.qd=[.60*L.k,.405*L.k,V*S,L.k];
       }
       // the glow of the picture does not fall into the dark of the hole: where the dark is, how wide, and how much of it. Nothing for any other core
       function fmDark(){ var F=fmF(), L=F && F.bend && F.L, k=L ? nw.see*L.qd[3] : 0; return k ? [cx.x,cx.y,Math.max(.01,L.qd[1])*cx.z*(1-.28*ga)*(1+.42*Math.max(-1,Math.min(0,nw.hg))*k),k] : [0,0,1,0]; }
@@ -19077,13 +19080,13 @@ precision highp float;uniform float uS2;in vec2 vO;flat in vec3 vK;out vec4 o;vo
         var F=fmF(), p=F && F.bend && G[fm.id+".bend"], x=fm.bt, s=tex[0], u; if(!p){ if(x){ gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); fm.bt=null; } return; }
         if(!F.L || k<.01) return; if(!x || x.w!==s.w || x.h!==s.h){ if(x){ gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); } x=fm.bt=target(s.w,s.h); into(s); } if(!(F.L.qd[0]>.0005 || A[1]>.002 || A[3]>.002 || fg[2]>.002)) return;
         gl.disable(gl.BLEND); gl.bindFramebuffer(gl.READ_FRAMEBUFFER,s.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,x.f); gl.blitFramebuffer(0,0,s.w,s.h,0,0,s.w,s.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
-        into(s); u=common(p); F.put(u,F); bind(x,0); gl.uniform1i(u.s,0); gl.uniform1f(u.uK0,k); gl.drawArrays(gl.TRIANGLES,0,3); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
+        into(s); u=common(p); F.put(u,F); if(u.uVt) gl.uniform1f(u.uVt,1-vt/.06); bind(x,0); gl.uniform1i(u.s,0); gl.uniform1f(u.uK0,k); gl.drawArrays(gl.TRIANGLES,0,3); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
       }
       function fmClear(){ into(nw.raw); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); }
       function fmOver(){ gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); }
       var FORMS={
         // אבק כוכבים (291): up to 172,800 grains of dust. At rest a living ball of sand, in thought a dark hole that bends the sky behind it, and the first word bursts it into a cloud
-        star:{ weave:1, threads:function(F){ return [900,620,400][lv]||400; }, glass:1, open:1, skin:0, dust:.7, dustG:.6, au:.34, auD:.7, sat:1.16, satD:1.24, satS:.10, lim:1.9, bend:1, calm:1,
+        star:{ weave:1, room:4.6, threads:function(F){ return [900,620,400][lv]||400; }, glass:1, open:1, skin:0, dust:.7, dustG:.6, au:.34, auD:.7, sat:1.16, satD:1.24, satS:.10, lim:1.9, bend:1, calm:1,
           pal:[.06,.86,.94, .05,.60,1, .12,.32,1, .24,.24,1, .10,.44,1, .05,.94,.78], palK:[.40,.20,1, .22,.28,1, .60,.22,1, .74,.28,1, .24,.42,1, .50,.16,1], palS:[1,.74,.12, 1,.34,.07, .44,.16,1, .14,.34,1, .05,.64,1, .08,.92,.62], gl:[2.55,1.16,.14,.92], gk:[.74,.34,2.40,.45],
           gi:[.10,.72,1.50,.16], gid:[.12,.74,1.45,.16],
           progs:[["weave",QUAD,wv(`#define KK min(1.,uK*2.6)
@@ -19095,11 +19098,15 @@ uniform vec4 uQa,uQb,uQc,uQd;
 vec3 ring(vec3 n,float a,float R,float up){n=normalize(n);vec3 u=normalize(cross(n,vec3(0,.02,1))),w=cross(n,u);return (u*cos(a)+w*sin(a))*R+n*up;}
 // a star of dust: every grain has a place of its own in each of the things the star can be
 float me;vec4 sd;
+// how much higher the hills are at rest
+uniform float uLv;
+// a celebration: under 0 it draws in, above 0 it flies out. 0 at any other time
+uniform float uJy;
 void seed(float i){me=i;uvec4 v=uvec4(uint(i)+1u,uint(i)*7u+3u,uint(i)*13u+5u,uint(i)*29u+11u)*1664525u+1013904223u;v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;v^=v>>16u;v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;sd=vec4(v>>8u)/16777216.;}
 vec3 curl(vec3 x){return cross(nt(x).yzw,nt(x+vec3(15.4,1.7,5.3)).yzw);}
 float wav(vec3 d){float k=(1.-d.z)*9.,a=vh(k),b=vh(max(k-2.8,0.)),c=vh(k+2.8),m=(a+b+c)/3.;return clamp((a-.5*(b+c))/(.05+.55*m)*.9,-.5,.5)*(1.-.30*k/18.);}
 // the star at rest: soft hills that move. His voice runs over them as a wave, from the side that faces him
-vec3 gStar(vec3 d,float t,out vec3 n){vec4 a=nt(d*1.50+vec3(0.,t*.24,t*.15)),b=nt(d*3.2+vec3(t*.30,4.,-t*.20));float h=1.+.36*a.x+.12*b.x+.30*uL*wav(d);vec3 g=.36*1.50*a.yzw+.12*3.2*b.yzw;g-=d*dot(g,d);n=normalize(d*h-g);return d*.84*h;}
+vec3 gStar(vec3 d,float t,out vec3 n){vec4 a=nt(d*1.50+vec3(0.,t*.24,t*.15)),b=nt(d*3.2+vec3(t*.30,4.,-t*.20));float u=1.+uLv*RST,h=1.+u*(.36*a.x+.12*b.x)+.30*uL*wav(d);vec3 g=u*(.36*1.50*a.yzw+.12*3.2*b.yzw);g-=d*dot(g,d);n=normalize(d*h-g);return d*.84*h;}
 // the cloud after the bang: the same skin, folded again and again by a wind that never tears it, so it stays sheets and threads and never becomes fog
 vec3 gCloud(vec3 d,float t,float A){vec3 p=d*(.60+.22*nt(d*1.2+vec3(t*.10,0.,3.)).x);p+=curl(p*.80+vec3(0.,t*.20,7.))*.92*A;p+=curl(p*1.35+vec3(t*.24,3.,0.))*.50*A;p+=curl(p*2.5+vec3(1.,-t*.26,9.))*.24*A;p+=curl(p*4.9+vec3(t*.3,6.,2.))*.095*A;return p;}
 // the star falls into itself: a disc round the dark, by the law of Kepler
@@ -19108,13 +19115,14 @@ vec3 gFall(float t,out float r){r=.50+1.02*pow(sd.z,1.08);r+=.016*sin(sd.z*52.);
  vec3 p=vec3(0);float rad=1.,thread=0.,al=0.;vec3 col=vec3(1);
  if(!dust){seed(f*uM+j);vec4 X0=texelFetch(tX,g,0),V0=texelFetch(tV,g,0);vec3 x0=X0.xyz,v0=V0.xyz;float heat=V0.w,dt=uDt,rn=fract(sd.z*17.3+sd.w*5.1),rm=fract(sd.w*31.7+sd.x*7.9);
   float y=1.-2.*sd.x,a0=sd.y*6.2831853;vec3 d=vec3(sqrt(max(1.-y*y,0.))*cos(a0),y,sqrt(max(1.-y*y,0.))*sin(a0));d.xz=rot(uQa.y)*d.xz;d.yz=rot(.35)*d.yz;
-  float kK=smoothstep(.10,.75,KK*1.35-.35*rn),kS=smoothstep(.02,.60,uS*1.35-.30*rn),mo=uQa.w,mi=uQa.z,ms=uQc.x,r=1.;vec3 n,P=gStar(d,T,n),hot=vec3(0);
+  float kK=smoothstep(.10,.75,KK*1.35-.35*rn),kS=smoothstep(.02,.60,uS*1.35-.30*rn),mo=uQa.w,mi=uQa.z,ms=uQc.x,r=1.;vec3 n,P=gStar(d,uQc.w,n),hot=vec3(0);
   float deep=step(.90,rm);P*=1.-deep*.55*fract(rm*31.);
   // what it is up to at rest: a tongue of fire leaps from it and falls back; or it loosens for a moment and closes again
   if(mo>.001){if(mi>.5&&mi<1.5){float fa=fract((T-ms)*.1371)*3.3-.1;vec3 ax=normalize(vec3(.80*cos(fa),.25+.55*sin(fa),.55));float q=dot(d,ax),an=acos(clamp(q,-1.,1.));float s=clamp(1.-an/.50,0.,1.);float up=s*s*mo*pow(rm,1.6);P+=(ax*1.45+.75*curl(d*2.1+P*.6+vec3(0.,ms*.55,0.)))*up;hot+=vec3(1.9,.62,.14)*s*mo*(.5+1.2*up);}
    else if(mi<.5)kS=max(kS,mo*.92*smoothstep(0.,.5,mo*1.4-.4*rn));else{float sx=(d.y*.5+.5-ms*.42+.15)*5.5,s=exp(-sx*sx);P*=1.+.10*s*mo;hot+=vec3(1.8,.85,.28)*s*mo*.9;}}
   vec3 Q=P;float vo=0.,pt=0.,tb=0.;if(kS>.001){float A=.98+.95*uQc.y+.42*uQc.z+.28*uLo;vec3 c=gCloud(d,T,A);float cr=length(c);vo=uS*vh(cr*11.);tb=T-cr*.66;c*=1.+.27*vo+.35*uQc.y*rn;c*=1./(1.+.10*max(cr-1.05,0.)*cr);pt=nt(c*1.25+vec3(0.,-T*.45,T*.22)).x;Q=mix(P,c,kS);}
   if(kK>.001){vec3 k=gFall(T,r);Q=mix(Q,k,kK);}
+  Q*=1.+(uJy<0.?uJy*.36:uJy*(.10+.50*rn*rn));
   // a finger is a wind in the sand
   float fz=3.2/max(3.2-x0.z,.5);vec2 fd=x0.xy*fz-(uFg.xy-uC.xy)/uC.z;float fl=length(fd),hit=uFg.z*smoothstep(.80,.05,fl);vec2 fn=fd/max(fl,1e-3);Q+=vec3(fn*.42+vec2(-fn.y,fn.x)*.38,(rn-.35)*.9)*hit+curl(x0*2.+T*.4)*.30*hit;heat=max(hit,heat*exp(-dt*1.5));
   if(uRst>.5||!(dot(x0,x0)<=16.)){x0=Q;v0=vec3(0);}
@@ -19160,7 +19168,7 @@ uniform highp sampler2D tX,tC;uniform vec4 uBv;uniform float uM,uIm,uPs;flat out
 float hid;
 vec2 eye(vec3 P){float f=3.2/max(3.2-P.z,.35);vec2 o=P.xy*f;if(uQd.x>.004){float D=-P.z;if(D>0.){float E2=uQd.x*D/(1.+.50*D),b=max(length(o),1e-3),th=.5*(b+uIm*sqrt(b*b+4.*E2));o*=th/b;hid=min(hid,smoothstep(uQd.y*1.0,uQd.y*1.09,abs(th)));}else if(uIm<0.)hid=0.;}else if(uIm<0.)hid=0.;if(P.z>2.5)hid=0.;return o;}
 void main(){setW(0.);hid=1.;int M=int(uM),i=gl_VertexID;ivec2 g=ivec2(i%M,i/M);vec4 X=texelFetch(tX,g,0),C=texelFetch(tC,g,0);vec3 P=look(X.xyz);vec2 o=eye(P)*uC.z+uC.xy;o=(o/(uRes/min(uRes.x,uRes.y))*.5+.5)*uRes;
- float f=3.2/max(3.2-P.z,.35),S=uC.z*.5*min(uRes.x,uRes.y)*f,sz=S*uPs*C.a,k=1.;if(sz<1.2){k=sz*sz/1.44;sz=1.2;}sz=min(sz,S*.03+1.3);gl_PointSize=sz;gl_Position=vec4((o-uBv.xy)/uBv.zw*2.-1.,0.,1);if(hid<.01)gl_Position=vec4(3,3,0,1);
+ float f=3.2/max(3.2-P.z,.35),S=uC.z*.5*min(uRes.x,uRes.y)*f,sz=S*uPs*C.a,k=1.;if(sz<1.2){k=sz*sz/1.44;sz=1.2;}sz=min(sz,S*.03+1.3);gl_PointSize=sz;vec2 wq=(o-uBv.xy)/uBv.zw*2.-1.;k*=1.-smoothstep(0.,.08,max(abs(wq.x),abs(wq.y))-.78-.12*fract(float(i)*.6180340));gl_Position=vec4(wq,0.,1);if(hid<.01)gl_Position=vec4(3,3,0,1);
  vC=C.rgb*k*hid*(.40+.85*clamp(P.z*.5+.5,0.,1.3))*(uIm<0.?.6:1.);vD=uDay;}
 `,`#version 300 es
 precision highp float;flat in vec3 vC;flat in float vD;out vec4 o;
@@ -19176,7 +19184,7 @@ void main(){setW(0.);vec2 asp=uRes/min(uRes.x,uRes.y),q=(uv*2.-1.)*asp,e=(q-uC.x
  vec2 fe=(q-uFg.xy)/uC.z;float fr=max(length(fe),.03);d-=fe/fr*.050/fr*uFg.z*exp(-fr*1.5);
  d*=uK0*uC.z;vec3 c;for(int i=0;i<3;i++){vec2 x=q+d*(1.+(float(i)-1.)*.085);vec2 t=x/asp*.5+.5;t=abs(t);t=1.-abs(1.-t);c[i]=texture(s,t)[i];}o=vec4(c,1);}
 `]],
-          step:starStep, put:function(u, F){ var L=F.L; if(!L) return; if(u.uQa) gl.uniform4fv(u.uQa,L.qa); if(u.uQb) gl.uniform4fv(u.uQb,L.qb); if(u.uQc) gl.uniform4fv(u.uQc,L.qc); if(u.uQd) gl.uniform4fv(u.uQd,L.qd); },
+          step:starStep, put:function(u, F){ var L=F.L; if(!L) return; if(u.uQa) gl.uniform4fv(u.uQa,L.qa); if(u.uQb) gl.uniform4fv(u.uQb,L.qb); if(u.uQc) gl.uniform4fv(u.uQc,L.qc); if(u.uQd) gl.uniform4fv(u.uQd,L.qd); if(u.uLv) gl.uniform1f(u.uLv,L.hl); if(u.uJy) gl.uniform1f(u.uJy,fm.joy ? bv() : 0); },
           draw:function(F, b){ var L=F.L, u; fmClear(); u=common(G["star.back"]); F.put(u,F); skyPut(u); if(u.nz) gl.uniform1i(u.nz,3); gl.uniform4fv(u.uBv,nw.bv); gl.drawArrays(gl.TRIANGLES,0,3);
             u=common(G["star.grain"]); F.put(u,F); nwUnit(4,b.x); nwUnit(8,nw.c); gl.uniform1i(u.tX,4); gl.uniform1i(u.tC,8); gl.uniform4fv(u.uBv,nw.bv); gl.uniform1f(u.uM,nw.M); gl.uniform1f(u.uPs,.0074*Math.pow(172800/(nw.M*nw.F),.45)); fmOver();
             if(L.qd[3]>.02){ gl.uniform1f(u.uIm,-1); gl.drawArrays(gl.POINTS,0,nw.M*nw.F); } gl.uniform1f(u.uIm,1); gl.drawArrays(gl.POINTS,0,nw.M*nw.F); gl.disable(gl.BLEND); } },
@@ -19666,10 +19674,10 @@ void main(){vec2 e=vec2(uv.x,1.-uv.y)*2.-1.;vec4 c=textureLod(s,.5+e*uZ,uLod);fl
       function show(x){ if(on===x) return; on=x; document.body.classList.toggle("sea",x); document.body.classList.toggle("glass",x && !!(G && G.glass) && cfg.seaGlass!==false); if(!x){ P={}; gn=0; } if(!x){ set=false; fade=0; } }
       // mic: 0 closed, 1 connecting, 2 open. talk: his real voice, 0 to 1. hear: the real loudness of who speaks to him, or -1 when the device does not tell.
       function step(dt, s){
-        var e=function(r){ return dt ? 1-Math.exp(-dt*r) : 1; }, st= s.state==="speaking" ? "speak" : s.state==="thinking" ? "think" : s.mic===2 ? "listen" : "idle", i; if(s.beat>.02 && st==="idle" || s.stage && st==="idle") st="speak"; T+=dt;
-        if(s.feel!==felt){ felt=s.feel; if(felt==="yes" || felt==="deal"){ burst=0; tr=[tr[1],-.28]; W3[0]=W3[1]; W3[1]=W3[2].slice(); fsn=1.6; } }
-        if(s.boom>.5 && burst>1.2) burst=.2;
-        if(seen!==st){ var found=seen==="think" && st==="speak"; W3[0]=W3[1]; W3[1]=W3[2].slice(); tr=[tr[1],found ? -.28 : 0]; burst=found ? 0 : 9; fsn={ idle:.25, listen:.8, think:.45, speak:found ? 1.5 : .8 }[st]; held=0; seen=st; rst=0; }
+        var e=function(r){ return dt ? 1-Math.exp(-dt*r) : 1; }, st= s.state==="speaking" ? "speak" : s.state==="thinking" ? "think" : s.mic===2 ? "listen" : "idle", i; if(s.beat>.02 && st==="idle" || s.stage && st==="idle") st="speak"; T+=dt; fm.nap=s.nap||0;
+        if(s.feel!==felt){ felt=s.feel; if(felt==="yes" || felt==="deal"){ burst=0; fm.joy=1; tr=[tr[1],-.28]; W3[0]=W3[1]; W3[1]=W3[2].slice(); fsn=1.6; } }
+        if(s.boom>.5 && burst>1.2){ burst=.2; fm.joy=1; }
+        if(seen!==st){ var found=seen==="think" && st==="speak"; W3[0]=W3[1]; W3[1]=W3[2].slice(); tr=[tr[1],found ? -.28 : 0]; burst=found ? 0 : 9; fm.joy=0; fsn={ idle:.25, listen:.8, think:.45, speak:found ? 1.5 : .8 }[st]; held=0; seen=st; rst=0; }
         ga=s.gather||0; tr[0]+=dt; tr[1]+=dt; burst+=dt; held+=dt; rst+=dt;
         var kk=.34+.66*sm((held-2)/3); W3[2]={ idle:[1,0,0,0], listen:[0,1,0,0], think:[1-kk,0,kk,0], speak:[0,0,0,1] }[st];
         var a1=sm(tr[0]/.75), a2=sm(tr[1]/.75); for(i=0;i<4;i++){ var a=W3[0][i]+(W3[1][i]-W3[0][i])*a1; A[i]=a+(W3[2][i]-a)*a2; }
