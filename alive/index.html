@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Atlas" />
 <title>ATLAS</title>
 <!-- Jervis build v4 · holographic HUD, memory, budget link -->
-<meta name="jervis-build" content="v416" />
+<meta name="jervis-build" content="v418" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Heebo:wght@200;300;400;500;600&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet" />
@@ -2742,6 +2742,7 @@
     if(!Array.isArray(mem.problems)) mem.problems=[];
     mem.problems.push(line); if(mem.problems.length>40) mem.problems=mem.problems.slice(-40);
     memSave(); dbg("problem", "reported"); flushProblems();
+    deedKeep({ t:Date.now(), s:"Wrote down, for the person who builds you, what went wrong: \""+what.slice(0,140)+"\"" });      // what is written this way leaves no other trace for the brain: asked what was written, it said "nothing yet" and wrote it again (1.1.2027)
     return { noted:true, note:"Written down for the person who builds you. Do not make a ceremony of it; carry on with what he needs." };
   }
   var PROBLEM_TOOLS=[
@@ -2830,7 +2831,7 @@
     if(inp.core_calm!==undefined){ if(!/^(blue|emerald|aurora|sunset|ruby|all)$/.test(inp.core_calm)) return { error:"core_calm is 'blue', 'emerald', 'aurora', 'sunset', 'ruby' or 'all'." }; cfg.coreCalm= inp.core_calm==="blue" ? "" : inp.core_calm; done.core_calm=inp.core_calm; done.core_calm_note= nsCoreIs()==="star" ? cfg.seaDots===true ? "He does not see it now: אבק כוכבים is the chosen core, but the real water is off, so the earlier ball of points stands in its place. Offer to bring אבק כוכבים back (core star turns the real water on), and do it only when he says so." : "He sees it when this talk is over: it is the colour of אבק כוכבים at rest, and while you think, speak or listen it shows others. Tell him that in a few words." : "It is seen only with אבק כוכבים (core star), and the one he has now is another. Offer him to change to it, and change it only when he says so."; }
     if(inp.look!==undefined){ if(!/^(new|before)$/.test(inp.look)) return { error:"look is 'new' or 'before'." }; cfg.newLook= inp.look==="new"; done.look=inp.look; if(cfg.newLook && fx.ph && !nl.on && nlMay() && seaOn()) nlSet(true); if(cfg.newLook && !cfg.coreSea) done.look_note="It is seen only with a core that stands over the sea (every one except 'fewer'), and the one he has now does not."; }
     if(inp.world!==undefined){ if(!/^(sand|sea)$/.test(inp.world)) return { error:"world is 'sand' or 'sea'." }; nsWorldSet(inp.world); save(); done.world=inp.world; if(inp.world==="sea") delete done.world_note; if(inp.world==="sand" && (cfg.newLook===false || cfg.seaGlass===false || /^(sea0|few)$/.test(nsCoreIs()))) done.world_note="It is kept, but not seen with what he has now: the sand needs the new design with its glass, and a core that is not הכדור הקודם and not פחות נקודות. Offer him to change that, and change it only when he says so."; }
-    if(inp.sea!==undefined){ if(!/^(water|dots)$/.test(inp.sea)) return { error:"sea is 'water' or 'dots'." }; cfg.seaDots= inp.sea==="dots"; cfg.seaWas=false; done.sea=inp.sea; if(inp.sea==="water" && inp.world===undefined && cfg.world==="sand"){ nsWorldSet("sea"); done.world="sea"; delete done.world_note; } if(inp.sea==="dots" && cfg.world==="sand" && cfg.coreSea===true && cfg.newLook!==false && cfg.seaGlass!==false && !/^(?:sea0|few)$/.test(nsCoreIs())) done.world_note="The earlier sea of points stands there now, not the sand. It comes back with world: sand."; if(!cfg.coreSea) done.sky_note="It is seen only with a core that stands over the sea (every one except 'fewer'), and the one he has now does not."; }
+    if(inp.sea!==undefined){ if(!/^(water|dots)$/.test(inp.sea)) return { error:"sea is 'water' or 'dots'." }; cfg.seaDots= inp.sea==="dots"; cfg.seaWas=false; done.sea=inp.sea; if(inp.sea==="water" && inp.world===undefined && (cfg.world==="sand" || cfg.world==="sea")){ nsWorldSet("sea"); done.world="sea"; delete done.world_note; } if(inp.sea==="dots" && cfg.world==="sand" && cfg.coreSea===true && cfg.newLook!==false && cfg.seaGlass!==false && !/^(?:sea0|few)$/.test(nsCoreIs())) done.world_note="The earlier sea of points stands there now, not the sand. It comes back with world: sand."; if(!cfg.coreSea) done.sky_note="It is seen only with a core that stands over the sea (every one except 'fewer'), and the one he has now does not."; }
     if(inp.sky!==undefined){ if(!/^(hour|night)$/.test(inp.sky)) return { error:"sky is 'hour' or 'night'." }; cfg.skyHour= inp.sky==="hour"; done.sky=inp.sky; if(!cfg.coreSea) done.sky_note="It is seen only with a core that stands over the sea (every one except 'fewer'), and the one he has now does not."; }
     if(inp.core_light!==undefined){ cfg.coreLight=inp.core_light===true; done.core_light=cfg.coreLight; save(); }
     if(typeof inp.my_day==="boolean"){ if(inp.my_day) delete cfg.myDay; else cfg.myDay=false; done.my_day=inp.my_day; dbg("day", inp.my_day ? "on" : "off"); try{ fxBoards(); fxFocus(true); }catch(e){} }
@@ -6875,7 +6876,7 @@
     return hit/his.length>=0.8;
   }
   function afterSpeak(){
-    spokeEndAt=Date.now(); reading=null;
+    spokeEndAt=Date.now(); reading=null; cutPlain=null;
     if(nowGoing && nowGoing.page && !nowGoing.told){ nowGoing.told=true; nowGoing.at=Math.max(nowGoing.at, Date.now()+7000); }      // his seconds begin when he has heard it to its end
     setState("idle","TAP THE CORE TO SPEAK");
     spokeAt=Date.now();
@@ -7379,6 +7380,29 @@
   if(cfg.smooth===true) setTimeout(function(){ if(smoApp()) smoFiles(); }, 6000);
   var voicingNow="", voicedPrev="", cutPoint=null, cutKept=null, cutSaid={ t:"", at:0 }, cutDeaf=-1;
   // cutSaid: what Atlas was saying when talk stopped him; cutKept: that point, kept while it is checked whether the talk was for him; cutDeaf: the answer that talk no longer stops
+  // cutPlain: the place where Atlas was, when it was the ear for his name that stopped him and not the one that listens for talk. In seventeen days that happened twice, and both times it had taken Atlas's
+  // own voice for his name, and the first words that were heard after it were Atlas's own as well. Then the brain is told so, and when it finds nothing for it he goes on from there, as after talk that was not
+  // for him. Any other word, a silence, a touch, a call, something else that is said aloud: the place is gone, as it always was. Only a whole answer has one. Off: cfg.cutPlain=false
+  var cutPlain=null;
+  function cutPlainNew(){ return cfg.cutPlain!==false && cfg.cutResume!==false && askSeq>0 && doneSeq===askSeq && askLive!==askSeq && !showOn() && !stagePhase() && cutPlainMay({ at:Date.now() }) ? { piece:voicingNow, over:voicedOut, run:false, all:true, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "", said:cutPlainPrev()+voicingNow, snd:sndKeep(), name:true, plain:true } : null; }
+  // the sentence before, when it is one of the same answer: that of an earlier one is long out of the loudspeaker
+  function cutPlainPrev(){ var p=voiceKey(voicedPrev).slice(0,40), t=readingOn() ? reading.text : "", k; for(k=history.length-1;!t && k>=0;k--) if(history[k].role==="assistant"){ t=typeof history[k].content==="string" ? history[k].content : ""; break; } return p && voiceKey(sndOff(clean(t))).indexOf(p)>=0 ? voicedPrev+" " : ""; }
+  function cutPlainMay(c){ return !(touchAt>c.at) && !onCall() && !(nowGoing && !nowGoing.off && nowGoing.at>Date.now()); }
+  function cutPlainEnd(){ cutPlain=null; if(cutKept && cutKept.plain) cutKept=null; }
+  function cutPlainGo(c){ if(c.seq!==askSeq || voicingNow!==c.piece || !cutPlainMay(c)) return false; cutPoint=c; if(cutGoOn("his own voice")) return true; cutPoint=null; return false; }      // the page knew his voice by itself
+  // Are these the words that Atlas was just saying? Two at least, all of them, in a row: the first may be the end of a word and the last the beginning of one. Not after a question of Atlas's, there the same
+  // words may be the answer; not a word that asks for quiet; and the last one came soon after the microphone opened, for Atlas was silent by then. He may have said them too, so they go to the brain all the same
+  function cutPlainOwn(f, c){
+    var k=talkWords(f), s=talkWords(c.said), n=k.length, p, j, x, last=wordAt || askWord, late=Date.now()-(performance.now()-last)-openedAt; if(n<2 || n>8 || WAKE.test(f) || /[?؟]/.test(c.said) || !last || late<0 || late>2500) return false;
+    if(CUT_DROP.test(f) || hushIn(f) || String(f).split(/[\s,.!?]+/).some(function(w){ return STOP_WORDS.test(w); })) return false;
+    for(p=0;p+n<=s.length;p++){ for(j=0;j<n;j++){ x=s[p+j]; if(!(talkSame(k[j], x) || !j && talkEnd(k[0], x) || j===n-1 && k[j].length>1 && x.indexOf(k[j])===0)) break; } if(j===n) return true; }
+    return false;
+  }
+  // what the brain is told beside them, in this one request: these words and no others, and it is not kept in the talk
+  function cutPlainTold(t){
+    var c=cutKept; if(!c || !c.plain || c.f!==t || c.seq!==askSeq-1 || Date.now()-c.at>40000 || !cutPlainMay(c)) return "";
+    return "\n(For you, not said by him, and about these words alone. You were in the middle of reading your last answer aloud when the ear for your name stopped you. You were just saying: «"+c.said.trim()+"». Every word that was heard after the stop is one of these, so most likely nobody called you: the microphone heard your own voice, often with a word cut at its end. Then answer QUIET and nothing else, and you go on reading from the same sentence by yourself. Only when it is clearly a question or a request of his, answer it as usual.)";
+  }
   function cutEchoed(f){
     if(cfg.selfEcho===false || !cutSaid.t || Date.now()-cutSaid.at>12000) return false;
     var norm=function(s){ return voiceKey(s).split(" ").filter(Boolean); }, his=norm(f), said=norm(cutSaid.t); if(his.length<3) return false;
@@ -8391,7 +8415,7 @@
     "A message that opens with [\u05d4\u05de\u05e9\u05da] is the rest of what he was saying: he never heard your last answer. Answer the whole of it as one sentence, and never mention that it came in two.\n"+
     "A message that is only [\u05d6\u05d4 \u05d4\u05db\u05dc] means he did stop there after all: answer his last words as they stand, the way a friend would.";
   function fastSet(){ return cfg.fast===true && brainHome(); }
-  function fastOn(){ return fastSet() && !driving() && !dyLive() && !planDry(); }
+  function fastOn(){ return fastSet() && (!driving() || cfg.fastCar!==false) && !dyLive() && !planDry(); }      // at the wheel too since 2.1.2027, about a second less of silence; off there: cfg.fastCar=false
   function fastKey(s){ return String(s||"").replace(/[^0-9a-z\u05d0-\u05ea]+/gi," ").trim().toLowerCase(); }
   // what sendHeard hands to the brain: his name, and what stood before it, are off
   function fastBare(t){ var f=String(t||"").trim(), m=WAKE.exec(f); if(m && m.index<=12) f=f.slice(m.index+m[0].length).replace(/^[\s,.:;!?]+/,"").trim(); return heardOnce(f); }
@@ -8403,7 +8427,7 @@
     if(showLive() || stagePhase() || wdBox || typeof opening!=="undefined" && opening && (opening.shown() || opening.asked(f))) return "not a talk";
     if(f.length<2 || STOP_WORDS.test(f) || STOP_ALL.test(f) || OPEN_ME.test(f) || OPEN_NOW.test(f) || SHOW_END.test(f) || VOICE_BACK.test(f) || MUTE_ME.test(f) || numSaid(f) || numberOpen(f.replace(/\s+/g," "))) return "a word for the page";
     if(checkAsked(f) || muteAsked(f) || trailerWants(f) || /\u05ea\u05d7\u05e9\u05d5\u05d1 (\u05e2\u05dc \u05d6\u05d4 )?(\u05d8\u05d5\u05d1|\u05d7\u05d6\u05e7|\u05dc\u05e2\u05d5\u05de\u05e7|\u05d4\u05d9\u05d8\u05d1|\u05e8\u05e6\u05d9\u05e0\u05d9)|\u05ea\u05e4\u05e2\u05d9\u05dc \u05d0\u05ea \u05d4\u05de\u05d5\u05d7 \u05d4\u05d7\u05d6\u05e7|think hard/i.test(f)) return "the page answers";
-    if(directOf(f) || isEcho(f) || selfEcho(f)) return "done here, or his own voice";
+    if(directOf(f) || isEcho(f) || selfEcho(f) || cutPlain && cutPlainOwn(heard, cutPlain)) return "done here, or his own voice";
     if(hasLater && laterDone().some(function(m){ return laterAt(m)>(mem.laterSeen||0); })) return "news to tell";
     return "";
   }
@@ -8467,7 +8491,7 @@
   // The pause that ends a sentence is over. true: listened to a little longer, two and a half seconds at the most, because the brain has not said a word yet or said that he has not finished.
   // In one sentence that is all there is for a brain that says nothing, and three times as much when it says again and again that he has not finished: people who talk in the room must not keep it open
   function fastHold(){
-    var T=fastT, L=T.live, now=performance.now(); clearTimeout(T.hold); T.hold=0;
+    var T=fastT, L=T.live, now=performance.now(); clearTimeout(T.hold); T.hold=0; if(driving()){ T.from=0; return false; }      // at the wheel he is listened to for his pause and no longer
     if(!L || L.dead || T.key!==fastKey(heard) || L.verdict && L.verdict!=="unfinished"){ T.from=0; return false; }
     if(!T.from) T.from=now; var left=T.from+Math.min(2500, (L.verdict ? 7500 : 2500)-T.used)-now; if(left<=0){ dbg("fast", L.verdict ? "that is all" : "no word yet"); T.from=0; return false; }
     T.hold=setTimeout(fastFloor, left+5); return true;
@@ -8717,7 +8741,7 @@
     var thinking=addMsg("jervis","…");
 
     // working copy for this turn — grows if a server-side tool (web search) pauses
-    var turn=history.slice();
+    var turn=history.slice(), beside= hidden || att.length ? "" : cutPlainTold(text); if(beside) turn[turn.length-1]={ role:"user", content:forBrain+beside };
     var askedStrong=/תחשוב (על זה )?(טוב|חזק|לעומק|היטב|רציני)|תפעיל את המוח החזק|think hard/i.test(String(text||""));
     homeStrong=askedStrong && !hidden;
     var overToday=overHard() && !/בכל זאת|go on anyway/i.test(String(text||""));
@@ -9105,8 +9129,8 @@
           stopSpeaking(); if(cfg.muteSoon && asksBack) cfg.muteSoon.open=true; asksBack=false; convo=false;      // open: nor are they his answer to the question before the silence
           try{ var heard=logEl.querySelectorAll(".msg.you"); if(heard.length) heard[heard.length-1].remove(); }catch(e){}
           var kept=cutKept; cutKept=null;
-          if(kept && Date.now()-kept.at<40000){
-            cutPoint=Object.assign({}, kept, { seq:askSeq, run:false, all:doneSeq===kept.seq && !CUT_DROP.test(hisNow), late:!!kept.run }); if(!(typeof talkFine==="function" && talkFine())) cutDeaf=askSeq;
+          if(kept && Date.now()-kept.at<40000 && !(kept.plain && (hidden || kept.f!==text || askSeq!==kept.seq+1 || !cutPlainMay(kept)))){
+            cutPoint=Object.assign({}, kept, { seq:askSeq, run:false, all:doneSeq===kept.seq && !CUT_DROP.test(hisNow), late:!!kept.run }); if(!kept.plain && !(typeof talkFine==="function" && talkFine())) cutDeaf=askSeq;
             var was=""; for(var hk=history.length-1;hk>=0;hk--) if(history[hk].role==="assistant" && typeof history[hk].content==="string"){ was=history[hk].content; break; }
             if(cutGoOn("not for him")){ asksBack=asking(was); return; }
           }
@@ -9483,7 +9507,7 @@
     }
   }catch(e){}
   function heardName(){
-    waking=false; missTicks=0; try{ seenWake=String(window.NovaNative.wakeHeard()||""); }catch(e){}
+    waking=false; missTicks=0; cutPlainEnd(); try{ seenWake=String(window.NovaNative.wakeHeard()||""); }catch(e){}
     if(onCall()){ dbg("wake-in-call"); setTimeout(function(){ try{ startListening(true); }catch(e){} }, 20000); return; }   // he is on the phone: the name was not for Atlas
     var wasCut=wakeCut; wakeCut=false;
     if(core.getAttribute("data-state")==="speaking" && !listening && !starting){
@@ -9493,7 +9517,7 @@
         dbg("talk-cut", "left alone: "+heardWhat); cutDeaf=askSeq; wakeCut=true; try{ window.NovaNative.wakeStop(); }catch(e){} return;
       }
       if(typeof opening!=="undefined" && opening && opening.shown()){ dbg("talk-cut", "left alone, the opening is about to begin"); waking=wakeCut=true; return; }
-      if(/^talk[ -]/.test(heardWhat)){ dbg("talk-cut", (/^talk /.test(heardWhat) ? "stopped Atlas: " : "his name: ")+heardWhat); talkHome=/comm-ext/.test(heardWhat) ? (/ home=([a-z]+)/.exec(heardWhat)||["","-"])[1] : ""; cutPoint={ piece:voicingNow, over:voicedOut, run:askLive===askSeq, all:doneSeq===askSeq, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "", snd:sndKeep(), name:!/^talk /.test(heardWhat) }; cutSaid={ t:voicedPrev+" "+voicingNow, at:Date.now() }; } else cutPoint=null;
+      if(/^talk[ -]/.test(heardWhat)){ dbg("talk-cut", (/^talk /.test(heardWhat) ? "stopped Atlas: " : "his name: ")+heardWhat); talkHome=/comm-ext/.test(heardWhat) ? (/ home=([a-z]+)/.exec(heardWhat)||["","-"])[1] : ""; cutPoint={ piece:voicingNow, over:voicedOut, run:askLive>0 && askLive===askSeq, all:doneSeq===askSeq, at:Date.now(), seq:askSeq, read:readingOn() ? reading.text : "", snd:sndKeep(), name:!/^talk /.test(heardWhat) }; cutSaid={ t:voicedPrev+" "+voicingNow, at:Date.now() }; } else { cutPoint=null; cutPlain=cutPlainNew(); }
       reading=null;
       stopSpeaking(); setState("idle","TAP THE CORE TO SPEAK");
       convo=true; silent=0; chain=0; quickFails=0; beepOnOpen=!byEar; if(cfg.muteSoon) cfg.muteSoon.at=Date.now();
@@ -9913,7 +9937,7 @@
     var fly=!just && nowGoing && heldOn() && !window.NovaNative.phoneLocked() ? laterDone().filter(function(y){ return heldGoes(y) && y.id!==nowGoing.id; }) : []; if(fly.length && lockWords(said).some(function(x){ return x==="ל"+(lockWords(nowGoing.to)[0]||"~"); })) fly=fly.filter(function(y){ return y.to===nowGoing.to; });      // an earlier one leaves in these seconds too: both, unless he names one
     var r=just ? just.tell ? { say:(just.ride ? "הוויז לא ייפתח. " : "")+nowTold(just) } : just.length>1 ? nowEach(just) : nowOne(just[0], true) : nowGoing ? nowNone(said) || nowThat(nowFirst(said)) || (fly.length ? nowEach([nowGoing].concat(fly)) : nowStop()) : nowDrop();
     var rest=just && !just.tell && r.stopped && !/עוד מחכ/.test(r.say) && window.NovaNative.phoneLocked() && !guestsHere() ? laterDone().filter(function(y){ return y.auto && !(ownMem().miss||{})["wait "+y.id]; }) : []; if(rest.length) r.say+=" "+nowTold(rest); if(!showStop("voice")){ showKill++; try{ showDrop && showDrop(); }catch(e){} showDrop=null; }      // a request that still runs must not speak after it
-    askLive=0; cutPoint=cutKept=null; convo=asksBack=hushed=false; chain=0; nowClear(); stopSpeaking(); closeMic(); setState("idle","TAP THE CORE TO SPEAK");
+    askLive=0; cutPoint=cutKept=cutPlain=null; convo=asksBack=hushed=false; chain=0; nowClear(); stopSpeaking(); closeMic(); setState("idle","TAP THE CORE TO SPEAK");
     addMsg("user", said); addMsg("jervis", lastSpoken=r.say); vaultLog("me", said); history.push({ role:"user", content:said }, { role:"assistant", content:r.say });
     if(cfg.speak) sayAloud(r.say); else { noteSaid(r.say); rearm(1500); }
   }
@@ -9921,7 +9945,7 @@
     var did=[], left=[], bad=[], msgs=[], shown=false; dbg("stop-all", how); if(typeof wazeLet==="function") wazeLet(); if(wdBox) wdClose("stop all");
     (nowGoing ? [nowGoing] : []).concat(laterDone().filter(function(y){ return y.auto && (/^n/.test(y.id) || heldOn() && heldGoes(y)) && !(nowGoing && nowGoing.id===y.id); })).forEach(function(y){ var to=y.to, r=nowOne(y); (r.stopped || r.how==="off" ? did : bad).push("ההודעה אל "+to+(({ stopped:" לא יצאה", off:" לא יצאה", sent:" כבר יצאה", handed:" מחכה לנגיעה בהתראה" })[r.how]||" אולי כבר יצאה. תבדוק בוואטסאפ")); });       // first: it has seconds
     msgs=did.concat(bad); if(!(shown=showStop("stop-all"))){ var busyNow=core.getAttribute("data-state")==="thinking"; showKill++; askLive=0; if(busyNow) did.push("הפסקתי את מה שעבדתי עליו"); try{ showDrop && showDrop(); }catch(e){} showDrop=null; }
-    convo=false; chain=0; asksBack=false; hushed=true; inputEl.value=""; stopSpeaking(); closeMic(); setState("idle","TAP THE CORE TO SPEAK"); rearm(1500);
+    convo=false; chain=0; asksBack=false; hushed=true; inputEl.value=""; cutPlainEnd(); stopSpeaking(); closeMic(); setState("idle","TAP THE CORE TO SPEAK"); rearm(1500);
     try{ hush=null; if(window.NovaNative && window.NovaNative.musicPlaying() && window.NovaNative.mediaKey("pause")) did.push("המוזיקה נעצרה"); }catch(e){}
     try{ var w=laterDone().filter(function(y){ return y.auto; }), l=laterAll().length-w.length; if(l) left.push(l===1 ? "הודעה אחת שתזמנת" : l+" הודעות שתזמנת"); if(w.length) left.push(missSay(w).slice(0,-1));
       if(how==="voice" && heldOn() && cfg.speak && !shown && !guestsHere() && (msgs.length || w.length || l)) sayAloud([msgs.length ? (bad.length ? "עצרתי, אבל לא הכול. " : "עצרתי הכול. ")+msgs.join(". ")+"." : "", !l ? "" : l===1 ? "הודעה אחת שתזמנת נשארת, ותצא בזמן." : l+" הודעות שתזמנת נשארות, וייצאו בזמן.", w.length ? nowTold(w) : ""].filter(Boolean).join(" ")); }catch(e){}
@@ -9960,6 +9984,7 @@
   function sendHeard(){
     var f=heard.trim(); heard=""; numWait=null; clearTimeout(quietT); clearTimeout(nowHT); nowHT=0;
     if(!f) return; if(typeof smoFar==="function") smoFar();
+    var plain=cutPlain; cutPlain=null; if(plain && (passive || nowEar || plain.seq!==askSeq || !cutPlainMay(plain) || !cutPlainOwn(f, plain))) plain=null;
     var halt=nowHaltIn(f), other=nowEar && !halt && !!nowHaltIn(f, true), at= nowEar && !halt ? nowName(f) : -1;      // other: "תמחק את זה" about something newer than the message
     var byHome=false, isHis=false, all=f;       // isHis: home knew his voice, or heard him by his words and one of them Atlas was not saying. Such a sentence is never thrown away as Atlas's own voice: "ביום רביעי בשתיים" is his answer also when Atlas has just offered it.
     // Not while Atlas is still at work on what he asked (run): a new request would take its place, and the answer would never come
@@ -9978,7 +10003,7 @@
       if(!cutGoOn("his own voice")){ cutPoint=null; endListening(); }
       return;
     }
-    if(!halt && !isHis && isEcho(f)){ dbg("dropped-as-echo"); if(!passive){ nowClear(); if(listening) nowStay(7000); else if(!nowWait()) endListening(); } return; }   // she heard herself: nothing is sent
+    if(!halt && !isHis && isEcho(f)){ dbg("dropped-as-echo"); if(plain && cutPlainGo(plain)) return; if(!passive){ nowClear(); if(listening) nowStay(7000); else if(!nowWait()) endListening(); } return; }   // she heard herself: nothing is sent
     askWord=wordAt; wordAt=0;
     if(at>0) f=f.slice(at);
     var m=WAKE.exec(f), named= nowEar ? at>=0 : !!(m && m.index<=12);
@@ -10032,8 +10057,8 @@
       setTimeout(function(){ if(!listening && !starting && core.getAttribute("data-state")==="idle") startListening(false); }, 150);
       return;
     }
-    if(!isHis && selfEcho(f)){ dbg("self-echo", "words="+f.split(/\s+/).length+" dropped"); heard=""; inputEl.value=""; endListening(); return; }
-    silent=0; quickFails=0; nowClear(); heSaid=f; if(byHome) talkNote={ at:Date.now(), said:talkPast(all), all:all===f ? "" : all }; cutKept=cutPoint; cutPoint=null; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false)+" breath="+Math.round(breath));
+    if(!isHis && selfEcho(f)){ dbg("self-echo", "words="+f.split(/\s+/).length+" dropped"); heard=""; inputEl.value=""; if(plain && cutPlainGo(plain)) return; endListening(); return; }
+    silent=0; quickFails=0; nowClear(); heSaid=f; if(byHome) talkNote={ at:Date.now(), said:talkPast(all), all:all===f ? "" : all }; cutKept=cutPoint || plain; if(plain) plain.f=f; cutPoint=null; dbg("send", "words="+f.split(/\s+/).length+" pause="+endPause(f, false)+" breath="+Math.round(breath));
     // the quiet comparison: the same sound goes to the hearing model on his own computer, with what the phone understood
     var gate=nameGate && !named && cfg.nameCheck!==false && stationOn() && window.NovaNative && window.NovaNative.earsCheck;
     nameGate=false;
@@ -10154,7 +10179,7 @@
   function listen(){
     if(showLive()){ var sst=core.getAttribute("data-state"); if(sst==="speaking" || sst==="thinking" || sst==="idle"){ showStop("touch"); return; } }
     if(!rec){ addMsg("error",L("Voice input isn't supported in this browser — try Chrome, or just type below.","הדפדפן הזה לא תומך בדיבור. נסה Chrome, או הקלד למטה.")); inputEl.focus(); return; }
-    micBlocked=false; nowFree(); overEnd("his touch on the core");
+    micBlocked=false; cutPlainEnd(); nowFree(); overEnd("his touch on the core");
     if((listening || starting) && !passive){        // a tap while she already listens: send what was said, or just keep listening
       if(heard.trim()){ dbg("tap-send"); sendHeard(); } else { dbg("tap-close"); endListening(); }
       return;
@@ -12100,7 +12125,7 @@
     return nl.on && nl.talk || typeof ndOn==="function" && ndOn() && ndS.talk ? "talk" : "home";
   }
   // the first words of a thing, without its numbers: by them it is known again after a redraw
-  function sandWords(e, seen, num){ var s="", w=document.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, p, b; while((n=w.nextNode())){ p=n.parentElement; if(!p || !n.data.trim()) continue; b=p.closest("button:not(#nlCard[data-k=next] .nxopen),.nxopen small,.face,.rund"); if(b && b!==e && e.contains(b) || seen && !p.offsetWidth) continue; s+=n.data; if(s.length>400) break; } return s.replace(num ? /[^א-תa-zA-Z0-9]+/g : /[^א-תa-zA-Z]+/g,""); }
+  function sandWords(e, seen, num){ var s="", w=document.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, p, b; while((n=w.nextNode())){ p=n.parentElement; if(!p || !n.data.trim()) continue; b=p.closest("button:not(#nlCard[data-k=next] .nxopen),.nxopen small,.face,.rund"); if(b && b!==e && e.contains(b) || seen && !p.offsetWidth) continue; s+=n.data; if(s.length>400) break; } return s.replace(num ? /\s+/g : /[^א-תa-zA-Z]+/g,""); }
   function sandName(e){ return /^(H2|P|BUTTON|SPAN|UL|INPUT)$/.test(e.tagName) ? e : e.querySelector("h3,h2"); }
   function sandSig(e){ if(e===nl.card) return (e.getAttribute("data-k")||"")+sandWords(e,true).slice(0,60); return (e.getAttribute("data-sk")||"")+(e.parentNode===logEl ? sandWords(e,false,e.classList.contains("act")) : sandWords(sandName(e)||e.querySelector("b,bdi")||e).slice(0,40))||e.tagName+e.className.replace(/ .*/,""); }      // in the talk all its words count, and in a question also its numbers: it may differ from the one before only at its end, or in the hour
   // a window with no title of its own, drawn again: a row that opened, a task that is done. It is the same one when a third of the words are
@@ -15809,18 +15834,8 @@
       if(!at || isNaN(at)) return { error:"The time must look like 2026-12-06T11:00." };
       if(at<Date.now()+30000) return { error:"That moment has already passed. It is now "+new Date().toString().slice(0,21)+"." };
       var pick=null;
-      if(to.replace(/[^0-9]/g,"").length>=9) pick={ name:to, number:to };
-      else {
-        var found; try{ found=JSON.parse(N.contactsFind(to)); }catch(e){ found={ error:"The contacts could not be read." }; }
-        if(found.error) return found;
-        var list=found.found||[];
-        if(!list.length) return { error:"No contact named "+to+". Ask him for the name as it is saved in his phone, or for the number." };
-        var exact=list.filter(function(c){ return String(c.name).trim()===to; });
-        var pool=exact.length ? exact : list, names={};
-        pool.forEach(function(c){ names[c.name]=1; });
-        if(Object.keys(names).length>1) return { error:"More than one contact fits. Ask him which one, by the full name.", contacts:Object.keys(names).slice(0,8) };
-        pick=pool[0];
-      }
+      if(to.replace(/[^0-9]/g,"").length>=9 && !/\p{L}/u.test(to)) pick={ name:to, number:to };      // a number alone. Beside a name only one whole number counts (nowPick): a date and an ending are none
+      else { pick=nowPick(to, true); if(pick.error) return pick; }
       var id="m"+Date.now().toString(36), out;
       try{ out=JSON.parse(N.laterSet(id, String(at), String(pick.name), String(pick.number), text.slice(0,1500))); }catch(e){ out={ error:"The phone did not take it." }; }
       if(!out || out.error) return out || { error:"The phone did not take it." };
@@ -15843,14 +15858,56 @@
       input_schema:{ type:"object", properties:{ do:{ type:"string", enum:["list","add","remove","everyone","closed"] }, name:strProp("The person's name as it is in his contacts") }, required:["do"] } }
   ];
   var nowOffer=null, nowGoing=null, nowLast=null, nowWhich=null, nowNo=0;      // nowLast: the last one that was set, also after it became a notification. nowWhich: when Atlas had to ask which message he means, and what they were (nowKind) in the order he heard them. nowNo: the last words of his that were taken for a no to another message
-  function nowPick(to){
+  // the digits of a number, with 0 in place of the country
+  function nowDigits(x){ x=String(x||"").replace(/\D/g,"").replace(/^00/,""); return /^972\d{8,}$/.test(x) ? "0"+x.slice(3).replace(/^0/,"") : x; }
+  // one whole phone number inside the words, however it is written: "דנה 052-123-4567", "דנה (03) 555.1234", "דנה +44 20 7946 0958". Behind its first part a number has no part shorter than three digits,
+  // so a date with the last digits of a number is none. Two numbers: none
+  function nowWhole(t){
+    var hits=[], run=/\+?\(?\d(?:[\s().\/–—־-]{0,3}\d)*/g, part=/\d+/g, r, y, g, i, j, x, join=function(l){ return l.map(function(z){ return z.d; }).join(""); }; t=String(t);
+    while((r=run.exec(t))){
+      g=[]; part.lastIndex=0; while((y=part.exec(r[0]))) g.push({ d:y[0], at:r.index+y.index, end:r.index+y.index+y[0].length }); x=join(g);
+      if(r[0].charAt(0)==="+" && x.length>8 && x.length<15){ hits.push({ num:"+"+x, at:r.index, end:r.index+r[0].length }); continue; }
+      for(i=0;i<g.length;i++) for(j=g.length;j>i;j--){
+        if(!/^0(?:[23489]\d{7}|[57]\d{8})$/.test(nowDigits(join(g.slice(i, j)))) || g.slice(i+(/^(?:00)?972$/.test(g[i].d) ? 2 : 1), j).some(function(z){ return z.d.length<3; })) continue;
+        hits.push({ num:join(g.slice(i, j)), at:g[i].at, end:g[j-1].end }); i=j-1; break;
+      }
+    }
+    return hits.length===1 ? hits[0] : null;
+  }
+  // Whom a message goes to, now or later (late). Several numbers under one name are a question too, and its answer comes back with the last digits: "דנה כהן (…388)", "דנה כהן שנגמר ב-388".
+  // Digits choose only among the numbers of one name that stands in the phone exactly so, and three of them at least. Beside a part of a name they choose nobody: he is asked, with the list
+  function nowPick(to, late){
     to=String(to||"").trim(); if(!to) return { error:"Say who it goes to." };
-    var f; try{ f=JSON.parse(window.NovaNative.contactsFind(to)); }catch(e){ f={ error:"The contacts could not be read." }; }
-    if(f.error) return f; var l=f.found||[]; if(!l.length) return { error:"No contact named "+to+". Nothing was sent. Ask him for the name as it is saved in his phone." };
-    var ex=l.filter(function(c){ return String(c.name).trim()===to; }), pool=ex.length ? ex : l, seen={};
-    pool.forEach(function(c){ seen[c.name+"|"+String(c.number).replace(/\D/g,"").slice(-9)]=c; }); var k=Object.keys(seen);
-    if(k.length>1) return { error:"More than one fits. Nothing was sent. Ask him which one, by the full name.", contacts:k.slice(0,8).map(function(x){ return seen[x].name+" (…"+String(seen[x].number).replace(/\D/g,"").slice(-3)+")"; }) };
-    return { name:String(seen[k[0]].name).trim(), number:String(seen[k[0]].number) };
+    var no= late ? " Nothing was set." : " Nothing was sent.", again=" Then call again with 'to' exactly as it stands in this list.", f, l, m, d, w, i, whole, rows, hit, tries=[];
+    var name=function(c){ return String(c.name).trim(); }, bare=function(x){ return x.replace(/[\s(.…,:;־–-]+$/,""); }, ends=function(c){ return nowDigits(c.number).slice(-d.length)===d; };
+    var find=function(w){ var f; try{ f=JSON.parse(window.NovaNative.contactsFind(w)); }catch(e){ f={ error:"The contacts could not be read." }; } return f; };
+    var one=function(l){ var seen={}; l.forEach(function(c){ seen[name(c)+"|"+nowDigits(c.number).slice(-9)]=c; }); return Object.keys(seen).map(function(x){ return seen[x]; }); };      // a number that is saved twice is one
+    // as many last digits as it takes to tell them apart
+    var show=function(l){ var n=3, t; do{ t={}; l.forEach(function(c){ t[name(c)+"|"+nowDigits(c.number).slice(-n)]=1; }); }while(Object.keys(t).length<l.length && ++n<9); return l.slice(0,8).map(function(c){ return name(c)+" (…"+nowDigits(c.number).slice(-n)+")"; }); };
+    var which=function(l){ return { error:"More than one fits."+no+" Ask him which one, "+(l.every(function(c){ return name(c)===name(l[0]); }) ? "by the last digits of the number: this name has "+l.length+" numbers." : "by the full name.")+again, contacts:show(l) }; };
+    var pick=function(c){ return { name:name(c), number:String(c.number) }; };
+    f=find(to); if(f.error) return f; l=f.found||[]; hit=l.filter(function(c){ return name(c)===to; }); l=one(hit.length ? hit : l);
+    if(l.length) return l.length>1 ? which(l) : pick(l[0]);
+    // first as a name and the last digits of its number, for a saved name may end with a date; then as a name and a whole number
+    whole=nowWhole(to); m=/^(.*\D)(\d{1,9})[^\p{L}\d]*$/u.exec(to); if(m) tries.push([m[1], m[2]]);
+    if(whole && !/[\p{L}\d]/u.test(to.slice(whole.end))) tries.push([to.slice(0, whole.at), nowDigits(whole.num)]);
+    tries=tries.filter(function(x){ return /\p{L}/u.test(x[0]); });
+    for(i=0;i<tries.length && !(rows && rows.length);i++){
+      d=tries[i][1]; w=tries[i][0].replace(/\s*\((?:…|\.{2,3})?\s*$/,"").trim(); f=find(w); if(f.error) return f; rows=(f.found||[]).filter(function(c){ return name(c)===w; });      // the line of the list, letter by letter: a name may end with a sign
+      if(!rows.length){
+        w=bare(w); for(l="";l!==w;){ l=w; w=bare(w.replace(/(^|[\s(.…,:;־–-])(?:ה?מספר|זה|זאת|זו|עם|ש?ה?(?:נגמרת?|מסתיי(?:ם|מת))|ב)$/,"$1")); }      // "שנגמר ב", "המספר שמסתיים ב"
+        f=w ? find(w) : {}; if(f.error) return f; rows=(f.found||[]).filter(function(c){ return bare(name(c))===w; });
+      }
+    }
+    if(tries.length){
+      hit=one(rows.filter(ends)); if(d.length>2 && hit.length) return hit.length>1 ? which(hit) : pick(hit[0]);
+      if(late && whole) return { name:to, number:whole.num };      // he said the whole number himself
+      if(rows.length) return { error:(d.length>2 ? "No number that ends with "+d+" is saved under "+w+"." : "Two digits do not tell which number of "+w+" it is.")+no+" Ask him which of these."+again, contacts:show(one(rows)) };
+      l=one(f.found||[]); if(d.length>2) l=l.filter(ends).concat(l.filter(function(c){ return !ends(c); }));
+      if(l.length) return { error:"Nobody is saved as "+w+" exactly."+no+" Ask him whom he means, by the full name."+again, contacts:show(l) };
+    }
+    if(late && whole) return { name:to, number:whole.num };
+    return { error:"No contact named "+to+"."+no+" Ask him for the name as it is saved in his phone"+(late ? ", or for the number." : ".") };
   }
   function nowTail(n){ return String(n||"").replace(/\D/g,"").slice(-9); }
   // The same words to the same person once more, for now or for an hour: what waits as a notification from before is taken away, or a touch on it would send them twice.
@@ -20693,7 +20750,7 @@ void main(){vec3 c=texture(h,uv).rgb;float r=length((uv-uI.xy)*uRes)/min(uRes.x,
         watch:function(gap, quiet){
           if(!on || window.__stage && (window.__stage.on || window.__stage.home) || window.crewStage && window.crewStage() || !quiet || !(gap>0) || gap>=60 || document.hidden || fm.id!==fm.want){ sum=cnt=0; return; }
           if(lv && Date.now()-downAt>900000){ lv--; downAt=Date.now(); return; }
-          sum+=gap; if(++cnt<150) return; var ms=sum/cnt; sum=cnt=0; bad= ms>26 ? bad+1 : 0; if(!bad) sd.over=0; if(bad<2) return; bad=0; downAt=Date.now(); if(sd.soon || sd.over) try{ var q=String(localStorage.getItem("jervis_sandslow")||"").split(" "); if(+q[0]>0) localStorage.setItem("jervis_sandslow","0 "+q[1]); if(sd.over && cfg.world==="sea" && Date.now()-sd.over<12e4){ sd.soon=true; cfg.world="sand"; save(); addMsg("jervis","גם בלי החול איטי עכשיו, אז זה לא הוא. בפתיחה הבאה אנסה אותו שוב."); } sd.over=0; }catch(e){}      // slow also without the sand: it is not to blame
+          sum+=gap; if(++cnt<150) return; var ms=sum/cnt; sum=cnt=0; bad= ms>26 ? bad+1 : 0; if(!bad) sd.over=0; if(bad<2) return; bad=0; downAt=Date.now(); if(sd.soon || sd.over) try{ var q=String(localStorage.getItem("jervis_sandslow")||"").split(" "); if(+q[0]>0) localStorage.setItem("jervis_sandslow","0 "+q[1]); if(sd.over && cfg.world==="sea" && Date.now()-sd.over<6e5){ sd.soon=true; cfg.world="sand"; save(); addMsg("jervis","גם בלי החול איטי עכשיו, אז זה לא הוא. בפתיחה הבאה אנסה אותו שוב."); sandTold("The display went back from the sand to the sea by itself: the device was busy, also without the sand, and it is tried again when the app is opened later"); } sd.over=0; }catch(e){}      // slow also without the sand: it is not to blame
           if(lv && sd.on){ sandFail("slow"); lv=0; } else if(lv && fm.id && nw.see>0 && wet()){ fmFail(fm.id,"slow"); lv=0; fmSay(); } else if(lv && nw.see>0 && wet()){ nw.off="slow"; nw.see=0; lv=0; try{ dbg("core-sea","silk too slow, the ball of points is back"); }catch(e){} } else if(lv<levels().length-1) lv++; else if(as.core){ lv=0; asFail(as.id,"slow"); asSay(); } else if(SK && wet()){ wetOff=true; lv=0; dbg("core-sea","water too slow, the points are back"); } else { off="slow"; show(false); } try{ dbg("core-sea","slow ms="+Math.round(ms)+" n="+(off ? 0 : levels()[lv][1])); }catch(e){}
         }
       };
